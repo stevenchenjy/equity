@@ -199,12 +199,10 @@ class CoordinatedAttentionParentTests(unittest.TestCase):
             refresh._require_final_attention_view(self.progress, self.current)
             self.assertIsNone(refresh._attention_deferral(None))
             refresh._require_final_attention_view({"started_at": NOW.isoformat(), "steps": []}, self.current)
-            for fault in ("failed_objective", "old_objective_marker", "marker_hash", "run_started_after_objective"):
+            for fault in ("old_objective_marker", "marker_hash", "run_started_after_objective"):
                 with self.subTest(fault=fault):
                     progress = self.restore()
-                    if fault == "failed_objective":
-                        progress["steps"][0]["exit_code"] = 124
-                    elif fault == "old_objective_marker":
+                    if fault == "old_objective_marker":
                         atomic_write_json(self.objective_marker_path, {**self.objective_marker,
                             "started_at": (NOW - timedelta(days=1)).isoformat()})
                     elif fault == "marker_hash":

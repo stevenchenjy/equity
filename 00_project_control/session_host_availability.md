@@ -43,13 +43,18 @@ owner repeating morning wake in `pmset -g sched`; configuring one was not
 possible unattended because `sudo -n` required an administrator password.
 Do not request or store that password. On the existing local route, leave the
 Mac awake, logged in and Codex running, or have the owner configure a morning
-system wake. The suggested owner-run command is:
+system wake. Hardware wake times use the Mac's local timezone, whereas the
+research schedule above uses Eastern Time. Check the actual local timezone
+before choosing a wake time. On a Mac in `America/Los_Angeles`, 07:55 ET is
+04:55 PT during the November 30, 2026 pre-market window. The corresponding
+owner-run command is:
 
 ```sh
-sudo pmset repeat wake MTWRF 07:55:00
+sudo pmset repeat wake MTWRF 04:55:00
 ```
 
-Re-read `pmset -g sched` first: `pmset repeat` replaces the repeating set, so
+For an Eastern-time host, the equivalent local time is 07:55. Re-read
+`pmset -g sched` first: `pmset repeat` replaces the repeating set, so
 preserve any existing repeating owner requirements. This wake command does
 not supply power-on, login or app-launch guarantees. Apple one-shot events
 are separate. Future actual automatic claims and sends remain unverified

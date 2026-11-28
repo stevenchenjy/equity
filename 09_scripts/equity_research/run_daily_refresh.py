@@ -151,7 +151,11 @@ def _attention_deferral(progress: dict | None) -> dict | None:
     step = next((row for row in reversed(progress.get("steps", []))
                  if row.get("name") == "research_opportunity_objective"
                  and row.get("attention_view_deferral_requested")), None)
-    if step is None:
+    if step is None or step.get("exit_code") != 0:
+        # An advisory failure did not commit a deferred attention view. Do
+        # not borrow its partial output or a historical success marker: the
+        # normal final-view path must validate current retained sources.
+        # A claimed successful deferral still requires every proof below.
         return None
     from opportunity_contract import BASE_REL
     marker = read_json(ROOT / BASE_REL / "last_objective_run.json", {})
@@ -190,6 +194,30 @@ def _require_final_attention_view(progress: dict | None, current: datetime) -> N
         raise ValueError("coordinated_attention_final_view_unfulfilled")
 
 
+def _child_timeout_seconds(name: str, market_snapshot_mode: str) -> int:
+    if name == "market_refresh" and market_snapshot_mode == MARKET_SNAPSHOT_FETCH:
+        return EOD_MARKET_REFRESH_TIMEOUT_SECONDS
+    return {
+        "market_discovery": MARKET_DISCOVERY_TIMEOUT_SECONDS,
+        "swing_candidate_history": SWING_CANDIDATE_HISTORY_TIMEOUT_SECONDS,
+        "capital_deployment_escalation": CAPITAL_ESCALATION_TIMEOUT_SECONDS,
+        "daily_decision": DAILY_DECISION_TIMEOUT_SECONDS,
+    }.get(name, DEFAULT_CHILD_TIMEOUT_SECONDS)
+
+
+def _advisory_completion_reserve(spec: tuple) -> int | None:
+    """Protect required publication without changing any child's allowance."""
+    name, _, allowed_to_fail = spec
+    if not allowed_to_fail or name not in ADVISORY_STEPS:
+        return None
+    if name == "capital_deployment_escalation":
+        return CAPITAL_REQUIRED_TAIL_RESERVE_SECONDS
+    names = [row[0] for row in STEP_SPECS]
+    if name in names and "daily_decision" in names and names.index(name) < names.index("daily_decision"):
+        return DAILY_DECISION_TIMEOUT_SECONDS + CAPITAL_REQUIRED_TAIL_RESERVE_SECONDS
+    return None
+
+
 def _progress_step(progress: dict[str, Any] | None, spec: tuple, market_snapshot_mode: str,
                    *, deadline: float | None = None, refresh_public: bool | None = None,
                    defer_attention_view: bool = False) -> dict:
@@ -204,15 +232,16 @@ def _progress_step(progress: dict[str, Any] | None, spec: tuple, market_snapshot
         progress["outcome"] = "in_progress"
         atomic_write_json(ROOT / PROGRESS_REL, progress)
     remaining = None if deadline is None else deadline - time.monotonic()
+    reserve = _advisory_completion_reserve(spec)
+    child_budget = _child_timeout_seconds(spec[0], market_snapshot_mode)
     if remaining is not None and remaining <= 0:
         stamp = iso_now()
         result = {"name": spec[0], "script": spec[1], "allowed_to_fail": spec[2],
                   "started_at": stamp, "completed_at": stamp, "duration_seconds": 0,
                   "exit_code": 124, "outcome": "not_run_budget_exhausted",
                   "result_code": "full_refresh_total_budget_exhausted"}
-    elif (remaining is not None and spec[0] == "capital_deployment_escalation"
-            and spec[2] and spec[0] in ADVISORY_STEPS
-            and remaining < CAPITAL_ESCALATION_TIMEOUT_SECONDS + CAPITAL_REQUIRED_TAIL_RESERVE_SECONDS):
+    elif (remaining is not None and reserve is not None
+            and remaining < child_budget + reserve):
         # Do not start a mutable advisory batch with a reduced child timeout:
         # it can replace evidence before timing out and starve required work.
         # This is an honest unperformed advisory result, never stage success.
@@ -222,8 +251,8 @@ def _progress_step(progress: dict[str, Any] | None, spec: tuple, market_snapshot
                   "exit_code": 124, "outcome": "not_run_insufficient_complete_stage_budget",
                   "result_code": "advisory_complete_stage_budget_unavailable",
                   "remaining_budget_seconds": round(remaining, 3),
-                  "stage_budget_seconds": CAPITAL_ESCALATION_TIMEOUT_SECONDS,
-                  "required_tail_reserve_seconds": CAPITAL_REQUIRED_TAIL_RESERVE_SECONDS}
+                  "stage_budget_seconds": child_budget,
+                  "required_tail_reserve_seconds": reserve}
     else:
         def started(pid):
             if progress is not None:
@@ -351,20 +380,7 @@ def run_step(
     start_clock = time.monotonic()
     from decision_dependencies import observe
     dependency_before = observe(ROOT, name)
-    timeout_seconds = (
-        EOD_MARKET_REFRESH_TIMEOUT_SECONDS
-        if name == "market_refresh"
-        and market_snapshot_mode == MARKET_SNAPSHOT_FETCH
-        else MARKET_DISCOVERY_TIMEOUT_SECONDS
-        if name == "market_discovery"
-        else SWING_CANDIDATE_HISTORY_TIMEOUT_SECONDS
-        if name == "swing_candidate_history"
-        else CAPITAL_ESCALATION_TIMEOUT_SECONDS
-        if name == "capital_deployment_escalation"
-        else DAILY_DECISION_TIMEOUT_SECONDS
-        if name == "daily_decision"
-        else DEFAULT_CHILD_TIMEOUT_SECONDS
-    )
+    timeout_seconds = _child_timeout_seconds(name, market_snapshot_mode)
     if maximum_child_seconds is not None:
         # A short publication may reduce a child's allowance, never extend the
         # full-refresh allowance or the claim's fixed deadline.
