@@ -1,0 +1,50 @@
+{
+  "admitted_at": "2026-11-25T14:22:14.000-05:00",
+  "artifact_sha256": "3ab8177986c921aff81a03e046c77f1f91bce97bd53b9187b90e15b1aa8c4ddc",
+  "boundaries": {
+    "broker_used": false,
+    "email_used": false,
+    "model_used": false,
+    "order_code_created": false,
+    "public_sec_only": true,
+    "smtp_used": false
+  },
+  "extension_version": "v124",
+  "prior_extension_set_sha256": "5b34cdb22f01cc2d14c73fb33ffbb3423fb6622eea16ea38fa3a071ea936ecd5",
+  "prior_immutable_index_sha256": "bd4dd00ecf0f9d3d2b697cf2860821ad4dd8ef99cbdcd55088130b94c76f33f6",
+  "records": [
+    {
+      "accepted_at": "2026-11-25T11:02:34.000+00:00",
+      "accession_number": "0001046179-26-000805",
+      "admission_decision": "admitted",
+      "admitted_at": "2026-11-25T14:22:14.000-05:00",
+      "cik": "1046179",
+      "entity_name": "TAIWAN SEMICONDUCTOR MANUFACTURING CO LTD",
+      "extension_record_sha256": "320b094da8f1e9dda1882bfbd0bc59397ed707639847f979dd3805d7ee4ca0ee",
+      "extension_version": "v124",
+      "filing_date": "2026-11-25",
+      "form": "6-K",
+      "prior_immutable_index_sha256": "bd4dd00ecf0f9d3d2b697cf2860821ad4dd8ef99cbdcd55088130b94c76f33f6",
+      "record_sha256": "093b7c9645acd813ed978b893cf1cb9e961c340b6c33dff2046c2d55b8dd53fa",
+      "source_url": "https://data.sec.gov/submissions/CIK0001046179.json",
+      "ticker": "TSM"
+    },
+    {
+      "accepted_at": "2026-11-25T11:11:07.000+00:00",
+      "accession_number": "0001046179-26-000807",
+      "admission_decision": "admitted",
+      "admitted_at": "2026-11-25T14:22:14.000-05:00",
+      "cik": "1046179",
+      "entity_name": "TAIWAN SEMICONDUCTOR MANUFACTURING CO LTD",
+      "extension_record_sha256": "bfecfd2550f89cd8a93d11914060a971e54e32d374c387991a50e0757dcc1778",
+      "extension_version": "v124",
+      "filing_date": "2026-11-25",
+      "form": "6-K",
+      "prior_immutable_index_sha256": "bd4dd00ecf0f9d3d2b697cf2860821ad4dd8ef99cbdcd55088130b94c76f33f6",
+      "record_sha256": "a04b607f4174ce7ab8cb99529d2601d8ede2e8b1ad7b6b2b27cf5c18ec066a83",
+      "source_url": "https://data.sec.gov/submissions/CIK0001046179.json",
+      "ticker": "TSM"
+    }
+  ],
+  "schema_version": "phase5r_sec_acceptance_extension_artifact_v1"
+}
