@@ -146,7 +146,7 @@ def validate_manifest(manifest, revision):
             and all(row["strategy_id"] and row["version"] and row["errors"] == [] for row in adapters.values()),
             "release_admission_incomplete")
     publication = manifest["publication"]
-    require(set(publication) == {"decision", "text", "html"} and all(
+    require(set(publication) == {"generation", "decision", "text", "html"} and all(
         isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value) for value in publication.values()),
         "release_publication_incomplete")
 
