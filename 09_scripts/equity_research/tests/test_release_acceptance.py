@@ -63,7 +63,7 @@ class ReleaseAcceptanceTests(unittest.TestCase):
                                               ("suite", "install_refresh", "install_decision", "admission", "publication")},
                             "admission": {"ready": True, "adapters": {
                                 name: {"errors": [], "strategy_id": name, "version": 1} for name in releases.ADAPTERS}},
-                            "publication": dict.fromkeys(("decision", "text", "html"), "a"*64)}
+                            "publication": dict.fromkeys(("generation", "decision", "text", "html"), "a"*64)}
                 for name, evidence in manifest["native_checks"].items():
                     data = (releases.encoded(manifest[name]) if name in ("publication", "admission") else
                             b"Ran 2 tests in 0.002s\n\nOK\n")
