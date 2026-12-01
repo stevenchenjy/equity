@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "starting_capital": 100000,
+  "data_end": "2025-12-31",
+  "periods": {
+    "train": ["2007-01-01", "2013-12-31"],
+    "validation": ["2014-01-01", "2018-12-31"],
+    "test": ["2019-01-01", "2025-12-31"]
+  },
+  "engine": {
+    "starting_capital": 100000, "commission_bps": 0.5,
+    "half_spread_bps": 1.0, "slippage_bps": 1.0,
+    "financing_spread_bps": 150, "short_borrow_bps": 50,
+    "shortable": ["SPY", "QQQ", "IWD", "IWF"],
+    "initial_margin": 0.5, "maintenance_margin": 0.25, "max_gross": 2.0
+  },
+  "cost_stress": {"commission_bps": 2, "half_spread_bps": 5, "slippage_bps": 8, "financing_spread_bps": 350, "short_borrow_bps": 300},
+  "resampling": {"seed": 712031, "block_sessions": 20, "draws": 2000},
+  "trend_selection": {
+    "eligible": ["trend100m", "trend150m", "trend200m", "trend200w"],
+    "score": "Highest annualized arithmetic excess Sharpe against modeled cash, then lexical ID. Walk-forward selects at each prior year-end using expanding history starting 2007. Final choice uses validation only. Holdout never selects a rule."
+  },
+  "regimes": {
+    "financial_crisis": ["2007-10-09", "2009-03-09"],
+    "sideways_2015": ["2015-01-01", "2015-12-31"],
+    "pandemic_crash": ["2020-02-19", "2020-03-23"],
+    "pandemic_rebound": ["2020-03-24", "2020-12-31"],
+    "bear_2022": ["2022-01-01", "2022-12-31"],
+    "bull_2023_25": ["2023-01-01", "2025-12-31"]
+  },
+  "shock_returns": {"SPY": -0.20, "QQQ": -0.30, "TQQQ": -0.90, "SH": 0.20, "IEF": -0.08, "GLD": -0.10, "IWD": -0.18, "IWF": -0.30},
+  "candidates": {
+    "cash": {"kind":"cash","symbols":[]},
+    "spy": {"kind":"hold","symbols":["SPY"]},
+    "qqq": {"kind":"hold","symbols":["QQQ"]},
+    "tqqq": {"kind":"hold","symbols":["TQQQ"]},
+    "trend100m": {"kind":"trend","symbols":["SPY"],"lookback":100,"frequency":"month"},
+    "trend150m": {"kind":"trend","symbols":["SPY"],"lookback":150,"frequency":"month"},
+    "trend200m": {"kind":"trend","symbols":["SPY"],"lookback":200,"frequency":"month"},
+    "trend200w": {"kind":"trend","symbols":["SPY"],"lookback":200,"frequency":"week"},
+    "inverse_regime": {"kind":"inverse","symbols":["SPY","SH"],"lookback":200,"frequency":"month"},
+    "conditional_hedge": {"kind":"hedge","symbols":["QQQ","SPY"],"lookback":200,"frequency":"month"},
+    "relative_momentum": {"kind":"momentum","symbols":["SPY","QQQ","IEF","GLD"],"lookback":126,"frequency":"month"},
+    "multi_trend": {"kind":"multi_trend","symbols":["SPY","QQQ","IEF","GLD"],"windows":[63,126,252],"frequency":"month"},
+    "inverse_vol": {"kind":"inverse_vol","symbols":["SPY","IEF","GLD"],"lookback":63,"frequency":"month"},
+    "equal_weight": {"kind":"equal","symbols":["SPY","IEF","GLD"],"frequency":"month"},
+    "blend": {"kind":"blend","symbols":["SPY","IEF","GLD"],"lookback":200,"frequency":"month","trend_share":0.5},
+    "reversion": {"kind":"reversion","symbols":["SPY"],"lookback":2,"entry":10,"exit":70,"frequency":"daily"},
+    "pairs": {"kind":"pairs","symbols":["QQQ","SPY"],"lookback":63,"entry_z":1.5,"frequency":"daily"},
+    "vol_target": {"kind":"vol","symbols":["SPY"],"lookback":63,"target_vol":0.12,"cap":1.0,"frequency":"week"},
+    "vol_target_15x": {"kind":"vol","symbols":["SPY"],"lookback":63,"target_vol":0.12,"cap":1.5,"frequency":"week","control":"vol_target"},
+    "spy_reset_1x": {"kind":"fixed","symbols":["SPY"],"leverage":1.0,"frequency":"daily"},
+    "spy_reset_15x": {"kind":"fixed","symbols":["SPY"],"leverage":1.5,"frequency":"daily","control":"spy_reset_1x"},
+    "spy_reset_2x": {"kind":"fixed","symbols":["SPY"],"leverage":2.0,"frequency":"daily","control":"spy_reset_1x"},
+    "drawdown_guard": {"kind":"drawdown","symbols":["SPY"],"lookback":126,"threshold":0.10,"fraction":0.5,"frequency":"week"},
+    "value": {"kind":"hold","symbols":["IWD"],"optional":true},
+    "growth": {"kind":"hold","symbols":["IWF"],"optional":true},
+    "style_rotation": {"kind":"momentum","symbols":["IWD","IWF"],"lookback":126,"frequency":"month","optional":true},
+    "style_spread": {"kind":"style_spread","symbols":["IWD","IWF"],"lookback":126,"frequency":"month","optional":true}
+  }
+}
