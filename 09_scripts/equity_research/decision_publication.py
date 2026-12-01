@@ -126,7 +126,7 @@ def _release_binding(root: Path) -> dict:
         approval = selected(root)
         supervisor = os.environ.get("PHASE5R_RUNTIME_COMMIT")
         if (ROOT.resolve() != root or not revision or revision != approval["revision"]
-                or ((supervisor is not None or os.environ.get("PHASE5R_RUNTIME_JOB")) and supervisor != revision)
+                or (supervisor is not None and supervisor != revision)
                 or git(root, "status", "--porcelain=v1", "--untracked-files=all", "--", "09_scripts/equity_research",
                        "01_policies", "07_automation/scheduler", CONFIG)):
             raise ValueError("decision_publication_release_identity_mismatch")

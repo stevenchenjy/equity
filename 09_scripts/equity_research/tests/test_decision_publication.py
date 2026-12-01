@@ -215,6 +215,14 @@ class PublicationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'release_identity'):
                 self.write('changed executable source')
             self.assertEqual(publication.verify(self.root), original)
+            git.side_effect = lambda root, command, *args: revision.encode() if command == 'rev-parse' else b''
+            # The lock-owning parent can invoke the installed feedback-refresh without a supervisor commit.
+            with patch.dict(os.environ, {'PHASE5R_RUNTIME_JOB': 'dailyrefresh'}):
+                os.environ.pop('PHASE5R_RUNTIME_COMMIT')
+                publish_decision_artifacts(self.root, data, 'report', 'plain', 'html', {})
+                release = publication.verify(self.root)['provenance']['release']
+                self.assertEqual(release, {'revision': revision, 'basis': 'accepted_runtime',
+                                           'supervisor_revision': None, 'acceptance_receipt_sha256': 'a' * 64})
 
     def test_v1_without_provenance_remains_readable_and_rollback_materializes(self):
         import shutil
