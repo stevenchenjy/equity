@@ -327,7 +327,7 @@ def validate_publication(decision, *, root: Path, current: datetime):
         raise ValueError("held_risk_publication_changed_recompose_required")
 
 
-def publish(root: Path, report: dict):
+def publish(root: Path, report: dict, *, history_only: bool = False):
     """Small immutable observations, with no new row for an unchanged result."""
     meaning = {k: v for k, v in report.items() if k not in {"generated_at", "content_sha256"}}
     digest = canonical_sha256(meaning)
@@ -339,7 +339,9 @@ def publish(root: Path, report: dict):
                 raise ValueError("held_risk_history_conflict")
         else:
             atomic_write_json(path, report)
-        atomic_write_json(root / OUTPUT, report)
+        if not history_only:
+            from decision_publication import publish_projection
+            publish_projection(root, OUTPUT, report)
 
 
 def _observed_order_line(order, observed_at):

@@ -266,6 +266,10 @@ def _smtp_stat() -> tuple[int, int, int] | str:
 def _safe_optional_entry(path: Path, *, directory: bool = False, absent: bool = False) -> bool:
     """Allow real registered containers without following input symlinks."""
     try:
+        from decision_publication import MEMBERS, snapshot_paths
+        rel = str(path.relative_to(ROOT))
+        if rel in MEMBERS and path.is_symlink():
+            return snapshot_paths(ROOT, [rel])[rel].is_file()
         ancestor = ROOT
         for part in path.relative_to(ROOT).parts:
             ancestor /= part

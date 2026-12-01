@@ -123,7 +123,8 @@ class ReviewAndCorrectionTests(unittest.TestCase):
         self.fixture.submit(self.fixture.payload())
         with self.assertRaisesRegex(FeedbackError, 'account_version_changed'): self.store.request_review(p)
         p = self.review_payload()
-        self.fixture.put(DECISION, {'new': 'publication'})
+        from create_daily_decision_and_brief import publish_decision_artifacts
+        publish_decision_artifacts(self.root, {"new": "publication"}, "new", "new", "<p>new</p>", {})
         with self.assertRaisesRegex(FeedbackError, 'review_snapshot_changed'): self.store.request_review(p)
         self.assertEqual(self.store.reviews(), [])
 

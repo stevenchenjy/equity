@@ -20,6 +20,7 @@ from daily_common import (ET, ROOT, ExclusiveFileLock, atomic_write_json,
                           canonical_sha256, is_us_market_session_date,
                           read_json, sha256_file)
 from investment_plans import CALENDAR_SOURCE, regular_close
+from decision_publication import DECISION, TEXT, HTML, MEMBERS, snapshot_paths
 from account_access import ACCOUNT_INPUTS
 from workflow_inputs import WORKFLOW_INPUTS
 from household_planning import MANIFEST as HOUSEHOLD_MANIFEST, RESEARCH_MANIFEST as HOUSEHOLD_RESEARCH
@@ -73,10 +74,10 @@ def _validated_publication(root: Path, current: datetime) -> dict:
     from research_opportunities import report_proof_scope
     from validation_cache import file_hash_validation, read_hashed_bytes
     with report_proof_scope(), file_hash_validation():
-        decision_path = "04_research/company_research/daily_decision.json"
-        if not (root / decision_path).exists():
+        publication = snapshot_paths(root, [DECISION, TEXT, HTML])
+        if not publication[DECISION].exists():
             raise ValueError("short_assessment_typed_current_publication_required")
-        raw, _ = read_hashed_bytes(_inside(root, decision_path))
+        raw, _ = read_hashed_bytes(publication[DECISION])
         decision = json.loads(raw.decode("utf-8"))
         if (decision.get("workflow_integrity", {}).get("schema_version") != "equity_workflow_integrity_v1"
                 or "assessment_delivery_policy" not in decision
@@ -86,7 +87,7 @@ def _validated_publication(root: Path, current: datetime) -> dict:
         _subject, text, html = render_email(decision)
         for path, expected in (("07_automation/email_briefs/daily_email_brief.txt", text),
                                ("07_automation/email_briefs/daily_email_brief.html", html)):
-            body, _ = read_hashed_bytes(_inside(root, path))
+            body, _ = read_hashed_bytes(publication[path])
             if body != expected.encode("utf-8"):
                 raise ValueError("short_assessment_final_email_recomposition_required")
     return decision
@@ -148,7 +149,7 @@ def _inside(root: Path, relative: Any) -> Path:
     if (not isinstance(relative, str) or not relative or Path(relative).is_absolute()
             or ".." in Path(relative).parts):
         raise ValueError("short_assessment_source_path_invalid")
-    candidate = root / relative
+    candidate = (snapshot_paths(root, [relative])[relative] if relative in MEMBERS else root / relative)
     if (candidate.is_symlink() or not candidate.resolve().is_relative_to(root.resolve())
             or not candidate.is_file()):
         raise ValueError("short_assessment_source_not_regular")
@@ -156,7 +157,10 @@ def _inside(root: Path, relative: Any) -> Path:
 
 
 def _hashes(root: Path, paths) -> dict:
-    return {str(p): sha256_file(_inside(root, str(p))) if (root / p).exists() else None for p in paths}
+    names = list(map(str, paths))
+    pinned = snapshot_paths(root, [p for p in names if p in MEMBERS]) if any(p in MEMBERS for p in names) else {}
+    return {p: sha256_file(pinned[p] if p in pinned else _inside(root, p))
+            if pinned.get(p, root / p).exists() else None for p in names}
 
 
 def _read(root: Path, relative: str, default=None):
@@ -738,7 +742,8 @@ def complete(root: Path, proposal: dict, current: datetime, *, runtime_lock: Pat
                 from email_brief import render_email
                 from run_daily_refresh import STEP_SPECS
                 from delivery_assessments import delivery_policy_context, priority_review_context, STORE_REL as PRIORITY_STORE
-                decision = _read(root, "04_research/company_research/daily_decision.json")
+                pinned = snapshot_paths(root, [DECISION, TEXT, HTML])
+                decision = read_json(pinned[DECISION], {})
                 generated = aware(decision.get("generated_at"))
                 if not aware(row["started_at"]) <= generated <= current:
                     raise ValueError("short_assessment_post_amendment_recomposition_required" if changed else
@@ -767,9 +772,9 @@ def complete(root: Path, proposal: dict, current: datetime, *, runtime_lock: Pat
                 _subject, text, html = render_email(decision)
                 for path, expected in (("07_automation/email_briefs/daily_email_brief.txt", text),
                                        ("07_automation/email_briefs/daily_email_brief.html", html)):
-                    if _inside(root, path).read_text(encoding="utf-8") != expected:
+                    if pinned[path].read_text(encoding="utf-8") != expected:
                         raise ValueError("short_assessment_final_email_recomposition_required")
-                publication = {"decision_sha256": sha256_file(root / "04_research/company_research/daily_decision.json"),
+                publication = {"decision_sha256": sha256_file(pinned[DECISION]),
                                "generated_at": generated.isoformat(), "email_sent": False,
                                "refresh_outcome": refresh["outcome"], "fully_passed_research": passed,
                                "safe_degraded_zero_order": safe_degraded}

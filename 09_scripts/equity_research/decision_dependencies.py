@@ -80,9 +80,13 @@ def record_attempt(root: Path, result: dict, before: dict) -> None:
     atomic_write_json(directory.parent / (stage + '.json'), receipt)
 
 
-def publish(root: Path, contract: dict) -> None:
-    queue = dict(schema_version='equity_decision_dependency_queue_v1', generated_at=contract['generated_at'],
+def publication_queue(contract: dict) -> dict:
+    return dict(schema_version='equity_decision_dependency_queue_v1', generated_at=contract['generated_at'],
                  decision_sha256=contract['content_sha256'], dependencies=contract['dependencies'],
                  automatic_resolvers=['scheduled_public_refresh', 'bounded_objective_backlog', 'valuation_recomposition', 'recurring_source_bound_analyst'],
                  broker_access=False, model_api_enabled=False, automatic_action_allowed=False)
-    atomic_write_json(root / '08_reviews/decision_resolution.local/queue.json', queue)
+
+
+def publish(root: Path, contract: dict) -> None:
+    from decision_publication import QUEUE, publish_projection
+    publish_projection(root, QUEUE, publication_queue(contract))

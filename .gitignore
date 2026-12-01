@@ -248,3 +248,7 @@ graphify-out/reflections/
 # Private held-position risk projections and immutable observation history.
 /04_research/company_research/held_position_risk.local.json
 /05_risk_and_positions/generated/held_risk_observations.local/
+
+# Immutable private publication generations and local incident writer lock.
+/08_reviews/decision_publications.local/
+/00_project_control/run_logs/automation_alert.local.lock

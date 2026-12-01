@@ -75,7 +75,14 @@ def sha(raw):
 
 def read(root, rel, optional=False):
     root = root.resolve()
-    path = root / rel
+    from decision_publication import MEMBERS, snapshot_paths
+    if str(rel) in MEMBERS:
+        try:
+            path = snapshot_paths(root, [rel])[str(rel)]
+        except ValueError as exc:
+            raise FeedbackError('unsafe_runtime_path') from exc
+    else:
+        path = root / rel
     if not path.resolve().is_relative_to(root):
         raise FeedbackError('unsafe_runtime_path')
     for part in (path, *path.parents):
@@ -313,9 +320,17 @@ class Store:
                 atomic(self.root, PENDING, self.export(con))
                 raise FeedbackError('recovery_conflict', status=409)
             atomic(self.root, PENDING, self.export(con))
+            from decision_publication import TEXT, HTML, publish_account_update
+            pending_bodies = {}
             for w in changes:
-                if read(self.root, w['path'], optional=True) != w['after']:
+                if w['path'] in (TEXT, HTML):
+                    pending_bodies[w['path']] = w['after']
+                elif read(self.root, w['path'], optional=True) != w['after']:
                     atomic(self.root, w['path'], w['after'])
+            if pending_bodies:
+                # Prepared transactions from before generation adoption carry
+                # these same two exact bodies. Finish both through one switch.
+                publish_account_update(self.root, pending_bodies[TEXT], pending_bodies[HTML])
             r = json.loads(con.execute('SELECT body FROM records WHERE id=?', (req['record_id'],)).fetchone()[0])
             r['stage'] = r.pop('final_stage', 'applied')
             con.execute('UPDATE records SET body=? WHERE id=?', (encoded(r).decode(), r['id']))

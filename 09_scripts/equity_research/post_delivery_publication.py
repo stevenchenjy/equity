@@ -37,7 +37,8 @@ STEP_NAMES = ("daily_decision", "workflow_evaluation", "capital_allocation_valid
 
 def _source_path(root: Path, relative: str | Path) -> Path:
     relative = Path(relative)
-    path = root / relative
+    from decision_publication import MEMBERS, snapshot_paths
+    path = (snapshot_paths(root, [str(relative)])[str(relative)] if str(relative) in MEMBERS else root / relative)
     if (relative.is_absolute() or ".." in relative.parts or path.is_symlink()
             or not path.resolve().is_relative_to(root.resolve()) or not path.is_file()):
         raise ValueError("post_delivery_source_unsafe_or_missing")
@@ -214,15 +215,17 @@ def _candidate(root: Path, current: datetime, pending: dict):
     if market_admission is None:
         raise ValueError("post_delivery_current_market_admission_required")
     protected = _protected(root, archived)
-    current_raw = _read(root, ARTIFACTS[0])
+    from decision_publication import snapshot_paths
+    publication = snapshot_paths(root, ARTIFACTS)
+    current_raw = publication[ARTIFACTS[0]].read_bytes()
     if retry and pending.get("protected_before") != protected:
         raise ValueError("post_delivery_pending_inputs_changed_requires_full_refresh")
     if hashlib.sha256(current_raw).hexdigest() != canonical_digest and not retry:
         raise ValueError("post_delivery_current_publication_not_exact_sent_archive")
     if not retry:
         _, canonical_text, canonical_html = render_email(archived)
-        if (_read(root, ARTIFACTS[1]) != canonical_text.encode("utf-8")
-                or _read(root, ARTIFACTS[2]) != canonical_html.encode("utf-8")):
+        if (publication[ARTIFACTS[1]].read_bytes() != canonical_text.encode("utf-8")
+                or publication[ARTIFACTS[2]].read_bytes() != canonical_html.encode("utf-8")):
             raise ValueError("post_delivery_current_artifacts_not_exact_sent_publication")
         if risk_only:
             from delivery_archive import archive_validated_delivery

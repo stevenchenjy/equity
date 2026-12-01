@@ -287,6 +287,16 @@ def validate_owner_review(decision: dict[str, Any], request_id: str) -> None:
         raise ValueError("owner_review_requires_bound_brief")
 
 
+def _publication_files():
+    from decision_publication import DECISION, TEXT, HTML, snapshot_paths
+    explicit = (DAILY_DECISION_JSON_PATH, DAILY_BRIEF_TEXT_PATH, DAILY_BRIEF_HTML_PATH)
+    names = (DECISION, TEXT, HTML)
+    if explicit != tuple(ROOT / name for name in names):
+        return explicit  # Callers may inject explicit offline artifact paths.
+    pinned = snapshot_paths(ROOT, names)
+    return tuple(pinned[name] for name in names)
+
+
 @file_hash_validation()
 def validate_decision(
     *, correction: bool = False, owner_review_request_id: str | None = None,
@@ -296,7 +306,8 @@ def validate_decision(
 ) -> dict[str, Any]:
     # Retain exactly the bytes parsed for every delivery mode. A concurrent
     # producer may replace the canonical files after this validation returns.
-    decision_bytes = DAILY_DECISION_JSON_PATH.read_bytes()
+    decision_path, text_path, html_path = _publication_files()
+    decision_bytes = decision_path.read_bytes()
     decision = json.loads(decision_bytes)
     decision_cycle_text = str(decision.get("cycle_date", ""))
     try:
@@ -456,10 +467,10 @@ def validate_decision(
         )
     ):
         raise ValueError("prohibited_action_boundary_invalid")
-    if not DAILY_BRIEF_TEXT_PATH.exists() or not DAILY_BRIEF_HTML_PATH.exists():
+    if not text_path.exists() or not html_path.exists():
         raise ValueError("daily_brief_missing")
-    text_bytes = DAILY_BRIEF_TEXT_PATH.read_bytes()
-    html_bytes = DAILY_BRIEF_HTML_PATH.read_bytes()
+    text_bytes = text_path.read_bytes()
+    html_bytes = html_path.read_bytes()
     brief_text, brief_html = text_bytes.decode("utf-8"), html_bytes.decode("utf-8")
     if not brief_text.strip():
         raise ValueError("daily_text_brief_empty")
@@ -537,8 +548,9 @@ def build_message(
     elif snapshot_briefs is not None:
         body_text, body_html = snapshot_briefs["text"], snapshot_briefs["html"]
     else:
-        body_text = DAILY_BRIEF_TEXT_PATH.read_text(encoding="utf-8")
-        body_html = DAILY_BRIEF_HTML_PATH.read_text(encoding="utf-8")
+        _, text_path, html_path = _publication_files()
+        body_text = text_path.read_text(encoding="utf-8")
+        body_html = html_path.read_text(encoding="utf-8")
     message.set_content(body_text)
     message.add_alternative(body_html, subtype="html")
     secret = str(config["smtp_app_password"])
@@ -558,11 +570,10 @@ def append_delivery(
     message_count: str,
     content_hashes: dict[str, str] | None = None,
 ) -> None:
-    hashes = content_hashes if content_hashes is not None else {
-        "decision_sha256": sha256_file(DAILY_DECISION_JSON_PATH),
-        "brief_text_sha256": sha256_file(DAILY_BRIEF_TEXT_PATH),
-        "brief_html_sha256": sha256_file(DAILY_BRIEF_HTML_PATH),
-    }
+    hashes = content_hashes
+    if hashes is None:
+        hashes = dict(zip(("decision_sha256", "brief_text_sha256", "brief_html_sha256"),
+                          (sha256_file(path) for path in _publication_files()), strict=True))
     append_csv_durable(
         DAILY_DELIVERY_LEDGER_PATH,
         LEDGER_FIELDS,
@@ -597,11 +608,7 @@ def correction_eligibility(
     if not sent_rows:
         return False, "no_prior_sent_delivery"
     prior = sent_rows[-1]
-    current_hashes = (
-        sha256_file(DAILY_DECISION_JSON_PATH),
-        sha256_file(DAILY_BRIEF_TEXT_PATH),
-        sha256_file(DAILY_BRIEF_HTML_PATH),
-    )
+    current_hashes = tuple(sha256_file(path) for path in _publication_files())
     if any(
         row.get("status", "").strip() in CORRECTION_DELIVERY_STATUSES
         and (

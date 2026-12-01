@@ -480,4 +480,5 @@ def validate(value: dict, *, current: datetime, root: Path | None=None) -> None:
 
 
 def publish(root: Path, value: dict) -> None:
-    atomic_write_json(root/'08_reviews/current/capital_decision.local.json',value)
+    from decision_publication import CAPITAL, publish_projection
+    publish_projection(root, CAPITAL, value)

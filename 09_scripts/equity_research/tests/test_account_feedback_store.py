@@ -551,9 +551,9 @@ class FeedbackTests(unittest.TestCase):
                'account':{'cash_available':1010,'invested_capital':200,'account_total_value':1210},
                'held_positions':[{'ticker':'ABC','current_shares':2,'current_price':100}],
                'workflow_integrity':{'input_hashes':{p:sha(read(self.root,p)) for p in (ACCOUNT,POSITIONS,ORDERS,PENDING)}}}
-            self.put('04_research/company_research/daily_decision.json',d)
-            self.put('07_automation/email_briefs/daily_email_brief.txt',renderer(d)[1])
-            self.put('07_automation/email_briefs/daily_email_brief.html',renderer(d)[2])
+            from create_daily_decision_and_brief import publish_decision_artifacts
+            _, plain, html = renderer(d)
+            publish_decision_artifacts(self.root, d, plain, plain, html, {})
             self.put('00_project_control/run_logs/daily_refresh_state.local.json',{
                 'started_at':datetime.now().astimezone().replace(microsecond=0).isoformat(),
                 'email_attempted':False,'outcome':'passed','hard_failures':[],'decision_created':True})

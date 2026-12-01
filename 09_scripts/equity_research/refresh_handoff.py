@@ -102,7 +102,9 @@ def validate_failure_shape(state: dict) -> None:
 
 def make_limited_handoff(state: dict, *, root: Path, current: datetime) -> dict:
     validate_failure_shape(state)
-    contents = {key: (root / path).read_bytes() for key, path in ARTIFACTS.items()}
+    from decision_publication import snapshot_paths
+    publication = snapshot_paths(root, ARTIFACTS.values())
+    contents = {key: publication[path].read_bytes() for key, path in ARTIFACTS.items()}
     decision = json.loads(contents["decision"])
     validate_limited_decision(decision, state, root=root, current=current)
     hashes = {key: hashlib.sha256(raw).hexdigest() for key, raw in contents.items()}

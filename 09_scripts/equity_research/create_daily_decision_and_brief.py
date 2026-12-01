@@ -19,11 +19,6 @@ from typing import Any
 
 from daily_common import (
     ACCOUNT_STATE_PATH,
-    DAILY_BRIEF_HTML_PATH,
-    DAILY_BRIEF_TEXT_PATH,
-    DAILY_DECISION_JSON_PATH,
-    DAILY_DECISION_REPORT_PATH,
-    DAILY_DECISION_STATE_PATH,
     DAILY_DELIVERY_LEDGER_PATH,
     EVIDENCE_LEDGER_PATH,
     EVIDENCE_STATUS_PATH,
@@ -37,8 +32,6 @@ from daily_common import (
     POST_ACTION_PORTFOLIO_PATH,
     RECONCILIATION_PATH,
     ROOT,
-    atomic_write_json,
-    atomic_write_text,
     canonical_sha256,
     cycle_date,
     latest_published_market_session,
@@ -827,6 +820,16 @@ def compose_strategy_research(decision: dict[str, Any], *, root: Path,
 
 
 @report_proof_scope()
+def publish_decision_artifacts(root, decision, report, plain, html_body, state):
+    from decision_publication import DECISION, REPORT, TEXT, HTML, STATE, CAPITAL, RISK, QUEUE, encode, publish
+    from decision_dependencies import publication_queue
+    capital = decision.get("capital_decision", {})
+    return publish(root, {DECISION: encode(decision), REPORT: report.encode(), TEXT: plain.encode(),
+                          HTML: html_body.encode(), STATE: encode(state), CAPITAL: encode(capital),
+                          RISK: encode(decision.get("held_position_risk", {})),
+                          QUEUE: encode(publication_queue(capital) if capital else {})}, kind="decision")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     mode = parser.add_mutually_exclusive_group()
@@ -908,8 +911,10 @@ def main() -> int:
         }
         for ticker, codes in required_issuer_blockers(evidence_status, required).items():
             scoped_evidence_blockers[ticker] = sorted(set(scoped_evidence_blockers.get(ticker, []) + codes))
-    prior_state = read_json(DAILY_DECISION_STATE_PATH, {})
-    prior_decision = read_json(DAILY_DECISION_JSON_PATH, {})
+    from decision_publication import DECISION, STATE, snapshot_paths
+    prior = snapshot_paths(ROOT, [DECISION, STATE])
+    prior_state = read_json(prior[STATE], {})
+    prior_decision = read_json(prior[DECISION], {})
     market_session = (
         market_gate["expected_market_session"]
         if market_gate["complete_close_verified"]
@@ -1359,8 +1364,7 @@ def main() -> int:
     # sizing inputs. Rebind the presentation below to the completed contract.
     decision["delivery_followthrough"] = build_followthrough(decision, root=ROOT, current=now_et())
     # The sole final capital contract reuses reviewed policy and existing gates.
-    from capital_decision import publish as publish_capital_decision, meaning as capital_meaning
-    from decision_dependencies import publish as publish_dependencies
+    from capital_decision import meaning as capital_meaning
     compose_capital_contracts(decision, root=ROOT)
     # Risk visibility is independent of new-capital eligibility and unfinished
     # company models. Keep exact dated observations and unavailable states even
@@ -1368,7 +1372,7 @@ def main() -> int:
     from held_position_risk import build as build_held_risk, publish as publish_held_risk
     decision["held_position_risk"] = build_held_risk(
         decision, root=ROOT, current=datetime.fromisoformat(decision["generated_at"]))
-    publish_held_risk(ROOT, decision["held_position_risk"])
+    publish_held_risk(ROOT, decision["held_position_risk"], history_only=True)
     # Event discovery remains independent of momentum and cannot admit capital.
     # Only the completed capital contract may supply conditional-plan status.
     from earnings_events import summary as earnings_event_summary
@@ -1382,8 +1386,6 @@ def main() -> int:
     from delivery_assessments import delivery_policy_context, priority_review_context
     decision["assessment_delivery_policy"] = delivery_policy_context(ROOT)
     decision["analyst_priority_review"] = priority_review_context(ROOT, current=now_et())
-    publish_capital_decision(ROOT, decision["capital_decision"])
-    publish_dependencies(ROOT, decision["capital_decision"])
     escalation_meaning = {key: decision["capital_deployment_escalation"].get(key) for key in (
         "status", "triggered", "consecutive_no_action_sessions", "cash", "routes",
         "ranked_capital_uses", "closest_candidate", "research_priority_tickers", "account_integrity_blockers")}
@@ -1573,11 +1575,7 @@ def main() -> int:
     # never hold their lock. A superseded computation cannot publish new hashes
     # over calculations made from older account facts.
     with publication_guard(ROOT, account_input_version):
-        atomic_write_json(DAILY_DECISION_JSON_PATH, decision)
-        atomic_write_text(DAILY_DECISION_REPORT_PATH, report)
-        atomic_write_text(DAILY_BRIEF_TEXT_PATH, plain)
-        atomic_write_text(DAILY_BRIEF_HTML_PATH, html_body)
-        atomic_write_json(DAILY_DECISION_STATE_PATH, state)
+        publish_decision_artifacts(ROOT, decision, report, plain, html_body, state)
         record_decision_history(decision, root=ROOT)
     log_daily_run(
         component="daily_decision",
