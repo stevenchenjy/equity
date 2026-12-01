@@ -6,6 +6,50 @@ from datetime import datetime
 
 
 class HeartbeatTests(unittest.TestCase):
+    def test_supervised_validation_uses_remaining_budget_and_polls_stay_short(self):
+        import json
+        from pathlib import Path
+        import subprocess
+        import tempfile
+        from unittest.mock import patch
+        import run_runtime_scheduler as supervisor
+        import runtime_heartbeat as hb
+
+        invoked = "2026-11-30T21:46:42-05:00"
+        # The installed full workflow verifier took about 24 seconds on this host.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            packet = root / hb.HEARTBEAT
+            packet.parent.mkdir(parents=True)
+            def validate(command, *, timeout, **kwargs):
+                if timeout < 24:
+                    raise subprocess.TimeoutExpired(command, timeout)
+                packet.write_text('{"completed":true}')
+
+            with (patch.object(supervisor, "PRODUCTION_RUNTIME_ROOT", root),
+                  patch.object(hb.subprocess, "run", side_effect=validate) as run):
+                for remaining, started, code, allowed in (
+                    (500, invoked, 0, 60), (30, invoked, 0, 30),
+                    (17, invoked, 0, 17), (3, None, None, 3), (500, invoked, 1, 12),
+                    (0, invoked, 0, None),
+                ):
+                    with self.subTest(remaining=remaining, started=started, code=code):
+                        packet.write_text('{"stale_success":true}')
+                        run.reset_mock()
+                        hb.record_bounded(root, timeout=remaining, executing="c"*40,
+                                          invoked_at=started, exit_code=code)
+                        actual = json.loads(packet.read_bytes())
+                        if allowed is None:
+                            run.assert_not_called()
+                        else:
+                            self.assertEqual(run.call_args.kwargs["timeout"], allowed)
+                        if allowed is not None and allowed >= 24:
+                            self.assertTrue(actual["completed"])
+                        else:
+                            self.assertEqual(actual["status"], "evidence_unverified")
+                            self.assertNotIn("worker", actual)
+                            self.assertNotIn("stale_success", actual)
+
     def test_receiver_rejects_a_missing_heartbeat_after_an_outage(self):
         from runtime_heartbeat import handoff
         now = datetime.fromisoformat("2026-11-30T10:30:00-05:00")

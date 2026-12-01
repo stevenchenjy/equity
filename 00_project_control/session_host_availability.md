@@ -139,8 +139,10 @@ A full refresh records its owned child exit and a successful handoff only after
 its retained worker state, required source session, accepted generation, live
 account-input version and rendered publication validate together. Later polls
 keep the original worker and analyst clocks. The host uses at most three seconds
-for a poll and at most twelve seconds of the full child's remaining budget for
-a post-refresh validation. Budget exhaustion produces unverified status.
+for a poll. After a successful refresh, full publication validation can use up to
+60 seconds of the existing supervisor deadline's remaining time. A failed refresh
+can use up to 12 remaining seconds to record its failure. Budget exhaustion
+produces unverified status.
 
 The private mode-0600 receipt is
 `00_project_control/run_logs/runtime_heartbeat.local.json`. It contains the

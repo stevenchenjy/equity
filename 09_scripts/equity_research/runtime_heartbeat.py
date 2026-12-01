@@ -220,7 +220,10 @@ def record_bounded(root, *, timeout, executing=None, invoked_at=None, exit_code=
         env["PHASE5R_RUNTIME_COMMIT"] = revision
         if timeout <= 0:
             raise subprocess.TimeoutExpired(args, 0)
-        subprocess.run(args, cwd=root, env=env, timeout=min(12, timeout), check=True, capture_output=True)
+        # A successful full worker revalidates the typed workflow and both rendered bodies.
+        # Its caller supplies the time left on the original supervisor deadline.
+        ceiling = 60 if invoked_at is not None and exit_code == 0 else 12
+        subprocess.run(args, cwd=root, env=env, timeout=min(ceiling, timeout), check=True, capture_output=True)
     except (OSError, subprocess.SubprocessError):
         try:
             atomic_write_json(root / HEARTBEAT, {"schema": SCHEMA, "observed_at": stamp.isoformat(),
