@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from equity_naming import report_heading
+import outcome_corrections
 
 import argparse
 import csv
@@ -18,7 +19,6 @@ from zoneinfo import ZoneInfo
 from daily_common import (
     DAILY_DECISION_JSON_PATH,
     ExclusiveFileLock,
-    atomic_write_json,
     sha256_file,
     MARKET_SNAPSHOT_PATH,
     ROOT,
@@ -177,7 +177,22 @@ def linked_record(payload: Any, ticker: str) -> dict[str, Any]:
 
 
 def update_history() -> tuple[list[dict[str, str]], str]:
+    outcome_corrections.finish(HISTORY_PATH, OUTCOME_PATH)
     existing = {(row["market_session"], row["ticker"]): row for row in read_csv(HISTORY_PATH)}
+    pending = list(outcome_corrections.pending(HISTORY_PATH))
+    if pending:
+        # A crash can occur after the immutable correction is recorded but
+        # before either projection changes. Recover before accepting a new batch.
+        for _, event in pending:
+            change = event["correction"]
+            observed = change["observation"]
+            key = observed["market_session"], observed["ticker"]
+            if existing.get(key) not in (change["previous"], observed):
+                raise ValueError("history_changed_during_correction_recovery")
+            existing[key] = observed
+        history = [existing[key] for key in sorted(existing)]
+        atomic_write_csv(HISTORY_PATH, HISTORY_FIELDS, history)
+        evaluate(history)
     quotes = read_csv(MARKET_SNAPSHOT_PATH)
     current_session = ""
     observations = []
@@ -204,6 +219,7 @@ def update_history() -> tuple[list[dict[str, str]], str]:
                     if key in existing and key[0] < current_session:
                         observations.append((*key, bar["close"], bundle["data_source"], bundle["generated_at"]))
 
+    previous_results = None
     for session, ticker, close, source, timestamp in observations:
         key = session, ticker
         prior = existing.get(key)
@@ -219,23 +235,11 @@ def update_history() -> tuple[list[dict[str, str]], str]:
                 raise ValueError("correction_observation_timezone_required")
             correction = {"schema_version": "close_correction_v1", "previous": prior,
                           "observation": updated, "applied": replacement_time >= prior_time}
-            path = HISTORY_PATH.parent / "market_close_corrections.local" / (canonical_sha256(correction) + ".json")
-            if path.exists():
-                if read_json(path) != correction:
-                    raise ValueError("retained_close_correction_changed")
-            else:
-                atomic_write_json(path, correction)
+            if correction["applied"] and previous_results is None:
+                previous_results = outcome_corrections.retain_previous(OUTCOME_PATH)
+            outcome_corrections.record(HISTORY_PATH, previous_results if correction["applied"] else None, correction)
             if not correction["applied"]:
                 continue
-            if OUTCOME_PATH.exists():
-                # Save the exact pre-correction publication before the close projection changes.
-                archive = OUTCOME_PATH.parent / "recommendation_outcome_versions.local" / (sha256_file(OUTCOME_PATH) + ".csv")
-                if archive.exists():
-                    if archive.read_bytes() != OUTCOME_PATH.read_bytes():
-                        raise ValueError("retained_outcome_revision_changed")
-                else:
-                    with OUTCOME_PATH.open(encoding="utf-8", newline="") as handle:
-                        atomic_write_text(archive, handle.read())
         existing[key] = updated
     history = [existing[key] for key in sorted(existing)]
     atomic_write_csv(HISTORY_PATH, HISTORY_FIELDS, history)
@@ -453,7 +457,9 @@ def evaluate(history_rows: list[dict[str, str]]) -> list[dict[str, str]]:
                     handle.write(payload)
                     handle.flush()
                     os.fsync(handle.fileno())
+    outcome_corrections.prepare(HISTORY_PATH, OUTCOME_PATH, OUTCOME_FIELDS, results)
     atomic_write_csv(OUTCOME_PATH, OUTCOME_FIELDS, results)
+    outcome_corrections.finish(HISTORY_PATH, OUTCOME_PATH)
     return results
 
 
