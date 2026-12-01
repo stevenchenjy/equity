@@ -214,7 +214,8 @@ def build(decision, *, root: Path, current: datetime, legacy_order_display=False
         plan_state = UNIT_REVIEW if needs_units else p.get("status", "unrecorded")
         if plan_state != "maintained":
             issues.append("held_plan_" + plan_state)
-        observed = Decimal(str(mark["price"])) if mark and not needs_units else None
+        confirmed_inventory = ticker in context.get("post_action_inventory_proofs", {})
+        observed = Decimal(str(mark["price"])) if mark and (not needs_units or confirmed_inventory) else None
         conditions = []
         allocation = p.get("reviewed_allocation") or {}
         draft = p.get("historical_order_draft") or {}
@@ -226,7 +227,7 @@ def build(decision, *, root: Path, current: datetime, legacy_order_display=False
             threshold = number(raw)
             if threshold is None:
                 continue
-            crossed = (None if observed is None else observed <= threshold if direction == "at_or_below" else observed >= threshold)
+            crossed = (None if observed is None or needs_units else observed <= threshold if direction == "at_or_below" else observed >= threshold)
             # Only the latest evaluated plan for this inventory is inspected.
             # Never resurrect a closed position's historical stop lineage.
             expired = plan_state in {"expired_pending_verification", "time_exit_due_pending_verification"}
@@ -281,7 +282,9 @@ def build(decision, *, root: Path, current: datetime, legacy_order_display=False
             next_step += " Owner/account record: provide actual remaining shares and each earlier order's filled, cancelled or remaining quantity; never duplicate a reserved sale."
         elif confirmed_working_sales:
             next_step += " The verified working sell order reserves its remaining shares. Reassess the held plan with that reservation in place."
-        if needs_units:
+        if confirmed_inventory:
+            next_step += " The post-action opening fill supports the recorded shares and basis. Review plan price references separately."
+        elif needs_units:
             next_step += " Reconcile recorded shares, average basis and plan price references to the corporate action before comparing them."
         if mark is None:
             next_step += " Public-data worker: restore this ticker's dated canonical close; retain other independently verified observations."

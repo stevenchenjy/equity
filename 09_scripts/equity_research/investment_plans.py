@@ -584,7 +584,12 @@ def evaluate_plans(payload: dict[str, Any], positions: list[dict[str, Any]], *,
         if needs_units:
             base["ticker_blockers"].setdefault(ticker, []).append(UNIT_REVIEW)
             if held.get(ticker):
-                base["global_blockers"].append("account_held_share_units_unreconciled")
+                from account_share_units import post_action_opening
+                proof = post_action_opening(root, ticker, action_dates[ticker], held[ticker], current)
+                if proof is None:
+                    base["global_blockers"].append("account_held_share_units_unreconciled")
+                else:
+                    base.setdefault("post_action_inventory_proofs", {})[ticker] = proof
         if len(rows) != 1:
             base["ticker_blockers"].setdefault(ticker, []).append("plan_conflict" if rows else "plan_unrecorded")
             base["unresolved_tickers"].append(ticker)
@@ -703,6 +708,7 @@ def semantic_state(context: dict[str, Any]) -> dict[str, Any]:
     return {"status": context.get("status"), "conflicts": context.get("conflicts", []),
             "global_blockers": context.get("global_blockers", []), "ticker_blockers": context.get("ticker_blockers", {}),
             "strategy_blockers": context.get("strategy_blockers", {}),
+            **({"post_action_inventory_proofs": context["post_action_inventory_proofs"]} if context.get("post_action_inventory_proofs") else {}),
             **({"feedback_fill_tickers": context["feedback_fill_tickers"]} if "feedback_fill_tickers" in context else {}),
             "plans": [{key: row.get(key) for key in ("ticker", "plan_id", "version", "record_hash", "role", "status", "action", "current_shares", "review_at", "time_exit_at", "blockers")}
                       for row in context.get("plans", [])]}

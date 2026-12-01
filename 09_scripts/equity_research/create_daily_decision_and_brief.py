@@ -175,7 +175,8 @@ def load_market_gate(current: datetime, held_tickers: list[str]) -> dict[str, An
         for ticker in held_tickers:
             row = rows.get(ticker, {})
             if row.get("last_share_change_session") and (context.get("status") in {"invalid", "missing_or_invalid"}
-                    or UNIT_REVIEW in context.get("ticker_blockers", {}).get(ticker, [])):
+                    or (UNIT_REVIEW in context.get("ticker_blockers", {}).get(ticker, [])
+                        and ticker not in context.get("post_action_inventory_proofs", {}))):
                 failures.append(f"{ticker}:{UNIT_REVIEW}")
     session_closed = current >= close_publication_cutoff(expected_date)
     sources = sorted({r.get("data_source", "") for r in rows.values()})
