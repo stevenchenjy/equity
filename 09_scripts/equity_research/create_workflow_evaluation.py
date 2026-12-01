@@ -98,6 +98,9 @@ def render(report: dict) -> str:
         lines.extend(["", "## Prospective five-session score calibration", "",
                       f"{calibration['status']} through the day before {calibration['cutoff_exclusive_et']}. "
                       f"Benchmark is {calibration['benchmark']}.",
+                      f"Sample dates in Eastern time {', '.join(calibration['sample_period_et']) or 'unavailable'}. "
+                      f"{calibration['coverage']['scored_outcome_snapshots']} of {calibration['snapshots_in_scope']} "
+                      "in-scope snapshots had an observed score, a forward outcome and a matched benchmark.",
                       f"Excluded observations by reason: {json.dumps(calibration['excluded'], sort_keys=True)}.",
                       f"Replay inputs and original results: `{calibration['replay_packet']}`.",
                       calibration["costs"], calibration["uncertainty"]])

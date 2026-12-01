@@ -25,6 +25,10 @@ class ProspectiveCalibrationTests(unittest.TestCase):
         result = calibration(snapshots, outcomes, cutoff)
         band = result["bands"][0]
         self.assertEqual((band["nonoverlapping_windows"], band["distinct_issuers"], band["mean_block_spy_excess_pct"]), (1, 2, 2))
+        self.assertEqual(result["sample_period_et"], ["2026-09-01", "2026-09-01"])
+        self.assertEqual(result["coverage"]["scored_outcome_snapshots"], 3)
+        self.assertEqual(result["coverage"]["missing_scored_outcome_pct"], 0)
+        self.assertEqual(band["forward_window_period"], ["2026-09-02", "2026-09-10"])
         future = dict(snapshot("later", "XYZ"), created_at="2026-09-11T09:35:00-04:00")
         self.assertEqual(calibration([*snapshots, future], [*outcomes, outcome("later", "2026-09-14", "2026-09-21", 100)], cutoff), result)
         outcomes[0]["corporate_action_review_required"] = "yes"
@@ -42,6 +46,8 @@ class ProspectiveCalibrationTests(unittest.TestCase):
                 packet = json.load(f)
             self.assertEqual(packet["result"], calibration(packet["inputs"]["snapshots"], packet["inputs"]["outcomes"], cutoff))
             self.assertEqual(replay(path), packet["result"])
+            self.assertEqual(summary["coverage"]["missing_scored_outcome_pct"], 100)
+            self.assertEqual(calibration([], [], cutoff)["coverage"]["missing_scored_outcome_pct"], None)
             self.assertEqual(summary["excluded"], {"no_contemporaneous_score": 1})
             with gzip.open(path, "wt") as f:
                 json.dump({}, f)

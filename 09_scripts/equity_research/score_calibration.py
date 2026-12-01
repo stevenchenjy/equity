@@ -9,7 +9,7 @@ from statistics import mean
 from daily_common import ET, canonical_sha256, read_csv, sha256_file
 from track_recommendation_outcomes import number
 
-VERSION = "prospective_score_calibration_v1"
+VERSION = "prospective_score_calibration_v2"
 HORIZON = 5
 
 
@@ -41,6 +41,8 @@ def technical_observations(root: Path, decision: dict, session: str) -> dict:
 def calibration(snapshots: list[dict], outcomes: list[dict], cutoff: date) -> dict:
     """The cutoff excludes that day's closes and new observations, so a date needs no assumed close time."""
     observations = {}
+    observation_dates = {}
+    scored_outcomes = set()
     missing = Counter()
     groups = defaultdict(list)
     for row in snapshots:
@@ -54,6 +56,7 @@ def calibration(snapshots: list[dict], outcomes: list[dict], cutoff: date) -> di
             continue
         if clock.astimezone(ET).date() < cutoff:
             observations[row["snapshot_id"]] = row
+            observation_dates[row["snapshot_id"]] = clock.astimezone(ET).date().isoformat()
     eligible = {}
     for row in outcomes:
         if (row.get("horizon_sessions") == str(HORIZON) and row.get("primary_observation") == "yes"
@@ -77,12 +80,15 @@ def calibration(snapshots: list[dict], outcomes: list[dict], cutoff: date) -> di
             score = number(capture.get("score"))
             if score is None or not 0 <= score <= 10:
                 continue
+            scored_outcomes.add(identity)
             lower = min(8, 2 * int(score // 2))
             basis = ("corporate_actions_checked" if outcome.get("corporate_action_review_required") == "no"
                      else "raw_price_provisional")
             key = (name, capture["formula"], snapshot["classification"], lower, basis)
             groups[key].append((outcome["forecast_origin_session"], outcome["evaluation_session"],
                                 snapshot["ticker"], relative))
+        if identity not in scored_outcomes:
+            missing["no_valid_score_value"] += 1
     bands = []
     for (name, formula, decision, lower, basis), rows in sorted(groups.items()):
         # Non-overlapping date blocks. Cross-sectional names share market exposure.
@@ -97,9 +103,14 @@ def calibration(snapshots: list[dict], outcomes: list[dict], cutoff: date) -> di
                 last_end = end
         bands.append({"score": name, "formula": formula, "decision": decision, "band_lower": lower,
                       "band_upper": lower + 2, "price_basis": basis, "observations": len(rows), "distinct_issuers": len({r[2] for r in rows}),
+                      "forward_window_period": [min(r[0] for r in rows), max(r[1] for r in rows)],
                       "nonoverlapping_windows": len(blocks), "mean_block_spy_excess_pct": round(mean(blocks), 4),
                       "block_range_pct": [round(min(blocks), 4), round(max(blocks), 4)]})
-    report = {"version": VERSION, "cutoff_exclusive_et": cutoff.isoformat(), "horizon_sessions": HORIZON,
+    dates = sorted(observation_dates.values())
+    coverage = {"scored_outcome_snapshots": len(scored_outcomes),
+                "missing_scored_outcome_pct": round(100 * (len(observations) - len(scored_outcomes)) / len(observations), 2) if observations else None}
+    report = {"sample_period_et": [dates[0], dates[-1]] if dates else [], "coverage": coverage,
+              "version": VERSION, "cutoff_exclusive_et": cutoff.isoformat(), "horizon_sessions": HORIZON,
               "benchmark": "SPY matched price change", "snapshots_in_scope": len(observations),
               "excluded": dict(missing), "bands": bands, "status": "descriptive_only" if bands else "awaiting_qualified_outcomes",
               "costs": "gross price changes; no executions, turnover or trading costs observed",
