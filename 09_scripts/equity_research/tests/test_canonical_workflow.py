@@ -20,6 +20,15 @@ class CanonicalWorkflowTests(unittest.TestCase):
         ]
         self.assertEqual(failures, [])
 
+    def test_missing_private_maintenance_state_is_reported_only_in_runtime_scope(self):
+        with patch.object(workflow_guard, "INHIBIT_PATH", workflow_guard.ROOT / "missing-maintenance-fixture.json"), patch.object(workflow_guard, "_plist_issues", return_value=[]):
+            static = workflow_guard.collect_checks(include_runtime=False)
+            self.assertFalse(any(check.check_id == "maintenance_inhibit.daily_only" for check in static))
+            runtime = workflow_guard.collect_checks(include_runtime=True)
+            [inhibit] = [check for check in runtime if check.check_id == "maintenance_inhibit.daily_only"]
+            self.assertFalse(inhibit.passed)
+            self.assertEqual(inhibit.detail, "FileNotFoundError")
+
     def test_weekly_path_cannot_enter_active_registry(self) -> None:
         rows = workflow_guard._read_csv(workflow_guard.ALLOWED_PATH)
         mutated = copy.deepcopy(rows)

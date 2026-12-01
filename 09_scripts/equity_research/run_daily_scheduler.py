@@ -140,7 +140,8 @@ def assessment_scheduler(current, notifications: dict) -> int:
         if status_only:
             publish_automation_alert(component="daily_decision", reason="decision_publication_unavailable")
         elif "post_delivery_publication_pending=true" not in summary:
-            clear_automation_alert(component="daily_decision")
+            clear_automation_alert(component="daily_decision", reason="decision_publication_unavailable",
+                               evidence="validated_decision_pipeline_completed")
     elif result.returncode == REFRESH_NOT_READY_EXIT or not sent:
         # Polls/validation waits are not SMTP attempts and cannot retire an
         # unsent mandatory brief or permanently consume future alert purposes.
@@ -179,6 +180,14 @@ def main() -> int:
         print("scheduler_action=none reason=before_operational_from pipeline_invoked=false")
         return 0
     current = now_et()
+    if notifications.get("short_assessment_slots_et"):
+        from short_assessment import reconcile_slots
+        try:
+            reconcile_slots(ROOT, current)
+        except RuntimeError as error:
+            if "lock already held:" not in str(error):
+                raise
+            # The analyst currently holds the journal. The next wake reconciles it.
     if not is_us_market_session_date(current.date()):
         print("scheduler_action=none reason=non_market_session pipeline_invoked=false")
         return 0
@@ -269,7 +278,8 @@ def main() -> int:
         # without charging SMTP attempts or acknowledging unsent new research.
         slot_state["decision_successful_checks"] = int(slot_state.get("decision_successful_checks", 0) or 0) + 1
         _save_state(state)
-        clear_automation_alert(component="daily_decision")
+        clear_automation_alert(component="daily_decision", reason="decision_publication_unavailable",
+                               evidence="validated_decision_pipeline_completed")
         print(f"scheduler_action=quiet_check delivery_window={slot} smtp_attempts={attempts} {summary}")
         return 0
     attempts += 1
@@ -280,7 +290,8 @@ def main() -> int:
         publish_automation_alert(component="daily_decision", reason="delivery_status_unknown")
     elif completed_process.returncode == 0 and terminal_receipt:
         slot_state.update(decision_completed=True, decision_completed_at=iso_now())
-        clear_automation_alert(component="daily_decision")
+        clear_automation_alert(component="daily_decision", reason="decision_publication_unavailable",
+                               evidence="validated_decision_pipeline_completed")
     elif attempts >= MAX_AUTOMATIC_ATTEMPTS:
         slot_state.update(decision_terminal_failure=True, decision_terminal_reason="scheduled_email_attempts_exhausted")
         publish_automation_alert(component="daily_decision", reason="scheduled_email_attempts_exhausted:" + slot)

@@ -135,6 +135,7 @@ RUNTIME_REQUIRED_PATHS = {
         "03_source_data/equity_research/signal_scores.csv",
         "03_source_data/equity_research/daily_evidence_status.json",
         "03_source_data/equity_research/daily_fundamentals.csv",
+        "03_source_data/equity_research/sec_filing_artifact_index.json",
         "04_research/company_research/daily_decision.json",
         "07_automation/email_briefs/daily_email_brief.txt",
         "07_automation/email_briefs/daily_email_brief.html",
@@ -455,21 +456,15 @@ def collect_checks(*, include_runtime: bool) -> list[Check]:
         )
     )
 
-    inhibit = _read_json(INHIBIT_PATH)
-    inhibit_ok = (
-        inhibit.get("active") is False
-        and inhibit.get("allowed_pipeline") == "phase5r_daily"
-    )
-    checks.append(
-        Check(
-            "maintenance_inhibit.daily_only",
-            inhibit_ok,
-            (
-                f"active={inhibit.get('active')!r};"
-                f"allowed_pipeline={inhibit.get('allowed_pipeline')!r}"
-            ),
-        )
-    )
+    if include_runtime:
+        try:
+            inhibit = _read_json(INHIBIT_PATH)
+            inhibit_ok = (inhibit.get("active") is False
+                          and inhibit.get("allowed_pipeline") == "phase5r_daily")
+            detail = f"active={inhibit.get('active')!r};allowed_pipeline={inhibit.get('allowed_pipeline')!r}"
+        except (OSError, ValueError) as error:
+            inhibit_ok, detail = False, type(error).__name__
+        checks.append(Check("maintenance_inhibit.daily_only", inhibit_ok, detail))
 
     allowed_rows = _read_csv(ALLOWED_PATH)
     missing, forbidden = _registry_paths(allowed_rows, include_runtime=include_runtime)
@@ -560,7 +555,7 @@ def collect_checks(*, include_runtime: bool) -> list[Check]:
     required_files = (
         POLICY_PATH,
         STATE_PATH,
-        INHIBIT_PATH,
+        *((INHIBIT_PATH,) if include_runtime else ()),
         ALLOWED_PATH,
         DEPRECATED_PATH,
         STALE_REPORT_PATH,

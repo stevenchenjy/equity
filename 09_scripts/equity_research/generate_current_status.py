@@ -16,7 +16,7 @@ from research_opportunities import report_proof_scope
 from active_config import ACTIVE_CONFIG_PATH, load_active_config
 from daily_common import (
     ACCOUNT_STATE_PATH,
-    AUTOMATION_ALERT_PATH,
+    AUTOMATION_ALERT_PATH, automation_incidents,
     DAILY_DECISION_JSON_PATH,
     DAILY_REFRESH_STATE_PATH,
     EVIDENCE_STATUS_PATH,
@@ -274,6 +274,7 @@ def current_research_views(root: Path, *, current: datetime, capital: dict | Non
 
 
 def main() -> int:
+    from short_assessment import slot_coverage
     config = load_active_config()
     refresh = read_json(DAILY_REFRESH_STATE_PATH, {})
     evidence = read_json(EVIDENCE_STATUS_PATH, {})
@@ -281,12 +282,14 @@ def main() -> int:
     account = read_json(ACCOUNT_STATE_PATH, {})
     try:
         automation_alert = read_json(AUTOMATION_ALERT_PATH, {})
-    except (OSError, TypeError, ValueError):
+        open_incidents = [row for row in automation_incidents(automation_alert).values() if row["active"]]
+    except (OSError, KeyError, AttributeError, TypeError, ValueError):
         automation_alert = {
             "active": True,
             "component": "status_generator",
             "reason": "automation_alert_state_invalid",
         }
+        open_incidents = [automation_alert]
     valuation = read_json(VALUATION_PATH, {"records": []})
     market_rows = read_csv(MARKET_SNAPSHOT_PATH)
     valid_market = [row for row in market_rows if row.get("data_quality_label") in {"ok", "partial"}]
@@ -301,10 +304,7 @@ def main() -> int:
         blockers.append("current_market_snapshot_invalid")
     if not current_shared_integrity_passed(evidence, now_et()):
         blockers.append(str(evidence.get("reason") or "official_evidence_refresh_not_ok"))
-    if automation_alert.get("active") is True:
-        blockers.append(
-            str(automation_alert.get("reason") or "scheduled_automation_blocked")
-        )
+    blockers.extend(sorted({row["reason"] for row in open_incidents}))
     completed_valuations = sum(
         row.get("status") == "complete" for row in valuation.get("records", [])
         if isinstance(row, dict)
@@ -473,8 +473,11 @@ def main() -> int:
         "reliability": reliability,
         **health,
         "deployment": deployment,
+        "short_review_coverage": slot_coverage(ROOT),
         "automation_alert": {
-            "active": automation_alert.get("active", False),
+            "active": bool(open_incidents),
+            "open_incidents": [{k: row.get(k) for k in ("incident_id", "cycle_date", "component", "reason", "scope", "created_at")}
+                               for row in open_incidents],
             "component": automation_alert.get("component", ""),
             "reason": automation_alert.get("reason", ""),
             "updated_at": automation_alert.get("updated_at", ""),

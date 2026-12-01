@@ -23,7 +23,7 @@ from daily_common import (
     load_active_state,
     load_inhibit,
     now_et,
-    publish_automation_alert,
+    publish_automation_alert, clear_automation_alert,
     read_json,
 )
 
@@ -555,6 +555,8 @@ def main() -> int:
     )
     date_state["refresh_fully_passed"] = refresh_fully_passed
     if refresh_fully_passed:
+        clear_automation_alert(component="daily_refresh", reason="daily_refresh_publication_window_exhausted",
+                               evidence=refresh_state["completed_at"])
         date_state["refresh_last_passed_at"] = iso_now()
         if any(slot in pending for slot in EOD_PUBLICATION_RETRY_SLOTS):
             # Morning success retires only morning retries. The independent

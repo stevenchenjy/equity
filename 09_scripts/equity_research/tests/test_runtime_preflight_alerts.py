@@ -78,7 +78,7 @@ class RuntimePreflightAlertTests(unittest.TestCase):
         with self.policy(), patch.object(runtime, "publish_automation_alert") as alert:
             self.invoke_failed()
             alert.assert_called_once_with(
-                component="runtime_preflight", reason="scheduled_runtime_preflight_blocked"
+                component="runtime_preflight", reason="scheduled_runtime_preflight_blocked", scope="dailyrefresh"
             )
             self.assertNotIn("untrusted-provider-output", str(alert.call_args))
 
@@ -97,7 +97,7 @@ class RuntimePreflightAlertTests(unittest.TestCase):
             self.invoke_failed()
             alert.assert_not_called()
 
-    def test_both_jobs_share_one_fixed_local_notification_per_cycle(self):
+    def test_each_job_deduplicates_its_own_fixed_local_notification_per_cycle(self):
         with tempfile.TemporaryDirectory(prefix="equity-runtime-alert-") as directory:
             target = Path(directory) / "alert.json"
             with (
@@ -109,7 +109,7 @@ class RuntimePreflightAlertTests(unittest.TestCase):
             ):
                 for job in ("dailyrefresh", "dailydecision", "dailyrefresh"):
                     runtime._best_effort_preflight_alert(self.root, job=job)
-            notify.assert_called_once()
+            self.assertEqual(notify.call_count, 2)
             self.assertEqual(notify.call_args.args[0][0], "/usr/bin/osascript")
             saved = json.loads(target.read_text())
             self.assertTrue(saved["active"])

@@ -12,7 +12,7 @@ import subprocess
 import sys
 import uuid
 from contextlib import ExitStack
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from typing import Any, Callable
 
@@ -187,19 +187,68 @@ def _transition(root: Path, row: dict, current: datetime, **changes) -> dict:
     return result
 
 
-def _record_missed(root: Path, state: dict, current: datetime) -> None:
-    session = market_session(current)
-    if not session["market_open"]:
+def _record_missed(root: Path, state: dict, current: datetime, effective_from: str) -> bool:
+    # The current day stays open for later slots. First run and upgrades scan
+    # from policy activation, preserving every existing claim and completion.
+    first = date.fromisoformat(effective_from)
+    through = state.get("reconciled_through")
+    day = max(first, date.fromisoformat(through) + timedelta(days=1)) if through else first
+    changed = False
+    while day <= current.date():
+        session = market_session(datetime.combine(day, time(12), ET))
+        if session["reason"] == "exchange_calendar_unverified":
+            if state.get("unverified_session_date") != day.isoformat():
+                state["unverified_session_date"] = day.isoformat()
+                changed = True
+            break
+        if state.pop("unverified_session_date", None):
+            changed = True
+        if session["close_at"]:
+            close = aware(session["close_at"])
+            for clock in SLOTS:
+                scheduled = datetime.combine(day, time.fromisoformat(clock), ET)
+                slot_id = f"{day}/{clock}"
+                row = state["slots"].get(slot_id)
+                if scheduled >= close or min(scheduled + SLOT_GRACE, close) > current:
+                    continue
+                if row and row.get("status") != "pending_refresh_lock":
+                    continue
+                state["slots"][slot_id] = _transition(root, row or {
+                    "claim_id": uuid.uuid4().hex, "slot_id": slot_id, "started_at": None},
+                    current, status="missed", ended_at=current.isoformat(),
+                    scheduled_at=scheduled.isoformat(), reason="missed_slot_not_replayed")
+                changed = True
+        if day < current.date() or (session["close_at"] and aware(session["close_at"]) <= current):
+            state["reconciled_through"] = day.isoformat()
+            changed = True
+        day += timedelta(days=1)
+    return changed
+
+
+def slot_coverage(root: Path) -> dict:
+    try:
+        state = _state(root)
+        missed = sorted(slot for slot, row in state["slots"].items() if row["status"] == "missed")
+        return {"reconciled_through": state.get("reconciled_through"), "missed_count": len(missed),
+                "latest_missed_slot": missed[-1] if missed else None,
+                "unverified_session_date": state.get("unverified_session_date"), "journal": str(STATE_REL)}
+    except (OSError, ValueError, TypeError, KeyError):
+        return {"status": "journal_unavailable", "journal": str(STATE_REL)}
+
+
+def reconcile_slots(root: Path, current: datetime) -> None:
+    """Record missed work on any scheduler wake without reserving or replaying it."""
+    current = aware(current)
+    result = _configured_due(root, current)
+    if result.get("reason") == "short_assessments_not_active":
         return
-    for clock in SLOTS:
-        scheduled = datetime.combine(current.date(), time.fromisoformat(clock), ET)
-        slot_id = current.date().isoformat() + "/" + clock
-        if scheduled + SLOT_GRACE <= current and slot_id not in state["slots"]:
-            state["slots"][slot_id] = _transition(root, {
-                "claim_id": uuid.uuid4().hex, "slot_id": slot_id,
-                "scheduled_at": scheduled.isoformat(), "status": "missed",
-                "started_at": None, "ended_at": current.isoformat()}, current,
-                reason="missed_slot_not_replayed")
+    effective = _read(root, "00_project_control/active_production_config.json")["notifications"]["delivery_assessment_effective_from"]
+    with ExclusiveFileLock(root / LOCK_REL):
+        state = _state(root)
+        expired = _expire_claims(root, state, current)
+        recorded = _record_missed(root, state, current, effective)
+        if expired or recorded:
+            atomic_write_json(root / STATE_REL, state)
 
 
 def _expire_claims(root: Path, state: dict, current: datetime) -> bool:
@@ -489,21 +538,14 @@ def claim(root: Path, current: datetime, *, refresh_public: bool = False,
           clock: Callable[[], datetime] | None = None) -> dict:
     current = aware(current)
     result = _configured_due(root, current)
-    with ExclusiveFileLock(root / LOCK_REL):
-        state = _state(root)
-        expired = _expire_claims(root, state, current)
-        if result.get("reason") == "outside_slot_grace_no_catchup":
-            _record_missed(root, state, current)
-        if expired or result.get("reason") == "outside_slot_grace_no_catchup":
-            atomic_write_json(root / STATE_REL, state)
-        if result["outcome"] != "due":
-            return result
+    reconcile_slots(root, current)
+    if result["outcome"] != "due":
+        return result
     with ExclusiveFileLock(root / LOCK_REL):
         result = check(root, current)
         if result["outcome"] != "due":
             return result
         state = _state(root)
-        _record_missed(root, state, current)
         try:
             mutations = _mutation_locks(root, runtime_lock=runtime_lock)
         except RuntimeError:

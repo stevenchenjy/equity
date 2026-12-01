@@ -34,7 +34,7 @@ from daily_common import (
     ExclusiveFileLock,
     load_active_state,
     load_inhibit,
-    publish_automation_alert,
+    publish_automation_alert, clear_automation_alert,
 )
 from sec_acceptance_extensions import (
     extension_artifact_path,
@@ -780,6 +780,9 @@ def _exec_scheduler(
         f"sync_action={sync_action} commit={commit}",
         flush=True,
     )
+    if root.resolve() == PRODUCTION_RUNTIME_ROOT.resolve():
+        clear_automation_alert(component="runtime_preflight", reason="scheduled_runtime_preflight_blocked",
+                               scope=job, evidence="scheduler_exec_authorized:" + commit)
     os.chdir(root)
     try:
         os.execve(
@@ -837,7 +840,7 @@ def _best_effort_preflight_alert(root: Path, *, job: str) -> None:
             return
         publish_automation_alert(
             component="runtime_preflight",
-            reason="scheduled_runtime_preflight_blocked",
+            reason="scheduled_runtime_preflight_blocked", scope=job,
         )
     except Exception:
         # Operational visibility is best effort; fail-closed Git and scheduler

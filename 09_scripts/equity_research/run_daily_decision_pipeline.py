@@ -245,10 +245,8 @@ def execute(send: bool, scheduled_slot: str | None = None, delivery_mode: str | 
                 from daily_common import publish_automation_alert
                 publish_automation_alert(component="post_delivery_publication", reason="post_delivery_publication_recovery_failed")
             elif result.get("outcome") in {"passed", "superseded_by_full_refresh"}:
-                from daily_common import AUTOMATION_ALERT_PATH
-                alert = read_json(AUTOMATION_ALERT_PATH, {})
-                if alert.get("active") is True and alert.get("component") == "post_delivery_publication":
-                    clear_automation_alert(component="post_delivery_publication")
+                clear_automation_alert(component="post_delivery_publication",
+                    reason="post_delivery_publication_recovery_failed", evidence=result["outcome"])
             print("post_delivery_publication=" + str(result.get("outcome", "failed"))
                   + " post_delivery_publication_pending=" + str(publication_pending).lower(), flush=True)
 
@@ -330,7 +328,8 @@ def execute(send: bool, scheduled_slot: str | None = None, delivery_mode: str | 
             publish_automation_alert(component="daily_decision", reason="decision_publication_unavailable")
         elif (delivery_mode != "risk_review_alert" and sender.returncode == 0
               and not delivery_status_unknown and not publication_pending):
-            clear_automation_alert(component="daily_decision")
+            clear_automation_alert(component="daily_decision", reason="decision_publication_unavailable",
+                                   evidence="validated_sender_completed")
         return (
             DELIVERY_STATUS_UNKNOWN_EXIT
             if delivery_status_unknown

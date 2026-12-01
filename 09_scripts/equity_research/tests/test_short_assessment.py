@@ -189,6 +189,39 @@ class ShortAssessmentTests(unittest.TestCase):
             self.assertTrue(short.market_session(self.moment("12:30", day))["close_at"].endswith("13:00:00-05:00"))
         self.assertEqual(short.market_session(self.moment("11:00", "2030-10-22"))["reason"], "exchange_calendar_unverified")
 
+    def test_reconcile_first_after_close_and_subsequent_holiday_downtime(self):
+        def wake(day, clock):
+            return short.claim(self.root, self.moment(clock, day), runtime_lock=self.runtime_lock)
+
+        config = self.root / "00_project_control/active_production_config.json"
+        settings = json.loads(config.read_text())
+        settings["notifications"]["delivery_assessment_effective_from"] = "2026-11-25"
+        atomic_write_json(config, settings)
+        with patch.object(short, "refresh_public_handoff") as collector:
+            self.assertEqual(wake("2026-11-25", "16:01")["reason"], "outside_regular_session")
+            first = short._state(self.root)["slots"]
+            self.assertEqual(len(first), 5)
+            wake("2026-11-30", "09:10")
+            recovered = short._state(self.root)["slots"]
+            self.assertEqual(set(recovered) - set(first),
+                {f"2026-11-27/{clock}" for clock in ("09:30", "11:00", "12:30")})
+            for slot_id, row in recovered.items():
+                self.assertEqual(row["status"], "missed")
+                self.assertFalse(row["execution_authority"])
+                self.assertTrue((self.root / row["receipt_path"]).is_file())
+            wake("2026-11-30", "09:20")
+            self.assertEqual(short._state(self.root)["slots"], recovered)
+            collector.assert_not_called()
+
+    def test_pending_refresh_lock_becomes_missed_after_grace(self):
+        with ExclusiveFileLock(self.runtime_lock):
+            reserved = self.claim()["receipt"]
+        self.claim("16:01")
+        receipt = short._state(self.root)["slots"][reserved["slot_id"]]
+        self.assertEqual(receipt["status"], "missed")
+        self.assertEqual(receipt["claim_id"], reserved["claim_id"])
+        self.assertNotEqual(receipt["receipt_path"], reserved["receipt_path"])
+
     def test_effective_date_and_read_only_check(self):
         value = short.check(self.root, self.moment("09:30", "2026-10-21"))
         self.assertEqual(value["reason"], "short_assessments_not_active")

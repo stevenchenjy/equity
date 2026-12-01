@@ -655,42 +655,50 @@ def weekly_summary_due_for_published_session(
     )
 
 
-def publish_automation_alert(*, component: str, reason: str) -> None:
-    """Persist one terminal blocker and notify the logged-in owner once.
+def _incident_id(day: str, component: str, reason: str, scope: str = "") -> str:
+    return canonical_sha256([day, component, reason, scope])
 
-    The Notification Center text is fixed so neither provider output nor a
-    secret can cross this boundary. The JSON artifact is the canonical alert;
-    a best-effort local notification failure never changes scheduler control
-    flow.
-    """
 
-    try:
-        prior = read_json(AUTOMATION_ALERT_PATH, {})
-    except (OSError, TypeError, ValueError):
-        prior = {}
-    already_notified = bool(
-        prior.get("active") is True
-        and prior.get("cycle_date") == cycle_date()
-    )
-    atomic_write_json(
-        AUTOMATION_ALERT_PATH,
-        {
-            "schema_version": "phase5r_automation_alert_v1",
-            "active": True,
-            "cycle_date": cycle_date(),
-            "created_at": prior.get("created_at", iso_now())
-            if already_notified
-            else iso_now(),
-            "updated_at": iso_now(),
-            "component": component,
-            "reason": reason,
-            "email_attempted": False,
-            "broker_connected": False,
-            "order_code_created": False,
-        },
-    )
-    if already_notified:
-        return
+def automation_incidents(payload: dict) -> dict:
+    """Read the ledger or preserve the existing single-incident state on upgrade."""
+    if not payload:
+        return {}
+    if payload.get("schema_version") == "equity_automation_incidents_v2":
+        incidents = payload["incidents"]
+    else:
+        key = _incident_id(payload["cycle_date"], payload["component"], payload["reason"])
+        incidents = {key: {**payload, "incident_id": key}}
+    for key, row in incidents.items():
+        if (key != _incident_id(row["cycle_date"], row["component"], row["reason"], row.get("scope", ""))
+                or not isinstance(row.get("active"), bool)):
+            raise ValueError("invalid_automation_incident")
+    return incidents
+
+
+def _store_incidents(incidents: dict, changed: dict) -> None:
+    active = [row for row in incidents.values() if row["active"]]
+    latest = max(active, key=lambda row: row["updated_at"]) if active else changed
+    atomic_write_json(AUTOMATION_ALERT_PATH, {
+        **latest, "schema_version": "equity_automation_incidents_v2", "active": bool(active),
+        "updated_at": changed["updated_at"], "incidents": incidents,
+        "email_attempted": False, "broker_connected": False, "order_code_created": False})
+
+
+def publish_automation_alert(*, component: str, reason: str, scope: str = "") -> None:
+    """Reserve a fixed local notice once per active, dated incident."""
+    day, now = cycle_date(), iso_now()
+    key = _incident_id(day, component, reason, scope)
+    with ExclusiveFileLock(AUTOMATION_ALERT_PATH.with_suffix(".lock"), wait_timeout_seconds=5):
+        incidents = automation_incidents(read_json(AUTOMATION_ALERT_PATH, {}))
+        prior = incidents.get(key, {})
+        if prior.get("active"):
+            return
+        row = {"incident_id": key, "component": component, "reason": reason,
+               "scope": scope, "cycle_date": day, "active": True,
+               "created_at": now, "updated_at": now, "notice_reserved_at": now,
+               "prior_resolutions": prior.get("prior_resolutions", [])}
+        incidents[key] = row
+        _store_incidents(incidents, row)
     try:
         subprocess.run(
             [
@@ -708,25 +716,24 @@ def publish_automation_alert(*, component: str, reason: str) -> None:
         pass
 
 
-def clear_automation_alert(*, component: str) -> None:
-    """Clear any prior terminal alert after a completed daily decision."""
-
-    try:
-        prior = read_json(AUTOMATION_ALERT_PATH, {})
-    except (OSError, TypeError, ValueError):
-        prior = {}
-    if prior.get("active") is not True:
+def clear_automation_alert(*, component: str, reason: str, evidence: str,
+                           scope: str = "", incident_date: str | None = None) -> None:
+    """Resolve only the exact dated incident corroborated by its caller."""
+    if not evidence:
+        raise ValueError("automation_incident_resolution_evidence_required")
+    if not AUTOMATION_ALERT_PATH.exists():
         return
-    atomic_write_json(
-        AUTOMATION_ALERT_PATH,
-        {
-            **prior,
-            "active": False,
-            "cleared_at": iso_now(),
-            "updated_at": iso_now(),
-            "cleared_by": component,
-        },
-    )
+    key = _incident_id(incident_date or cycle_date(), component, reason, scope)
+    with ExclusiveFileLock(AUTOMATION_ALERT_PATH.with_suffix(".lock"), wait_timeout_seconds=5):
+        incidents = automation_incidents(read_json(AUTOMATION_ALERT_PATH))
+        row = incidents.get(key)
+        if not row or not row["active"]:
+            return
+        now = iso_now()
+        row.update(active=False, updated_at=now, cleared_at=now, cleared_by=component)
+        row.setdefault("prior_resolutions", []).append({"opened_at": row["created_at"],
+            "cleared_at": now, "evidence": evidence})
+        _store_incidents(incidents, row)
 
 
 def unresolved_execution_conflicts() -> list[str]:

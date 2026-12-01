@@ -820,7 +820,8 @@ class B2RefreshCadenceTests(unittest.TestCase):
             [final_pipeline.sys.executable, str(final_pipeline.SENDER_SCRIPT), "--send"],
             timeout=180,
         )
-        clear.assert_called_once_with(component="daily_decision")
+        clear.assert_called_once_with(component="daily_decision", reason="decision_publication_unavailable",
+                                      evidence="validated_sender_completed")
 
     def _run_decision_scheduler(self, state, current, completed):
         with ExitStack() as stack:

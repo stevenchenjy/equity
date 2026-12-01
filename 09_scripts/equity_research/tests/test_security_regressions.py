@@ -159,6 +159,19 @@ class SmtpConfigurationSecurityTests(unittest.TestCase):
 
 
 class AutomationAlertTests(unittest.TestCase):
+    def test_unrelated_terminal_incidents_survive_resolution_and_deduplicate_individually(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "alert.json"
+            with patch.object(common, "AUTOMATION_ALERT_PATH", path), patch.object(common.subprocess, "run") as notify:
+                for component, reason in (("refresh", "offline"), ("decision", "unknown"), ("decision", "offline"), ("refresh", "offline")):
+                    common.publish_automation_alert(component=component, reason=reason)
+                self.assertEqual(notify.call_count, 3)
+                common.clear_automation_alert(component="refresh", reason="offline", evidence="verified_fixture_recovery")
+                incidents = json.loads(path.read_text())["incidents"].values()
+                self.assertEqual({(r["component"], r["reason"]) for r in incidents if r["active"]},
+                                 {("decision", "unknown"), ("decision", "offline")})
+                self.assertTrue(any(r["component"] == "refresh" and r.get("cleared_at") for r in incidents))
+
     def test_same_terminal_alert_notifies_only_once(self) -> None:
         with tempfile.TemporaryDirectory(prefix="phase5r-alert-") as directory:
             path = Path(directory) / "alert.json"
