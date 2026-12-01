@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 from datetime import date, datetime
 from _support import SCRIPT_DIR  # noqa: F401
-from account_feedback_store import Store, FeedbackError, ACCOUNT, POSITIONS, ORDERS, LEDGER, CONFIRMED, RECONCILED, PENDING, MARKET, MANUAL, encoded, rows, version, read, sha
+from account_feedback_store import ET, Store, FeedbackError, ACCOUNT, POSITIONS, ORDERS, LEDGER, CONFIRMED, RECONCILED, PENDING, MARKET, MANUAL, encoded, rows, version, read, sha
 from chase_statement import ACTIVITY_LEDGER, COLUMNS, SOURCE_DIR, STATEMENT_INDEX
 from tactical_review import review_open_orders
 
@@ -436,7 +436,7 @@ class FeedbackTests(unittest.TestCase):
         self.assertIn('NEW',{r['ticker'] for r in rows((self.root/POSITIONS).read_bytes())})
 
     def test_all_cash_owner_snapshot_preserves_contribution_history(self):
-        r=self.submit(self.payload(status='account',date=datetime.now().astimezone().date().isoformat(), time='',cash='1200',holdings=[],account_observed=True,inventory_complete=True,no_open_orders=True))
+        r=self.submit(self.payload(status='account',date=datetime.now(ET).date().isoformat(), time='',cash='1200',holdings=[],account_observed=True,inventory_complete=True,no_open_orders=True))
         self.assertEqual(r['stage'],'applied'); self.assertEqual(rows((self.root/POSITIONS).read_bytes()),[])
         self.assertEqual(json.loads((self.root/ACCOUNT).read_text())['prior_account_value'],1200)
 
@@ -613,7 +613,7 @@ class FeedbackTests(unittest.TestCase):
         self.assertEqual(read(self.root, PENDING), pending)
 
     def test_pending_account_snapshot_is_unscoped_even_with_a_named_ticker(self):
-        today = datetime.now().astimezone().date().isoformat()
+        today = datetime.now(ET).date().isoformat()
         account = self.submit(self.payload(status='account', date=today, time='', cash='', account_observed=False))
         row, = json.loads(read(self.root, PENDING))['records']
         self.assertEqual((row['id'], row['ticker'], row['scope']), (account['id'], 'ABC', None))
