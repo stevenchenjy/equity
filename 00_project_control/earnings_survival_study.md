@@ -239,6 +239,23 @@ unseen/forward evidence, dependence and adverse regimes, costs/delay, actual
 portfolio constraints and the exact strategy contract. Explicit owner adoption
 remains necessary to change capital behavior.
 
+### Verify the registered v1 history
+
+From a full-history source or runtime checkout, run the following read-only command.
+
+```sh
+python3 09_scripts/equity_research/run_earnings_survival.py --root "$RUNTIME_ROOT" --verify-history
+```
+
+The command selects Git commit `27cf18aecb887901b6ba6e31bc3929f26d28a364`,
+checks the registered implementation and policy digests, and validates a private
+temporary copy of the ledger and its referenced input bytes with the original
+reader. Its JSON receipt identifies the version, commit, ledger digest, number
+of records and number of distinct referenced inputs. A missing archive, changed
+input or ledger validation failure yields `unverified` and a nonzero exit code.
+The receipt covers the retained study history. Prospective capture and release
+intake continue to require the live implementation to match the registration.
+
 ## Runtime and final artifacts
 
 Research uses the existing bounded refresh/assessment workflow. It adds no

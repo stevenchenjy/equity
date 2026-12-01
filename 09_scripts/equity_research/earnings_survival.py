@@ -838,7 +838,15 @@ def main():
     parser.add_argument("--confirm-release", type=Path)
     parser.add_argument("--apply", action="store_true", help="Append an accepted source-bound release confirmation")
     parser.add_argument("--capture", action="store_true", help="Append current prospective study observations")
+    parser.add_argument("--verify-history", action="store_true", help="Verify the retained v1 ledger with its registered historical reader")
     args = parser.parse_args()
+    if args.verify_history:
+        if args.apply or args.capture or args.confirm_release:
+            parser.error("--verify-history requires a read-only invocation")
+        from earnings_survival_history import verify
+        result = verify(args.root, datetime.now(ET))
+        print(json.dumps(result, sort_keys=True))
+        return 0 if result["status"] == "verified" else 1
     _require(not (args.apply and not args.confirm_release) and not (args.capture and args.confirm_release), "survival_cli_mode_invalid")
     current = datetime.now(ET)
     def run():
