@@ -1,16 +1,28 @@
 import csv
 import io
 import json
+import subprocess
+from contextlib import contextmanager
+from types import SimpleNamespace
 import tempfile
 import unittest
 import uuid
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from datetime import date, datetime
 from _support import SCRIPT_DIR  # noqa: F401
 from account_feedback_store import ET, Store, FeedbackError, ACCOUNT, POSITIONS, ORDERS, LEDGER, CONFIRMED, RECONCILED, PENDING, MARKET, MANUAL, encoded, rows, version, read, sha
 from chase_statement import ACTIVITY_LEDGER, COLUMNS, SOURCE_DIR, STATEMENT_INDEX
 from tactical_review import review_open_orders
+
+
+@contextmanager
+def mock_refresh_child(**options):
+    # Only the feedback worker's launch is simulated. Publication still resolves its real Git revision.
+    child = Mock(**options)
+    local = SimpleNamespace(run=child, STDOUT=subprocess.STDOUT, TimeoutExpired=subprocess.TimeoutExpired)
+    with patch('account_feedback_store.subprocess', local):
+        yield child
 
 
 class FeedbackTests(unittest.TestCase):
@@ -513,7 +525,7 @@ class FeedbackTests(unittest.TestCase):
             entered.set()
             if not released.wait(3):raise AssertionError('intake waited for research')
             raise subprocess.TimeoutExpired('public research',1800)
-        with patch('account_feedback_store.subprocess.run',side_effect=public_child):
+        with mock_refresh_child(side_effect=public_child):
             worker=threading.Thread(target=self.store.work_once);worker.start()
             try:
                 self.assertTrue(entered.wait(2))
@@ -558,7 +570,7 @@ class FeedbackTests(unittest.TestCase):
                 'started_at':datetime.now().astimezone().replace(microsecond=0).isoformat(),
                 'email_attempted':False,'outcome':'passed','hard_failures':[],'decision_created':True})
             return subprocess.CompletedProcess(command,0)
-        with patch('account_feedback_store.subprocess.run',side_effect=child),patch('email_brief.render_email',side_effect=renderer):
+        with mock_refresh_child(side_effect=child),patch('email_brief.render_email',side_effect=renderer):
             self.assertTrue(self.store.work_once())
         self.assertEqual(len(rows(read(self.root,LEDGER))),2)
         self.assertTrue(all(r['research_status']=='passed' for r in self.store.history()))
@@ -634,7 +646,7 @@ class FeedbackTests(unittest.TestCase):
         import subprocess
         self.submit(self.payload());self.store.refresh=True
         before={p:(self.root/p).read_bytes() for p in (ACCOUNT,POSITIONS,LEDGER)}
-        with patch('account_feedback_store.subprocess.run',side_effect=subprocess.TimeoutExpired('public research',1800)):
+        with mock_refresh_child(side_effect=subprocess.TimeoutExpired('public research',1800)):
             self.store.work_once()
         self.assertEqual(self.store.history()[0]['research_status'],'failed')
         self.assertEqual(before,{p:(self.root/p).read_bytes() for p in before})
@@ -647,7 +659,7 @@ class FeedbackTests(unittest.TestCase):
         self.store.refresh=True
         first=self.submit(self.total_payload(amount='100'))
         started=datetime.fromisoformat(first['recorded_at'])
-        with patch('account_feedback_store.datetime',wraps=datetime) as clock,patch('account_feedback_store.subprocess.run') as child:
+        with patch('account_feedback_store.datetime',wraps=datetime) as clock,mock_refresh_child() as child:
             clock.now.return_value=started+timedelta(seconds=60)
             self.assertFalse(self.store.work_once())
             # Preview and apply the next entry while public research is deferred.
@@ -684,7 +696,7 @@ class FeedbackTests(unittest.TestCase):
     def test_intake_is_rechecked_after_acquiring_the_research_lock(self):
         self.submit(self.total_payload())
         self.store.refresh=True
-        with patch.object(self.store,'intake_waiting',side_effect=[False,True]) as waiting,patch('account_feedback_store.subprocess.run') as child:
+        with patch.object(self.store,'intake_waiting',side_effect=[False,True]) as waiting,mock_refresh_child() as child:
             self.assertFalse(self.store.work_once())
             self.assertEqual(waiting.call_count,2)
             child.assert_not_called()
@@ -699,7 +711,7 @@ class FeedbackTests(unittest.TestCase):
         request_file.write_text(json.dumps(payload))
         with patch.object(cli,'DEFAULT_ROOT',self.root),patch.object(cli,'RUNTIME_LOCK',self.root/'runtime.lock'),\
              patch('sys.argv',['record_feedback.py',str(request_file),'--apply','--refresh']),\
-             patch('account_feedback_store.subprocess.run',side_effect=subprocess.TimeoutExpired('public research',1800)) as child,\
+             mock_refresh_child(side_effect=subprocess.TimeoutExpired('public research',1800)) as child,\
              contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(cli.main(),0)
         self.assertEqual(child.call_count,1)
