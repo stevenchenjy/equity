@@ -67,7 +67,7 @@ def select(root: Path, adapter: str, values: dict | None = None) -> tuple[dict, 
         if len(found) != 1:
             return {}, ['production_strategy_adapter_not_uniquely_admitted']
         return found[0], admit(root, found[0])
-    except (OSError, ValueError, KeyError, TypeError):
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return {}, ['production_strategy_registry_invalid']
 
 

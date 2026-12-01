@@ -6,7 +6,7 @@ from datetime import date
 from pathlib import Path
 
 from _support import PROJECT_ROOT
-from score_calibration import calibration, retain_calibration, technical_observations
+from score_calibration import calibration, replay, retain_calibration, technical_observations
 
 
 class ProspectiveCalibrationTests(unittest.TestCase):
@@ -41,6 +41,7 @@ class ProspectiveCalibrationTests(unittest.TestCase):
             with gzip.open(path, "rt") as f:
                 packet = json.load(f)
             self.assertEqual(packet["result"], calibration(packet["inputs"]["snapshots"], packet["inputs"]["outcomes"], cutoff))
+            self.assertEqual(replay(path), packet["result"])
             self.assertEqual(summary["excluded"], {"no_contemporaneous_score": 1})
             with gzip.open(path, "wt") as f:
                 json.dump({}, f)

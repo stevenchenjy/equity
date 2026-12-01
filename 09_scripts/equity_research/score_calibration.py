@@ -146,3 +146,27 @@ def retain_calibration(root: Path, snapshots: list[dict], outcomes: list[dict], 
             finally:
                 os.unlink(tmp.name)
     return {**result, "replay_packet": str(dest.relative_to(root)), "packet_sha256": digest}
+
+
+def replay(path: Path) -> dict:
+    import gzip
+    import json
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        packet = json.load(f)
+    if path.name != canonical_sha256(packet) + ".json.gz":
+        raise ValueError("score_calibration_archive_integrity_error")
+    inputs = packet["inputs"]
+    if inputs["method_sha256"] != sha256_file(Path(__file__)):
+        raise ValueError("score_calibration_requires_original_method_revision")
+    result = calibration(inputs["snapshots"], inputs["outcomes"], date.fromisoformat(inputs["cutoff"]))
+    if result != packet["result"]:
+        raise ValueError("score_calibration_replay_disagrees")
+    return result
+
+
+if __name__ == "__main__":
+    import argparse
+    import json
+    parser = argparse.ArgumentParser(description="Replay the original prospective score observations")
+    parser.add_argument("--replay", type=Path, required=True)
+    print(json.dumps(replay(parser.parse_args().replay), indent=2))
