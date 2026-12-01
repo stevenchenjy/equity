@@ -252,3 +252,9 @@ graphify-out/reflections/
 # Immutable private publication generations and local incident writer lock.
 /08_reviews/decision_publications.local/
 /00_project_control/run_logs/automation_alert.local.lock
+
+# Private prospective score replay packets and historical close revisions.
+08_reviews/score_calibration.local/
+03_source_data/equity_research/market_close_corrections.local/
+03_source_data/equity_research/recommendation_outcomes.local.lock
+04_research/company_research/recommendation_outcome_versions.local/
