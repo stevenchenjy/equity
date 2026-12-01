@@ -118,22 +118,31 @@ def load_baseline(root: Path, tickers: list[str]) -> dict:
 
 
 def _seed_held_primary_history(root: Path, base: dict, tickers: list[str],
-                               held_only_tickers: list[str] | tuple[str, ...], primary_client) -> tuple[dict, list[dict]]:
-    """Extend in-memory scope using complete primary unadjusted observations.
+                               held_only_tickers: list[str] | tuple[str, ...], primary_client,
+                               candidate_tickers: list[str] | tuple[str, ...] | None) -> tuple[dict, list[dict]]:
+    """Reconcile in-memory held coverage using complete primary unadjusted history.
 
     The retained pointer and canonical files are untouched. Newly held symbols
     cannot inherit Nasdaq's historical adjustment basis or enter the candidate
     universe. Their original primary observations remain bound to the eventual
-    whole-batch publication alongside the existing baseline lineage.
+    whole-batch publication alongside the existing baseline lineage. A retired
+    symbol can leave the active scope only with explicit candidate coverage.
     """
     retained, requested = set(base["tickers"]), set(tickers)
     missing = requested - retained
-    if requested == retained and len(requested) == len(tickers):
-        return base, []
-    if (not retained < requested or len(requested) != len(tickers)
-            or not missing <= set(held_only_tickers) or primary_client is None):
+    retired = retained - requested
+    candidates = set(candidate_tickers or ())
+    if (len(tickers) != len(requested)
+            or not candidates <= retained & requested
+            or (retired and not candidates)
+            or not missing <= set(held_only_tickers)
+            or (missing and primary_client is None)):
         raise BackupError("backup_baseline_scope_or_basis_invalid")
+    if not missing and not retired:
+        return base, []
     result, receipts = copy.deepcopy(base), []
+    for ticker in retired:
+        del result["tickers"][ticker]
     end = date.fromisoformat(base["market_session"])
     start = end - timedelta(weeks=52)
     for ticker in sorted(missing):
@@ -283,12 +292,15 @@ class NasdaqHistoricalClient:
 
 
 def recover(root: Path, tickers: list[str], asset_classes: dict[str, str], end: date, *, client=None,
-            primary_client=None, held_only_tickers: list[str] | tuple[str, ...] = ()) -> dict:
+            primary_client=None, held_only_tickers: list[str] | tuple[str, ...] = (),
+            candidate_tickers: list[str] | tuple[str, ...] | None = None) -> dict:
     base = _load_retained_baseline(root)
     baseline_end = date.fromisoformat(base["market_session"])
     if baseline_end >= end:
         raise BackupError("backup_requires_a_new_session")
-    base, primary_receipts = _seed_held_primary_history(root, base, tickers, held_only_tickers, primary_client)
+    retired = sorted(set(base["tickers"]) - set(tickers))
+    base, primary_receipts = _seed_held_primary_history(
+        root, base, tickers, held_only_tickers, primary_client, candidate_tickers)
     client = client or NasdaqHistoricalClient(root)
     result = copy.deepcopy(base)
     result.update(data_source=SOURCE, market_session=str(end), generated_at=now_et().isoformat(),
@@ -310,8 +322,11 @@ def recover(root: Path, tickers: list[str], asset_classes: dict[str, str], end: 
         result["tickers"][ticker] = {"source_url": url, "bars": bars}
     result["observations"] = [*primary_receipts, *client.receipts]
     result.pop("held_only_primary_scope_additions", None)
+    result.pop("held_only_scope_retirements", None)
     if primary_receipts:
         result["held_only_primary_scope_additions"] = sorted(row["ticker"] for row in primary_receipts)
+    if retired:
+        result["held_only_scope_retirements"] = retired
     result["generated_at"] = now_et().isoformat()
     return checked_bundle(result, tickers)
 

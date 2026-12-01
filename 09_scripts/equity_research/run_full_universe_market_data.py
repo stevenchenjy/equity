@@ -1429,7 +1429,8 @@ def _run_main(args: argparse.Namespace) -> int:
             classes = backup_asset_classes(SNAPSHOT_PATH.parents[2], universe, tickers)
             history_bundle = market_backup.recover(SNAPSHOT_PATH.parents[2], tickers, classes,
                 latest_published_market_session(refresh_time), primary_client=client,
-                held_only_tickers=[ticker for ticker in held_tickers if ticker not in {row["ticker"] for row in universe}])
+                held_only_tickers=[ticker for ticker in held_tickers if ticker not in candidate_tickers],
+                candidate_tickers=candidate_tickers)
             market_rows = []
             tactical_history = {}
             now = timestamp()

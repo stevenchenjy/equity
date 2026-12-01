@@ -56,8 +56,12 @@ An installation without a complete retained baseline cannot invent one from
 Nasdaq's possibly adjusted historical series. Initial deployment must validate
 a full Massive unadjusted baseline against the retained canonical snapshot
 before activating the pointer. Normal successful Massive runs maintain it.
-New held-only symbols require the same historical admission; a missing symbol
-remains an exact dependency rather than expanding the candidate universe.
+New held-only symbols require complete unadjusted Massive history through the
+retained baseline session before Nasdaq can extend their closes. When the
+account adds and retires holdings together, the replacement batch can drop
+retired held-only rows while preserving the immutable parent history and every
+configured candidate. A missing or invalid historical series still prevents
+publication of the full batch.
 
 ## Freshness and bounded operation
 

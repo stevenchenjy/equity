@@ -133,6 +133,23 @@ class MarketBackupTests(unittest.TestCase):
                 self.assertEqual((root/backup.CURRENT).read_bytes(),before)
                 if failure!='new_session_missing':self.assertEqual(client.receipts,[])
 
+    def test_retired_scope_cannot_remove_a_configured_candidate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.baseline(root, ['SPY', 'QQQM', 'OUST'])
+            before = (root / backup.CURRENT).read_bytes()
+            for candidates in (None, ['SPY', 'QQQM']):
+                with self.subTest(candidates=candidates):
+                    client = self.client(root)
+                    primary = self.primary()
+                    with self.assertRaisesRegex(backup.BackupError, 'scope'):
+                        backup.recover(root, ['SPY', 'MUU'], {'SPY': 'etf', 'MUU': 'etf'}, END,
+                            client=client, primary_client=primary, held_only_tickers=['MUU'],
+                            candidate_tickers=candidates)
+                    self.assertEqual(primary.calls, [])
+                    self.assertEqual(client.receipts, [])
+                    self.assertEqual((root / backup.CURRENT).read_bytes(), before)
+
     def test_bad_schema_dates_numeric_values_and_pagination_rejected(self):
         start=date(2026,10,15);p=payload('SPY',start,END)
         changes=[lambda x:x['data'].update(symbol='WRONG'),lambda x:x['data'].update(totalRecords=100),
@@ -211,11 +228,16 @@ class MarketBackupTests(unittest.TestCase):
         from test_market_refresh_failure_commit import B2MarketRefreshFailureCommitTests, B2_TICKERS, _seed, _quality_row, _candidate_row, UNIVERSE_TICKERS
         from market_data_adapter import MassiveB2Error, AUTH_MISSING_CODE
         from daily_common import now_et
-        for failed, newly_held in ((False,False),(True,False),(False,True),(True,True)):
-            with self.subTest(failed=failed,newly_held=newly_held), tempfile.TemporaryDirectory() as tmp:
+        cases = [(failed, held_change) for failed in (False, True)
+                 for held_change in ('unchanged', 'added', 'replaced')]
+        for failed, held_change in cases:
+            with self.subTest(failed=failed,held_change=held_change), tempfile.TemporaryDirectory() as tmp:
                 root=Path(tmp);fixture=B2MarketRefreshFailureCommitTests();paths=fixture._paths(root)
                 seeds=[_seed(t) for t in UNIVERSE_TICKERS]
-                baseline_tickers=UNIVERSE_TICKERS if newly_held else B2_TICKERS
+                newly_held = held_change != 'unchanged'
+                baseline_tickers = list(UNIVERSE_TICKERS if newly_held else B2_TICKERS)
+                if held_change == 'replaced':
+                    baseline_tickers.append('OUST')
                 base=bundle(baseline_tickers)
                 normalized=[{**b,'session_date':date.fromisoformat(b['session_date'])} for b in base['tickers']['SPY']['bars']]
                 old_now=datetime.fromisoformat('2026-10-19T08:00:00-04:00')
@@ -254,6 +276,15 @@ class MarketBackupTests(unittest.TestCase):
                         self.assertTrue(backup.verify_binding(root,B2_TICKERS,quoted,sha256_file(paths['snapshot'])))
                         if newly_held:
                             self.assertEqual({call[0] for call in primary.calls if call[2]==BASE},{'IOT','RBRK'})
+                        if held_change == 'replaced':
+                            recovered_history = backup.load_baseline(root, B2_TICKERS)
+                            old_pointer = json.loads(pointer)
+                            self.assertEqual(set(row['ticker'] for row in quoted), set(B2_TICKERS))
+                            self.assertEqual(recovered_history['held_only_scope_retirements'], ['OUST'])
+                            self.assertEqual(recovered_history['parent_history_sha256'], old_pointer['history_sha256'])
+                            parent_path = root / backup.REL / old_pointer['history_path']
+                            self.assertEqual(sha256_file(parent_path), old_pointer['history_sha256'])
+                            self.assertIn('OUST', json.loads(parent_path.read_text())['tickers'])
                         recovered=fixture._trio_bytes(paths)
                         with patch.object(backup,'NasdaqHistoricalClient',side_effect=AssertionError('already-current backup must not request again')):
                             self.assertEqual(b2.main(),0)
