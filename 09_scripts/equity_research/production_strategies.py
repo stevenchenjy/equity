@@ -11,8 +11,10 @@ ADAPTERS = {'core_tranche', 'reviewed_company', 'reviewed_tactical', 'maintained
 
 def registry(root: Path) -> dict:
     value = read_json(root / REGISTRY)
-    if value.get('schema_version') != 'equity_production_strategies_v1' or not isinstance(value.get('strategies'), list):
+    if not isinstance(value, dict) or value.get('schema_version') != 'equity_production_strategies_v1' or not isinstance(value.get('strategies'), list):
         raise ValueError('production_strategy_registry_invalid')
+    if not all(isinstance(row, dict) for row in value['strategies']):
+        raise ValueError('production_strategy_record_invalid')
     ids = [r.get('strategy_id') for r in value['strategies']]
     if not all(isinstance(i, str) and i for i in ids) or len(ids) != len(set(ids)):
         raise ValueError('production_strategy_identity_invalid')
@@ -26,8 +28,8 @@ def admit(root: Path, strategy: dict[str, Any], *, current: datetime | None = No
     if type(strategy.get('version')) is not int or strategy['version'] <= 0 or not strategy.get('authority'):
         errors.append('production_strategy_authority_missing')
     bindings = strategy.get('policy_bindings', {})
-    if not bindings:
-        errors.append('production_strategy_policy_bindings_missing')
+    if not isinstance(bindings, dict) or not bindings:
+        return ['production_strategy_policy_bindings_missing']
     for rel, expected in bindings.items():
         p = Path(rel)
         if p.is_absolute() or '..' in p.parts or not (root / p).is_file() or sha256_file(root / p) != expected:
@@ -67,3 +69,37 @@ def select(root: Path, adapter: str, values: dict | None = None) -> tuple[dict, 
         return found[0], admit(root, found[0])
     except (OSError, ValueError, KeyError, TypeError):
         return {}, ['production_strategy_registry_invalid']
+
+
+def readiness(root: Path) -> dict:
+    """Admit every required route even when this cycle has no trade candidate."""
+    adapters = {}
+    try:
+        values = registry(root)
+    except (OSError, ValueError, TypeError):
+        values = None
+    for name in sorted(ADAPTERS):
+        if values is None:
+            record, errors = {}, ['production_strategy_registry_invalid']
+        else:
+            record, errors = select(root, name, values)
+        adapters[name] = {'strategy_id': record.get('strategy_id', ''),
+                          'version': record.get('version'), 'errors': errors}
+    return {'ready': all(not row['errors'] for row in adapters.values()), 'adapters': adapters}
+
+
+if __name__ == '__main__':
+    import argparse
+    import json
+    from daily_common import ROOT
+    parser = argparse.ArgumentParser(description='Inspect production strategy admission')
+    parser.add_argument('--root', type=Path, default=ROOT)
+    parser.add_argument('--json', action='store_true')
+    args = parser.parse_args()
+    result = readiness(args.root)
+    if args.json:
+        print(json.dumps(result, indent=2))
+    else:
+        for adapter, row in result['adapters'].items():
+            print(adapter, ', '.join(row['errors']) or 'admitted')
+    raise SystemExit(0 if result['ready'] else 1)

@@ -291,7 +291,10 @@ def main() -> int:
     market_rows = read_csv(MARKET_SNAPSHOT_PATH)
     valid_market = [row for row in market_rows if row.get("data_quality_label") in {"ok", "partial"}]
     sessions = sorted({row.get("market_session_date", "") for row in valid_market if row.get("market_session_date")})
-    blockers: list[str] = []
+    from production_strategies import readiness
+    strategy_readiness = readiness(ROOT)
+    blockers: list[str] = [f"production_strategy_unavailable:{name}" for name, row in
+                           strategy_readiness["adapters"].items() if row["errors"]]
     if refresh.get("outcome") != "passed":
         blockers.append("deterministic_refresh_not_fully_passed")
     if not valid_market:
@@ -409,6 +412,7 @@ def main() -> int:
         "generated_at": iso_now(),
         "active_config": str(ACTIVE_CONFIG_PATH.relative_to(ROOT)),
         "git_commit": commit,
+        "production_strategies": strategy_readiness,
         "assessment_delivery": decision.get("assessment_delivery_policy", {}),
         "analyst_priority_review": decision.get("analyst_priority_review", {}),
         "deterministic_refresh": {
@@ -502,6 +506,9 @@ def main() -> int:
         "",
         f"Generated: `{status['generated_at']}`",
         "",
+        "- Production strategy admission: " + ", ".join(
+            f"{name} ({', '.join(row['errors']) or 'admitted'})"
+            for name, row in strategy_readiness["adapters"].items()) + ".",
         f"- Deterministic refresh: `{status['deterministic_refresh']['outcome']}`.",
         f"- Market: `{status['market']['valid_rows']}/{status['market']['total_rows']}` valid rows; latest validated published close `{status['market']['latest_completed_session'] or 'none'}` (provider publication can lag the exchange calendar).",
         f"- SEC evidence: `{status['official_evidence']['status']}`; held coverage `{status['official_evidence']['held_coverage_complete']}`.",
