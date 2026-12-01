@@ -26,6 +26,8 @@ class ProductionReadinessTests(unittest.TestCase):
                 f.write('\n# source drift\n')
             drift = strategies.readiness(root)
             self.assertFalse(drift['ready'])
+            for row in drift['adapters'].values():
+                self.assertEqual(row['changed_policy_paths'], [str(changed.relative_to(root))])
             for adapter in drift['adapters'].values():
                 self.assertIn('production_strategy_policy_changed_review_required', adapter['errors'])
 

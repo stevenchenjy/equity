@@ -21,6 +21,15 @@ def registry(root: Path) -> dict:
     return value
 
 
+def changed_bindings(root: Path, bindings: dict) -> list[str]:
+    changed = []
+    for relative, expected in bindings.items():
+        path = Path(relative)
+        if path.is_absolute() or '..' in path.parts or not (root / path).is_file() or sha256_file(root / path) != expected:
+            changed.append(relative)
+    return sorted(changed)
+
+
 def admit(root: Path, strategy: dict[str, Any], *, current: datetime | None = None) -> list[str]:
     errors = []
     if strategy.get('adapter') not in ADAPTERS or strategy.get('state') != 'VERSIONED_PRODUCTION_STRATEGY':
@@ -30,10 +39,8 @@ def admit(root: Path, strategy: dict[str, Any], *, current: datetime | None = No
     bindings = strategy.get('policy_bindings', {})
     if not isinstance(bindings, dict) or not bindings:
         return ['production_strategy_policy_bindings_missing']
-    for rel, expected in bindings.items():
-        p = Path(rel)
-        if p.is_absolute() or '..' in p.parts or not (root / p).is_file() or sha256_file(root / p) != expected:
-            errors.append('production_strategy_policy_changed_review_required')
+    if changed_bindings(root, bindings):
+        errors.append('production_strategy_policy_changed_review_required')
     if strategy.get('origin') == 'experiment':
         review = strategy.get('evidence_review', {})
         adoption = strategy.get('owner_adoption', {})
@@ -83,7 +90,8 @@ def readiness(root: Path) -> dict:
             record, errors = {}, ['production_strategy_registry_invalid']
         else:
             record, errors = select(root, name, values)
-        adapters[name] = {'strategy_id': record.get('strategy_id', ''),
+        paths = changed_bindings(root, record['policy_bindings']) if 'production_strategy_policy_changed_review_required' in errors else []
+        adapters[name] = {'changed_policy_paths': paths, 'strategy_id': record.get('strategy_id', ''),
                           'version': record.get('version'), 'errors': errors}
     return {'ready': all(not row['errors'] for row in adapters.values()), 'adapters': adapters}
 

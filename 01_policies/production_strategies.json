@@ -11,7 +11,7 @@
   "strategies": [
     {
       "strategy_id": "reviewed-core-v3",
-      "version": 85,
+      "version": 86,
       "adapter": "core_tranche",
       "state": "VERSIONED_PRODUCTION_STRATEGY",
       "origin": "existing_approved_policy",
@@ -116,13 +116,13 @@
         "09_scripts/equity_research/market_splits.py": "ab27d76db8029ca2b12f12ceba24a87290b6699c95cc036222d235b57a1b2a5e",
         "09_scripts/equity_research/market_data_adapter.py": "8fdb52658ad147a327196eda0d70aa47235963260cdda6e9e47e7339260ca10c",
         "09_scripts/equity_research/market_regime.py": "0251ba6dc23750632bcf37cefc8580b258486a445fc3f162cf649ca1a1ec50d4",
-        "09_scripts/equity_research/production_strategies.py": "c6b653a4490e6e8f58120f1105de5673784f178745e75f6d9c2f2a40c27bf580",
+        "09_scripts/equity_research/production_strategies.py": "b340155decdfd81a98c65909efb1b953f712b834dd23404aadc1fb35d4d64d99",
         "09_scripts/equity_research/replay_scratch.py": "715b7651fcb55286e102759a57e6d358594ae81d6cd1f0a8a4d23230112dec14"
       }
     },
     {
       "strategy_id": "reviewed-company-v3",
-      "version": 87,
+      "version": 88,
       "adapter": "reviewed_company",
       "state": "VERSIONED_PRODUCTION_STRATEGY",
       "origin": "existing_approved_policy",
@@ -230,13 +230,13 @@
         "09_scripts/equity_research/market_splits.py": "ab27d76db8029ca2b12f12ceba24a87290b6699c95cc036222d235b57a1b2a5e",
         "09_scripts/equity_research/market_data_adapter.py": "8fdb52658ad147a327196eda0d70aa47235963260cdda6e9e47e7339260ca10c",
         "09_scripts/equity_research/market_regime.py": "0251ba6dc23750632bcf37cefc8580b258486a445fc3f162cf649ca1a1ec50d4",
-        "09_scripts/equity_research/production_strategies.py": "c6b653a4490e6e8f58120f1105de5673784f178745e75f6d9c2f2a40c27bf580",
+        "09_scripts/equity_research/production_strategies.py": "b340155decdfd81a98c65909efb1b953f712b834dd23404aadc1fb35d4d64d99",
         "09_scripts/equity_research/replay_scratch.py": "715b7651fcb55286e102759a57e6d358594ae81d6cd1f0a8a4d23230112dec14"
       }
     },
     {
       "strategy_id": "reviewed-tactical-v3",
-      "version": 86,
+      "version": 87,
       "adapter": "reviewed_tactical",
       "state": "VERSIONED_PRODUCTION_STRATEGY",
       "origin": "existing_approved_policy",
@@ -344,13 +344,13 @@
         "09_scripts/equity_research/market_splits.py": "ab27d76db8029ca2b12f12ceba24a87290b6699c95cc036222d235b57a1b2a5e",
         "09_scripts/equity_research/market_data_adapter.py": "8fdb52658ad147a327196eda0d70aa47235963260cdda6e9e47e7339260ca10c",
         "09_scripts/equity_research/market_regime.py": "0251ba6dc23750632bcf37cefc8580b258486a445fc3f162cf649ca1a1ec50d4",
-        "09_scripts/equity_research/production_strategies.py": "c6b653a4490e6e8f58120f1105de5673784f178745e75f6d9c2f2a40c27bf580",
+        "09_scripts/equity_research/production_strategies.py": "b340155decdfd81a98c65909efb1b953f712b834dd23404aadc1fb35d4d64d99",
         "09_scripts/equity_research/replay_scratch.py": "715b7651fcb55286e102759a57e6d358594ae81d6cd1f0a8a4d23230112dec14"
       }
     },
     {
       "strategy_id": "maintained-exit-v3",
-      "version": 86,
+      "version": 87,
       "adapter": "maintained_exit",
       "state": "VERSIONED_PRODUCTION_STRATEGY",
       "origin": "existing_approved_policy",
@@ -456,7 +456,7 @@
         "09_scripts/equity_research/market_splits.py": "ab27d76db8029ca2b12f12ceba24a87290b6699c95cc036222d235b57a1b2a5e",
         "09_scripts/equity_research/market_data_adapter.py": "8fdb52658ad147a327196eda0d70aa47235963260cdda6e9e47e7339260ca10c",
         "09_scripts/equity_research/market_regime.py": "0251ba6dc23750632bcf37cefc8580b258486a445fc3f162cf649ca1a1ec50d4",
-        "09_scripts/equity_research/production_strategies.py": "c6b653a4490e6e8f58120f1105de5673784f178745e75f6d9c2f2a40c27bf580",
+        "09_scripts/equity_research/production_strategies.py": "b340155decdfd81a98c65909efb1b953f712b834dd23404aadc1fb35d4d64d99",
         "09_scripts/equity_research/replay_scratch.py": "715b7651fcb55286e102759a57e6d358594ae81d6cd1f0a8a4d23230112dec14"
       }
     }

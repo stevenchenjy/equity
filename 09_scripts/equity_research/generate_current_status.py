@@ -513,7 +513,7 @@ def main() -> int:
         f"Generated: `{status['generated_at']}`",
         "",
         "- Production strategy admission: " + ", ".join(
-            f"{name} ({', '.join(row['errors']) or 'admitted'})"
+            f"{name} ({', '.join([*row['errors'], *row['changed_policy_paths']]) or 'admitted'})"
             for name, row in strategy_readiness["adapters"].items()) + ".",
         f"- Deterministic refresh: `{status['deterministic_refresh']['outcome']}`.",
         f"- Market: `{status['market']['valid_rows']}/{status['market']['total_rows']}` valid rows; latest validated published close `{status['market']['latest_completed_session'] or 'none'}` (provider publication can lag the exchange calendar).",
