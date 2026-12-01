@@ -169,3 +169,13 @@ after urgent held risks and imminent events. Complete a sourced growth/company/
 countercase/timing judgment through maintained writers, or retain its precise
 dependency. A collected history, technical screen or refreshed clock alone is
 neither completed investment analysis nor an eligible priority email.
+
+### Replay on a separate data volume
+
+Frozen Swing V3 reconstructs retained Nasdaq proofs with hard links. On hosts with an external runtime volume, its temporary files must share a filesystem with the retained quote archives. The scheduler, full decision composer, direct refresh, swing observer and short-review workers supply a private scratch directory when the normal temporary directory is on a different device. Git, the original quote receipts, the research binding and the study ledger retain their existing identities.
+
+For a direct research command outside those worker entry points, set its inherited temporary directory from the checkout root first. This also applies to direct historical verification and earnings-study commands that invoke the registered swing worker.
+
+```sh
+export TMPDIR="$(python3 09_scripts/equity_research/replay_scratch.py --root "$PWD")"
+```

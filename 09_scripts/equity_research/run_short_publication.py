@@ -13,6 +13,8 @@ def main() -> int:
     parser.add_argument("--claim-id", required=True)
     args = parser.parse_args()
     try:
+        from replay_scratch import configure
+        configure(args.root)
         result = run(args.root, args.claim_id)
     except (OSError, ValueError, RuntimeError) as error:
         print(json.dumps({"outcome": "not_refreshed", "reason": str(error), "email_sent": False}))

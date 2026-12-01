@@ -764,6 +764,8 @@ def _exec_scheduler(
         raise RuntimeSyncError("runtime_lock_handle_missing")
     os.set_inheritable(lock.handle.fileno(), True)
     environment = os.environ.copy()
+    from replay_scratch import configure
+    configure(root, environment)
     commit = _git(
         root,
         ["rev-parse", "HEAD"],

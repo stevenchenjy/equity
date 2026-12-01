@@ -259,3 +259,5 @@ graphify-out/reflections/
 03_source_data/equity_research/market_close_corrections.local/
 03_source_data/equity_research/recommendation_outcomes.local.lock
 04_research/company_research/recommendation_outcome_versions.local/
+# Temporary proof work for registered swing readers on external data volumes.
+/03_source_data/equity_research/swing_replay_scratch.local/

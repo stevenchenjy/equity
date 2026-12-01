@@ -27,6 +27,9 @@ def main() -> int:
         parser.error("--input is required only with --complete")
     current = datetime.now(ET)
     try:
+        if not args.check:
+            from replay_scratch import configure
+            configure(args.root)
         if args.check:
             result = check(args.root, current)
         elif args.claim:

@@ -832,6 +832,9 @@ def main() -> int:
     mode.add_argument("--publication-only", action="store_true",
                       help="Rebuild the current decision without running optional studies")
     args = parser.parse_args()
+    if not args.check and not args.publication_only:
+        from replay_scratch import configure
+        configure(ROOT)
 
     from account_access import expected_version, publication_guard
     account_input_version = expected_version(ROOT) if not args.check else None

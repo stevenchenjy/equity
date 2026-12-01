@@ -683,6 +683,8 @@ def main() -> int:
         if args.no_lock:
             raise ValueError("--no-lock is valid only with --run")
         return safe_check()
+    from replay_scratch import configure
+    configure(ROOT)
     return run_refresh(args.no_lock, args.market_snapshot_mode, refresh_public=args.refresh_public)
 
 

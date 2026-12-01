@@ -24,6 +24,8 @@ def main() -> int:
     if args.worker:
         started = time.monotonic()
         try:
+            from replay_scratch import configure
+            configure(args.root)
             value = run(args.root)
             if value.get("status") == "observed":
                 from swing_benchmark_quotes import after_observer
