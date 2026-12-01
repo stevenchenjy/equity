@@ -351,6 +351,9 @@ def verify_binding(root: Path, tickers: list[str], rows: list[dict], snapshot_ha
         bundle = load_baseline(root, tickers)
         if bundle.get("snapshot_sha256") != snapshot_hash:
             return False
+        if any(row.get("analytics_basis") for row in rows):
+            from market_splits import verify
+            verify(root, bundle)
         for row in rows:
             bars = bundle["tickers"][row["ticker"]]["bars"]
             if (row["market_session_date"] != bundle["market_session"]

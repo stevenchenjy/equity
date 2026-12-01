@@ -20,7 +20,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from typing import Callable
 
-from daily_common import ET, ROOT, atomic_write_json, canonical_sha256, read_json, sha256_file
+from daily_common import ET, ROOT, market_session_close, atomic_write_json, canonical_sha256, read_json, sha256_file
 from validation_cache import file_hash_validation, read_hashed_bytes, resolved_sha256
 
 POLICY_REL = Path('01_policies/earnings_event_policy.json')
@@ -150,7 +150,7 @@ def parse_date(payload: bytes, day: date, policy: dict) -> tuple[list[dict], lis
             identity = {'ticker': ticker, 'event_date': day.isoformat(), 'fiscal_period_label': fiscal}
             event = {**identity, 'company_name': name.strip(), 'session': session,
                 'event_id': canonical_sha256(identity), 'event_at': None,
-                'research_deadline_at': datetime.combine(day, time(16) if session == 'after_close' else time(), ET).isoformat(),
+                'research_deadline_at': (market_session_close(day) if session == 'after_close' else datetime.combine(day, time(), ET)).isoformat(),
                 'date_confidence': 'exchange_calendar_estimate', 'source_type': 'exchange_earnings_calendar',
                 'row_index': index, 'row_sha256': canonical_sha256(row), **AUTHORITY}
             event['schedule_version'] = canonical_sha256({**identity, 'session': session})

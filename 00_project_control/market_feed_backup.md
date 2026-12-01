@@ -66,7 +66,7 @@ publication of the full batch.
 ## Freshness and bounded operation
 
 The required session is now the latest completed exchange session at the
-existing 16:15 ET boundary, including overnight before 08:00. The old helper
+exchange close plus fifteen minutes (13:15 ET on shortened sessions and 16:15 ET on regular sessions), including overnight before 08:00. The old helper
 name/publication argument remain compatibility identifiers; they no longer
 grant a vendor-specific day of lag. Frozen experiment helpers remain archived.
 
@@ -88,3 +88,16 @@ The separately approved [intraday observation overlay](market_intraday_risk.md)
 uses Nasdaq Last Sale for held-portfolio short checks. It is not an additional
 historical backup or permission to replace the admitted completed-close series.
 The EOD admission and freshness requirements above remain unchanged.
+
+
+## Analytical share basis and action coverage
+
+A canonical publication binds its raw OHLCV, snapshot hash and split ledger in one content-addressed history file. At each split effective date, the analytical projection divides earlier prices by new shares per old share and multiplies earlier volumes by that ratio. The current raw close and the original bars remain available for audit. Active tactical reviews use the `analytic_bars` projection while archived research keeps its existing `bars` input. The scorer records the `phase5r_b2_daily_read_only_v3_split_adjusted` methodology.
+
+The primary reference request covers the full 52-week date range. A paginated response is partitioned into disjoint windows, with the same thirteen-second request pacing and a seven-request cap. Each accepted page has a bounded date range. Page gaps, unknown ratios and contradictory events block analytical admission. The normalized response and its digest are retained under `market_feed.local/splits/`. [Massive splits reference](https://massive.com/docs/rest/stocks/corporate-actions/splits)
+
+When the reference service is unavailable, a saved complete response for the identical interval can be validated again. For a new session the credential-free backup can extend a previously admitted ledger by at most fourteen calendar days using Nasdaq's split calendar. The source must reach the required session, establish an overlap with the retained window and agree on every covered split in that overlap. A new symbol without verified full-window coverage needs a primary baseline. Missing coverage leaves the last publication in place and records `corporate_action_coverage_unverified`. The Nasdaq calendar alone cannot initialize one year of action history. [Nasdaq split calendar](https://www.nasdaq.com/market-activity/stock-splits)
+
+The live exchange calendar version is `XNYS-2024-2028-v2`. Its supported dates include shortened sessions and the January 9, 2025 national day of mourning. Session admission after the coverage horizon requires a calendar update. [NYSE hours and holidays](https://www.nyse.com/trade/hours-calendars) [Nasdaq exceptional closure](https://ir.nasdaq.com/news-releases/news-release-details/nasdaq-announces-closure-its-us-markets-honor-national-day-0)
+
+The recommendation history keeps the current provider close for each previously observed symbol and session. A revised close produces a content-addressed record of the prior and replacement observation under `market_close_corrections.local/` before the history projection changes. Earlier result CSV bytes are retained under `recommendation_outcome_versions.local/`. Recalculation binds each result to the contributing price observations and snapshot. Recommendation returns continue to use observed closes and explicitly require corporate-action review. Historical account quantities, maintained plans and frozen research observations keep their original units and source records.

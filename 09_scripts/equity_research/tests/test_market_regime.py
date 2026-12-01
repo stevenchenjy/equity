@@ -5,7 +5,7 @@ import unittest
 
 from _support import SCRIPT_DIR
 from daily_common import read_json
-from market_regime import POLICY_PATH, build_regime
+from market_regime import BASIS, POLICY_PATH, build_regime
 
 
 class MarketRegimeTests(unittest.TestCase):
@@ -18,7 +18,7 @@ class MarketRegimeTests(unittest.TestCase):
         session = f"2026-09-{day:02}"
         rows = [{"ticker": row["ticker"], "last_price": "70" if stress else "99",
                  "fifty_two_week_high": "100", "intraday_change_pct": "-4" if stress else "1",
-                 "data_quality_label": "ok", "market_session_date": "2026-08-01" if stale else session}
+                 "data_quality_label": "ok", "analytics_basis": BASIS, "market_session_date": "2026-08-01" if stale else session}
                 for row in self.universe]
         return build_regime(rows, self.universe, prior or {}, self.policy, session, session + "T17:00:00-04:00")
 
@@ -69,7 +69,7 @@ class MarketRegimeTests(unittest.TestCase):
     def test_same_session_intraday_observation_cannot_confirm_stress(self):
         prior = self.run_day(17, stress=True)
         rows = [{"ticker": row["ticker"], "last_price": "70", "fifty_two_week_high": "100",
-                 "intraday_change_pct": "-4", "data_quality_label": "ok",
+                 "intraday_change_pct": "-4", "data_quality_label": "ok", "analytics_basis": BASIS,
                  "market_session_date": "2026-09-18"} for row in self.universe]
         for observed in ("2026-09-18T09:31:00-04:00", "2026-09-18T19:59:00+00:00"):
             with self.subTest(observed=observed), self.assertRaises(ValueError):
@@ -77,7 +77,7 @@ class MarketRegimeTests(unittest.TestCase):
 
     def test_conflicting_duplicate_quotes_cannot_be_last_row_wins(self):
         rows = [{"ticker": row["ticker"], "last_price": "70", "fifty_two_week_high": "100",
-                 "intraday_change_pct": "-4", "data_quality_label": "ok",
+                 "intraday_change_pct": "-4", "data_quality_label": "ok", "analytics_basis": BASIS,
                  "market_session_date": "2026-09-18"} for row in self.universe]
         rows.append(dict(rows[0], last_price="99", intraday_change_pct="2"))
         for ordered in (rows, list(reversed(rows))):

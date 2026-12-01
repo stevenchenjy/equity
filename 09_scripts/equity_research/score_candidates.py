@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from daily_common import latest_published_market_session, now_et
+from market_splits import BASIS as ANALYTICS_BASIS
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -15,7 +16,8 @@ SCORES_PATH = DATA_DIR / "signal_scores.csv"
 AUDIT_PATH = DATA_DIR / "audit_trail.csv"
 
 LEGACY_TICKERS = {"IOT", "RBRK"}
-FORMULA_VERSION = "phase5r_b2_daily_read_only_v2_neutral_theme"
+
+FORMULA_VERSION = "phase5r_b2_daily_read_only_v3_split_adjusted"
 SCORE_FIELDS = [
     "rank", "ticker", "company_name", "theme", "last_price", "intraday_change_pct", "relative_volume", "dollar_volume",
     "trend_score", "volume_score", "catalyst_score", "quality_score", "risk_penalty", "total_score", "action_label",
@@ -89,6 +91,7 @@ def score_row(
     )
     if (
         not current_session
+        or row.get("analytics_basis") != ANALYTICS_BASIS
         or row["market_data_usable"] != "yes"
         or None in {change, rel_volume, dollar_volume}
     ):

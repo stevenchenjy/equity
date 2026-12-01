@@ -15,7 +15,7 @@ import os
 import re
 import socket
 import time
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Callable, Mapping
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
@@ -356,13 +356,31 @@ class MassiveBasicEODClient:
         self._last_request_started = current
 
     def fetch_split_events(self, start: date, end: date) -> dict:
-        query = urlencode({"execution_date.gte": str(start), "execution_date.lte": str(end),
-                           "limit": 5000, "sort": "execution_date.asc"})
-        self._pace()
-        return self._http_get("/stocks/v1/splits?" + query, {
-            "Accept": "application/json", "Authorization": f"Bearer {self._api_key}",
-            "User-Agent": "Phase5R-Massive-B2/1.0",
-        }, MASSIVE_HTTP_TIMEOUT_SECONDS)
+        # A bounded partition keeps every request on the configured origin and
+        # preserves the exact coverage of every response in the retained ledger.
+        ranges = [(start, end)]
+        pages = []
+        for _ in range(7):
+            first, last = ranges.pop()
+            query = urlencode({"execution_date.gte": str(first), "execution_date.lte": str(last),
+                               "limit": 5000, "sort": "execution_date.asc"})
+            self._pace()
+            response = self._http_get("/stocks/v1/splits?" + query, {
+                "Accept": "application/json", "Authorization": f"Bearer {self._api_key}",
+                "User-Agent": "Phase5R-Massive-B2/1.0",
+            }, MASSIVE_HTTP_TIMEOUT_SECONDS)
+            if not isinstance(response, dict) or response.get("status") != "OK":
+                raise MassiveB2Error(MALFORMED_RESPONSE_CODE)
+            if response.get("next_url"):
+                if first >= last:
+                    raise MassiveB2Error(PAGINATION_CODE)
+                midpoint = first + timedelta(days=(last-first).days // 2)
+                ranges.extend([(midpoint + timedelta(days=1), last), (first, midpoint)])
+            else:
+                pages.append({"start": str(first), "end": str(last), "response": response})
+            if not ranges:
+                return {"pages": pages}
+        raise MassiveB2Error(PAGINATION_CODE)
 
     def fetch_daily_bars(
         self,

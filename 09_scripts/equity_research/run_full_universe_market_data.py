@@ -1411,7 +1411,7 @@ def _run_main(args: argparse.Namespace) -> int:
             "sequence=2; smoke_test_passed=yes; "
             f"full_retrieval_succeeded={'yes' if full_retrieval_succeeded else 'no'}; "
             "held_tickers_price_only=yes; "
-            f"maximum_provider_requests={len(tickers)}; "
+            f"maximum_ohlcv_requests={len(tickers)}; maximum_split_reference_requests=7; "
             f"source_failure_code={current_source_failure_code}; "
             f"fail_safe_stop={'no' if full_retrieval_succeeded else 'yes'}; "
             f"{validation_diagnostic_notes(full_diagnostic, prefix='full_session')}",

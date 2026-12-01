@@ -6,6 +6,7 @@ from datetime import date, datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from market_splits import BASIS
 from daily_common import ROOT, close_publication_cutoff, read_json
 
 POLICY_PATH = ROOT / "01_policies/market_regime_policy.json"
@@ -46,7 +47,7 @@ def build_regime(rows: list[dict], universe: list[dict], prior: dict, policy: di
         price, high = number(row.get("last_price")), number(row.get("fifty_two_week_high"))
         change = number(row.get("intraday_change_pct"))
         if (row.get("market_session_date") == expected_session
-                and row.get("data_quality_label") == "ok"
+                and row.get("analytics_basis") == BASIS and row.get("data_quality_label") == "ok"
                 and price is not None and high is not None and change is not None
                 and 0 < price <= high * 1.001):
             quotes[ticker] = {"drawdown_pct": (price / high - 1) * 100,
@@ -76,7 +77,8 @@ def build_regime(rows: list[dict], universe: list[dict], prior: dict, policy: di
             reasons.append("duplicate_snapshot_tickers")
     # Do not reuse regime votes across a policy revision. An observation's
     # state is keyed by source close, so weekends and reruns cannot confirm it.
-    history = prior.get("observations", []) if prior.get("policy_version") == policy["policy_version"] else []
+    history = (prior.get("observations", []) if prior.get("policy_version") == policy["policy_version"]
+               and prior.get("analytics_basis") == BASIS else [])
     history = [row for row in history if isinstance(row, dict)
                and str(row.get("market_session_date", "")) < expected_session
                and row.get("raw_regime") in {"normal", "caution", "stress", "unknown"}]
@@ -102,7 +104,7 @@ def build_regime(rows: list[dict], universe: list[dict], prior: dict, policy: di
         effective = "unknown"
     required = policy["stress_required_distinct_closes"] if effective == "stress" else policy["normal_required_distinct_closes"]
     return {
-        "schema_version": "phase5r_market_regime_v1", "policy_version": policy["policy_version"],
+        "schema_version": "phase5r_market_regime_v1", "analytics_basis": BASIS, "policy_version": policy["policy_version"],
         "generated_at": observed_at, "market_session_date": expected_session,
         "status": "current" if enough else "insufficient", "regime": effective,
         "raw_regime": raw, "required_distinct_closes": required,

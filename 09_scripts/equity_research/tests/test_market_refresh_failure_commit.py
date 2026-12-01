@@ -202,9 +202,11 @@ class B2MarketRefreshFailureCommitTests(unittest.TestCase):
         }
 
     def _patch_paths(self, stack: ExitStack, paths: dict[str, Path]) -> None:
+        split_client = Mock()
+        split_client.fetch_split_events.return_value = {"status": "OK", "results": []}
+        load = b2.market_splits.load
         stack.enter_context(patch.object(b2.market_splits, "load",
-            side_effect=lambda root, client, start, end, tickers: b2.market_splits.normalize(
-                {"status": "OK", "results": []}, start, end, tickers)))
+            side_effect=lambda root, client, start, end, tickers: load(root, split_client, start, end, tickers)))
         for name, path in (
             ("ROOT", paths["root"]),
             ("DATA_DIR", paths["data"]),

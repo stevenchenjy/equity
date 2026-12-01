@@ -14,7 +14,8 @@ for independent broad screening, without changing B2's evidence contract.
 - Candidate membership comes only from `03_source_data/equity_research/universe_seed.csv`.
 - Current local ticker symbols may be appended to the public market snapshot for C9 position-price monitoring. They are not added to the candidate universe or B2 candidate scores.
 - Massive Stocks Basic Custom Bars remains the primary B2 source after its QQQ, XLK and SPY preflight. The October 19 owner-approved [validated full-universe backup](market_feed_backup.md) permits Nasdaq's credential-free historical endpoint to extend retained unadjusted history after a primary failure. Every configured and held-only symbol, exact session coverage, overlapping closes and provenance must pass before publication. Yahoo/yfinance and other sources remain outside production fallback authority.
-- The Massive request must explicitly use `adjusted=false`, preserving the unadjusted B2 close/range/volume basis.
+- Massive OHLCV requests use `adjusted=false`. The retained full history, current close, volume and intraday price references use the observed share units. Previous close, relative volume, twenty-session volume average and annual extrema use the final session's share units. The canonical analytics basis is `split_adjusted_to_observed_session_v1`.
+- The split ledger covers the complete historical window for all configured and held-only symbols. It records effective dates and share ratios separately from raw bars. This is a price-return basis. Cash dividends, distributions and account share reconciliation require separate evidence. Frozen experimental code receives the raw twenty-session series under its existing key.
 - The required `MASSIVE_API_KEY` may be supplied only by the external process runtime. Its value must not be placed in this repository, a `.env` file, a launchd plist, source code, a report, a receipt, or a shell transcript.
 - The refresh requests daily historical market data only. B2 itself does not create intraday alerts, a recurring scheduler, an every-15-minute scan, or email delivery.
 - The `intraday_change_pct` field represents the latest completed-session change derived from the Massive end-of-day bars.
@@ -28,7 +29,7 @@ for independent broad screening, without changing B2's evidence contract.
   a different product that is not included in Basic. It is retired as a REST
   availability assumption; see [collector timing evidence](../11_archive/project_control_history/collector_timing_20260928.md).
 - The required date is the latest completed U.S. exchange session, using the
-  existing 16:15 ET boundary. The October 19 backup adoption removes the former
+  actual exchange close plus fifteen minutes (13:15 ET on early-close days and 16:15 ET on regular days). The October 19 backup adoption removes the former
   provider-specific overnight lag, including before 08:00. This calendar target
   is not a publication promise; missing expected bars fail even after HTTP 200.
 - A bounded Custom Bars diagnostic at 20:35 ET on September 28 requested the
@@ -39,7 +40,7 @@ for independent broad screening, without changing B2's evidence contract.
   body or credential was retained. This establishes neither morning
   availability nor a fixed publication time. The older September 1 grouped
   endpoint diagnostic remains historical evidence for that separate endpoint.
-- Massive Stocks Basic is limited to five API calls per minute. The adapter enforces a conservative minimum request interval and performs no automatic retry or pagination follow-up.
+- Massive Stocks Basic is limited to five API calls per minute. The adapter enforces a conservative minimum request interval and performs no automatic retries. Paginated split responses use smaller disjoint date windows, capped at seven paced requests. OHLCV still requires one complete response per ticker.
 - The production candidate set remains the exact approved 31 symbols. Added, missing, replaced or duplicate candidate symbols block before client construction, including no-network reuse. The September 24 held-position repair allows valid, unique ticker symbols from the current local positions file to extend price monitoring only; sold held-only symbols are no longer required. These rows receive the same complete Massive history, quality, freshness and atomic-trio checks, without admission to candidate scoring. Existing request pacing, no-retry behavior and bounded child runtime remain unchanged; an oversized or slow refresh fails visibly rather than loosening validation.
 - The benchmark preflight runs before any full-universe retrieval.
 - A successful preflight requires a current and prior close for QQQ, XLK, and SPY.
@@ -119,7 +120,7 @@ structure review before it becomes a researched setup. ADRs are outside the
 initial CS/ETF reference-type scope and must be disclosed as a limitation.
 
 Use `include_otc=false` and `adjusted=true` on grouped data. Split-adjusted
-discovery returns are a separate basis from B2's unadjusted account prices;
+discovery and canonical indicators both use split-adjusted prices. B2 retains the raw account price and builds its own source-bound historical projection;
 never substitute discovery bars for canonical order-price evidence. Retain 21
 published sessions and cache reference metadata. Rank stocks and ETFs separately
 using measured strength/volume inputs, without watchlist, theme or held-status

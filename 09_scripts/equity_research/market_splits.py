@@ -1,10 +1,14 @@
 """Session-bounded share changes for live analytics. Raw observations stay unchanged."""
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime, timedelta
+import hashlib
 import json
 import math
+import re
 from pathlib import Path
+
+from urllib.request import Request, build_opener
 
 from daily_common import atomic_write_json, canonical_sha256, read_json
 
@@ -12,16 +16,35 @@ BASIS = "split_adjusted_to_observed_session_v1"
 SOURCE = "https://api.massive.com/stocks/v1/splits"
 
 
-def normalize(payload: dict, start: date, end: date, tickers: list[str]) -> dict:
-    if (not isinstance(payload, dict) or payload.get("status") != "OK"
-            or not isinstance(payload.get("results"), list) or payload.get("next_url")):
+def _events(payload: dict, start: date, end: date):
+    pages = payload.get("pages") if isinstance(payload, dict) else None
+    if pages is None:
+        pages = [{"start": str(start), "end": str(end), "response": payload}]
+    cursor = start
+    if not isinstance(pages, list) or not 1 <= len(pages) <= 7:
+        raise ValueError("split_pages_invalid")
+    for page in pages:
+        first, last = date.fromisoformat(page["start"]), date.fromisoformat(page["end"])
+        response = page["response"]
+        if (first != cursor or not first <= last <= end or not isinstance(response, dict)
+                or response.get("status") != "OK" or not isinstance(response.get("results"), list)
+                or response.get("next_url")):
+            raise ValueError("corporate_action_coverage_unverified")
+        for event in response["results"]:
+            if (not isinstance(event, dict) or not isinstance(event.get("ticker"), str)
+                    or not event["ticker"] or not first <= date.fromisoformat(event["execution_date"]) <= last):
+                raise ValueError("split_event_scope_unverified")
+            yield event
+        cursor = last + timedelta(days=1)
+    if cursor != end + timedelta(days=1):
         raise ValueError("corporate_action_coverage_unverified")
+
+
+def normalize(payload: dict, start: date, end: date, tickers: list[str]) -> dict:
     scope = set(tickers)
     events = {ticker: [] for ticker in sorted(scope)}
     seen = set()
-    for event in payload["results"]:
-        if not isinstance(event, dict) or not isinstance(event.get("ticker"), str) or not event["ticker"]:
-            raise ValueError("split_ticker_unverified")
+    for event in _events(payload, start, end):
         ticker = event["ticker"]
         if ticker not in scope:
             continue
@@ -44,6 +67,127 @@ def normalize(payload: dict, start: date, end: date, tickers: list[str]) -> dict
             "analytics_basis": BASIS, "source_response_sha256": canonical_sha256(payload)}
 
 
+def _nasdaq_calendar(start: date) -> dict:
+    from market_data_adapter import _NoRedirectHandler
+    url = "https://api.nasdaq.com/api/calendar/splits?date=" + str(start)
+    request = Request(url, headers={"Accept": "application/json", "User-Agent": "Mozilla/5.0"})
+    with build_opener(_NoRedirectHandler()).open(request, timeout=8) as response:
+        if response.status != 200:
+            raise ValueError("nasdaq_split_http_failed")
+        data = response.read(2_000_001)
+        if len(data) > 2_000_000:
+            raise ValueError("nasdaq_split_response_too_large")
+    return json.loads(data)
+
+
+def _extended_ledger(prior: dict, parent_digest: str, payload: dict, start: date, end: date, tickers: list[str]) -> dict:
+    first = date.fromisoformat(prior["coverage_start"])
+    last = date.fromisoformat(prior["coverage_end"])
+    if (first > start or not 0 < (end - last).days <= 14 or prior.get("analytics_basis") != BASIS
+            or not set(tickers) <= set(prior["events"])):
+        raise ValueError("prior_split_coverage_unverified")
+    overlap = max(first, last - timedelta(days=14))
+    if not isinstance(payload, dict) or payload.get("status", {}).get("rCode") != 200:
+        raise ValueError("nasdaq_split_calendar_failed")
+    table = payload["data"]
+    observed = datetime.strptime(table["asOf"], "%a, %b %d, %Y").date()
+    if (observed < end or (observed - overlap).days > 60 or not isinstance(table["rows"], list)
+            or table["headers"].get("executionDate") != "EFFECTIVE DATE"
+            or table["headers"].get("ratio") != "RATIO"):
+        raise ValueError("nasdaq_split_calendar_coverage_unverified")
+    events = []
+    dates = []
+    scope = set(tickers)
+    for row in table["rows"]:
+        day = datetime.strptime(row["executionDate"], "%m/%d/%Y").date()
+        dates.append(day)
+        ticker = row["symbol"]
+        if ticker in scope and overlap <= day <= end:
+            ratio = re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*:\s*(\d+(?:\.\d+)?)\s*", row["ratio"])
+            if not ratio:
+                raise ValueError("nasdaq_split_ratio_unverified")
+            new, old = map(float, ratio.groups())
+            events.append({"ticker": ticker, "execution_date": str(day), "split_from": old, "split_to": new,
+                           "adjustment_type": "reverse_split" if new < old else "forward_split"})
+    if not dates or min(dates) < overlap or min(dates) > last:
+        raise ValueError("nasdaq_split_calendar_overlap_missing")
+    added = normalize({"status": "OK", "results": events}, overlap, end, tickers)["events"]
+    def ratios(rows):
+        return {(r["execution_date"], r["split_to"] / r["split_from"]) for r in rows
+                if str(overlap) <= r["execution_date"] <= str(last)}
+    merged = {}
+    for ticker in tickers:
+        old = prior["events"][ticker]
+        if ratios(old) != ratios(added[ticker]):
+            raise ValueError("nasdaq_split_calendar_overlap_disagreement")
+        merged[ticker] = ([e for e in old if str(start) <= e["execution_date"] <= str(last)] +
+                          [e for e in added[ticker] if e["execution_date"] > str(last)])
+    return {"source": "https://api.nasdaq.com/api/calendar/splits?date=" + str(overlap),
+            "coverage_start": str(start), "coverage_end": str(end), "events": merged, "analytics_basis": BASIS,
+            "source_response_sha256": canonical_sha256(payload), "parent_history_sha256": parent_digest}
+
+
+def _retain(directory: Path, payload: dict) -> None:
+    digest = canonical_sha256(payload)
+    path = directory / (digest + ".json")
+    if path.exists():
+        if canonical_sha256(read_json(path)) != digest:
+            raise ValueError("split_ledger_source_changed")
+    else:
+        atomic_write_json(path, payload)
+
+
+def extend(root: Path, start: date, end: date, tickers: list[str]) -> dict:
+    """Extend an admitted history only across a bounded, overlapping Nasdaq calendar."""
+    import market_backup
+    base = market_backup._load_retained_baseline(root)
+    prior = base["split_ledger"]
+    last = date.fromisoformat(prior["coverage_end"])
+    if prior["coverage_end"] != base["market_session"] or not 0 < (end - last).days <= 14:
+        raise ValueError("prior_split_coverage_unverified")
+    overlap = max(date.fromisoformat(prior["coverage_start"]), last - timedelta(days=14))
+    payload = _nasdaq_calendar(overlap)
+    ledger = _extended_ledger(prior, read_json(root / market_backup.CURRENT)["history_sha256"],
+                              payload, start, end, tickers)
+    _retain(root / market_backup.REL / "splits", payload)
+    return ledger
+
+
+def _digest_name(value: object) -> str:
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value):
+        raise ValueError("split_ledger_locator_invalid")
+    return value
+
+
+def verify(root: Path, bundle: dict) -> None:
+    """Replay the bound split evidence through each credential-free extension."""
+    from market_backup import REL
+    for _ in range(512):
+        ledger = bundle["split_ledger"]
+        end = date.fromisoformat(bundle["market_session"])
+        start = end - timedelta(weeks=52)
+        tickers = list(bundle["tickers"])
+        digest = _digest_name(ledger["source_response_sha256"])
+        payload = read_json(root / REL / "splits" / (digest + ".json"))
+        if canonical_sha256(payload) != digest:
+            raise ValueError("split_ledger_source_changed")
+        if ledger.get("source") == SOURCE:
+            if normalize(payload, start, end, tickers) != ledger:
+                raise ValueError("split_ledger_source_mismatch")
+            return
+        parent_digest = _digest_name(ledger["parent_history_sha256"])
+        raw = (root / REL / "history" / (parent_digest + ".json")).read_bytes()
+        if hashlib.sha256(raw).hexdigest() != parent_digest:
+            raise ValueError("split_ledger_parent_changed")
+        parent = json.loads(raw)
+        prior = parent["split_ledger"]
+        if (parent["market_session"] != prior["coverage_end"] or
+                _extended_ledger(prior, parent_digest, payload, start, end, tickers) != ledger):
+            raise ValueError("split_ledger_source_mismatch")
+        bundle = parent
+    raise ValueError("split_ledger_lineage_invalid")
+
+
 def load(root: Path, client, start: date, end: date, tickers: list[str]) -> dict:
     """Fetch once per refresh. Same-window responses survive an independent bars outage."""
     from market_data_adapter import MassiveB2Error, AUTH_MISSING_CODE
@@ -55,21 +199,17 @@ def load(root: Path, client, start: date, end: date, tickers: list[str]) -> dict
         payload = client.fetch_split_events(start, end)
     except MassiveB2Error:
         if not receipt.exists():
-            raise ValueError("corporate_action_coverage_unverified") from None
-        digest = read_json(receipt)["source_response_sha256"]
-        if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
-            raise ValueError("split_ledger_locator_invalid")
+            return extend(root, start, end, tickers)
+        saved = read_json(receipt)
+        if saved["coverage_start"] != str(start) or saved["coverage_end"] != str(end):
+            raise ValueError("split_ledger_coverage_changed")
+        digest = _digest_name(saved["source_response_sha256"])
         payload = read_json(directory / (digest + ".json"))
         if canonical_sha256(payload) != digest:
             raise ValueError("split_ledger_source_changed")
     ledger = normalize(payload, start, end, tickers)
     digest = ledger["source_response_sha256"]
-    path = directory / (digest + ".json")
-    if path.exists():
-        if canonical_sha256(read_json(path)) != digest:
-            raise ValueError("split_ledger_source_changed")
-    else:
-        atomic_write_json(path, payload)
+    _retain(directory, payload)
     atomic_write_json(receipt, {"source_response_sha256": digest, "coverage_start": str(start), "coverage_end": str(end)})
     return ledger
 

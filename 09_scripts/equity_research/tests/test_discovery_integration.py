@@ -56,7 +56,7 @@ class IndependentDiscoveryIntegrationTests(unittest.TestCase):
         row = dict(ticker="SYNTH", company_name="Synthetic", theme="AI infrastructure",
                    last_price="100", intraday_change_pct="2", relative_volume="1.2",
                    dollar_volume="200000000", data_source="synthetic",
-                   data_quality_label="ok", market_data_usable="yes",
+                   data_quality_label="ok", market_data_usable="yes", analytics_basis=scoring.ANALYTICS_BASIS,
                    market_session_date="2026-09-21", liquidity_tier="large",
                    volatility_tier="medium", is_benchmark="no")
         scores = [scoring.score_row(row | {"theme": theme}, expected_market_session="2026-09-21")

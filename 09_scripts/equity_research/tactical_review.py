@@ -436,6 +436,7 @@ def build_tactical_review(decision: dict[str, Any], *, current: datetime,
                 remaining_risk -= per_share * sized_qty
         reasons = sorted(set(issues))
         price_basis = (f"{history.get('data_source')}; completed daily OHLC through {session}; "
+                       f"{history.get('tickers', {}).get(ticker, {}).get('analytics_basis', 'raw_legacy')}; "
                        f"{history.get('tickers', {}).get(ticker, {}).get('source_url', '')}" if bars else "")
         drafts.append({"ticker": ticker, "side": "buy", "classification": "real-trade candidate" if qty else "watchlist",
                        "eligible": qty > 0, "quantity": qty, "canonical_quantity_ceiling": canonical_qty,
