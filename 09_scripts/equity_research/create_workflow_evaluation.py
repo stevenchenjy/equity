@@ -15,6 +15,7 @@ from workflow_evaluation import (EVALUATION_JSON_PATH, EVALUATION_MD_PATH, PERFO
     read_jsonl, record_performance, thesis_review_summary, empty_thesis_review)
 from thesis_evidence import STORE_REL
 from score_calibration import retain_calibration
+from dated_issuer_exposure import issuer_exposure, render_exposure
 
 
 def render_thesis_review(review: dict) -> list[str]:
@@ -108,6 +109,8 @@ def render(report: dict) -> str:
             lines.append(f"- {band['score']} {band['band_lower']} to {band['band_upper']}, {band['decision']} ({band['price_basis']}): "
                          f"{band['nonoverlapping_windows']} non-overlapping windows, "
                          f"mean SPY excess {band['mean_block_spy_excess_pct']} percentage points.")
+    if "dated_issuer_exposure" in report:
+        lines.extend(render_exposure(report["dated_issuer_exposure"]))
     if "thesis_review" in report:
         lines.extend(render_thesis_review(report["thesis_review"]))
     lines.extend(["", "## Actual portfolio performance", "",
@@ -150,6 +153,7 @@ def build_report() -> dict:
                  read_csv(ROOT / "00_project_control/run_logs/runtime_execution_log.csv"), read_jsonl(REFRESH_HISTORY_PATH), now=now_et()),
             "recommendation_outcomes": outcome_coverage(snapshots, outcomes, read_csv(HISTORY_PATH)),
             "thesis_review": thesis,
+            "dated_issuer_exposure": issuer_exposure(ROOT, now_et()),
             "score_calibration": retain_calibration(ROOT, snapshots, outcomes, now_et().date()),
             "portfolio_performance": portfolio, "automatic_action_allowed": False}
 
