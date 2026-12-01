@@ -354,6 +354,11 @@ def verify_binding(root: Path, tickers: list[str], rows: list[dict], snapshot_ha
         if any(row.get("analytics_basis") for row in rows):
             from market_splits import verify
             verify(root, bundle)
+            ledger = bundle["split_ledger"]
+            for row in rows:
+                if ("last_share_change_session" in row and row["last_share_change_session"] != max(
+                        (event["execution_date"] for event in ledger["events"][row["ticker"]]), default="")):
+                    return False
         for row in rows:
             bars = bundle["tickers"][row["ticker"]]["bars"]
             if (row["market_session_date"] != bundle["market_session"]

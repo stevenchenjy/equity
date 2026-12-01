@@ -68,7 +68,7 @@ MARKET_FIELDS = [
     "average_volume", "relative_volume", "dollar_volume", "day_high", "day_low",
     "fifty_two_week_high", "fifty_two_week_low", "market_session_date",
     "market_age_calendar_days", "data_timestamp", "data_source",
-    "data_quality_label", "analytics_basis", "price_basis",
+    "data_quality_label", "analytics_basis", "price_basis", "last_share_change_session",
 ]
 CORE_FIELDS = [
     "last_price", "previous_close", "intraday_change_pct", "volume", "average_volume",
@@ -330,6 +330,7 @@ def market_row_from_massive_bars(
         bars = market_splits.adjusted_bars(bars, split_events)
         row["analytics_basis"] = market_splits.BASIS
         row["price_basis"] = market_splits.RAW_CLOSE_BASIS
+        row["last_share_change_session"] = max((event["execution_date"] for event in split_events), default="")
         last = number(bars[-1]["close"])
         previous = number(bars[-2]["close"])
         volume = number(bars[-1]["volume"])
@@ -617,7 +618,7 @@ def write_decision(
         report_heading("market_source"), "", f"Generated: `{timestamp()}`", "",
         "## Decision", "", f"- Selected source: `{selected_source}`.",
         "- Source use: read-only daily prices; Massive primary with the owner-approved validated Nasdaq session-extension backup.",
-        "- Price basis: current raw close and retained raw OHLCV. Canonical indicators express the historical series in final-session share units using the bound Massive split ledger. Cash distributions are excluded.",
+        "- Price basis: current raw close and retained raw OHLCV. Canonical indicators express the historical series in final-session share units using the bound Massive split ledger. Cash distributions are excluded from price returns. Neither split provider supplies comprehensive spinoff coverage. A reviewed issuer spinoff notice withholds affected analytics until the series excludes the event.",
         f"- Benchmark preflight: `{'passed' if smoke_passed else 'failed'}`.",
         f"- Source-failure classification: `{source_failure_code}`.",
         f"- Full-universe action: `{full_note}`.", "",
@@ -1026,8 +1027,12 @@ def validated_snapshot_reuse(
     observed_sessions = {row.get("market_session_date", "") for row in rows}
     if observed_sessions != {expected_session}:
         return False, REUSE_STALE_SNAPSHOT_CODE, expected_session
+    snapshot = (output_paths or (SNAPSHOT_PATH, QUALITY_PATH, CANDIDATES_PATH))[0]
+    try:
+        market_splits.check_spinoff_notices(snapshot.parents[2], *history_window(current), tickers)
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        return False, str(exc), expected_session
     if rows[0].get("data_source") == market_backup.SOURCE:
-        snapshot = (output_paths or (SNAPSHOT_PATH, QUALITY_PATH, CANDIDATES_PATH))[0]
         if not market_backup.verify_binding(snapshot.parents[2], tickers, rows, sha256_file(snapshot)):
             return False, REUSE_INVALID_SNAPSHOT_CODE, expected_session
     return True, REUSE_VALIDATED_SNAPSHOT_CODE, expected_session
@@ -1358,9 +1363,10 @@ def _run_main(args: argparse.Namespace) -> int:
     if smoke_passed or market_backup.enabled(SNAPSHOT_PATH.parents[2]):
         try:
             ledger = market_splits.load(SNAPSHOT_PATH.parents[2], client, *history_window(refresh_time), tickers)
-        except (MassiveB2Error, OSError, ValueError, TypeError, KeyError):
+        except (MassiveB2Error, OSError, ValueError, TypeError, KeyError) as exc:
+            action_code = str(exc) if str(exc) in {"spinoff_price_series_unreconciled", "corporate_action_notice_source_invalid", "corporate_action_notice_register_invalid"} else "split_event_coverage_unverified"
             append_audit("corporate_action_coverage", market_splits.SOURCE, "canonical_outputs_unchanged",
-                         "review_required", "split_event_coverage_unverified; analytics_withheld=yes")
+                         "review_required", f"{action_code}; analytics_withheld=yes")
     if smoke_passed and ledger is None:
         current_source_failure_code = "corporate_action_coverage_unverified"
     if smoke_passed and ledger is not None:

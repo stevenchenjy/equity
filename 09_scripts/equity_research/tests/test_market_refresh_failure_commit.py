@@ -62,7 +62,7 @@ def _market_row(ticker: str, price: str) -> dict[str, str]:
         "data_timestamp": _FIXED_NOW,
         "data_source": massive.MASSIVE_DATA_SOURCE,
         "data_quality_label": "ok",
-        "analytics_basis": b2.market_splits.BASIS, "price_basis": b2.market_splits.RAW_CLOSE_BASIS,
+        "analytics_basis": b2.market_splits.BASIS, "price_basis": b2.market_splits.RAW_CLOSE_BASIS, "last_share_change_session": "",
     }
 
 

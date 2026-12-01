@@ -58,6 +58,21 @@ class HeldPositionRiskTests(unittest.TestCase):
         with patch.object(risk, "load_plan_context", return_value=self.plans):
             return risk.build(self.decision, root=self.root, current=current or self.now)
 
+    def test_reported_share_change_reconciles_recorded_units_before_comparison(self):
+        self.quotes[0]["last_share_change_session"] = "2026-11-05"
+        self.quotes[1]["last_share_change_session"] = ""
+        self.write_csv(risk.MARKET, self.quotes)
+        immutable = (self.root / risk.POSITIONS).read_bytes()
+        self.plans["plans"][0]["historical_order_draft"] = {
+            "side": "sell", "type": "STOP", "stop_price": 80, "quantity": 4}
+        row = self.build()["holdings"][0]
+        self.assertEqual(row["state"], "UNVERIFIED")
+        self.assertIsNone(row["basis_price_change_pct"])
+        self.assertIsNone(row["unrealized_change_usd"])
+        self.assertIsNone(row["conditions"][0]["crossed_at_observation"])
+        self.assertFalse(row["action_draft_available"])
+        self.assertEqual((self.root / risk.POSITIONS).read_bytes(), immutable)
+
     def test_basis_loss_is_visible_independent_of_unrelated_company_failure(self):
         self.decision["fundamental_gate"] = {"passed": False}
         self.decision["workflow_integrity"] = {"global_blockers": ["fundamental_gate_failed"]}

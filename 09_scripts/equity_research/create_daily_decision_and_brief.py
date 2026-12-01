@@ -163,6 +163,20 @@ def load_market_gate(current: datetime, held_tickers: list[str]) -> dict[str, An
         if not quality_row or quality_row.get("usable_for_scoring", "").lower() != "yes":
             failures.append(f"{ticker}:not_usable_for_scoring")
     expected_date = date.fromisoformat(expected)
+    from market_splits import check_spinoff_notices, UNIT_REVIEW
+    try:
+        check_spinoff_notices(ROOT, expected_date - timedelta(weeks=52), expected_date, rows)
+    except (OSError, ValueError, TypeError, KeyError):
+        failures.append("corporate_action_notice_requires_reconciliation")
+    if any(rows.get(ticker, {}).get("last_share_change_session") for ticker in held_tickers):
+        from investment_plans import load_plan_context
+        positions = read_csv(ROOT / "05_risk_and_positions/current_positions.local.csv")
+        context = load_plan_context(ROOT, positions, current)
+        for ticker in held_tickers:
+            row = rows.get(ticker, {})
+            if row.get("last_share_change_session") and (context.get("status") in {"invalid", "missing_or_invalid"}
+                    or UNIT_REVIEW in context.get("ticker_blockers", {}).get(ticker, [])):
+                failures.append(f"{ticker}:{UNIT_REVIEW}")
     session_closed = current >= close_publication_cutoff(expected_date)
     sources = sorted({r.get("data_source", "") for r in rows.values()})
     from market_backup import SOURCE as BACKUP_SOURCE, verify_binding
@@ -286,7 +300,7 @@ def portfolio_cash_current() -> bool:
     return True
 
 
-def normalized_held_rows() -> list[dict[str, Any]]:
+def normalized_held_rows(*, inventory_only: bool = False) -> list[dict[str, Any]]:
     # Account intake can succeed while a later price/portfolio stage fails.
     # Derived action files must never shrink or change the observed inventory.
     position_path = ROOT / "05_risk_and_positions/current_positions.local.csv"
@@ -321,7 +335,7 @@ def normalized_held_rows() -> list[dict[str, Any]]:
             coherent = False
     coherent = coherent and derived == {ticker: shares for ticker, (_, shares) in inventory.items()}
     # A cash-only intake also invalidates old weights and action sizing.
-    coherent = coherent and portfolio_cash_current()
+    coherent = coherent and portfolio_cash_current() and not inventory_only
     if not coherent:
         # These are inventory disclosures, not renewed holding instructions.
         # Canonical marks may be shown individually; an incomplete portfolio
@@ -863,6 +877,9 @@ def main() -> int:
     official_news = official_news_context(current, held_company_tickers)
     account = read_json(ACCOUNT_STATE_PATH)
     market_gate = load_market_gate(current, held_tickers)
+    if any("corporate_action_share_units_require_reconciliation" in code for code in market_gate["failures"]):
+        held_outputs_current = False
+        held_rows = normalized_held_rows(inventory_only=True)
     if not held_outputs_current:
         market_gate["failures"].append("current_holdings_portfolio_outputs_not_recomposed")
         market_gate.update(passed=False, complete_close_verified=False, bar_state="intraday_or_unverified")

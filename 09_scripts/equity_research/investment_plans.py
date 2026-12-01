@@ -571,8 +571,20 @@ def evaluate_plans(payload: dict[str, Any], positions: list[dict[str, Any]], *,
         if len(rows) > 1:
             base["conflicts"].append(ticker + ":multiple_active_plans")
             base["ticker_blockers"].setdefault(ticker, []).append("multiple_active_plans")
+    from market_splits import UNIT_REVIEW, unit_review_required
+    from daily_common import read_csv
+    quote_path = root / "03_source_data/equity_research/market_data_snapshot.csv" if root else None
+    action_dates = {r["ticker"]: r["last_share_change_session"] for r in read_csv(quote_path)
+                    if r.get("last_share_change_session")} if quote_path and quote_path.is_file() else {}
     for ticker in sorted(set(held) | set(active)):
         rows = active.get(ticker, [])
+        needs_units = bool(ticker in action_dates and (len(rows) != 1 or
+                           held.get(ticker, 0) != rows[0]["expected_shares"] or
+                           unit_review_required(root, action_dates[ticker], rows[0])))
+        if needs_units:
+            base["ticker_blockers"].setdefault(ticker, []).append(UNIT_REVIEW)
+            if held.get(ticker):
+                base["global_blockers"].append("account_held_share_units_unreconciled")
         if len(rows) != 1:
             base["ticker_blockers"].setdefault(ticker, []).append("plan_conflict" if rows else "plan_unrecorded")
             base["unresolved_tickers"].append(ticker)
@@ -637,7 +649,11 @@ def evaluate_plans(payload: dict[str, Any], positions: list[dict[str, Any]], *,
             reasons.append("fresh_quote_and_available_shares_required")
         if row["role"] == "tactical":
             reasons.extend(base["strategy_blockers"].get("tactical", []))
+        if needs_units:
+            status = UNIT_REVIEW
+            reasons.append(UNIT_REVIEW)
         labels = {
+            UNIT_REVIEW: "Reconcile recorded shares, basis and plan price references to the effective corporate action.",
             "maintained": "保留研究计划",
             "failed_setup_pending_review": "研究记录已确认原方案失效；保留失败记录，重新评估后才能更改持仓目的或续期",
             "expired_pending_verification": "旧方案已到期；成交/撤单及剩余持仓待核对，不续用旧报价",
@@ -655,6 +671,8 @@ def evaluate_plans(payload: dict[str, Any], positions: list[dict[str, Any]], *,
         if row.get("time_exit_at") and quantity:
             instruction += " 原定时间退出/复核：" + row["time_exit_at"] + "。"
         effective = {key: row.get(key) for key in ("plan_id", "version", "record_hash", "recorded_at", "ticker", "role", "reason", "counterargument", "change_reason", "review_at", "time_exit_at", "thesis_id", "account_observed_at", "sources", "strategy_horizon", "purpose", "setup_status", "setup_status_reason", "reassessment", "reviewed_allocation", "valid_until")}
+        if row.get("share_units_reviewed_for_action"):
+            effective["share_units_reviewed_for_action"] = row["share_units_reviewed_for_action"]
         rotation = row.get("conditional_rotation_review")
         if rotation:
             pair = {rotation["buy"]["ticker"], rotation["sell"]["ticker"]}

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import csv
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from daily_common import latest_published_market_session, now_et
@@ -120,9 +120,13 @@ def score_row(
 
 def main() -> None:
     expected_session = latest_published_market_session(now_et()).isoformat()
+    from market_splits import check_spinoff_notices
+    candidates = read_csv(CANDIDATES_PATH)
+    end = date.fromisoformat(expected_session)
+    check_spinoff_notices(ROOT, end - timedelta(weeks=52), end, [r["ticker"] for r in candidates])
     scores = [
         score_row(row, expected_market_session=expected_session)
-        for row in read_csv(CANDIDATES_PATH)
+        for row in candidates
     ]
     scores.sort(key=lambda row: (-float(row["total_score"]), row["ticker"]))
     for index, row in enumerate(scores, start=1):

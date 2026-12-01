@@ -103,3 +103,49 @@ class SplitLedgerTests(unittest.TestCase):
             digest = bundle["split_ledger"]["source_response_sha256"]
             atomic_write_json(root / market_backup.REL / "splits" / (digest + ".json"), {})
             self.assertFalse(market_backup.verify_binding(root, tickers, stored, sha256_file(paths["snapshot"])))
+
+    def test_reviewed_issuer_spinoff_blocks_even_cached_prior_for_affected_window_only(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "issuer-release.txt"
+            source.write_text("Controlled issuer notice: AMD separates its subsidiary on November 20.")
+            notice = {"ticker": "AMD", "effective_session": "2026-11-20", "kind": "spinoff",
+                      "source_url": "https://issuer.example/notices/2026-11-20",
+                      "source_path": source.name, "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest()}
+            path = root / "00_project_control/market_action_notices.json"
+            atomic_write_json(path, {"schema_version": 1, "notices": [notice]})
+            client = Mock()
+            client.fetch_split_events.return_value = {"status": "OK", "results": []}
+            start, end = date(2026, 1, 1), date(2026,11,30)
+            market_splits.load(root, client, start, end, ["SPY"])
+            with self.assertRaisesRegex(ValueError, "spinoff_price_series_unreconciled"):
+                market_splits.load(root, client, start, end, ["AMD"])
+            market_splits.load(root, client, start, date(2026,11,19), ["AMD"])
+            source.write_text("changed")
+            with self.assertRaisesRegex(ValueError, "notice_source_invalid"):
+                market_splits.load(root, client, start, end, ["AMD"])
+
+    def test_cash_dividend_ex_date_remains_price_only(self):
+        now = fixture.POST_CLOSE
+        sessions = market.expected_history_sessions(now)
+        bars = [dict(session_date=day, open=100, high=100, low=100, close=100, volume=100)
+                for day in sessions]
+        bars[-1].update(open=99, high=99, low=99, close=99)
+        row = market.market_row_from_massive_bars("AMD", bars, now.isoformat(), now, split_events=[])
+        self.assertEqual((row["last_price"], row["intraday_change_pct"]), ("99.0000", "-1.0000"))
+        self.assertEqual(row["last_share_change_session"], "")
+
+    def test_out_of_contract_explicit_provider_spinoff_survives_empty_retry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            client = Mock()
+            start, end = date(2026,1,1), date(2026,11,30)
+            client.fetch_split_events.return_value = {"status": "OK", "results": [
+                {"ticker":"AMD", "execution_date":"2026-10-15", "adjustment_type":"spin_off"}]}
+            with self.assertRaisesRegex(ValueError, "spinoff_price_series_unreconciled"):
+                market_splits.load(root, client, start, end, ["AMD"])
+            client.fetch_split_events.return_value = {"status":"OK", "results":[]}
+            with self.assertRaisesRegex(ValueError, "spinoff_price_series_unreconciled"):
+                market_splits.load(root, client, start, end, ["AMD"])
+            market_splits.load(root, client, start, end, ["SPY"])

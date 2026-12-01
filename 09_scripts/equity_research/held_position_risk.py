@@ -205,10 +205,15 @@ def build(decision, *, root: Path, current: datetime, legacy_order_display=False
                       [row["ticker"] for row in held])
         if mark is None:
             issues.append("current_ticker_close_unavailable")
-        plan_state = p.get("status", "unrecorded")
+        from market_splits import UNIT_REVIEW, unit_review_required
+        action_session = next((q.get("last_share_change_session") for q in quotes if q.get("ticker") == ticker), None)
+        needs_units = unit_review_required(root, action_session, p) or UNIT_REVIEW in issues
+        if needs_units:
+            issues.append(UNIT_REVIEW)
+        plan_state = UNIT_REVIEW if needs_units else p.get("status", "unrecorded")
         if plan_state != "maintained":
             issues.append("held_plan_" + plan_state)
-        observed = Decimal(str(mark["price"])) if mark else None
+        observed = Decimal(str(mark["price"])) if mark and not needs_units else None
         conditions = []
         allocation = p.get("reviewed_allocation") or {}
         draft = p.get("historical_order_draft") or {}
@@ -234,7 +239,7 @@ def build(decision, *, root: Path, current: datetime, legacy_order_display=False
                             if revalidation else "Existing plan condition requires review when crossed; no fill inferred.")})
         intraday = [x for x in material_intraday_conditions(decision) if x.get("ticker") == ticker]
         crossed = any(x["crossed_at_observation"] is True for x in conditions) or bool(intraday)
-        account_problem = not valid_inventory or bool(global_issues) or plan_state in {
+        account_problem = needs_units or not valid_inventory or bool(global_issues) or plan_state in {
             "position_changed_pending_verification", "order_conflict_pending_review", "conflict",
             "account_feedback_pending_verification"}
         if account_problem or mark is None:
@@ -275,6 +280,8 @@ def build(decision, *, root: Path, current: datetime, legacy_order_display=False
             next_step += " Owner/account record: provide actual remaining shares and each earlier order's filled, cancelled or remaining quantity; never duplicate a reserved sale."
         elif confirmed_working_sales:
             next_step += " The verified working sell order reserves its remaining shares. Reassess the held plan with that reservation in place."
+        if needs_units:
+            next_step += " Reconcile recorded shares, average basis and plan price references to the corporate action before comparing them."
         if mark is None:
             next_step += " Public-data worker: restore this ticker's dated canonical close; retain other independently verified observations."
         if state == "REVIEWED_HOLD":
@@ -290,7 +297,7 @@ def build(decision, *, root: Path, current: datetime, legacy_order_display=False
             "conditions": conditions, "intraday_conditions": intraday, "dependencies": sorted(set(issues)),
             "capital_blockers": c.get("blockers", []),
             "capital_outcome": c.get("decision", "unavailable"),
-            "action_draft_available": bool(c.get("order_draft")),
+            "action_draft_available": bool(c.get("order_draft")) and not needs_units,
             "order_observed_at": orders.get("as_of"), "known_pending_orders": pending,
             "broker_protection": "Current broker protection unverified; a research draft is not a resting order.",
             "rationale": p.get("reason", "No current source-bound rationale available."),

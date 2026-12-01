@@ -51,6 +51,33 @@ class InvestmentPlanTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "start_outside"):
                 append_plan({"schema_version": SCHEMA, "records": []}, proposal)
 
+    def test_share_change_requires_explicit_source_bound_post_action_review(self):
+        from daily_common import atomic_write_csv
+        from market_splits import POSITIONS, UNIT_REVIEW
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "receipt.json").write_bytes(b"receipt")
+            positions = [{"ticker": "TEST", "shares_optional": "4", "entry_price": "11"}]
+            atomic_write_csv(root / POSITIONS, list(positions[0]), positions)
+            market = root / "03_source_data/equity_research/market_data_snapshot.csv"
+            atomic_write_csv(market, ["ticker", "last_share_change_session"],
+                             [{"ticker": "TEST", "last_share_change_session": "2026-09-24"}])
+            when = datetime.fromisoformat("2026-09-24T12:05:00-04:00")
+            orders = {"as_of": when.isoformat(), "complete": True, "orders": []}
+            proposal = record()
+            def evaluated():
+                return evaluate_plans(ledger(proposal), positions, current=when, open_orders=orders, root=root)
+            before = evaluated()
+            self.assertIn("account_held_share_units_unreconciled", before["global_blockers"])
+            self.assertEqual(before["plans"][0]["status"], UNIT_REVIEW)
+            self.assertIsNone(before["plans"][0].get("order_draft"))
+            proposal["share_units_reviewed_for_action"] = "2026-09-24"
+            self.assertEqual(evaluated()["plans"][0]["status"], UNIT_REVIEW)
+            proposal["sources"].append({"path": str(POSITIONS), "sha256": hashlib.sha256((root/POSITIONS).read_bytes()).hexdigest()})
+            self.assertEqual(evaluated()["plans"][0]["status"], "maintained")
+            proposal["account_observed_at"] = "2026-09-24T08:00:00-04:00"
+            self.assertEqual(evaluated()["plans"][0]["status"], UNIT_REVIEW)
+
     def test_versions_are_append_only_and_hash_bound(self):
         first = ledger()
         proposal = record()

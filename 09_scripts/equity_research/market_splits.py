@@ -192,6 +192,7 @@ def verify(root: Path, bundle: dict) -> None:
 def load(root: Path, client, start: date, end: date, tickers: list[str]) -> dict:
     """Fetch once per refresh. Same-window responses survive an independent bars outage."""
     from market_data_adapter import MassiveB2Error, AUTH_MISSING_CODE
+    check_spinoff_notices(root, start, end, tickers)
     directory = root / "03_source_data/equity_research/market_feed.local/splits"
     receipt = directory / (f"{start}_{end}.json")
     try:
@@ -208,6 +209,20 @@ def load(root: Path, client, start: date, end: date, tickers: list[str]) -> dict
         payload = read_json(directory / (digest + ".json"))
         if canonical_sha256(payload) != digest:
             raise ValueError("split_ledger_source_changed")
+    # Neither provider promises spinoff coverage. Preserve a positive unexpected
+    # declaration before attempting to interpret it as a split ratio.
+    unsupported = [(event["ticker"], event["execution_date"]) for event in _events(payload, start, end)
+                   if event["ticker"] in tickers and _spinoff_type(event.get("adjustment_type"))]
+    if unsupported:
+        _retain(directory, payload)
+        digest = canonical_sha256(payload)
+        for ticker, day in unsupported:
+            if not re.fullmatch(r"[A-Z][A-Z0-9.-]{0,14}", ticker):
+                raise ValueError("split_event_scope_unverified")
+            record = {"ticker": ticker, "effective_session": day, "coverage_start": str(start),
+                      "coverage_end": str(end), "source": SOURCE, "source_response_sha256": digest}
+            _retain(directory / "unsupported_events" / ticker, record)
+        raise ValueError("spinoff_price_series_unreconciled")
     ledger = normalize(payload, start, end, tickers)
     digest = ledger["source_response_sha256"]
     _retain(directory, payload)
@@ -243,3 +258,81 @@ def adjusted_bars(bars: list[dict], events: list[dict]) -> list[dict]:
             raise ValueError("split_adjustment_out_of_range")
         projected.append(row)
     return projected[::-1]
+
+
+NOTICES = Path("00_project_control/market_action_notices.json")
+UNIT_REVIEW = "corporate_action_share_units_require_reconciliation"
+POSITIONS = Path("05_risk_and_positions/current_positions.local.csv")
+
+
+def _spinoff_type(value) -> bool:
+    return isinstance(value, str) and re.sub(r"[-_ ]", "", value).lower() == "spinoff"
+
+
+def _check_provider_spinoffs(root: Path, start: date, end: date, tickers) -> None:
+    directory = root / "03_source_data/equity_research/market_feed.local/splits"
+    flags = directory / "unsupported_events"
+    if not flags.exists():
+        return
+    for ticker in tickers:
+        if not re.fullmatch(r"[A-Z][A-Z0-9.-]{0,14}", ticker):
+            raise ValueError("split_event_scope_unverified")
+        for path in (flags / ticker).glob("*.json"):
+            record = read_json(path)
+            if canonical_sha256(record) != path.stem or record["ticker"] != ticker or record["source"] != SOURCE:
+                raise ValueError("corporate_action_notice_source_invalid")
+            day = date.fromisoformat(record["effective_session"])
+            if not start <= day <= end:
+                continue
+            digest = _digest_name(record["source_response_sha256"])
+            payload = read_json(directory / (digest + ".json"))
+            if canonical_sha256(payload) != digest or not any(
+                    e["ticker"] == ticker and e["execution_date"] == str(day) and _spinoff_type(e.get("adjustment_type"))
+                    for e in _events(payload, date.fromisoformat(record["coverage_start"]), date.fromisoformat(record["coverage_end"]))):
+                raise ValueError("corporate_action_notice_source_invalid")
+            raise ValueError("spinoff_price_series_unreconciled")
+
+
+def check_spinoff_notices(root: Path, start: date, end: date, tickers) -> None:
+    """Positive reviewed issuer notices only. Neither split feed covers spinoffs."""
+    _check_provider_spinoffs(root, start, end, tickers)
+    path = root / NOTICES
+    if not path.exists() and not path.is_symlink():
+        return
+    payload = read_json(path)
+    if (path.resolve() != root.resolve() / NOTICES or not isinstance(payload, dict)
+            or payload.get("schema_version") != 1 or not isinstance(payload.get("notices"), list)):
+        raise ValueError("corporate_action_notice_register_invalid")
+    scope = set(tickers)
+    for row in payload["notices"]:
+        if (not isinstance(row, dict) or row.get("kind") != "spinoff"
+                or not re.fullmatch(r"[A-Z][A-Z0-9.-]{0,14}", str(row.get("ticker", "")))):
+            raise ValueError("corporate_action_notice_register_invalid")
+        day = date.fromisoformat(row["effective_session"])
+        if row["ticker"] not in scope or not start <= day <= end:
+            continue
+        source = Path(row["source_path"])
+        bound = root / source
+        if (source.is_absolute() or ".." in source.parts or bound.resolve() != root.resolve() / source
+                or not bound.is_file() or not str(row["source_url"]).startswith("https://")
+                or hashlib.sha256(bound.read_bytes()).hexdigest() != row["source_sha256"]):
+            raise ValueError("corporate_action_notice_source_invalid")
+        raise ValueError("spinoff_price_series_unreconciled")
+
+
+def unit_review_required(root: Path, effective_session: str, plan: dict) -> bool:
+    """A price series cannot confirm a private inventory or reprice an authored plan."""
+    if not effective_session:
+        return False
+    from investment_plans import ET, stamp
+    from datetime import time
+    try:
+        opening = datetime.combine(date.fromisoformat(effective_session), time(9, 30), ET)
+        if (plan.get("share_units_reviewed_for_action") != effective_session
+                or stamp(plan["account_observed_at"]) < opening or stamp(plan["recorded_at"]) < opening):
+            return True
+        digest = hashlib.sha256((root / POSITIONS).read_bytes()).hexdigest()
+        return not any(s.get("path") == str(POSITIONS) and s.get("sha256") == digest
+                       for s in plan["sources"])
+    except (ValueError, TypeError, KeyError, OSError):
+        return True
