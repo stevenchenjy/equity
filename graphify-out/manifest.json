@@ -10,13 +10,13 @@
     "semantic_hash": "84377cb2bf45513499fab93ec6054f87"
   },
   "09_scripts/equity_research/run_full_universe_market_data.py": {
-    "mtime": 1796088206.3256705,
-    "ast_hash": "9c53bd145ca25a1088eeb16f653e31f4",
+    "mtime": 1796089685.79748,
+    "ast_hash": "2343ff966f2ca8927df28b9cd561660d",
     "semantic_hash": ""
   },
   "09_scripts/equity_research/score_candidates.py": {
-    "mtime": 1796088206.3259351,
-    "ast_hash": "f5b530ca04252fede734e62aa5a5a439",
+    "mtime": 1796089685.7986026,
+    "ast_hash": "e8bcace53051798e7303100685f54184",
     "semantic_hash": ""
   },
   "09_scripts/equity_research/verify_active_state_guard.py": {
@@ -240,8 +240,8 @@
     "semantic_hash": ""
   },
   "09_scripts/equity_research/create_daily_decision_and_brief.py": {
-    "mtime": 1796088601.187339,
-    "ast_hash": "290a49629ee6a0ec0540e3b702188be7",
+    "mtime": 1796089685.7956095,
+    "ast_hash": "36e033fc2668ced426508e871ed3fe58",
     "semantic_hash": ""
   },
   "09_scripts/equity_research/daily_common.py": {
@@ -440,8 +440,8 @@
     "semantic_hash": "e804cbf4ec54aa45f7c59962c2983171"
   },
   "09_scripts/equity_research/tests/test_market_refresh_failure_commit.py": {
-    "mtime": 1796088206.327346,
-    "ast_hash": "fc562bf4060f61eb9810ab7e760d668f",
+    "mtime": 1796089685.79987,
+    "ast_hash": "15f4420cf848f949600d2ef853dfe647",
     "semantic_hash": ""
   },
   "09_scripts/equity_research/tests/test_sec_acceptance_reconciliation.py": {
@@ -455,8 +455,8 @@
     "semantic_hash": "8540e9e4258461cd139a4e525d52e6f4"
   },
   "09_scripts/equity_research/tests/test_refresh_cadence.py": {
-    "mtime": 1796088710.0255895,
-    "ast_hash": "04a6db0f26a802d3a5bc4773ada728cf",
+    "mtime": 1796089685.8002913,
+    "ast_hash": "99cc98323fdca44f643a4be42266fc74",
     "semantic_hash": ""
   },
   "09_scripts/equity_research/sec_acceptance_extensions.py": {
@@ -520,8 +520,8 @@
     "semantic_hash": ""
   },
   "09_scripts/equity_research/generate_current_status.py": {
-    "mtime": 1796087614.7462335,
-    "ast_hash": "57f6c514ca35b4b7c3815bc032bb22b4",
+    "mtime": 1796089226.9131792,
+    "ast_hash": "0d56e811b0f4440c040b28bc857eb5dd",
     "semantic_hash": ""
   },
   "09_scripts/equity_research/active_config.py": {
@@ -545,8 +545,8 @@
     "semantic_hash": ""
   },
   "09_scripts/equity_research/track_recommendation_outcomes.py": {
-    "mtime": 1796088444.2213702,
-    "ast_hash": "7c2735eb5111df5181a8db73079f4161",
+    "mtime": 1796089227.172555,
+    "ast_hash": "b9dda0c3f4136b1216c9fbe71ccb1caa",
     "semantic_hash": ""
   },
   "09_scripts/equity_research/update_manual_account.py": {
@@ -1040,8 +1040,8 @@
     "semantic_hash": "a734217a25ce6c5e6f4c8f31c2f0e736"
   },
   "09_scripts/equity_research/create_workflow_evaluation.py": {
-    "mtime": 1796087614.7458217,
-    "ast_hash": "899d34c3fea041a8b68c1a1285fe0219",
+    "mtime": 1796089712.3307257,
+    "ast_hash": "81ff449eadf046b2f6faebc3089db90b",
     "semantic_hash": ""
   },
   "09_scripts/equity_research/earnings_incorporation.py": {
@@ -1050,8 +1050,8 @@
     "semantic_hash": ""
   },
   "09_scripts/equity_research/investment_plans.py": {
-    "mtime": 1796087797.9439676,
-    "ast_hash": "53703363e6290a877e6a8dab628af47e",
+    "mtime": 1796089685.7964077,
+    "ast_hash": "5f8151f549b09551200ee5eb6a8d7ba8",
     "semantic_hash": ""
   },
   "09_scripts/equity_research/latest_report_facts.py": {
@@ -1070,8 +1070,8 @@
     "semantic_hash": ""
   },
   "09_scripts/equity_research/tests/test_investment_plans.py": {
-    "mtime": 1796086955.651243,
-    "ast_hash": "02e866a09ab6fe3a4edc5da345ad9372",
+    "mtime": 1796089685.799659,
+    "ast_hash": "b8a223ca380afe6a40786bd0e7dece31",
     "semantic_hash": ""
   },
   "09_scripts/equity_research/tests/test_thesis_evidence.py": {
@@ -1085,8 +1085,8 @@
     "semantic_hash": ""
   },
   "09_scripts/equity_research/tests/test_workflow_evaluation.py": {
-    "mtime": 1796087420.473314,
-    "ast_hash": "4062f59c0890878e60492200e6d7bca3",
+    "mtime": 1796089360.1765718,
+    "ast_hash": "cd144687c31bb65df17d1a96ff60a880",
     "semantic_hash": ""
   },
   "09_scripts/equity_research/tests/test_workflow_integrity.py": {
@@ -1115,8 +1115,8 @@
     "semantic_hash": ""
   },
   "09_scripts/equity_research/workflow_evaluation.py": {
-    "mtime": 1796087420.7585187,
-    "ast_hash": "ff4fcec53cc4fd50de03573b02df54ca",
+    "mtime": 1796089381.3319802,
+    "ast_hash": "07ddec956711391ecb6f050da05a56fb",
     "semantic_hash": ""
   },
   "09_scripts/equity_research/workflow_integrity.py": {
@@ -1580,8 +1580,8 @@
     "semantic_hash": ""
   },
   "01_policies/production_strategies.json": {
-    "mtime": 1796088689.827629,
-    "ast_hash": "020dfa30f1fd168e0a2da4fd4eda05e4",
+    "mtime": 1796089695.7814791,
+    "ast_hash": "e459902e50b61203a8507a8bf747cbe2",
     "semantic_hash": ""
   },
   "03_source_data/equity_research/sec_acceptance_extensions/sec_acceptance_extension_v34.json": {
@@ -1610,8 +1610,8 @@
     "semantic_hash": ""
   },
   "09_scripts/equity_research/production_strategies.py": {
-    "mtime": 1796088093.6641426,
-    "ast_hash": "f07035d950c026b19cbed8cb09ef2e9a",
+    "mtime": 1796089226.9127886,
+    "ast_hash": "e428d6db5e57d641925faa5786c2c9f0",
     "semantic_hash": ""
   },
   "09_scripts/equity_research/tests/test_capital_decision.py": {
@@ -1925,8 +1925,8 @@
     "semantic_hash": ""
   },
   "09_scripts/equity_research/market_backup.py": {
-    "mtime": 1796088206.3237653,
-    "ast_hash": "3784ba58cd06ef19c027124db690a63a",
+    "mtime": 1796089685.7968001,
+    "ast_hash": "5816733592d2ee55a837c97cea5ec806",
     "semantic_hash": ""
   },
   "09_scripts/equity_research/tests/test_market_backup.py": {
@@ -1935,8 +1935,8 @@
     "semantic_hash": ""
   },
   "00_project_control/market_feed_backup.md": {
-    "mtime": 1796088444.2194304,
-    "ast_hash": "e032c46b2e3d7d5d5e7184deafd17b30",
+    "mtime": 1796089685.7946124,
+    "ast_hash": "3e78bcca89783f5a8c34089a96e8aa31",
     "semantic_hash": ""
   },
   "00_project_control/feedback_intake.md": {
@@ -2055,8 +2055,8 @@
     "semantic_hash": ""
   },
   "00_project_control/assessment_cadence.md": {
-    "mtime": 1796087977.023,
-    "ast_hash": "355851595d8e3a0b76a210e1a66f0af6",
+    "mtime": 1796089536.650317,
+    "ast_hash": "f31ad3e1143746a69c28419954f74ec5",
     "semantic_hash": ""
   },
   "03_source_data/equity_research/sec_acceptance_extensions/sec_acceptance_extension_v47.json": {
@@ -2575,8 +2575,8 @@
     "semantic_hash": ""
   },
   "09_scripts/equity_research/earnings_survival.py": {
-    "mtime": 1796086955.6257122,
-    "ast_hash": "810f26fae2270948aa59083f8383d841",
+    "mtime": 1796089159.237424,
+    "ast_hash": "676df915dfced58a282e6bc72607623e",
     "semantic_hash": ""
   },
   "09_scripts/equity_research/frozen_swing_runtime.py": {
@@ -2610,8 +2610,8 @@
     "semantic_hash": ""
   },
   "00_project_control/earnings_survival_study.md": {
-    "mtime": 1796086955.5675275,
-    "ast_hash": "f94b54ed3fe130cae4ec93a2bea72cce",
+    "mtime": 1796089159.236419,
+    "ast_hash": "d8c9e4ebee81093bb0dd76d4eaefa98a",
     "semantic_hash": ""
   },
   "03_source_data/equity_research/sec_acceptance_extensions/sec_acceptance_extension_v68.json": {
@@ -2765,13 +2765,13 @@
     "semantic_hash": ""
   },
   "09_scripts/equity_research/held_position_risk.py": {
-    "mtime": 1796087645.919259,
-    "ast_hash": "dd50a205554d7d058a2e44b8bcf2c1db",
+    "mtime": 1796089685.7961564,
+    "ast_hash": "c44a11f75b01d2b92af34e198ac7c7f0",
     "semantic_hash": ""
   },
   "09_scripts/equity_research/tests/test_held_position_risk.py": {
-    "mtime": 1796086955.648324,
-    "ast_hash": "906b9818073cb58c3448ba79c530db5e",
+    "mtime": 1796089685.7992415,
+    "ast_hash": "9fabada3a55a91a75a1201964a9677f5",
     "semantic_hash": ""
   },
   "09_scripts/equity_research/tests/test_held_risk_edge_cases.py": {
@@ -3090,13 +3090,13 @@
     "semantic_hash": ""
   },
   "09_scripts/equity_research/decision_publication.py": {
-    "mtime": 1796087645.9189746,
-    "ast_hash": "5281dacb6f1a713664250bf998d4d4c7",
+    "mtime": 1796089536.650538,
+    "ast_hash": "b3bbf53ddad5b6e8b10a0e1875a62360",
     "semantic_hash": ""
   },
   "09_scripts/equity_research/market_splits.py": {
-    "mtime": 1796088206.3251987,
-    "ast_hash": "aa1cf3d9907c5f94c2ba69bb6c3982eb",
+    "mtime": 1796089685.7972085,
+    "ast_hash": "fa42fdc8752f8f59afaa4ab92b41c4e6",
     "semantic_hash": ""
   },
   "09_scripts/equity_research/outcome_corrections.py": {
@@ -3115,8 +3115,8 @@
     "semantic_hash": ""
   },
   "09_scripts/equity_research/score_calibration.py": {
-    "mtime": 1796088093.6427574,
-    "ast_hash": "153b1d078b75b6e57d6914449c7ab6b1",
+    "mtime": 1796089252.872819,
+    "ast_hash": "5b57f622482b9cbba6bd37638cabe5d6",
     "semantic_hash": ""
   },
   "09_scripts/equity_research/tests/release_publication_probe.py": {
@@ -3130,8 +3130,8 @@
     "semantic_hash": ""
   },
   "09_scripts/equity_research/tests/test_decision_publication.py": {
-    "mtime": 1796087914.0338223,
-    "ast_hash": "21c5accb8d241ead1e784954ebdcb816",
+    "mtime": 1796089536.6508703,
+    "ast_hash": "89741585adfcd1ef054838ef2d5da681",
     "semantic_hash": ""
   },
   "09_scripts/equity_research/tests/test_market_semantics_revision.py": {
@@ -3140,13 +3140,13 @@
     "semantic_hash": ""
   },
   "09_scripts/equity_research/tests/test_market_split_ledger.py": {
-    "mtime": 1796088206.3288357,
-    "ast_hash": "baa2b32a7e0300a950f4fd89eba0a827",
+    "mtime": 1796089685.8001335,
+    "ast_hash": "608060234f7e461792b9a357cb9c2f3a",
     "semantic_hash": ""
   },
   "09_scripts/equity_research/tests/test_production_strategy_readiness.py": {
-    "mtime": 1796087068.4651744,
-    "ast_hash": "7ed2bc9cba2c645bf8d011e8bf4e1b35",
+    "mtime": 1796089211.6358945,
+    "ast_hash": "22b249047d91155e9af821db700da984",
     "semantic_hash": ""
   },
   "09_scripts/equity_research/tests/test_release_acceptance.py": {
@@ -3160,8 +3160,8 @@
     "semantic_hash": ""
   },
   "09_scripts/equity_research/tests/test_score_calibration.py": {
-    "mtime": 1796088093.6624322,
-    "ast_hash": "aae58299e5bf630b6a9a98ecc002f63e",
+    "mtime": 1796089237.6841447,
+    "ast_hash": "7ff826d54596fc5919f5b4c9664e747f",
     "semantic_hash": ""
   },
   ".github/workflows/release.yml": {
@@ -3177,6 +3177,36 @@
   "09_scripts/equity_research/tests/test_replay_scratch.py": {
     "mtime": 1796088601.1910794,
     "ast_hash": "ca2b3d8d77662ce95c366fb19a22a401",
+    "semantic_hash": ""
+  },
+  "00_project_control/market_action_notices.json": {
+    "mtime": 1796089685.7940993,
+    "ast_hash": "2617ab228147b6d09fc80899d4c4a088",
+    "semantic_hash": ""
+  },
+  "09_scripts/equity_research/dated_issuer_exposure.py": {
+    "mtime": 1796089712.330937,
+    "ast_hash": "56085becb84c3f10197364fab7b3c1bd",
+    "semantic_hash": ""
+  },
+  "09_scripts/equity_research/earnings_survival_history.py": {
+    "mtime": 1796089159.2376518,
+    "ast_hash": "5bbb5f942a9498c2e98ddad021c9d3a6",
+    "semantic_hash": ""
+  },
+  "09_scripts/equity_research/tests/test_corporate_action_basis.py": {
+    "mtime": 1796089227.1715016,
+    "ast_hash": "44eff18bad3cc117186d9c0e97c8791a",
+    "semantic_hash": ""
+  },
+  "09_scripts/equity_research/tests/test_dated_issuer_exposure.py": {
+    "mtime": 1796089712.3311276,
+    "ast_hash": "2ebaea3cc6fde6143f2c0c4c5294be4b",
+    "semantic_hash": ""
+  },
+  "09_scripts/equity_research/tests/test_earnings_history.py": {
+    "mtime": 1796089159.23787,
+    "ast_hash": "ad7eacbaddf5ba8c35cc6a63592193fd",
     "semantic_hash": ""
   }
 }
