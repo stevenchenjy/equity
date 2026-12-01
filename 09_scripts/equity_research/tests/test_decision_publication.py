@@ -164,3 +164,77 @@ class PublicationTests(unittest.TestCase):
             consumed = updating.result(timeout=3)
         self.assertEqual(consumed["generation"], committed)
         self.assertEqual(pub.verify(self.root)["kind"], "account_update_pending")
+
+    def test_manifest_binds_release_inputs_and_component_validity(self):
+        import decision_publication as publication
+        import subprocess
+        version = '4' * 64
+        source = 'b' * 64
+        expiry = '2026-11-30T15:03:00-05:00'
+        decision = {'generated_at': '2026-11-30T15:00:00-05:00', 'account_input_version': version,
+                    'workflow_integrity': {'input_hashes': {'file.csv': source, 'absent.csv': None}},
+                    'intraday_portfolio_risk': {'expires_at': expiry},
+                    'plan_continuity': {'plans': [{'plan_id': 'plan', 'version': 2, 'valid_until': expiry}]},
+                    'capital_decision': {}}
+        publish_decision_artifacts(self.root, decision, 'report', 'text', 'html', {})
+        proof = publication.verify(self.root)['provenance']
+        revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=SCRIPT_DIR, text=True).strip()
+        self.assertEqual(proof['release'], {'revision': revision, 'basis': 'source_checkout', 'supervisor_revision': None, 'acceptance_receipt_sha256': None})
+        self.assertEqual(proof['account_input_version'], version)
+        self.assertEqual(proof['source_bindings']['workflow'], {'file.csv': source, 'absent.csv': None})
+        self.assertIsNone(proof['validity']['publication_expires_at'])
+        self.assertEqual(proof['validity']['intraday_risk_expires_at'], expiry)
+        self.assertEqual(proof['validity']['plan_expiries'], [{'plan_id': 'plan', 'version': 2, 'valid_until': expiry}])
+
+    def test_production_requires_current_selection_supervisor_and_clean_release_sources(self):
+        import decision_publication as publication
+        import release_acceptance
+        import run_runtime_scheduler as supervisor
+        revision = '1' * 40
+        selected = {'revision': revision, 'receipt': 'a' * 64}
+        (self.root / '.git').mkdir()
+        with (patch.object(supervisor, 'PRODUCTION_RUNTIME_ROOT', self.root),
+              patch.object(publication, 'ROOT', self.root),
+              patch.object(release_acceptance, 'git', side_effect=lambda root, command, *args:
+                           revision.encode() if command == 'rev-parse' else b'') as git,
+              patch.object(release_acceptance, 'selected', return_value=selected),
+              patch.dict(os.environ, {'PHASE5R_RUNTIME_COMMIT': revision})):
+            with self.assertRaisesRegex(ValueError, 'provenance_incomplete'):
+                self.write('missing account and sources')
+            data = {'account_input_version': '2' * 64, 'generated_at': '2026-11-30T14:00:00-05:00',
+                    'workflow_integrity': {'input_hashes': {'test.csv': '3' * 64}}}
+            publish_decision_artifacts(self.root, data, 'report', 'plain', 'html', {})
+            original = publication.verify(self.root)
+            self.assertEqual(original['provenance']['release'], {'revision': revision, 'basis': 'accepted_runtime',
+                                                                  'supervisor_revision': revision, 'acceptance_receipt_sha256': 'a' * 64})
+            with patch.dict(os.environ, {'PHASE5R_RUNTIME_COMMIT': 'd' * 40}), self.assertRaisesRegex(ValueError, 'release_identity'):
+                self.write('wrong supervisor')
+            with patch.dict(selected, revision='c' * 40), self.assertRaisesRegex(ValueError, 'release_identity'):
+                self.write('wrong selection')
+            git.side_effect = lambda root, command, *args: revision.encode() if command == 'rev-parse' else b'changed.py'
+            with self.assertRaisesRegex(ValueError, 'release_identity'):
+                self.write('changed executable source')
+            self.assertEqual(publication.verify(self.root), original)
+
+    def test_v1_without_provenance_remains_readable_and_rollback_materializes(self):
+        import shutil
+        import decision_publication as publication
+        from daily_common import canonical_sha256
+        self.write('historical')
+        store = self.root / publication.STORE
+        current = (store / 'current').resolve()
+        manifest = json.loads((current / 'manifest.json').read_bytes())
+        del manifest['provenance']
+        historical = current.parent / canonical_sha256(manifest)
+        shutil.copytree(current, historical)
+        path = historical / 'manifest.json'
+        path.unlink()
+        path.write_bytes(publication.encode(manifest))
+        publication._replace_link(store / 'current', str(historical.relative_to(store)))
+        proof = publication.verify(self.root)
+        self.assertNotIn('provenance', proof)
+        self.assertEqual(proof['generation'], historical.name)
+        publication.materialize_for_rollback(self.root, historical.name)
+        self.assertEqual(self.contents(), ['historical'] * 5)
+        self.write('new')
+        self.assertIn('provenance', publication.verify(self.root))

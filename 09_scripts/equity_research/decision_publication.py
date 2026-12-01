@@ -111,12 +111,76 @@ def _write_file(path: Path, data: bytes) -> None:
         os.fsync(stream.fileno())
 
 
-def _stage(store: Path, content: dict[str, bytes], kind: str) -> Path:
+def _release_binding(root: Path) -> dict:
+    from release_acceptance import CONFIG, git, revision_id, selected
+    from run_runtime_scheduler import PRODUCTION_RUNTIME_ROOT
+
+    production = root == PRODUCTION_RUNTIME_ROOT.resolve()
+    revision = None
+    if (ROOT / ".git").exists():
+        revision = revision_id(git(ROOT, "rev-parse", "HEAD").decode().strip())
+    supervisor = None
+    receipt = None
+    basis = "source_checkout" if revision else "unavailable"
+    if production:
+        approval = selected(root)
+        supervisor = os.environ.get("PHASE5R_RUNTIME_COMMIT")
+        if (ROOT.resolve() != root or not revision or revision != approval["revision"]
+                or ((supervisor is not None or os.environ.get("PHASE5R_RUNTIME_JOB")) and supervisor != revision)
+                or git(root, "status", "--porcelain=v1", "--untracked-files=all", "--", "09_scripts/equity_research",
+                       "01_policies", "07_automation/scheduler", CONFIG)):
+            raise ValueError("decision_publication_release_identity_mismatch")
+        receipt = approval["receipt"]
+        basis = "accepted_runtime"
+    return {"revision": revision, "basis": basis, "supervisor_revision": supervisor,
+            "acceptance_receipt_sha256": receipt}
+
+
+def _provenance(decision: dict, release: dict) -> dict:
+    workflow = decision.get("workflow_integrity", {})
+    capital = decision.get("capital_decision", {})
+    intraday = decision.get("intraday_portfolio_risk", {})
+    plans = decision.get("plan_continuity", {}).get("plans", [])
+    strategy = decision.get("strategy_framework") or {}
+    candidates = (strategy.get("swing_research") or {}).get("candidates", [])
+    windows = []
+    for row in capital.get("decisions", []):
+        window = (row.get("order_draft") or {}).get("entry_window")
+        if window:
+            windows.append({"ticker": row.get("ticker"), "entry_window": window})
+    return {
+        "schema": "equity_decision_publication_provenance_v1", "release": release,
+        "generated_at": decision.get("generated_at"), "account_input_version": decision.get("account_input_version"),
+        "source_bindings": {
+            "workflow": workflow.get("input_hashes", {}),
+            "allocation_policy_proofs": workflow.get("allocation_policy_proof_hashes", {}),
+            "plan_source_resolution_proofs": workflow.get("plan_source_resolution_proof_hashes", {}),
+            "capital": capital.get("source_bindings", {}),
+            "held_position_risk": decision.get("held_position_risk", {}).get("source_bindings", {}),
+            "intraday_risk": intraday.get("source_bindings", []),
+            "strategy_policies": strategy.get("policy_bindings", {}),
+            "capital_deployment": (decision.get("capital_deployment_escalation") or {}).get("protected_source_bindings", {}),
+            "earnings_study": (strategy.get("earnings_survival") or {}).get("source_bindings", {}),
+        },
+        "validity": {
+            "publication_expires_at": decision.get("expires_at"),
+            "intraday_risk_expires_at": intraday.get("expires_at"), "capital_draft_windows": windows,
+            "swing_candidate_expiries": [{key: row.get(key) for key in ("observation_id", "ticker", "expires_at")}
+                                       for row in candidates if row.get("expires_at")],
+            "plan_expiries": [{key: row.get(key) for key in ("plan_id", "version", "valid_until")}
+                             for row in plans if row.get("valid_until")],
+        },
+    }
+
+
+def _stage(store: Path, content: dict[str, bytes], kind: str, *, provenance=None) -> Path:
     generations = store / "generations"
     _regular_location(store, generations)
     generations.mkdir(mode=0o700, exist_ok=True)
     manifest = {"schema": "equity_decision_publication_v1", "kind": kind,
                 "members": {key: hashlib.sha256(raw).hexdigest() for key, raw in content.items()}}
+    if provenance is not None:
+        manifest["provenance"] = provenance
     final = generations / canonical_sha256(manifest)
     _regular_location(store, final)
     if final.exists():
@@ -156,6 +220,11 @@ def publish(root: Path, content: dict[str, bytes], *, kind: str) -> str:
     store.mkdir(mode=0o700, parents=True, exist_ok=True)
     with ExclusiveFileLock(store / "publish.lock", wait_timeout_seconds=15):
         current = _current(root)
+        provenance = _provenance(json.loads(content[DECISION]), _release_binding(root))
+        if kind == "decision" and provenance["release"]["basis"] == "accepted_runtime":
+            if (not re.fullmatch(r"[0-9a-f]{64}", str(provenance["account_input_version"]))
+                    or not provenance["generated_at"] or not provenance["source_bindings"]["workflow"]):
+                raise ValueError("decision_publication_provenance_incomplete")
         # Preserve legacy bytes before installing the first alias. Retrying midway
         # through migration sees the same old content at every public name.
         if current is None:
@@ -173,7 +242,7 @@ def publish(root: Path, content: dict[str, bytes], *, kind: str) -> str:
                 _replace_link(store / "current", str(prior.relative_to(store)))
                 current = _current(root)
 
-        generation = _stage(store, content, kind)
+        generation = _stage(store, content, kind, provenance=provenance)
         for member in MEMBERS:
             path = root / member
             _regular_location(root, path.parent)
@@ -231,7 +300,13 @@ def verify(root: Path) -> dict:
     paths = snapshot_paths(root, MEMBERS)
     if not all(path.parent == directory for path in paths.values()):
         raise ValueError("decision_publication_changed_during_verification")
-    return {"generation": directory.name, "kind": manifest["kind"], "members": manifest["members"]}
+    proof = {"generation": directory.name, "kind": manifest["kind"], "members": manifest["members"]}
+    if "provenance" in manifest:
+        provenance = manifest["provenance"]
+        if provenance != _provenance(json.loads(paths[DECISION].read_bytes()), provenance["release"]):
+            raise ValueError("decision_publication_provenance_mismatch")
+        proof["provenance"] = provenance
+    return proof
 
 
 def materialize_for_rollback(root: Path, expected: str) -> None:
