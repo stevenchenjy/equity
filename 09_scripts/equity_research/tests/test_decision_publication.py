@@ -128,3 +128,39 @@ class PublicationTests(unittest.TestCase):
         self.assertTrue((self.root / STORE / "generations" / proof["generation"] / "manifest.json").is_file())
         self.write("next")
         self.assertEqual(self.contents(), ["next"] * 5)
+
+    def test_account_writer_waits_for_generation_switch_and_then_invalidates_it(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Event
+        import account_access as account
+        import decision_publication as pub
+        self.write("original")
+        at_pointer, release, waiting = Event(), Event(), Event()
+        replace = pub._replace_link
+        def switch(path, target):
+            if path.name == "current":
+                at_pointer.set()
+                if not release.wait(3):
+                    raise RuntimeError("generation test timeout")
+            return replace(path, target)
+        def composer():
+            with account.publication_guard(self.root, account.capture_version(self.root)):
+                return self.write("computed")
+        def record_account():
+            waiting.set()
+            with account.account_lock(self.root):
+                observed = pub.verify(self.root)
+                pub.publish_account_update(self.root, b"pending", b"<p>pending</p>")
+                return observed
+        with patch.object(pub, "_replace_link", side_effect=switch), ThreadPoolExecutor(max_workers=2) as pool:
+            composing = pool.submit(composer)
+            self.assertTrue(at_pointer.wait(2))
+            updating = pool.submit(record_account)
+            self.assertTrue(waiting.wait(2))
+            self.assertFalse(updating.done())
+            self.assertEqual(self.contents(), ["original"] * 5)
+            release.set()
+            committed = composing.result(timeout=3)
+            consumed = updating.result(timeout=3)
+        self.assertEqual(consumed["generation"], committed)
+        self.assertEqual(pub.verify(self.root)["kind"], "account_update_pending")
