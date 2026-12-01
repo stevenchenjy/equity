@@ -10,7 +10,7 @@ import unittest
 from contextlib import ExitStack, redirect_stdout
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from zoneinfo import ZoneInfo
 
 from _support import SCRIPT_DIR  # noqa: F401
@@ -35,7 +35,6 @@ class MarketRecoveryTests(unittest.TestCase):
         self.root = Path(self.tmp.name)
         fixture = fixtures.B2RefreshCadenceTests()
         paths = fixture._paths(self.root)
-        fixture._write_coherent_snapshot(paths, "2026-10-23")
         self.paths = paths
         tickers = [*sorted(market.APPROVED_CANDIDATE_TICKERS), "IOT"]
         end = date(2026, 10, 23)
@@ -45,6 +44,16 @@ class MarketRecoveryTests(unittest.TestCase):
                   "data_source": market_backup.PRIMARY, "market_session": str(end),
                   "generated_at": "2026-10-26T08:06:00-04:00",
                   "tickers": {ticker: {"source_url": "https://api.massive.com/v2/aggs/"+ticker, "bars": bars} for ticker in tickers}}
+        source = Mock()
+        source.fetch_split_events.return_value = {"status": "OK", "results": []}
+        ledger = market.market_splits.load(self.root, source, end - timedelta(weeks=52), end, tickers)
+        bundle["split_ledger"] = ledger
+        normalized = [{**bar, "session_date": date.fromisoformat(bar["session_date"])} for bar in bars]
+        observed = datetime.fromisoformat(bundle["generated_at"])
+        rows = [market.market_row_from_massive_bars(ticker, normalized, observed.isoformat(), observed,
+                                                    split_events=ledger["events"][ticker]) for ticker in tickers]
+        fixture._write_coherent_snapshot(paths, str(end), rows=rows)
+        self.split_source = self.root / market_backup.REL / "splits" / (ledger["source_response_sha256"] + ".json")
         self.raw = self.root / market_backup.REL / "responses/original.json"
         self.raw.parent.mkdir(parents=True, exist_ok=True)
         self.raw.write_bytes(b'{"retained_original_observation": true}')
@@ -54,6 +63,13 @@ class MarketRecoveryTests(unittest.TestCase):
 
     def capture(self):
         return admission.capture(self.root, current=datetime.fromisoformat(STAGE["completed_at"]), stage=STAGE)
+
+    def test_recovery_requires_original_split_source_for_current_projection(self):
+        self.capture()
+        self.split_source.unlink()
+        self.assertIsNone(admission.current_admission(self.root, current=NOW))
+        with self.assertRaisesRegex(ValueError, "market_admission_history_binding_invalid"):
+            self.capture()
 
     def test_passed_market_retained_independently_of_incomplete_research(self):
         proof = self.capture()
