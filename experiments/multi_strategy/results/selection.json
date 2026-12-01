@@ -1,0 +1,76 @@
+{
+  "annual_forward_choices": [
+    {
+      "chosen": "trend150m",
+      "information_through": "2013-12-31",
+      "scores": {
+        "trend100m": 0.6190212098271681,
+        "trend150m": 0.797768063968775,
+        "trend200m": 0.715211708504817,
+        "trend200w": 0.6532540457238194
+      },
+      "year": 2014
+    },
+    {
+      "chosen": "trend150m",
+      "information_through": "2014-12-31",
+      "scores": {
+        "trend100m": 0.5953994699499586,
+        "trend150m": 0.8508367532431238,
+        "trend200m": 0.7738039716973593,
+        "trend200w": 0.6897836952941759
+      },
+      "year": 2015
+    },
+    {
+      "chosen": "trend150m",
+      "information_through": "2015-12-31",
+      "scores": {
+        "trend100m": 0.4545898651589192,
+        "trend150m": 0.6903041464770872,
+        "trend200m": 0.6303675366971698,
+        "trend200w": 0.5201733954431093
+      },
+      "year": 2016
+    },
+    {
+      "chosen": "trend150m",
+      "information_through": "2016-12-30",
+      "scores": {
+        "trend100m": 0.4514118935672335,
+        "trend150m": 0.7051335607279486,
+        "trend200m": 0.6485233372825123,
+        "trend200w": 0.5440639072755159
+      },
+      "year": 2017
+    },
+    {
+      "chosen": "trend150m",
+      "information_through": "2017-12-29",
+      "scores": {
+        "trend100m": 0.5745154999389828,
+        "trend150m": 0.8085015451173787,
+        "trend200m": 0.749828647062589,
+        "trend200w": 0.6593013864847225
+      },
+      "year": 2018
+    }
+  ],
+  "fit_through": "2018-12-31",
+  "frozen_choice": "trend200m",
+  "identities": {
+    "analytics.py": "fd3c3cc53b0e4928db73b2906573cf6072cd6af99bd5a93e91e0492d654927cc",
+    "data/prices.csv.gz": "4ac0d4a7f630478b0ffa5a541911a0a2e92cbe2027496092e890ea8fdc2d3347",
+    "data/rates.csv.gz": "346e8d32245b019725db3f67202f4859eadbcb25f0f9a9e77c6da79731d88895",
+    "engine.py": "3217bb3002720e5106614788eb21e2b877fb9633dfa04be213b818a79940ab58",
+    "protocol.json": "9579c1a4cf564e1655b56e2f7ff7e002015a0f7b5de7626392b183033d0383e5",
+    "run.py": "b72efb457e6e5e198921af03c416ca077c8b2f580e92b6e8f9c1b90ad2447b8c",
+    "strategies.py": "6be52a090fc8540bf8db85515426605c6483333c24e7528140cb74c9b1609377"
+  },
+  "validation_scores": {
+    "trend100m": 0.3166655935147791,
+    "trend150m": 0.5133836894642645,
+    "trend200m": 0.5225811458688621,
+    "trend200w": 0.47580937169952303
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "SPY.json": {
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/SPY?period1=1104537600&period2=1767225600&interval=1d&events=div%2Csplits%2CcapitalGains",
+    "sha256": "1cb504f8559949b23f7b422b13836e1ca4ea5e88c7139b4c0e70473c45aefe6c",
+    "retrieved_utc": "2026-12-01T20:11:11.095178+00:00"
+  },
+  "QQQ.json": {
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/QQQ?period1=1104537600&period2=1767225600&interval=1d&events=div%2Csplits%2CcapitalGains",
+    "sha256": "ff2cdc812a5ac0984cce6bb51ae455039f0a602c017ba3d0e995aa74a02a94f0",
+    "retrieved_utc": "2026-12-01T20:11:11.376646+00:00"
+  },
+  "TQQQ.json": {
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/TQQQ?period1=1104537600&period2=1767225600&interval=1d&events=div%2Csplits%2CcapitalGains",
+    "sha256": "d46ab270c5ace4f3bda9d1b9fe3e35d4e45ffe1d61606ea2b2aea87eb0263d98",
+    "retrieved_utc": "2026-12-01T20:11:11.699519+00:00"
+  },
+  "IEF.json": {
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/IEF?period1=1104537600&period2=1767225600&interval=1d&events=div%2Csplits%2CcapitalGains",
+    "sha256": "0054b7002ac20aa55f168ed0a69c0862e8d4da1807bd196b5f7020f334392951",
+    "retrieved_utc": "2026-12-01T20:11:12.187610+00:00"
+  },
+  "GLD.json": {
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/GLD?period1=1104537600&period2=1767225600&interval=1d&events=div%2Csplits%2CcapitalGains",
+    "sha256": "2f39e3a228838815b42c1360c4419014ef673f7e1a364722d93dace1cc6d29e0",
+    "retrieved_utc": "2026-12-01T20:11:12.601433+00:00"
+  },
+  "SH.json": {
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/SH?period1=1104537600&period2=1767225600&interval=1d&events=div%2Csplits%2CcapitalGains",
+    "sha256": "884e67204ab37b999b1ce34effe25021f830e7a3bda062d7669a7271bc706443",
+    "retrieved_utc": "2026-12-01T20:11:12.937642+00:00"
+  },
+  "IWD.json": {
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/IWD?period1=1104537600&period2=1767225600&interval=1d&events=div%2Csplits%2CcapitalGains",
+    "sha256": "a051544af5ce96ea09ddd7c9af7f7f616a8e2d5e2db75a7c7545887480af9489",
+    "retrieved_utc": "2026-12-01T20:11:13.333162+00:00"
+  },
+  "IWF.json": {
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/IWF?period1=1104537600&period2=1767225600&interval=1d&events=div%2Csplits%2CcapitalGains",
+    "sha256": "d2c127cf6d81d6e88f073ee5b98d55f76934b11cdce0b9ad5e51b886e21c2925",
+    "retrieved_utc": "2026-12-01T20:11:13.678638+00:00"
+  },
+  "H15.csv": {
+    "url": "https://www.federalreserve.gov/datadownload/Output.aspx?rel=H15&series=bf17364827e38702b42a58cf8eaa3f78&lastobs=&from=&to=&filetype=csv&label=include&layout=seriescolumn",
+    "sha256": "3cfe8a271d11bd90ed2b4ddd46663eae8ea92a225db7c96abc681fcdbe3ad54b",
+    "retrieved_utc": "2026-12-01T20:11:14.648021+00:00"
+  }
+}

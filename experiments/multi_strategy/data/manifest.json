@@ -1,0 +1,141 @@
+{
+  "calendar_sha256": "c4c221d615bf825a36a375bc8481e42e4429623520e6b3257ffae56f820ffd77",
+  "prices": {
+    "GLD": {
+      "actions": {},
+      "excluded_outside_window": [],
+      "first": "2005-01-03",
+      "last": "2025-12-31",
+      "max_distribution_check_bps": 0.0,
+      "over_one_bp": [],
+      "provider_first_trade": "2004-11-18",
+      "sessions": 5283,
+      "unchanged_adjclose_sessions": 20,
+      "worst_check_date": "2025-12-31",
+      "zero_volume_sessions": []
+    },
+    "IEF": {
+      "actions": {
+        "dividends": 252
+      },
+      "excluded_outside_window": [
+        {
+          "date": "2004-12-31",
+          "kind": "dividends"
+        }
+      ],
+      "first": "2005-01-03",
+      "last": "2025-12-31",
+      "max_distribution_check_bps": 0.02041,
+      "over_one_bp": [],
+      "provider_first_trade": "2002-07-30",
+      "sessions": 5283,
+      "unchanged_adjclose_sessions": 44,
+      "worst_check_date": "2009-04-22",
+      "zero_volume_sessions": []
+    },
+    "IWD": {
+      "actions": {
+        "dividends": 84
+      },
+      "excluded_outside_window": [],
+      "first": "2005-01-03",
+      "last": "2025-12-31",
+      "max_distribution_check_bps": 0.01271,
+      "over_one_bp": [],
+      "provider_first_trade": "2000-05-26",
+      "sessions": 5283,
+      "unchanged_adjclose_sessions": 24,
+      "worst_check_date": "2007-07-16",
+      "zero_volume_sessions": []
+    },
+    "IWF": {
+      "actions": {
+        "dividends": 85
+      },
+      "excluded_outside_window": [],
+      "first": "2005-01-03",
+      "last": "2025-12-31",
+      "max_distribution_check_bps": 0.01166,
+      "over_one_bp": [],
+      "provider_first_trade": "2000-05-26",
+      "sessions": 5283,
+      "unchanged_adjclose_sessions": 45,
+      "worst_check_date": "2005-05-17",
+      "zero_volume_sessions": []
+    },
+    "QQQ": {
+      "actions": {
+        "dividends": 85
+      },
+      "excluded_outside_window": [],
+      "first": "2005-01-03",
+      "last": "2025-12-31",
+      "max_distribution_check_bps": 0.01199,
+      "over_one_bp": [],
+      "provider_first_trade": "1999-03-10",
+      "sessions": 5283,
+      "unchanged_adjclose_sessions": 26,
+      "worst_check_date": "2005-05-04",
+      "zero_volume_sessions": []
+    },
+    "SH": {
+      "actions": {
+        "dividends": 33,
+        "splits": 2
+      },
+      "excluded_outside_window": [],
+      "first": "2006-06-21",
+      "last": "2025-12-31",
+      "max_distribution_check_bps": 0.00708,
+      "over_one_bp": [],
+      "provider_first_trade": "2006-06-21",
+      "sessions": 4914,
+      "unchanged_adjclose_sessions": 115,
+      "worst_check_date": "2015-11-09",
+      "zero_volume_sessions": []
+    },
+    "SPY": {
+      "actions": {
+        "dividends": 84
+      },
+      "excluded_outside_window": [],
+      "first": "2005-01-03",
+      "last": "2025-12-31",
+      "max_distribution_check_bps": 0.01027,
+      "over_one_bp": [],
+      "provider_first_trade": "1993-01-29",
+      "sessions": 5283,
+      "unchanged_adjclose_sessions": 16,
+      "worst_check_date": "2013-06-21",
+      "zero_volume_sessions": []
+    },
+    "TQQQ": {
+      "actions": {
+        "dividends": 19,
+        "splits": 8
+      },
+      "excluded_outside_window": [],
+      "first": "2010-02-11",
+      "last": "2025-12-31",
+      "max_distribution_check_bps": 0.00587,
+      "over_one_bp": [],
+      "provider_first_trade": "2010-02-11",
+      "sessions": 3997,
+      "unchanged_adjclose_sessions": 11,
+      "worst_check_date": "2010-10-04",
+      "zero_volume_sessions": []
+    }
+  },
+  "rates": {
+    "first": "2004-12-01",
+    "last": "2025-12-31",
+    "max_calendar_gap": 4,
+    "observations": 5275
+  },
+  "sessions": 5283,
+  "sha256_uncompressed": {
+    "prices.csv.gz": "08cb710f35fa209d15c065b15da13a9826a8bb53061afcc6f1493f0c07492403",
+    "rates.csv.gz": "807476721b2fc918408c5fcf84a5e87d2890fc33a61069a971b79d27815319b5"
+  }
+}
