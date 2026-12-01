@@ -328,6 +328,10 @@ class FinancialPeriodIntegrityTests(unittest.TestCase):
         self.assertEqual(scenarios[0]["status"], "complete")
         self.assertNotIn("net_cash_to_revenue", scenarios[0]["adjustments_applied"])
         self.assertEqual(scenarios[0]["base_scenario_gap_pct"], scenarios[0]["expected_upside_pct"])
+        sensitivity = scenarios[0]["base_scenario_sensitivity"]
+        self.assertEqual(round(sensitivity["base_price_per_share"], 2), scenarios[0]["scenario_prices"]["base"])
+        self.assertGreaterEqual(sensitivity["multiple_one_turn_higher_within_policy"], sensitivity["base_price_per_share"])
+        self.assertLessEqual(sensitivity["revenue_one_percent_lower"], sensitivity["revenue_one_percent_higher"])
         self.assertIn("not_probability_weighted", scenarios[0]["metric_interpretation"]["expected_upside_pct"])
         sec_source = next(source for source in bundle["records"][0]["sources"] if source["source_type"] == "sec_valuation_fact")
         self.assertEqual(sec_source["accepted_at_utc"], "2026-08-02T04:00:00Z")

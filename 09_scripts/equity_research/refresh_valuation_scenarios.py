@@ -277,9 +277,26 @@ def main() -> int:
             9.0 if price <= prices["bear"] else 7.0 if price <= prices["base"]
             else 5.0 if price <= prices["bull"] else 3.0
         )
+        # One-variable illustrations using the same equity floor as the published cases.
+        # Keep the selected business-growth band and balance sheet fixed.
+        def base_price_at(revenue, multiple):
+            return round(max(0.0, (multiple * revenue - debt + cash) / shares), 4)
+
+        sensitivity = {
+            "basis": "policy_EV_to_revenue_comparator_fixed_net_debt_and_diluted_shares",
+            "base_multiple": multiples["base"],
+            "base_price_per_share": base_price_at(ttm_revenue, multiples["base"]),
+            "revenue_one_percent_lower": base_price_at(0.99 * ttm_revenue, multiples["base"]),
+            "revenue_one_percent_higher": base_price_at(1.01 * ttm_revenue, multiples["base"]),
+            "multiple_one_turn_lower_within_policy": base_price_at(ttm_revenue, max(lower, multiples["base"] - 1)),
+            "multiple_one_turn_higher_within_policy": base_price_at(ttm_revenue, min(upper, multiples["base"] + 1)),
+            "cash_flow_treatment": "Reported free cash flow margin selects a policy multiple adjustment. "
+                                   "The comparator has no independently estimated discounted cash flow.",
+        }
         scenario = {
             "ticker": ticker,
             "status": "complete",
+            "base_scenario_sensitivity": sensitivity,
             "as_of_market_session": quote.get("market_session_date", ""),
             "current_price": round(price, 2),
             "diluted_shares": round(shares, 2),
