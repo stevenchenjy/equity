@@ -19,6 +19,7 @@ import uuid
 import io
 
 import market_backup
+import market_splits
 
 from daily_common import (
     atomic_write_csv,
@@ -67,7 +68,7 @@ MARKET_FIELDS = [
     "average_volume", "relative_volume", "dollar_volume", "day_high", "day_low",
     "fifty_two_week_high", "fifty_two_week_low", "market_session_date",
     "market_age_calendar_days", "data_timestamp", "data_source",
-    "data_quality_label",
+    "data_quality_label", "analytics_basis",
 ]
 CORE_FIELDS = [
     "last_price", "previous_close", "intraday_change_pct", "volume", "average_volume",
@@ -156,7 +157,7 @@ def empty_market_row(ticker: str, source: str, now: str) -> dict[str, str]:
         "volume": "", "average_volume": "", "relative_volume": "", "dollar_volume": "",
         "day_high": "", "day_low": "", "fifty_two_week_high": "", "fifty_two_week_low": "",
         "market_session_date": "", "market_age_calendar_days": "",
-        "data_timestamp": now, "data_source": source, "data_quality_label": "insufficient_data",
+        "data_timestamp": now, "data_source": source, "data_quality_label": "insufficient_data", "analytics_basis": "",
     }
 
 
@@ -298,6 +299,7 @@ def market_row_from_massive_bars(
     current: datetime,
     *,
     diagnostic: dict[str, str] | None = None,
+    split_events: list[dict] | None = None,
 ) -> dict[str, str]:
     row = empty_market_row(ticker, MASSIVE_DATA_SOURCE, now)
     coverage = session_coverage_diagnostic(bars, current)
@@ -321,6 +323,12 @@ def market_row_from_massive_bars(
             )
         ):
             return row
+        if split_events is None:
+            if diagnostic is not None:
+                diagnostic["validation_code"] = "corporate_action_coverage_unverified"
+            return row
+        bars = market_splits.adjusted_bars(bars, split_events)
+        row["analytics_basis"] = market_splits.BASIS
         last = number(bars[-1]["close"])
         previous = number(bars[-2]["close"])
         volume = number(bars[-1]["volume"])
@@ -398,6 +406,7 @@ def smoke_test(
                 now,
                 current,
                 diagnostic=diagnostic,
+                split_events=[],  # Raw OHLCV structure only. Preflight results never enter analytics.
             )
             row.update(
                 {
@@ -496,6 +505,7 @@ def retrieve_full_universe(
     current: datetime,
     history_out: dict[str, Any] | None = None,
     full_history_out: dict[str, Any] | None = None,
+    split_events: dict[str, list[dict]] | None = None,
 ) -> tuple[
     list[dict[str, str]],
     str,
@@ -518,10 +528,14 @@ def retrieve_full_universe(
                 now,
                 current,
                 diagnostic=diagnostic,
+                split_events=(split_events or {}).get(ticker),
             )
             if history_out is not None and row.get("data_quality_label") == "ok":
                 history_out[ticker] = {
                     "source_url": f"https://api.massive.com/v2/aggs/ticker/{ticker}/range/1/day/{start_date}/{end_date}?adjusted=false",
+                    "analytics_basis": market_splits.BASIS,
+                    "analytic_bars": [{**bar, "session_date": str(bar["session_date"])}
+                                      for bar in market_splits.adjusted_bars(bars[-20:], split_events[ticker])],
                     "bars": [
                         {"session_date": bar["session_date"].isoformat(),
                          **{key: bar[key] for key in ("open", "high", "low", "close", "volume")}}
@@ -602,7 +616,7 @@ def write_decision(
         report_heading("market_source"), "", f"Generated: `{timestamp()}`", "",
         "## Decision", "", f"- Selected source: `{selected_source}`.",
         "- Source use: read-only daily prices; Massive primary with the owner-approved validated Nasdaq session-extension backup.",
-        "- Price basis: `unadjusted`; this preserves the former B2 `auto_adjust=False` semantics.",
+        "- Price basis: current raw close and retained raw OHLCV. Canonical indicators express the historical series in final-session share units using the bound Massive split ledger. Cash distributions are excluded.",
         f"- Benchmark preflight: `{'passed' if smoke_passed else 'failed'}`.",
         f"- Source-failure classification: `{source_failure_code}`.",
         f"- Full-universe action: `{full_note}`.", "",
@@ -803,6 +817,7 @@ def prior_outputs_are_coherent(
     for ticker, market in market_by_ticker.items():
         if (
             market.get("data_source") not in COHERENT_DATA_SOURCES
+            or market.get("analytics_basis") != market_splits.BASIS
             or market.get("data_quality_label") != quality_label(market)
             or market.get("data_quality_label") == "insufficient_data"
             or not parse_iso_datetime(market.get("data_timestamp", ""))
@@ -937,6 +952,7 @@ def full_universe_rows_are_committable(
             return False, FULL_UNIVERSE_INCOMPLETE_CODE
         if (
             row.get("data_source") not in {MASSIVE_DATA_SOURCE, market_backup.SOURCE}
+            or row.get("analytics_basis") != market_splits.BASIS
             or row.get("data_quality_label") != quality_label(row)
             or row.get("data_quality_label") == "insufficient_data"
             or not parse_iso_datetime(row.get("data_timestamp", ""))
@@ -1335,7 +1351,16 @@ def _run_main(args: argparse.Namespace) -> int:
     history_bundle: dict[str, Any] | None = None
     prior_outputs_preserved = False
     prior_validation_reason = "not_checked"
-    if smoke_passed:
+    ledger = None
+    if smoke_passed or market_backup.enabled(SNAPSHOT_PATH.parents[2]):
+        try:
+            ledger = market_splits.load(SNAPSHOT_PATH.parents[2], client, *history_window(refresh_time), tickers)
+        except (MassiveB2Error, OSError, ValueError, TypeError, KeyError):
+            append_audit("corporate_action_coverage", market_splits.SOURCE, "canonical_outputs_unchanged",
+                         "review_required", "split_event_coverage_unverified; analytics_withheld=yes")
+    if smoke_passed and ledger is None:
+        current_source_failure_code = "corporate_action_coverage_unverified"
+    if smoke_passed and ledger is not None:
         (
             market_rows,
             full_note,
@@ -1349,6 +1374,7 @@ def _run_main(args: argparse.Namespace) -> int:
             current=refresh_time,
             history_out=tactical_history,
             full_history_out=full_history,
+            split_events=ledger["events"],
         )
         if full_retrieval_succeeded:
             committable, commit_code = full_universe_rows_are_committable(
@@ -1426,6 +1452,8 @@ def _run_main(args: argparse.Namespace) -> int:
                 "complete", f"primary_failure_code={primary_failure}; latest_required_session_already_validated=yes; no_new_observation_claimed=yes")
             return reuse_validated_snapshot(universe=universe, tickers=tickers, held_tickers=held_tickers)
         try:
+            if ledger is None:
+                raise market_backup.BackupError("corporate_action_coverage_unverified")
             classes = backup_asset_classes(SNAPSHOT_PATH.parents[2], universe, tickers)
             history_bundle = market_backup.recover(SNAPSHOT_PATH.parents[2], tickers, classes,
                 latest_published_market_session(refresh_time), primary_client=client,
@@ -1437,10 +1465,13 @@ def _run_main(args: argparse.Namespace) -> int:
             for ticker in tickers:
                 series = history_bundle["tickers"][ticker]
                 normalized = [{**bar, "session_date": date.fromisoformat(bar["session_date"])} for bar in series["bars"]]
-                row = market_row_from_massive_bars(ticker, normalized, now, refresh_time)
+                row = market_row_from_massive_bars(ticker, normalized, now, refresh_time, split_events=ledger["events"][ticker])
                 row["data_source"] = market_backup.SOURCE
                 market_rows.append(row)
-                tactical_history[ticker] = {"source_url": series["source_url"], "bars": series["bars"][-20:]}
+                tactical_history[ticker] = {"source_url": series["source_url"], "bars": series["bars"][-20:],
+                    "analytics_basis": market_splits.BASIS,
+                    "analytic_bars": [{**bar, "session_date": str(bar["session_date"])} for bar in
+                                      market_splits.adjusted_bars(normalized[-20:], ledger["events"][ticker])]}
             committable, code = full_universe_rows_are_committable(market_rows=market_rows,
                 tickers=tickers, held_tickers=held_tickers, current=refresh_time)
             if not committable:
@@ -1558,6 +1589,7 @@ def _run_main(args: argparse.Namespace) -> int:
                 "price_basis": "unadjusted", "market_session": str(latest_published_market_session(refresh_time)),
                 "generated_at": now, "kind": "labelled_normalized_provider_observation_not_original_http_response", "tickers": full_history}
         if history_bundle is not None:
+            history_bundle["split_ledger"] = ledger
             market_backup.checked_bundle(history_bundle, tickers)
             market_backup.publish(SNAPSHOT_PATH.parents[2], files, history_bundle, SNAPSHOT_PATH)
         else:
@@ -1569,7 +1601,8 @@ def _run_main(args: argparse.Namespace) -> int:
         def fetch_outcome_ticker(ticker):
             series = {}
             rows, _, passed, reason, _ = retrieve_full_universe(
-                [ticker], now, client=client, current=refresh_time, history_out=series)
+                [ticker], now, client=client, current=refresh_time, history_out=series,
+                split_events={ticker: []})  # Frozen experiments consume raw bars and original price semantics.
             if passed and rows[0].get('data_quality_label') == 'ok' and ticker in series:
                 return rows[0], series[ticker], 'none'
             return None, None, reason if reason != 'none' else 'massive_market_row_validation_failed'

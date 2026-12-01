@@ -62,6 +62,7 @@ def _market_row(ticker: str, price: str) -> dict[str, str]:
         "data_timestamp": _FIXED_NOW,
         "data_source": massive.MASSIVE_DATA_SOURCE,
         "data_quality_label": "ok",
+        "analytics_basis": b2.market_splits.BASIS,
     }
 
 
@@ -201,6 +202,9 @@ class B2MarketRefreshFailureCommitTests(unittest.TestCase):
         }
 
     def _patch_paths(self, stack: ExitStack, paths: dict[str, Path]) -> None:
+        stack.enter_context(patch.object(b2.market_splits, "load",
+            side_effect=lambda root, client, start, end, tickers: b2.market_splits.normalize(
+                {"status": "OK", "results": []}, start, end, tickers)))
         for name, path in (
             ("ROOT", paths["root"]),
             ("DATA_DIR", paths["data"]),
@@ -650,6 +654,7 @@ class B2MarketRefreshFailureCommitTests(unittest.TestCase):
             _FIXED_NOW,
             POST_CLOSE,
             diagnostic=diagnostic,
+            split_events=[],
         )
 
         self.assertEqual(row["data_quality_label"], "insufficient_data")
@@ -708,7 +713,7 @@ class B2MarketRefreshFailureCommitTests(unittest.TestCase):
         )
 
         row = b2.market_row_from_massive_bars(
-            "IOT", bars, _FIXED_NOW, POST_CLOSE
+            "IOT", bars, _FIXED_NOW, POST_CLOSE, split_events=[]
         )
 
         self.assertEqual(row["last_price"], "110.0000")
@@ -728,7 +733,7 @@ class B2MarketRefreshFailureCommitTests(unittest.TestCase):
 
         del bars[len(bars) // 2]
         incomplete = b2.market_row_from_massive_bars(
-            "IOT", bars, _FIXED_NOW, POST_CLOSE
+            "IOT", bars, _FIXED_NOW, POST_CLOSE, split_events=[]
         )
         self.assertEqual(incomplete["data_quality_label"], "insufficient_data")
 

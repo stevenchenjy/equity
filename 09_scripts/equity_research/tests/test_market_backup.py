@@ -241,7 +241,7 @@ class MarketBackupTests(unittest.TestCase):
                 base=bundle(baseline_tickers)
                 normalized=[{**b,'session_date':date.fromisoformat(b['session_date'])} for b in base['tickers']['SPY']['bars']]
                 old_now=datetime.fromisoformat('2026-10-19T08:00:00-04:00')
-                rows=[b2.market_row_from_massive_bars(t,normalized,old_now.isoformat(),old_now) for t in baseline_tickers]
+                rows=[b2.market_row_from_massive_bars(t,normalized,old_now.isoformat(),old_now,split_events=[]) for t in baseline_tickers]
                 by={r['ticker']:r for r in rows}
                 b2.write_csv(paths['data']/'universe_seed.csv',seeds,list(seeds[0]))
                 b2.write_csv(paths['positions'],[{'ticker':'IOT'},{'ticker':'RBRK'}],['ticker'])

@@ -6,7 +6,7 @@ from datetime import date, datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from daily_common import ROOT, read_json
+from daily_common import ROOT, close_publication_cutoff, read_json
 
 POLICY_PATH = ROOT / "01_policies/market_regime_policy.json"
 STATE_PATH = ROOT / "04_research/company_research/market_regime.local.json"
@@ -29,7 +29,7 @@ def build_regime(rows: list[dict], universe: list[dict], prior: dict, policy: di
     if observed.tzinfo is None or session > observed.date():
         raise ValueError("regime requires an aware observation after its market session")
     observed_et = observed.astimezone(ZoneInfo("America/New_York"))
-    if session > observed_et.date() or (session == observed_et.date() and observed_et.strftime("%H:%M") < "16:15"):
+    if observed_et < close_publication_cutoff(session):
         raise ValueError("regime requires a completed close, never an intraday observation")
     names = {str(row.get("ticker", "")).upper() for row in universe}
     benchmarks = set(policy["benchmarks"])

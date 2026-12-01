@@ -14,12 +14,13 @@ import hashlib
 import json
 import re
 from collections import defaultdict
-from datetime import datetime, time, timezone
+from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
 from typing import Any, Iterable
 
 from daily_common import (
+    close_publication_cutoff,
     ACCOUNT_STATE_PATH,
     DAILY_DECISION_JSON_PATH,
     ET,
@@ -684,11 +685,7 @@ def _market_observations(
         close_cutoff: datetime | None = None
         try:
             if verified_close_session:
-                close_cutoff = datetime.combine(
-                    datetime.fromisoformat(verified_close_session).date(),
-                    time(16, 15),
-                    tzinfo=ET,
-                )
+                close_cutoff = close_publication_cutoff(datetime.fromisoformat(verified_close_session).date())
         except ValueError:
             close_cutoff = None
         complete_close = bool(

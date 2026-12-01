@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from daily_common import (
+    close_publication_cutoff,
     ACCOUNT_STATE_PATH,
     DAILY_DELIVERY_LEDGER_PATH,
     EVIDENCE_LEDGER_PATH,
@@ -162,13 +163,7 @@ def load_market_gate(current: datetime, held_tickers: list[str]) -> dict[str, An
         if not quality_row or quality_row.get("usable_for_scoring", "").lower() != "yes":
             failures.append(f"{ticker}:not_usable_for_scoring")
     expected_date = date.fromisoformat(expected)
-    session_closed = (
-        current.date() > expected_date
-        or (
-            current.date() == expected_date
-            and current.strftime("%H:%M") >= "16:15"
-        )
-    )
+    session_closed = current >= close_publication_cutoff(expected_date)
     sources = sorted({r.get("data_source", "") for r in rows.values()})
     from market_backup import SOURCE as BACKUP_SOURCE, verify_binding
     if BACKUP_SOURCE in sources and not verify_binding(ROOT, list(rows), list(rows.values()), sha256_file(MARKET_SNAPSHOT_PATH)):

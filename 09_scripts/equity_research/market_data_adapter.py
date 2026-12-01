@@ -355,6 +355,15 @@ class MassiveBasicEODClient:
                 current = self._monotonic()
         self._last_request_started = current
 
+    def fetch_split_events(self, start: date, end: date) -> dict:
+        query = urlencode({"execution_date.gte": str(start), "execution_date.lte": str(end),
+                           "limit": 5000, "sort": "execution_date.asc"})
+        self._pace()
+        return self._http_get("/stocks/v1/splits?" + query, {
+            "Accept": "application/json", "Authorization": f"Bearer {self._api_key}",
+            "User-Agent": "Phase5R-Massive-B2/1.0",
+        }, MASSIVE_HTTP_TIMEOUT_SECONDS)
+
     def fetch_daily_bars(
         self,
         ticker: str,

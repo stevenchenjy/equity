@@ -7,6 +7,7 @@ from equity_naming import desktop_alert_script
 
 import csv
 import calendar
+from functools import lru_cache
 import fcntl
 import hashlib
 import json
@@ -194,11 +195,22 @@ def easter_sunday(year: int) -> date:
     return date(year, month, day)
 
 
-def us_market_holidays(year: int) -> set[date]:
+# NYSE calendars for the supported research and operating years. Frozen
+# experiments load their original implementation from the registered revision.
+CALENDAR_VERSION = "XNYS-2024-2028-v2"
+CALENDAR_SOURCE = "https://www.nyse.com/trade/hours-calendars"
+EARLY_CLOSES = frozenset(date.fromisoformat(day) for day in (
+    "2024-07-03", "2024-11-29", "2024-12-24", "2025-07-03", "2025-11-28",
+    "2025-12-24", "2026-11-27", "2026-12-24", "2027-11-26", "2028-07-03", "2028-11-24",
+))
+
+
+@lru_cache(maxsize=16)
+def us_market_holidays(year: int) -> frozenset[date]:
     """Return the regular U.S. market holidays used by the daily gates."""
 
-    return {
-        observed(date(year, 1, 1)),
+    holidays = {
+        date(year, 1, 1) + timedelta(days=int(date(year, 1, 1).weekday() == 6)),
         nth_weekday(year, 1, calendar.MONDAY, 3),
         nth_weekday(year, 2, calendar.MONDAY, 3),
         easter_sunday(year) - timedelta(days=2),
@@ -209,11 +221,25 @@ def us_market_holidays(year: int) -> set[date]:
         nth_weekday(year, 11, calendar.THURSDAY, 4),
         observed(date(year, 12, 25)),
     }
+    if year == 2025:
+        holidays.add(date(2025, 1, 9))  # National day of mourning for President Carter.
+    return frozenset(holidays)
 
 
 def is_us_market_session_date(value: date) -> bool:
-    holidays = us_market_holidays(value.year) | us_market_holidays(value.year - 1)
-    return value.weekday() < 5 and value not in holidays
+    if not 2024 <= value.year <= 2028:
+        raise ValueError("market_session_calendar_unverified")
+    return value.weekday() < 5 and value not in us_market_holidays(value.year)
+
+
+def market_session_close(day: date) -> datetime:
+    if not is_us_market_session_date(day):
+        raise ValueError("market_session_calendar_unverified")
+    return datetime.combine(day, time(13 if day in EARLY_CLOSES else 16), ET)
+
+
+def close_publication_cutoff(day: date) -> datetime:
+    return market_session_close(day) + timedelta(minutes=15)
 
 
 def expected_market_session(current: datetime) -> date:
@@ -228,22 +254,17 @@ def expected_market_session(current: datetime) -> date:
 def last_completed_market_session(
     current: datetime,
     *,
-    close_time: time = time(16, 15),
+    close_time: time | None = None,
 ) -> date:
-    """Return the most recent session that can safely be reused as a close.
-
-    This intentionally mirrors the daily close boundary.  A pre-close weekday
-    can reuse only the preceding completed session; a holiday or weekend is
-    normalized back to the prior regular session.
-    """
-
-    candidate = current
-    if (
-        is_us_market_session_date(current.date())
-        and current.timetz().replace(tzinfo=None) < close_time
-    ):
-        candidate = current - timedelta(days=1)
-    return expected_market_session(candidate)
+    """Use the actual session close and the approved fifteen-minute buffer."""
+    current_et = current.astimezone(ET) if current.tzinfo else current.replace(tzinfo=ET)
+    day = current_et.date()
+    if is_us_market_session_date(day):
+        cutoff = (datetime.combine(day, close_time, ET) if close_time is not None
+                  else close_publication_cutoff(day))
+        if current_et < cutoff:
+            current_et -= timedelta(days=1)
+    return expected_market_session(current_et)
 
 
 # Earliest scheduled REST verification attempt, not a provider publication SLA.
@@ -261,7 +282,7 @@ def latest_published_market_session(
 
     The name and publication_time argument remain compatibility identifiers.
     The October 19 owner-approved backup removes the provider-specific overnight
-    lag. After the existing 16:15 close boundary today's close is required;
+    lag. After the session close plus fifteen minutes today's close is required;
     before it, require the preceding session. Availability still needs a fully
     validated provider batch. Frozen experiments retain their archived helper.
     """

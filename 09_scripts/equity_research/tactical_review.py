@@ -15,6 +15,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from daily_common import (
+    market_session_close,
     ROOT, MARKET_SNAPSHOT_PATH, read_json, sha256_file,
     is_us_market_session_date, last_completed_market_session,
 )
@@ -103,8 +104,7 @@ def review_open_orders(payload: dict[str, Any], current: datetime, session: date
         identity = row.get("order_id", row.get("id", "")) if isinstance(row, dict) else None
         return identity if isinstance(identity, str) and identity and identity == identity.strip() else ""
     stamp = _stamp(payload.get("as_of"))
-    completed_close = datetime.combine(last_completed_market_session(current), time(16),
-                                       tzinfo=ZoneInfo("America/New_York"))
+    completed_close = market_session_close(last_completed_market_session(current))
     fresh = bool(stamp and timedelta(0) <= current - stamp <= timedelta(hours=24)
                  and stamp >= completed_close)
     inventory_verified = (payload.get("schema_version") == "phase5r_open_orders_v1"
@@ -262,6 +262,11 @@ def _validated_bars(history: dict[str, Any], ticker: str, session: date,
         return [], ["price_history_malformed"]
     series = tickers.get(ticker, {})
     bars = series.get("bars", []) if isinstance(series, dict) else []
+    if isinstance(series, dict) and "analytic_bars" in series:
+        from market_splits import BASIS
+        if series.get("analytics_basis") != BASIS:
+            return [], ["price_history_basis_unverified"]
+        bars = series["analytic_bars"]
     if not isinstance(bars, list) or len(bars) < 20:
         return [], ["price_history_incomplete"]
     bars = bars[-20:]
@@ -298,7 +303,7 @@ def build_tactical_review(decision: dict[str, Any], *, current: datetime,
     current = current.astimezone(ZoneInfo("America/New_York"))
     # A research draft generated before the close applies to the remaining
     # current session; a DAY draft generated after the close is for the next.
-    next_session = current.date() if is_us_market_session_date(current.date()) and current.strftime("%H:%M") < "16:00" else _sessions_after(current.date())
+    next_session = current.date() if is_us_market_session_date(current.date()) and current < market_session_close(current.date()) else _sessions_after(current.date())
     blockers: list[str] = []
     required_policy = {"ordinary_risk_pct": Decimal("0.5"), "event_risk_pct": Decimal("0.25"),
                        "combined_risk_pct": Decimal("2"),

@@ -17,6 +17,9 @@ from zoneinfo import ZoneInfo
 
 from daily_common import (
     DAILY_DECISION_JSON_PATH,
+    ExclusiveFileLock,
+    atomic_write_json,
+    sha256_file,
     MARKET_SNAPSHOT_PATH,
     ROOT,
     atomic_write_csv,
@@ -59,6 +62,7 @@ OUTCOME_FIELDS = [
     "independent_observation_id", "primary_observation",
     "plan_id", "plan_version", "thesis_id", "thesis_version",
     "decision_fingerprint", "benchmark_comparison_basis", "plan_status", "plan_action",
+    "input_observations_sha256", "result_id",
 ]
 FEEDBACK_LABELS = {"helpful", "noisy", "wrong", "missed_event"}
 
@@ -173,32 +177,69 @@ def linked_record(payload: Any, ticker: str) -> dict[str, Any]:
 
 
 def update_history() -> tuple[list[dict[str, str]], str]:
-    existing = read_csv(HISTORY_PATH)
-    seen = {(row["market_session"], row["ticker"]) for row in existing}
+    existing = {(row["market_session"], row["ticker"]): row for row in read_csv(HISTORY_PATH)}
+    quotes = read_csv(MARKET_SNAPSHOT_PATH)
     current_session = ""
-    for row in read_csv(MARKET_SNAPSHOT_PATH):
+    observations = []
+    for row in quotes:
         ticker = row.get("ticker", "").strip().upper()
         session = row.get("market_session_date", "").strip()
         close = number(row.get("last_price"))
-        if (
-            ticker and session and close is not None and close > 0
-            and row.get("data_quality_label") in {"ok", "partial"}
-        ):
+        if ticker and session and close and close > 0 and row.get("data_quality_label") in {"ok", "partial"}:
             current_session = max(current_session, session)
-            key = (session, ticker)
-            if key not in seen:
-                existing.append({
-                    "market_session": session,
-                    "ticker": ticker,
-                    "close": f"{close:.4f}",
-                    "data_source": row.get("data_source", ""),
-                    "data_timestamp": row.get("data_timestamp", ""),
-                    "price_basis": "completed_daily_close_as_supplied_by_provider; corporate_actions_require_review",
-                })
-                seen.add(key)
-    existing.sort(key=lambda row: (row["market_session"], row["ticker"]))
-    atomic_write_csv(HISTORY_PATH, HISTORY_FIELDS, existing)
-    return existing, current_session
+            observations.append((session, ticker, close, row.get("data_source", ""), row.get("data_timestamp", "")))
+
+    # A new primary response can correct a historical close as well as today's
+    # row. Only revisit already-observed dates from the exact bound raw bundle.
+    import market_backup
+    root = MARKET_SNAPSHOT_PATH.parents[2]
+    if quotes and (root / market_backup.CURRENT).exists():
+        bundle = market_backup.load_baseline(root, [row["ticker"] for row in quotes])
+        if bundle.get("snapshot_sha256") != sha256_file(MARKET_SNAPSHOT_PATH):
+            raise ValueError("historical_close_source_binding_invalid")
+        if bundle["data_source"] == market_backup.PRIMARY:
+            for ticker, series in bundle["tickers"].items():
+                for bar in series["bars"]:
+                    key = (bar["session_date"], ticker)
+                    if key in existing and key[0] < current_session:
+                        observations.append((*key, bar["close"], bundle["data_source"], bundle["generated_at"]))
+
+    for session, ticker, close, source, timestamp in observations:
+        key = session, ticker
+        prior = existing.get(key)
+        updated = {"market_session": session, "ticker": ticker, "close": f"{close:.4f}",
+                   "data_source": source, "data_timestamp": timestamp,
+                   "price_basis": "completed_daily_close_as_supplied_by_provider; corporate_actions_require_review"}
+        if prior and number(prior["close"]) == number(updated["close"]):
+            continue
+        if prior:
+            prior_time = datetime.fromisoformat(prior["data_timestamp"])
+            replacement_time = datetime.fromisoformat(timestamp)
+            if not prior_time.tzinfo or not replacement_time.tzinfo:
+                raise ValueError("correction_observation_timezone_required")
+            correction = {"schema_version": "close_correction_v1", "previous": prior,
+                          "observation": updated, "applied": replacement_time >= prior_time}
+            path = HISTORY_PATH.parent / "market_close_corrections.local" / (canonical_sha256(correction) + ".json")
+            if path.exists():
+                if read_json(path) != correction:
+                    raise ValueError("retained_close_correction_changed")
+            else:
+                atomic_write_json(path, correction)
+            if not correction["applied"]:
+                continue
+            if OUTCOME_PATH.exists():
+                # Save the exact pre-correction publication before the close projection changes.
+                archive = OUTCOME_PATH.parent / "recommendation_outcome_versions.local" / (sha256_file(OUTCOME_PATH) + ".csv")
+                if archive.exists():
+                    if archive.read_bytes() != OUTCOME_PATH.read_bytes():
+                        raise ValueError("retained_outcome_revision_changed")
+                else:
+                    with OUTCOME_PATH.open(encoding="utf-8", newline="") as handle:
+                        atomic_write_text(archive, handle.read())
+        existing[key] = updated
+    history = [existing[key] for key in sorted(existing)]
+    atomic_write_csv(HISTORY_PATH, HISTORY_FIELDS, history)
+    return history, current_session
 
 
 def recommendation_rows(decision: dict[str, Any]) -> list[dict[str, Any]]:
@@ -311,6 +352,7 @@ def evaluate(history_rows: list[dict[str, str]]) -> list[dict[str, str]]:
     ordered_sessions = market_sessions(history_rows)
     bases = {(str(row.get("ticker")), str(row.get("market_session"))): str(row.get("price_basis", ""))
              for row in history_rows}
+    observations = {(row["ticker"], row["market_session"]): canonical_sha256(row) for row in history_rows}
     snapshots = jsonl(SNAPSHOT_PATH)
     # Retain all source snapshots, but fix the primary representative by time
     # and ID, not by the eventual return. Roles share one future price path;
@@ -356,7 +398,11 @@ def evaluate(history_rows: list[dict[str, str]]) -> list[dict[str, str]]:
                 and later.get("classification") != snapshot.get("classification")
                 for later in snapshots
             )
+            inputs = [observations[ticker, day] for day in [start, *window_sessions]]
+            inputs.extend(observations.get((symbol, day)) for symbol in ("SPY", "QQQ")
+                          for day in (start, target_session))
             results.append({
+                "input_observations_sha256": canonical_sha256([canonical_sha256(snapshot), *inputs]),
                 "snapshot_id": str(snapshot["snapshot_id"]),
                 "ticker": ticker,
                 "recommendation_session": start,
@@ -388,6 +434,7 @@ def evaluate(history_rows: list[dict[str, str]]) -> list[dict[str, str]]:
                 "decision_fingerprint": str(snapshot.get("decision_fingerprint", "")),
                 "benchmark_comparison_basis": "matched_provider_price_basis_only; not_total_return",
             })
+            results[-1]["result_id"] = canonical_sha256(results[-1])
     results.sort(key=lambda row: (row["recommendation_session"], row["ticker"], int(row["horizon_sessions"])))
     # The old derived returns used the source close as a forecast origin.
     # Preserve them verbatim once; do not mutate the immutable input snapshots.
@@ -462,10 +509,11 @@ def main() -> int:
         print("feedback_recorded=true")
         return 0
     decision = read_json(DAILY_DECISION_JSON_PATH)
-    history, session = update_history()
-    created = persist_snapshots(decision, session)
-    outcomes = evaluate(history)
-    write_retrospective()
+    with ExclusiveFileLock(HISTORY_PATH.parent / "recommendation_outcomes.local.lock"):
+        history, session = update_history()
+        created = persist_snapshots(decision, session)
+        outcomes = evaluate(history)
+        write_retrospective()
     print(
         f"recommendation_snapshots_created={created} outcomes={len(outcomes)} "
         "price_basis=completed_daily_close model_cost_usd=0 broker_connected=false"

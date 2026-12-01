@@ -17,7 +17,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from account_common import observed_shares
-from daily_common import canonical_sha256, is_us_market_session_date
+from daily_common import CALENDAR_SOURCE, canonical_sha256, is_us_market_session_date, market_session_close
 
 SCHEMA = "equity_investment_plans_v1"
 RELATIVE_PATH = Path("05_risk_and_positions/investment_plans.local.json")
@@ -28,11 +28,6 @@ ACTIONS = {"hold", "protect_review", "exit_review", "trim_review", "watch"}
 TERMINAL = {"completed", "cancelled", "superseded"}
 PENDING_EXECUTION_NOTICE = "；仅为未提交的研究计划，先核验报价、订单和剩余股数。"
 ET = ZoneInfo("America/New_York")
-# NYSE published calendar, verified 2026-09-24. Exceptional closures require
-# a source update. Unsupported years cannot validate a DAY draft.
-CALENDAR_SOURCE = "https://www.nyse.com/markets/hours-calendars"
-EARLY_CLOSES = {"2025-07-03", "2025-11-28", "2025-12-24", "2026-11-27",
-                "2026-12-24", "2027-11-26", "2028-07-03", "2028-11-24"}
 
 
 def stamp(value: Any) -> datetime:
@@ -49,7 +44,7 @@ def regular_close(session: str) -> datetime:
     day = date.fromisoformat(session)
     if day.year not in {2025, 2026, 2027, 2028} or not is_us_market_session_date(day):
         raise ValueError("plan_session_calendar_unverified")
-    return datetime.combine(day, time(13 if session in EARLY_CLOSES else 16), ET)
+    return market_session_close(day)
 
 
 def _whole(value: Any) -> int:
