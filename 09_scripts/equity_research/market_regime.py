@@ -113,7 +113,7 @@ def build_regime(rows: list[dict], universe: list[dict], prior: dict, policy: di
                     "snapshot_coverage_pct": round(coverage, 2), "breadth_names": len(breadth),
                     "deep_drawdown_breadth_pct": round(deep, 2), "decliners_pct": round(decliners, 2)},
         "research_priority": "balance_sheet_cash_flow_and_thesis_resilience" if effective in {"stress", "caution"} else "durable_growth_and_valuation",
-        "interpretation": "Heuristic market context, not an expected-return forecast; unadjusted provider highs may require corporate-action review",
+        "interpretation": "Heuristic market context, not an expected-return forecast; historical highs are split-adjusted, with cash distributions and spinoff value excluded",
         "hard_risk_caps_changed": False, "strategic_targets_changed": False,
         "holding_exit_authority": False, "automatic_action_allowed": False,
     }

@@ -65,7 +65,14 @@ class HeldPositionRiskTests(unittest.TestCase):
         immutable = (self.root / risk.POSITIONS).read_bytes()
         self.plans["plans"][0]["historical_order_draft"] = {
             "side": "sell", "type": "STOP", "stop_price": 80, "quantity": 4}
-        row = self.build()["holdings"][0]
+        self.decision["intraday_portfolio_risk"] = {"status":"current", "plan_conditions":[{
+            "ticker":"AAA","kind":"old_stop","condition":"Old stop crossed", "status":"triggered"}]}
+        report = self.build()
+        row = report["holdings"][0]
+        self.assertEqual(row["intraday_conditions"], [])
+        body = risk.cards({"held_position_risk": report})[0]["body"]
+        self.assertIn("Reconcile recorded shares, average basis and plan price references", body)
+        self.assertNotIn("Old stop crossed", body)
         self.assertEqual(row["state"], "UNVERIFIED")
         self.assertIsNone(row["basis_price_change_pct"])
         self.assertIsNone(row["unrealized_change_usd"])

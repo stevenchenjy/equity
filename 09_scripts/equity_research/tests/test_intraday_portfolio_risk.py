@@ -119,6 +119,18 @@ class IntradayPortfolioRiskTests(unittest.TestCase):
         self.symbols["VGT"] = "etf"
         return RELATIVE
 
+    def test_intraday_marks_and_thresholds_withheld_after_unreconciled_share_change(self):
+        self.plans(tactical=True)
+        self.csv(feed.BASELINE, [{"ticker": ticker, "last_price": "100", "market_session_date": "2026-10-21",
+            "data_quality_label": "ok", "last_share_change_session": "2026-10-21" if ticker=="AAA" else ""}
+            for ticker in ("SPY","AAA")])
+        seed_admitted_history(self.root)
+        assessed = risk.assess(self.root, self.snapshot(), self.now)
+        self.assertEqual(assessed["status"], "unavailable")
+        self.assertIn("account_held_share_units_unreconciled", assessed["dependencies"])
+        self.assertFalse(any(row.get("status") == "price_condition_met_reassessment_required"
+                             for row in assessed["plan_conditions"]))
+
     def test_supplemental_held_fund_uses_collector_identity_and_is_not_core_or_stock(self):
         relative = self.supplemental_fund()
         from intraday_assessment import held_symbols

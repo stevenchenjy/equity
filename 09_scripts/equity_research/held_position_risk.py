@@ -189,6 +189,7 @@ def build(decision, *, root: Path, current: datetime, legacy_order_display=False
         # Pending fills block capital until cash is reconciled. For a no-change
         # observation, only the named holdings have an unresolved share count.
         global_issues = [code for code in global_issues if code != UNRESOLVED_FEEDBACK]
+    global_issues = [code for code in global_issues if code != "account_held_share_units_unreconciled"]
     next_review = _review_deadline(current)
     rows = []
     for item in inventory:
@@ -237,7 +238,7 @@ def build(decision, *, root: Path, current: datetime, legacy_order_display=False
                 "meaning": ("Expired plan reference only; no renewed order and no assertion it was crossed while valid."
                             if expired else "Prior plan reference requires revalidation; no current order or fill inferred."
                             if revalidation else "Existing plan condition requires review when crossed; no fill inferred.")})
-        intraday = [x for x in material_intraday_conditions(decision) if x.get("ticker") == ticker]
+        intraday = [x for x in material_intraday_conditions(decision) if x.get("ticker") == ticker and not needs_units]
         crossed = any(x["crossed_at_observation"] is True for x in conditions) or bool(intraday)
         account_problem = needs_units or not valid_inventory or bool(global_issues) or plan_state in {
             "position_changed_pending_verification", "order_conflict_pending_review", "conflict",

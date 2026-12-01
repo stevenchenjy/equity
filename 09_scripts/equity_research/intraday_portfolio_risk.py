@@ -168,6 +168,13 @@ def _context(root: Path, current: datetime) -> dict:
             "order_review": order_review, "plans": active, "plan_context": plan_context, "tactical": tactical}
 
 
+def _check_mark_units(root: Path, context: dict, current: datetime) -> None:
+    from market_splits import check_spinoff_notices
+    if "account_held_share_units_unreconciled" in context["plan_context"].get("global_blockers", []):
+        raise ValueError("account_held_share_units_unreconciled")
+    check_spinoff_notices(root, current.date() - timedelta(weeks=52), current.date(), context["symbols"])
+
+
 def _conditions(context: dict, prices: dict, current: datetime) -> tuple[list, list]:
     conditions, triggers = [], []
     states = {x["ticker"]: x for x in context["plan_context"].get("plans", [])}
@@ -176,6 +183,10 @@ def _conditions(context: dict, prices: dict, current: datetime) -> tuple[list, l
         rows = context["plans"].get(ticker, [])
         state = states.get(ticker, {})
         base = {"ticker": ticker, "reference_price": None, "observed_price": prices.get(ticker)}
+        if "corporate_action_share_units_require_reconciliation" in context["plan_context"].get("ticker_blockers", {}).get(ticker, []):
+            conditions.append({**base, "kind": "plan_integrity", "condition": "Reconcile recorded shares, basis and threshold units.",
+                               "status": "plan_unverified", "plan_id": None, "plan_version": None, "plan_record_hash": None})
+            continue
         if len(rows) != 1:
             item = {**base, "kind": "plan_integrity", "condition": "Current held position needs one valid source-bound plan.",
                     "status": "plan_unverified", "plan_id": None, "plan_version": None, "plan_record_hash": None}
@@ -258,6 +269,7 @@ def assess(root: Path, snapshot: dict, current: datetime | None = None, *, _hist
     dependencies.extend(context["order_review"].get("global_blockers", []))
     dependencies.extend(context["plan_context"].get("global_blockers", []))
     try:
+        _check_mark_units(root, context, current)
         feed = _validated_feed(root, snapshot, current, version, context["symbols"], historical=_historical)
         if feed.get("status") != "current" or feed.get("complete") is not True:
             raise ValueError("intraday_prices_not_complete_current")
@@ -426,6 +438,7 @@ def projection(root: Path, assessment: dict, current: datetime | None = None) ->
             # Re-evaluate only its current deadline/status, preserving the
             # original source-bound assessment and all numerical limits.
             context = _context(root.resolve(), current)
+            _check_mark_units(root, context, current)
             for source in assessment["source_bindings"]:
                 _source(root, source)
             if account_access.capture_version(root) != assessment["account_input_version"]:
