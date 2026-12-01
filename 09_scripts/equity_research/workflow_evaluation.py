@@ -466,6 +466,28 @@ def record_performance(record: dict[str, Any], *, path: Path = PERFORMANCE_PATH,
                 "entry_sha256": entry["entry_sha256"], "performance_ready": False}
 
 
+def reviewed_period(navs: list[dict], intervals: list[dict]) -> dict:
+    """Link adjacent, reconciled NAV periods only when every flow has a boundary valuation."""
+    result = {"time_weighted_return_pct": None, "maximum_observed_drawdown_pct": None,
+              "valuation_count": len(navs), "status": "insufficient_valuations"}
+    if len(navs) < 2:
+        return result
+    exact = {(row["start_nav_id"], row["end_nav_id"]): row["boundary_growth_factor"]
+             for row in intervals if row.get("boundary_growth_factor") is not None}
+    wealth = peak = 1.0
+    drawdown = 0.0
+    for start, end in zip(navs, navs[1:]):
+        factor = exact.get((start["record_id"], end["record_id"]))
+        if factor is None:
+            return {**result, "status": "missing_reconciled_flow_boundary_interval"}
+        wealth *= factor
+        peak = max(peak, wealth)
+        drawdown = max(drawdown, 1 - wealth / peak)
+    return {**result, "status": "reviewed_period", "start_at": navs[0]["observed_at"],
+            "end_at": navs[-1]["observed_at"], "time_weighted_return_pct": round((wealth - 1) * 100, 6),
+            "maximum_observed_drawdown_pct": round(drawdown * 100, 6)}
+
+
 def performance_summary(records: list[dict[str, Any]]) -> dict[str, Any]:
     for row in records:
         validate_performance_record(row)
@@ -511,6 +533,11 @@ def performance_summary(records: list[dict[str, Any]]) -> dict[str, Any]:
                     value = (finite(end["nav"]) - finite(start["nav"]) - total_flow) / denominator * 100
                     result.update(status="ready_interval_only", return_pct=round(value, 6), net_external_flows=total_flow,
                                   start_at=begin.isoformat(), end_at=finish.isoformat())
+                    if all(aware(flow["occurred_at"]) == finish for flow in interval_flows):
+                        # End NAV includes all reconciled, posted flows at that boundary.
+                        before_flow = finite(end["nav"]) - total_flow
+                        if before_flow >= 0:
+                            result["boundary_growth_factor"] = before_flow / finite(start["nav"])
                     # Benchmarks must be actual observed total-return indices at the exact NAV timestamps.
                     a, b = start.get("benchmark", {}), end.get("benchmark", {})
                     if (a.get("ticker") and a.get("ticker") == b.get("ticker") and a.get("basis") == b.get("basis") == "total_return_index"
@@ -531,7 +558,7 @@ def performance_summary(records: list[dict[str, Any]]) -> dict[str, Any]:
         blockers.append("all_intervals_have_unresolved_history_or_basis")
     return {"status": "interval_results_available" if ready else "not_ready", "actual_nav_observations": len(navs),
             "confirmed_external_flows": len(flows), "latest_actual_nav": navs[-1] if navs else None,
-            "ready_intervals": len(ready), "intervals": intervals, "blockers": blockers,
+            "ready_intervals": len(ready), "reviewed_period": reviewed_period(navs, intervals), "intervals": intervals, "blockers": blockers,
             "portfolio_lifetime_return_pct": None,
             "limitations": ["Planning cash and unconfirmed fills are never performance inputs.",
                             "Confirmed NAV alone does not prove complete flow, fee, income, or corporate-action history.",

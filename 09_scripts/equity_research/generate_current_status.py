@@ -413,6 +413,9 @@ def main() -> int:
         "active_config": str(ACTIVE_CONFIG_PATH.relative_to(ROOT)),
         "git_commit": commit,
         "production_strategies": strategy_readiness,
+        "configured_schedule_et": {key: config["notifications"][key] for key in (
+            "eod_publication_retry_slots_et", "afternoon_refresh_slots_et", "short_assessment_slots_et",
+            "delivery_windows_et", "short_assessment_budget_minutes")},
         "assessment_delivery": decision.get("assessment_delivery_policy", {}),
         "analyst_priority_review": decision.get("analyst_priority_review", {}),
         "deterministic_refresh": {
@@ -516,6 +519,11 @@ def main() -> int:
         f"- Market: `{status['market']['valid_rows']}/{status['market']['total_rows']}` valid rows; latest validated published close `{status['market']['latest_completed_session'] or 'none'}` (provider publication can lag the exchange calendar).",
         f"- SEC evidence: `{status['official_evidence']['status']}`; held coverage `{status['official_evidence']['held_coverage_complete']}`.",
         f"- Decision: `{status['decision']['code']}`; research notification signal `{status['decision']['send_reason'] or 'not generated'}`; recommendation comparison: `{'already covered' if status['decision']['last_delivery_covers_content'] else 'not covered'}`. Mandatory brief and intraday alert purposes are checked separately by the scheduled sender.",
+        "- Configured full refresh opportunities (ET): " + ", ".join(
+            config["notifications"]["eod_publication_retry_slots_et"] + config["notifications"]["afternoon_refresh_slots_et"]) + ".",
+        "- Configured short reviews (ET): " + ", ".join(config["notifications"]["short_assessment_slots_et"]) + ".",
+        "- Configured brief windows (ET): " + ", ".join(
+            f"{w['start']}–{w['end']}" for w in config["notifications"]["delivery_windows_et"]) + ".",
         f"- Assessment delivery policy: `{status['assessment_delivery']}`. This is configured policy, not proof of a completed assessment or email delivery.",
         f"- Valuation: `{status['valuation']['complete_records']}/{status['valuation']['total_records']}` complete records.",
         f"- Outcome evidence: `{status['outcomes']['recommendation_snapshots']}` snapshots, `{status['outcomes']['evaluated_horizon_rows']}` evaluated horizon rows.",

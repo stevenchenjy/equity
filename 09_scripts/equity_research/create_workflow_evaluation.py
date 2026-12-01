@@ -14,6 +14,7 @@ from workflow_evaluation import (EVALUATION_JSON_PATH, EVALUATION_MD_PATH, PERFO
     load_performance_records, operational_summary, outcome_coverage, performance_summary,
     read_jsonl, record_performance, thesis_review_summary, empty_thesis_review)
 from thesis_evidence import STORE_REL
+from score_calibration import retain_calibration
 
 
 def render_thesis_review(review: dict) -> list[str]:
@@ -92,11 +93,30 @@ def render(report: dict) -> str:
     for row in ideas["horizons"]:
         lines.append(f"| {row['horizon_sessions']} | {row['matured']} | {row['pending_or_missing']} |")
     lines.extend(["", *ideas["limitations"]])
+    if "score_calibration" in report:
+        calibration = report["score_calibration"]
+        lines.extend(["", "## Prospective five-session score calibration", "",
+                      f"{calibration['status']} through the day before {calibration['cutoff_exclusive_et']}. "
+                      f"Benchmark is {calibration['benchmark']}.",
+                      f"Excluded observations by reason: {json.dumps(calibration['excluded'], sort_keys=True)}.",
+                      f"Replay inputs and original results: `{calibration['replay_packet']}`.",
+                      calibration["costs"], calibration["uncertainty"]])
+        for band in calibration["bands"]:
+            lines.append(f"- {band['score']} {band['band_lower']} to {band['band_upper']}, {band['decision']} ({band['price_basis']}): "
+                         f"{band['nonoverlapping_windows']} non-overlapping windows, "
+                         f"mean SPY excess {band['mean_block_spy_excess_pct']} percentage points.")
     if "thesis_review" in report:
         lines.extend(render_thesis_review(report["thesis_review"]))
     lines.extend(["", "## Actual portfolio performance", "",
                   f"Status: **{performance['status']}**. Confirmed actual NAV observations: {performance.get('actual_nav_observations', 0)}; usable reviewed intervals: {performance.get('ready_intervals', 0)}.",
                   "Blockers: " + (", ".join(performance.get("blockers", [])) or "none for the individually listed intervals"), ""])
+    period = performance.get("reviewed_period", {})
+    if period.get("status") == "reviewed_period":
+        lines.append(f"From {period['start_at']} to {period['end_at']}, the linked time-weighted return was "
+                     f"{period['time_weighted_return_pct']}%. Maximum drawdown at the {period['valuation_count']} "
+                     f"observed valuation times was {period['maximum_observed_drawdown_pct']}%.")
+    else:
+        lines.append("Time-weighted return and observed drawdown require reconciled valuations at every flow boundary.")
     for row in performance.get("intervals", []):
         lines.append(f"- {row['review_id']}: {row['status']}; return {row['return_pct'] if row['return_pct'] is not None else 'unavailable'}%; blockers {', '.join(row['blockers']) or 'none'}.")
     lines.extend(["", *performance.get("limitations", []), "", "No recommendation, email, account balance, or broker order was changed by this report."])
@@ -124,6 +144,7 @@ def build_report() -> dict:
                  read_csv(ROOT / "00_project_control/run_logs/runtime_execution_log.csv"), read_jsonl(REFRESH_HISTORY_PATH), now=now_et()),
             "recommendation_outcomes": outcome_coverage(snapshots, outcomes, read_csv(HISTORY_PATH)),
             "thesis_review": thesis,
+            "score_calibration": retain_calibration(ROOT, snapshots, outcomes, now_et().date()),
             "portfolio_performance": portfolio, "automatic_action_allowed": False}
 
 

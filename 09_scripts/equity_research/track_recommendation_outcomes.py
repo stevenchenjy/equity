@@ -228,6 +228,7 @@ def recommendation_rows(decision: dict[str, Any]) -> list[dict[str, Any]]:
                 "plan_action": plan.get("action", ""),
                 "classification": classification(action),
                 "action_label": action,
+                "conviction_score": number(row.get("score")),
                 "confidence": row.get("confidence", ""),
                 "reference_price": row.get("current_price", ""),
                 "valuation_bear_price": row.get("valuation_bear_price", ""),
@@ -252,6 +253,12 @@ def persist_snapshots(decision: dict[str, Any], session: str) -> int:
     if not session:
         return 0
     existing_ids = {row.get("snapshot_id") for row in jsonl(SNAPSHOT_PATH)}
+    from score_calibration import technical_observations
+    from daily_common import sha256_file
+    technical = technical_observations(ROOT, decision, session)
+    decision_hash = canonical_sha256(decision)
+    scoring_code = Path(__file__).with_name("account_common.py")
+    conviction_formula = "account_aware:" + sha256_file(scoring_code)
     created = 0
     for recommendation in recommendation_rows(decision):
         identity = {
@@ -267,8 +274,15 @@ def persist_snapshots(decision: dict[str, Any], session: str) -> int:
         snapshot_id = canonical_sha256(identity)
         if snapshot_id in existing_ids:
             continue
+        scores = {}
+        if recommendation["ticker"] in technical:
+            scores["technical"] = technical[recommendation["ticker"]]
+        if recommendation["conviction_score"] is not None:
+            scores["conviction"] = {"score": recommendation["conviction_score"], "formula": conviction_formula,
+                                    "decision_sha256": decision_hash}
         append_jsonl(SNAPSHOT_PATH, {
             "schema_version": "recommendation_snapshot_v2",
+            "prospective_scores": scores,
             "snapshot_id": snapshot_id,
             "created_at": iso_now(),
             "market_session": session,

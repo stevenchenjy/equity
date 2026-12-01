@@ -46,8 +46,8 @@ Codex may prepare research, calculate risk, screen a local watchlist, summarize 
   Verify branch, HEAD, dirty state and runtime timestamps before using a report.
 - Read `00_project_control/current_documents.md` for current authority and
   `00_project_control/repository_layout.md` for directory roles and path owners.
-- Active Python source/tests: `09_scripts/equity_research/`; dashboard:
-  `10_dashboard/`. Keep the established wrappers; do not create `03_research/`,
+- Active Python source and tests live in `09_scripts/equity_research/`.
+  The dashboard was retired at commit `804be6f9`. Keep the established wrappers; do not create `03_research/`,
   `06_trading/`, `07_reviews/` or `05_scripts/` compatibility directories.
 - Tracked configuration: `00_project_control/active_*`, registries and
   `01_policies/`. Tracked source evidence: `02_filings/issuer_filings/` and

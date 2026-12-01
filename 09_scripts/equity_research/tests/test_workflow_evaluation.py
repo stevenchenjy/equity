@@ -37,6 +37,17 @@ def flow():
 
 
 class WorkflowEvaluationTests(unittest.TestCase):
+    def test_linked_boundary_returns_and_observed_drawdown_require_complete_coverage(self):
+        rows = [nav("start", "21", 1000), nav("middle", "22", 1600), nav("end", "23", 1440),
+                flow(), dict(review(), record_id="first", end_nav_id="middle", external_flow_ids=["deposit"]),
+                dict(review(), record_id="last", start_nav_id="middle")]
+        result = performance_summary(rows)["reviewed_period"]
+        self.assertEqual(result["time_weighted_return_pct"], -1)
+        self.assertEqual(result["maximum_observed_drawdown_pct"], 10)
+        rows[3].update(occurred_at="2026-09-22T12:00:00-04:00")
+        self.assertIsNone(performance_summary(rows)["reviewed_period"]["time_weighted_return_pct"])
+        self.assertIsNone(performance_summary(rows[:-1])["reviewed_period"]["maximum_observed_drawdown_pct"])
+
     def test_deposit_is_not_profit_and_time_weighting_is_explicit(self):
         rows = [nav("start", "21", 1000), nav("end", "23", 1500), flow(), dict(review(), external_flow_ids=["deposit"])]
         result = performance_summary(rows)
