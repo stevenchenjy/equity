@@ -1,0 +1,32 @@
+{
+  "frozen_choice": "trend200m",
+  "holdout_sessions": 1760,
+  "holdout_strategies": 27,
+  "identities": {
+    "analytics.py": "fd3c3cc53b0e4928db73b2906573cf6072cd6af99bd5a93e91e0492d654927cc",
+    "data/prices.csv.gz": "4ac0d4a7f630478b0ffa5a541911a0a2e92cbe2027496092e890ea8fdc2d3347",
+    "data/rates.csv.gz": "346e8d32245b019725db3f67202f4859eadbcb25f0f9a9e77c6da79731d88895",
+    "engine.py": "3217bb3002720e5106614788eb21e2b877fb9633dfa04be213b818a79940ab58",
+    "protocol.json": "9579c1a4cf564e1655b56e2f7ff7e002015a0f7b5de7626392b183033d0383e5",
+    "run.py": "b72efb457e6e5e198921af03c416ca077c8b2f580e92b6e8f9c1b90ad2447b8c",
+    "strategies.py": "6be52a090fc8540bf8db85515426605c6483333c24e7528140cb74c9b1609377"
+  },
+  "periods": {
+    "test": [
+      "2019-01-01",
+      "2025-12-31"
+    ],
+    "train": [
+      "2007-01-01",
+      "2013-12-31"
+    ],
+    "validation": [
+      "2014-01-01",
+      "2018-12-31"
+    ]
+  },
+  "python_packages": {
+    "numpy": "1.26.4",
+    "pandas": "2.3.3"
+  }
+}

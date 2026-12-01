@@ -1,0 +1,8 @@
+{
+  "spot": 5000.0, "days": 30, "rate": 0.03, "dividend_yield": 0.0,
+  "initial_iv": 0.20, "multiplier": 100, "high_strike": 4750, "low_strike": 4500,
+  "half_spread_fraction": 0.01, "min_half_spread_points": 0.05, "fee_per_contract_usd": 1.0,
+  "elapsed_days": [0, 15, 30],
+  "spot_shocks": [-0.30, -0.15, -0.10, -0.05, 0, 0.05, 0.15],
+  "iv_levels": [0.1, 0.2, 0.4, 0.7]
+}

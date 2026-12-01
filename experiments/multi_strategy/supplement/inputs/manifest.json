@@ -1,0 +1,40 @@
+{
+  "window": [
+    "2004-12-01",
+    "2025-12-31"
+  ],
+  "source_sha256": {
+    "PPUT": {
+      "url": "https://cdn.cboe.com/api/global/us_indices/daily_prices/PPUT_History.csv",
+      "sha256": "c6161744ae02a43f23172e7af69b2488a9585975b938dee06ca5b8c8543ebfe1"
+    },
+    "BXM": {
+      "url": "https://cdn.cboe.com/api/global/us_indices/daily_prices/BXM_History.csv",
+      "sha256": "441093b485e38931b2d28858119cf7c823edc81ba0568577d3b97ef83d93d6ff"
+    },
+    "five": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_5_Factors_2x3_daily_CSV.zip",
+      "sha256": "e58577223032aa45071a46686f7068900c371b516c9eb04e28e974c34264f84f",
+      "vintage": "This file was created by using the 202609 CRSP database."
+    },
+    "mom": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Momentum_Factor_daily_CSV.zip",
+      "sha256": "e56d5bc845544e2993e77353b12c611cfce3149ef754f9b59fc67904ddadd369",
+      "vintage": "This file was created by using the 202609 CRSP database.  It"
+    }
+  },
+  "files": {
+    "factors.csv.gz": {
+      "rows": 5305,
+      "first": "2004-12-01",
+      "last": "2025-12-31",
+      "sha256": "65519fcad906b03223b18b049b85791edae86a0b3c0c698daa434907349c27f2"
+    },
+    "option_indices.csv.gz": {
+      "rows": 5302,
+      "first": "2004-12-01",
+      "last": "2025-12-31",
+      "sha256": "d6f25041171df7b60e04a9b2dcf94cbd0aab25d29d3425fc87f59aee983afc44"
+    }
+  }
+}
