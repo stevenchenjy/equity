@@ -466,6 +466,38 @@ def record_performance(record: dict[str, Any], *, path: Path = PERFORMANCE_PATH,
                 "entry_sha256": entry["entry_sha256"], "performance_ready": False}
 
 
+def money_weighted_period_return(start: dict, end: dict, flows: list[dict]) -> float | None:
+    """Find the holding-period IRR only for conventional, independently reconciled flows."""
+    begin = aware(start["observed_at"]).timestamp()
+    finish = aware(end["observed_at"]).timestamp()
+    cash = {begin: -finite(start["nav"]), finish: finite(end["nav"])}
+    for flow in flows:
+        at = aware(flow["occurred_at"]).timestamp()
+        cash[at] = cash.get(at, 0.0) - finite(flow["amount"])
+    sequence = [(at, amount) for at, amount in sorted(cash.items()) if amount]
+    signs = [amount > 0 for _, amount in sequence]
+    if not signs or signs[0] or not signs[-1] or signs != sorted(signs):
+        return None
+    # Evaluate terminal value using elapsed seconds, independent of timezone/DST.
+    terms = [(amount, (finish - at) / (finish - begin)) for at, amount in sequence]
+    def terminal_value(growth: float) -> float:
+        return sum(amount * growth ** time_remaining for amount, time_remaining in terms)
+    low, high = 0.0, 1.0
+    for _ in range(64):
+        if terminal_value(high) <= 0:
+            break
+        high *= 2
+    else:
+        return None
+    for _ in range(100):
+        middle = (low + high) / 2
+        if terminal_value(middle) > 0:
+            low = middle
+        else:
+            high = middle
+    return round(((low + high) / 2 - 1) * 100, 6)
+
+
 def reviewed_period(navs: list[dict], intervals: list[dict]) -> dict:
     """Link adjacent, reconciled NAV periods only when every flow has a boundary valuation."""
     result = {"time_weighted_return_pct": None, "maximum_observed_drawdown_pct": None,
@@ -507,7 +539,7 @@ def performance_summary(records: list[dict[str, Any]]) -> dict[str, Any]:
             if review.get(key) is not True:
                 reasons.append(key)
         result = {"review_id": review["record_id"], "start_nav_id": review["start_nav_id"], "end_nav_id": review["end_nav_id"],
-                  "status": "blocked", "return_pct": None, "benchmark_relative_return_pct": None,
+                  "status": "blocked", "return_pct": None, "period_money_weighted_return_pct": None, "benchmark_relative_return_pct": None,
                   "method": "Modified Dietz cash-flow-adjusted approximation, net of charges included in broker NAV", "blockers": reasons}
         if start and end and start["kind"] == "nav" and end["kind"] == "nav":
             begin, finish = aware(start["observed_at"]), aware(end["observed_at"])
@@ -533,6 +565,7 @@ def performance_summary(records: list[dict[str, Any]]) -> dict[str, Any]:
                     value = (finite(end["nav"]) - finite(start["nav"]) - total_flow) / denominator * 100
                     result.update(status="ready_interval_only", return_pct=round(value, 6), net_external_flows=total_flow,
                                   start_at=begin.isoformat(), end_at=finish.isoformat())
+                    result["period_money_weighted_return_pct"] = money_weighted_period_return(start, end, interval_flows)
                     if all(aware(flow["occurred_at"]) == finish for flow in interval_flows):
                         # End NAV includes all reconciled, posted flows at that boundary.
                         before_flow = finite(end["nav"]) - total_flow

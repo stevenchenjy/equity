@@ -122,6 +122,9 @@ def render(report: dict) -> str:
         lines.append("Time-weighted return and observed drawdown require reconciled valuations at every flow boundary.")
     for row in performance.get("intervals", []):
         lines.append(f"- {row['review_id']}: {row['status']}; return {row['return_pct'] if row['return_pct'] is not None else 'unavailable'}%; blockers {', '.join(row['blockers']) or 'none'}.")
+        if row.get("period_money_weighted_return_pct") is not None:
+            lines.append(f"  Money-weighted return over this interval was {row['period_money_weighted_return_pct']}% "
+                         "using the confirmed times of external cash flows.")
     lines.extend(["", *performance.get("limitations", []), "", "No recommendation, email, account balance, or broker order was changed by this report."])
     return "\n".join(lines) + "\n"
 

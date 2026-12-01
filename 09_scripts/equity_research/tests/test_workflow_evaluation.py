@@ -48,6 +48,23 @@ class WorkflowEvaluationTests(unittest.TestCase):
         self.assertIsNone(performance_summary(rows)["reviewed_period"]["time_weighted_return_pct"])
         self.assertIsNone(performance_summary(rows[:-1])["reviewed_period"]["maximum_observed_drawdown_pct"])
 
+    def test_dated_money_weighted_period_rate_requires_unique_reconciled_flows(self):
+        # 1000 invested for both days, 500 for the second, each day gaining 10%.
+        rows = [nav("start", "21", 1000), nav("end", "23", 1760), flow(),
+                dict(review(), external_flow_ids=["deposit"])]
+        result = performance_summary(rows)["intervals"][0]
+        self.assertEqual(result["period_money_weighted_return_pct"], 21)
+        self.assertNotEqual(result["return_pct"], 21)
+        rows[-1]["cash_flow_history_complete"] = False
+        self.assertIsNone(performance_summary(rows)["intervals"][0]["period_money_weighted_return_pct"])
+        rows[-1]["cash_flow_history_complete"] = True
+        # A withdrawal before a later contribution can produce multiple internal rates.
+        withdrawal = dict(flow(), record_id="out", occurred_at="2026-09-21T18:00:00-04:00",
+                          transaction_id="out-tx", flow_type="withdrawal", amount=-50)
+        rows[-1]["external_flow_ids"].append("out")
+        result = performance_summary([*rows, withdrawal])["intervals"][0]
+        self.assertIsNone(result["period_money_weighted_return_pct"])
+
     def test_deposit_is_not_profit_and_time_weighting_is_explicit(self):
         rows = [nav("start", "21", 1000), nav("end", "23", 1500), flow(), dict(review(), external_flow_ids=["deposit"])]
         result = performance_summary(rows)
