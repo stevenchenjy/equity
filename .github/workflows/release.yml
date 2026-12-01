@@ -1,0 +1,42 @@
+name: Release acceptance
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - 'release-candidate/**'
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    name: Portable suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m unittest discover -s 09_scripts/equity_research/tests
+      - run: python 09_scripts/equity_research/production_strategies.py --root . --json
+      - run: python 09_scripts/equity_research/verify_active_state_guard.py --static-only --json
+      - run: python 09_scripts/equity_research/tests/release_publication_probe.py
+  native:
+    name: Native macOS
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m unittest discover -s 09_scripts/equity_research/tests
+      - run: python 09_scripts/equity_research/tests/release_publication_probe.py
+      - run: python 09_scripts/equity_research/production_strategies.py --root . --json

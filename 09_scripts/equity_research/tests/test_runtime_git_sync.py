@@ -100,6 +100,15 @@ class LocalRepositoryFixture:
 
 
 class RuntimeGitSyncTests(unittest.TestCase):
+    def setUp(self):
+        # These tests isolate Git/evidence mechanics for an already-approved
+        # remote tip. Real approval, retention and rollback have independent
+        # unmocked store integration coverage in test_release_acceptance.
+        def approved_tip(root):
+            return {"revision": _git(root, "rev-parse", "origin/main"),
+                    "from": _git(root, "rev-parse", "HEAD"), "mode": "promote"}
+        self.enterContext(patch.object(runtime_wrapper, "_accepted_release", side_effect=approved_tip))
+
     def test_exact_refresh_recovery_outputs_survive_strict_sync_but_unknown_code_and_logs_block(self) -> None:
         with tempfile.TemporaryDirectory(prefix="equity-recovery-ignore-") as directory:
             fixture = LocalRepositoryFixture(Path(directory))
@@ -221,6 +230,25 @@ class RuntimeGitSyncTests(unittest.TestCase):
                 ),
                 "",
             )
+
+    def test_source_file_conflicting_with_ignored_record_cannot_promote(self):
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = LocalRepositoryFixture(Path(directory))
+            name = "runtime-state/collision"
+            private = fixture.runtime / name
+            private.parent.mkdir()
+            private.write_bytes(b"retained private record")
+            target = fixture.author / name
+            target.parent.mkdir()
+            target.write_bytes(b"incoming tracked file")
+            _git(fixture.author, "add", "-f", name)
+            _git(fixture.author, "commit", "-m", "synthetic tracked collision")
+            _git(fixture.author, "push", "origin", "main")
+            before = fixture.initial_head
+            with self.assertRaisesRegex(RuntimeSyncError, "fast_forward_failed"):
+                sync_runtime_repository(fixture.runtime, expected_remote_url=str(fixture.remote))
+            self.assertEqual(private.read_bytes(), b"retained private record")
+            self.assertEqual(_git(fixture.runtime, "rev-parse", "HEAD"), before)
 
     def test_dirty_tracked_runtime_fails_before_fetch_or_head_change(self) -> None:
         with tempfile.TemporaryDirectory(prefix="phase5r-sync-dirty-") as directory:

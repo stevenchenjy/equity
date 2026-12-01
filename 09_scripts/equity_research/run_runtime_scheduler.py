@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lock, safely fast-forward, and execute one production Phase 5R scheduler.
+"""Lock, synchronize an accepted release, and execute one production scheduler.
 
 The two production LaunchAgents share this wrapper.  One runtime-level flock is
 held from before Git inspection through the complete scheduler process, so a
@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import NoReturn, Sequence
 from zoneinfo import ZoneInfo
 
+import release_acceptance
 from active_config import load_active_config
 from daily_common import (
     ROOT,
@@ -474,13 +475,20 @@ def inspect_runtime_repository(
     )
 
 
+def _accepted_release(root: Path) -> dict:
+    try:
+        return release_acceptance.selected(root)
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+        raise RuntimeSyncError("release_acceptance_unverified", str(exc)) from exc
+
+
 def sync_runtime_repository(
     root: Path,
     *,
     expected_remote_url: str = EXPECTED_REMOTE_URL,
     expected_branch: str = EXPECTED_BRANCH,
 ) -> SyncResult:
-    """Fetch and perform only a clean fast-forward, or fail without updating HEAD."""
+    """Fetch and synchronize the selected release while retaining private evidence."""
 
     state = inspect_runtime_repository(
         root,
@@ -507,43 +515,47 @@ def sync_runtime_repository(
         error_code="remote_head_unreadable",
     )
 
-    if local_head == remote_head:
-        action = "identical"
+    if local_head != remote_head and not _is_ancestor(root, local_head, remote_head):
+        if _is_ancestor(root, remote_head, local_head):
+            raise RuntimeSyncError("runtime_branch_ahead_of_origin")
+        raise RuntimeSyncError("runtime_history_divergent")
+
+    selection = _accepted_release(root)
+    target = selection["revision"]
+    if target != remote_head and not _is_ancestor(root, target, remote_head):
+        raise RuntimeSyncError("accepted_release_not_in_origin_history")
+    if local_head == target:
+        action = "identical" if target == remote_head else "retained_accepted_release"
+    elif local_head != selection["from"]:
+        raise RuntimeSyncError("release_transition_source_mismatch")
     elif state.runtime_evidence_changes:
-        # Never overlay a new code revision on unreconciled runtime evidence.
-        # Identical revisions may continue to operate, while a deployment must
-        # first preserve the append-only evidence in the authoring history.
+        # A release cannot overlay unreconciled retained evidence.
         raise RuntimeSyncError(
             "runtime_evidence_reconciliation_required",
             f"entries={len(state.runtime_evidence_changes)}",
         )
-    elif _is_ancestor(root, local_head, remote_head):
-        # This command cannot create a merge commit or resolve content.  It
-        # advances the checked-out branch only when Git proves a fast-forward.
+    elif _is_ancestor(root, local_head, target) and selection["mode"] == "promote":
         _git(
-            root,
-            [
-                "-c",
-                "core.hooksPath=/dev/null",
-                "merge",
-                "--ff-only",
-                "--no-edit",
-                remote_ref,
-            ],
-            error_code="fast_forward_failed",
+            root, ["-c", "core.hooksPath=/dev/null", "merge", "--ff-only",
+                   "--no-edit", "--no-overwrite-ignore", target], error_code="fast_forward_failed",
         )
         action = "fast_forward"
-    elif _is_ancestor(root, remote_head, local_head):
-        raise RuntimeSyncError("runtime_branch_ahead_of_origin")
+    elif selection["mode"] == "rollback" and _is_ancestor(root, target, local_head):
+        # Unlike a hard reset this refuses conflicts, including ignored files.
+        _git(
+            root, ["-c", "core.hooksPath=/dev/null", "checkout", "--no-overwrite-ignore",
+                   "-B", expected_branch, target], error_code="accepted_rollback_failed",
+        )
+        action = "rollback_to_accepted_release"
     else:
-        raise RuntimeSyncError("runtime_history_divergent")
+        raise RuntimeSyncError("unapproved_release_transition")
 
     final_state = inspect_runtime_repository(
         root,
         expected_remote_url=expected_remote_url,
         expected_branch=expected_branch,
     )
-    if final_state.head != remote_head:
+    if final_state.head != target:
         raise RuntimeSyncError("post_sync_head_mismatch")
     return SyncResult(
         before_head=state.head,
@@ -652,6 +664,8 @@ def sync_runtime_for_job(
         final = inspect_runtime_repository(state.root, expected_remote_url=expected_remote_url, expected_branch=expected_branch)
         if final.head != state.head or final.runtime_evidence_changes:
             raise RuntimeSyncError("verified_deployment_changed_during_fallback") from error
+        if _accepted_release(root)["revision"] != final.head:
+            raise RuntimeSyncError("offline_release_not_selected")
         return SyncResult(before_head=state.head, commit=state.head, remote_head=remote_head,
                           action="verified_deployment_network_fallback")
     state = inspect_runtime_repository(root, expected_remote_url=expected_remote_url, expected_branch=expected_branch)
@@ -964,7 +978,9 @@ def main() -> int:
                 if normal_refresh and _defer_normal_refresh(root, current=acquired_at, phase="after_runtime_lock"):
                     return 0
                 if args.safe_check:
-                    inspect_runtime_repository(root)
+                    inspected = inspect_runtime_repository(root)
+                    if _accepted_release(root)["revision"] != inspected.head:
+                        raise RuntimeSyncError("release_not_selected")
                     process = subprocess.run(
                         _scheduler_command(root, args.job, safe_check=True),
                         cwd=root,

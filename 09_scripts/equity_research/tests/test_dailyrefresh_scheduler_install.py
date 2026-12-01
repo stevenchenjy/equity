@@ -23,6 +23,7 @@ PYTHON = "/Library/Frameworks/Python.framework/Versions/3.13/bin/python3"
 PRODUCTION = Path("/Users/messssi/LocalRuntime/equity")
 
 
+@unittest.skipUnless(sys.platform == "darwin", "native macOS zsh and plutil installer fixture")
 class DailyrefreshInstallerTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()

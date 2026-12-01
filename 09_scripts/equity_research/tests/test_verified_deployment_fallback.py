@@ -21,7 +21,9 @@ class VerifiedDeploymentFallbackTests(unittest.TestCase):
     def fixture(self):
         with tempfile.TemporaryDirectory(prefix="equity-verified-deploy-") as directory:
             fixture = LocalRepositoryFixture(Path(directory))
-            with patch.object(runtime, "VERIFIED_DEPLOYMENT_RELATIVE_PATH", self.receipt_relative):
+            with (patch.object(runtime, "VERIFIED_DEPLOYMENT_RELATIVE_PATH", self.receipt_relative),
+                  patch.object(runtime, "_accepted_release", return_value={"revision": fixture.initial_head,
+                               "from": fixture.initial_head, "mode": "promote"})):
                 yield fixture
 
     @contextmanager

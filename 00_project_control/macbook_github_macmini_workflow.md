@@ -15,15 +15,80 @@ safety snapshot. iCloud synchronization is not a deployment mechanism.
 
 ## Normal authoring and deployment
 
-On the MacBook or the Mac mini authoring copy:
+Review the candidate, including strategy bindings and changes to the release
+workflow and tests. Push its exact commit to a branch under
+`release-candidate/`. The Release acceptance workflow runs the complete
+portable suite on Linux, independently runs macOS native checks, and tests
+adapter admission and a representative composed, rendered and validated
+publication. Use a full-history checkout. A pull-request merge SHA differs
+from the source SHA. The release command checks a push run for the actual
+candidate and both required job conclusions via GitHub's API.
+
+From a trusted, reviewed copy of the release command on the production Mac,
+qualify the exact 40-character SHA before advancing the production branch.
 
 ```bash
-cd /Users/messssi/Desktop/equity
-git status
-git add <reviewed-paths>
-git commit
-git push origin main
+py=/Library/Frameworks/Python.framework/Versions/3.13/bin/python3
+release=/Users/messssi/Desktop/equity/09_scripts/equity_research/release_acceptance.py
+source_repo=/Users/messssi/Desktop/equity
+runtime=/Users/messssi/LocalRuntime/equity
+"$py" "$release" qualify --source "$source_repo" --revision "$candidate_sha"
 ```
+
+Qualification creates a fresh clone, runs the complete native suite and each
+installer independently, validates four strategy adapters and records the
+representative JSON, text and HTML digests. The receipt records SHA-256 values
+for the active config, strategy registry, CI workflow, installed refresh
+launcher and the two daily job plists. Configure `gh` with read access to the
+repository's Actions runs. Native logs and qualification receipts are retained
+in the mode-0700 sibling directory `.equity-release-acceptance` outside Git.
+Retain the qualification receipt digest printed by this command. Qualification
+alone authorizes no worker or promotion.
+
+For initial migration, ensure both legacy jobs are idle, record their installed
+plists and loaded state, and unload those two jobs before changing remote
+`main`. A waiting legacy process may already have imported the ungated sync
+implementation. The bootstrap command checks that both services are unloaded.
+Preserve the previous Git identity and protected-record snapshots. Advance
+remote `main` by fast-forward to the reviewed SHA, then let its exact-SHA CI
+finish. Bootstrap from the trusted source command while the two services are
+unloaded. The command fetches the configured production origin under the
+shared runtime lock. It revalidates the receipt, CI and installed files before
+updating the checkout. Restore the two prior jobs using their retained installed
+plists after successful bootstrap. Refresh retains its existing RunAtLoad
+behavior. The decision job retains its existing scheduled windows.
+
+```bash
+"$py" "$release" select --bootstrap --revision "$candidate_sha" \
+  --receipt "$qualification_sha256" --expected-head "$recorded_old_runtime_sha"
+```
+
+After bootstrap, newer remote commits can wait on `main` while the selected
+revision continues to run. Promote a qualified SHA under the same lock.
+
+```bash
+"$py" "$release" select --revision "$candidate_sha" \
+  --receipt "$qualification_sha256" --expected-head "$recorded_old_runtime_sha"
+"$py" "$release" status
+```
+
+To roll back, read the exact previous revision and receipt from `status`.
+Check private records and reconcile active evidence first. Select the recorded
+pair under the runtime lock and verify the real scheduler/publication before
+closing the incident.
+
+```bash
+"$py" "$release" select --rollback --revision "$previous_accepted_sha" \
+  --receipt "$previous_receipt_sha256" --expected-head "$current_accepted_sha"
+```
+
+The first bootstrap has no accepted predecessor. If that migration fails
+before activation, restore the two legacy services only when upstream still
+matches the original deployment. With a newer upstream and a legacy wrapper,
+keep the jobs unloaded until a qualified replacement can run. A code
+rollback leaves financial records, generated publications and delivery
+history at their current versions. If the prior code cannot safely read
+current state or cannot validate retained inputs, qualify a forward repair.
 
 Do not edit the production runtime to author code. Each production
 LaunchAgent invokes the shared wrapper:
@@ -65,15 +130,14 @@ While holding the lock, the wrapper verifies all of the following:
 4. `origin/main` can be fetched non-interactively, except for the bounded public-refresh-only verified-deployment fallback below;
 5. local and remote ancestry is safe.
 
-If HEADs are equal, execution continues, including when the validated runtime
-SEC evidence allowlist contains a new append. If local `main` is strictly
-behind and no runtime evidence needs preservation, Git advances it with
-`git merge --ff-only`; this cannot create a merge commit or perform a content
-merge. A newer remote commit plus local runtime evidence fails with
-`runtime_evidence_reconciliation_required` so an operator can first preserve
-that evidence in authoring history. Any local-ahead or divergent history is
-blocked. The implementation never invokes reset, clean, stash, rebase,
-checkout, force-push, or a non-fast-forward merge.
+The selected revision must be reachable from the fetched upstream main
+history. An unchanged accepted checkout can continue with validated
+append-only evidence. Ahead or divergent history blocks execution. Changes to
+the selected revision require a clean, reconciled tree and the registered
+prior HEAD. Promotion uses `git merge --ff-only --no-overwrite-ignore`.
+Explicit rollback uses a guarded branch checkout of the previous accepted
+commit with the same protection for ignored files. Both operations recheck
+the resulting revision and worktree.
 
 Before starting the scheduler, the wrapper durably records the job and exact
 commit in ignored local file
@@ -84,9 +148,10 @@ lock and this ledger are not committed.
 
 | Condition | Result |
 |---|---|
-| GitHub has a newer descendant commit | Fast-forward, revalidate clean state, record the new commit, run |
+| GitHub has a newer descendant and the operator has retained the current pin | Record the accepted identity and continue on that revision |
+| A qualified descendant has been selected | Fast-forward to that exact commit and revalidate |
 | Valid append-only SEC evidence exists and HEAD equals `origin/main` | Validate file safety, extension hashes, chain continuity, and audit bindings; then run without altering HEAD |
-| GitHub advanced while validated runtime SEC evidence is pending | Fetch the remote-tracking ref, leave local HEAD/worktree unchanged, and require explicit evidence reconciliation |
+| The operator requests a transition while runtime evidence is pending | Retain the current accepted revision and require evidence reconciliation |
 | Any other tracked file is dirty, a permitted evidence file rewrites prior bytes, or an unknown untracked file exists | Fail closed before fetch; do not run |
 | Runtime is ahead or histories diverge | Fetch the remote-tracking ref, leave local HEAD/worktree unchanged, do not run |
 | Another run holds the runtime lock | Wait for the active bounded run, acquire the same lock, then evaluate this job's due state; after one abnormal hour, exit 75 with `runtime_lock_wait_timeout` without changing due state |
@@ -121,7 +186,7 @@ owned mode-0600 file
 Only the live `dailyrefresh` public-data job can reuse that verified deployment
 when Git reports an explicit DNS or network-connectivity failure. Its receipt
 must be no more than 24 hours old and cannot be from the future. Local HEAD,
-cached `origin/main`, and the receipt commit must all match. Full repository
+cached `origin/main`, the selected release, and the connectivity receipt commit must all match. Full repository
 identity and cleanliness checks run again; even valid but uncommitted SEC
 evidence appends prevent this conservative fallback. Receipt links, unexpected
 ownership/permissions, changed origin/branch, dirty files, unknown untracked
