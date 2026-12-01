@@ -108,9 +108,9 @@ def market_session(current: datetime) -> dict:
     day = local.date()
     result = {"session_date": day.isoformat(), "market_open": False,
               "calendar_source": CALENDAR_SOURCE, "open_at": None, "close_at": None}
-    if not is_us_market_session_date(day):
-        return {**result, "reason": "exchange_closed"}
     try:
+        if not is_us_market_session_date(day):
+            return {**result, "reason": "exchange_closed"}
         close = regular_close(day.isoformat())
     except ValueError:
         return {**result, "reason": "exchange_calendar_unverified"}
