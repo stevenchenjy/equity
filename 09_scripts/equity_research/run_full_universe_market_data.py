@@ -68,7 +68,7 @@ MARKET_FIELDS = [
     "average_volume", "relative_volume", "dollar_volume", "day_high", "day_low",
     "fifty_two_week_high", "fifty_two_week_low", "market_session_date",
     "market_age_calendar_days", "data_timestamp", "data_source",
-    "data_quality_label", "analytics_basis",
+    "data_quality_label", "analytics_basis", "price_basis",
 ]
 CORE_FIELDS = [
     "last_price", "previous_close", "intraday_change_pct", "volume", "average_volume",
@@ -157,7 +157,7 @@ def empty_market_row(ticker: str, source: str, now: str) -> dict[str, str]:
         "volume": "", "average_volume": "", "relative_volume": "", "dollar_volume": "",
         "day_high": "", "day_low": "", "fifty_two_week_high": "", "fifty_two_week_low": "",
         "market_session_date": "", "market_age_calendar_days": "",
-        "data_timestamp": now, "data_source": source, "data_quality_label": "insufficient_data", "analytics_basis": "",
+        "data_timestamp": now, "data_source": source, "data_quality_label": "insufficient_data", "analytics_basis": "", "price_basis": "",
     }
 
 
@@ -329,6 +329,7 @@ def market_row_from_massive_bars(
             return row
         bars = market_splits.adjusted_bars(bars, split_events)
         row["analytics_basis"] = market_splits.BASIS
+        row["price_basis"] = market_splits.RAW_CLOSE_BASIS
         last = number(bars[-1]["close"])
         previous = number(bars[-2]["close"])
         volume = number(bars[-1]["volume"])
@@ -818,6 +819,7 @@ def prior_outputs_are_coherent(
         if (
             market.get("data_source") not in COHERENT_DATA_SOURCES
             or market.get("analytics_basis") != market_splits.BASIS
+            or market.get("price_basis") != market_splits.RAW_CLOSE_BASIS
             or market.get("data_quality_label") != quality_label(market)
             or market.get("data_quality_label") == "insufficient_data"
             or not parse_iso_datetime(market.get("data_timestamp", ""))
@@ -953,6 +955,7 @@ def full_universe_rows_are_committable(
         if (
             row.get("data_source") not in {MASSIVE_DATA_SOURCE, market_backup.SOURCE}
             or row.get("analytics_basis") != market_splits.BASIS
+            or row.get("price_basis") != market_splits.RAW_CLOSE_BASIS
             or row.get("data_quality_label") != quality_label(row)
             or row.get("data_quality_label") == "insufficient_data"
             or not parse_iso_datetime(row.get("data_timestamp", ""))

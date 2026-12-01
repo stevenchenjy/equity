@@ -13,6 +13,7 @@ from urllib.request import Request, build_opener
 from daily_common import atomic_write_json, canonical_sha256, read_json
 
 BASIS = "split_adjusted_to_observed_session_v1"
+RAW_CLOSE_BASIS = "completed_daily_close_as_supplied_by_provider; corporate_actions_require_review"
 SOURCE = "https://api.massive.com/stocks/v1/splits"
 
 

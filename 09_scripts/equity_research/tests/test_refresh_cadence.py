@@ -61,7 +61,7 @@ def _market_row(ticker: str, session: str) -> dict[str, str]:
         "market_age_calendar_days": "1",
         "data_timestamp": f"{session}T20:15:00-04:00",
         "data_source": b2.MASSIVE_DATA_SOURCE,
-        "data_quality_label": "ok", "analytics_basis": b2.market_splits.BASIS,
+        "data_quality_label": "ok", "analytics_basis": b2.market_splits.BASIS, "price_basis": b2.market_splits.RAW_CLOSE_BASIS,
     }
 
 

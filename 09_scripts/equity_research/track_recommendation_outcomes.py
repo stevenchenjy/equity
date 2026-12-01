@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from equity_naming import report_heading
 import outcome_corrections
+from market_splits import RAW_CLOSE_BASIS
 
 import argparse
 import csv
@@ -202,7 +203,10 @@ def update_history() -> tuple[list[dict[str, str]], str]:
         close = number(row.get("last_price"))
         if ticker and session and close and close > 0 and row.get("data_quality_label") in {"ok", "partial"}:
             current_session = max(current_session, session)
-            observations.append((session, ticker, close, row.get("data_source", ""), row.get("data_timestamp", "")))
+            basis = row.get("price_basis", RAW_CLOSE_BASIS)
+            if not isinstance(basis, str) or not basis.strip():
+                raise ValueError("provider_close_basis_missing")
+            observations.append((session, ticker, close, row.get("data_source", ""), row.get("data_timestamp", ""), basis))
 
     # A new primary response can correct a historical close as well as today's
     # row. Only revisit already-observed dates from the exact bound raw bundle.
@@ -217,16 +221,16 @@ def update_history() -> tuple[list[dict[str, str]], str]:
                 for bar in series["bars"]:
                     key = (bar["session_date"], ticker)
                     if key in existing and key[0] < current_session:
-                        observations.append((*key, bar["close"], bundle["data_source"], bundle["generated_at"]))
+                        observations.append((*key, bar["close"], bundle["data_source"], bundle["generated_at"], RAW_CLOSE_BASIS))
 
     previous_results = None
-    for session, ticker, close, source, timestamp in observations:
+    for session, ticker, close, source, timestamp, basis in observations:
         key = session, ticker
         prior = existing.get(key)
         updated = {"market_session": session, "ticker": ticker, "close": f"{close:.4f}",
                    "data_source": source, "data_timestamp": timestamp,
-                   "price_basis": "completed_daily_close_as_supplied_by_provider; corporate_actions_require_review"}
-        if prior and number(prior["close"]) == number(updated["close"]):
+                   "price_basis": basis}
+        if prior and number(prior["close"]) == number(updated["close"]) and prior["price_basis"] == basis:
             continue
         if prior:
             prior_time = datetime.fromisoformat(prior["data_timestamp"])
@@ -383,7 +387,8 @@ def evaluate(history_rows: list[dict[str, str]]) -> list[dict[str, str]]:
                 continue
             window_sessions = ordered_sessions[start_index + 1:start_index + horizon + 1]
             window_prices = [by_ticker[ticker][day] for day in window_sessions if day in by_ticker[ticker]]
-            if len(window_prices) != horizon:
+            price_bases = {bases.get((ticker, day)) for day in [start, *window_sessions]}
+            if len(window_prices) != horizon or len(price_bases) != 1:
                 continue
             absolute = (evaluation / entry - 1.0) * 100.0
             relative: dict[str, str] = {}
