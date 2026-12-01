@@ -10,11 +10,13 @@ import run_daily_refresh_scheduler as scheduler
 
 
 class OwnerRefreshWindowsTests(unittest.TestCase):
-    def run_at(self, state, clock, *, success=True):
+    def run_at(self, state, clock, *, success=True, completion_clock=True):
         now = datetime.fromisoformat('2026-09-29T' + clock + ':00-04:00')
         handoff = {'cycle_date': '2026-09-29', 'expected_market_session': '2026-09-28',
                    'started_at': now.isoformat(), 'outcome': 'passed' if success else 'failed',
                    'steps': [{'name': 'market_refresh', 'exit_code': 0 if success else 1}]}
+        if completion_clock:
+            handoff['completed_at'] = now.isoformat()
         # Source admission is an independent boundary, not a scheduler flag.
         # Retain this synthetic proof only after the isolated child succeeds.
         def refresh(snapshot_mode, *, refresh_public=False):
@@ -59,6 +61,11 @@ class OwnerRefreshWindowsTests(unittest.TestCase):
         self.assertEqual(afternoon.call_args.args[0], 'reuse_validated_snapshot')
         self.assertIn('14:00', day['refresh_slots_completed'])
         self.assertEqual(self.run_at(state, '14:10').call_count, 0)
+
+    def test_incomplete_success_receipt_keeps_recovery_eligible(self):
+        state = {'dates': {}}
+        self.run_at(state, '08:02', completion_clock=False)
+        self.assertFalse(state['dates']['2026-09-29']['refresh_fully_passed'])
 
     def test_missing_morning_data_gets_bounded_retry_then_afternoon_recovery(self):
         state = {'dates': {}}

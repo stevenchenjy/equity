@@ -236,6 +236,12 @@ def _refresh_state_matches_attempt(
         or state_started < attempt_started
     ):
         return False
+    if refresh_state.get("outcome") == "passed":
+        try:
+            finished = datetime.fromisoformat(str(refresh_state["completed_at"]))
+            return finished.tzinfo is not None and state_started <= finished <= now_et()
+        except (KeyError, ValueError, TypeError):
+            return False
     return True
 
 
