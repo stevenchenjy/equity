@@ -284,3 +284,23 @@ meaning; a later poll does not send a second copy. A truthful status-only brief
 contains no trading advice and does not erase the preceding verified advice.
 Neither changing a delivery purpose nor a subsequent priority-only alert
 clears an uncertain send or an unresolved earlier instruction.
+
+## Short-review recovery and current publication
+
+The existing decision scheduler reconciles short-review slots on normal wakes, including after close and over intervening approved sessions. The short-claim command uses the same journal. Recovery records missed work with its original scheduled time, detection time and immutable receipt. A late wake grants no new analytical or delivery authority. The read-only short check stays read-only. Current production status includes the last reconciled day, missed count, latest missed slot and the journal location.
+
+Automation incidents use the cycle date, component, reason and optional job scope as their identity. Repeated observations reserve one local notification per active incident. A caller with corroborating recovery evidence resolves the matching identity. Completed, missed and ambiguous deliveries retain their independent records. The current-status JSON lists each open incident.
+
+The decision, Markdown report, text and HTML briefs, continuity state, capital contract, held-risk projection and dependency queue share one immutable generation. The usual public paths resolve through the single current pointer under `08_reviews/decision_publications.local/`. Readers that need several files pin one generation with `decision_publication.snapshot_paths`. Account updates publish a complete pending, no-send generation until current research recomposes. Historical observations and the scheduled delivery ledger have independent writers and receipts.
+
+From the deployed checkout, verify the eight current file hashes and print the generation identity with:
+
+```sh
+python3 09_scripts/equity_research/decision_publication.py --root "$PWD"
+```
+
+Recovery to an earlier generation-aware release uses the normal accepted-release procedure. Before a rollback to code that requires regular files, stop scheduling new work for the rollback and use the currently installed generation-aware code to materialize the exact verified generation. This operation acquires the runtime, pipeline, account and generation locks, checks each retained digest and keeps the generation history. An interrupted materialization can be retried with the same digest before switching revisions.
+
+```sh
+python3 09_scripts/equity_research/decision_publication.py --root "$PWD" --materialize-for-rollback "$verified_generation"
+```
