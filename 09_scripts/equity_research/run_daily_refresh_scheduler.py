@@ -7,6 +7,7 @@ import argparse
 import os
 import subprocess
 import sys
+import time as monotonic_clock
 from datetime import datetime, time, timedelta
 
 from active_config import load_active_config
@@ -96,6 +97,7 @@ def _run_refresh_pipeline(snapshot_mode: str, *, refresh_public: bool = False) -
     command = [sys.executable, str(REFRESH_PIPELINE), "--run", "--market-snapshot-mode", snapshot_mode]
     if refresh_public:
         command.append("--refresh-public")
+    heartbeat_deadline = monotonic_clock.monotonic() + DAILY_REFRESH_PIPELINE_TIMEOUT_SECONDS
     invoked_at = iso_now()
     expected_cycle = cycle_date()
     expected_session = latest_published_market_session(now_et()).isoformat()
@@ -139,7 +141,10 @@ def _run_refresh_pipeline(snapshot_mode: str, *, refresh_public: bool = False) -
                 pipeline_exit_code=124 if timed_out else code, finished_at=iso_now(),
                 owned_process_group_terminated=True, research_passed=False)
             atomic_write_json(ROOT / "00_project_control/run_logs/daily_refresh_progress.local.json", progress)
-    return subprocess.CompletedProcess(command, 124 if timed_out else code)
+    from runtime_heartbeat import record_bounded
+    result = 124 if timed_out else code
+    record_bounded(ROOT, timeout=heartbeat_deadline - monotonic_clock.monotonic(), invoked_at=invoked_at, exit_code=result)
+    return subprocess.CompletedProcess(command, result)
 
 
 def short_window_conflict(current: datetime, maximum_seconds: int = DAILY_REFRESH_PIPELINE_TIMEOUT_SECONDS) -> dict | None:

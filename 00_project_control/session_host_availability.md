@@ -131,3 +131,41 @@ separately inspect the loaded resource class, unchanged interval and actual
 natural run receipts. An after-window no-op verifies neither a market recovery
 nor a short assessment. Live scheduled verification remains pending until the
 applicable actual receipts exist; closed windows are never replayed.
+
+## Release-bound host heartbeat and failover
+
+Each existing verified daily scheduler wake records a local redacted heartbeat.
+A full refresh records its owned child exit and a successful handoff only after
+its retained worker state, required source session, accepted generation, live
+account-input version and rendered publication validate together. Later polls
+keep the original worker and analyst clocks. The host uses at most three seconds
+for a poll and at most twelve seconds of the full child's remaining budget for
+a post-refresh validation. Budget exhaustion produces unverified status.
+
+The private mode-0600 receipt is
+`00_project_control/run_logs/runtime_heartbeat.local.json`. It contains the
+release and qualification digests, heartbeat and worker clocks, expected and
+observed short-review work, latest independently retained short-analyst
+completion time, unresolved incident count, source session and publication
+generation. It excludes account balances, positions, tickers, trade drafts,
+owner messages and recipient details. The analyst clock covers the typed short
+review ledger. Other analyst work requires its own independently verified
+receipt.
+
+The existing external equity monitor may evaluate a heartbeat received through
+an authenticated channel. This repository provides the producer and read-only
+receiver. A deployment operator must separately establish the authorized
+transport and verify independent receipt. The receiver requires the expected
+release, a pulse within two scheduler intervals, a fresh accepted publication
+after the reported outage, current account inputs, resolved operational
+incidents and external reconciliation for the same generation. An elapsed
+short review that required analysis also needs a verified analyst receipt. A stale pulse means the observer lacks recent evidence. It cannot
+establish whether the Mac lost power, went to sleep, lost its network, or had
+a worker failure. The verdict grants no trade or notification authority and
+does not change the existing monitor or its schedule.
+
+```sh
+python3 09_scripts/equity_research/runtime_heartbeat.py \
+  --received "$trusted_received_file" --expected-release "$accepted_commit" \
+  --fallback-since "$outage_started_at" --reconciled-generation "$reviewed_generation"
+```

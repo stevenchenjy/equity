@@ -771,6 +771,10 @@ def _exec_scheduler(
     )
     if commit != expected_commit:
         raise RuntimeSyncError("head_changed_before_exec")
+    # Decision also wakes during deliberate short-window refresh deferrals.
+    # Both share this lock, so pulses cannot race with another release/refresh.
+    from runtime_heartbeat import record_bounded
+    record_bounded(root, timeout=3, executing=commit)
     ready_at = datetime.now(ET)
     if ready_at.date() != expected_cycle_date:
         raise RuntimeSyncError(
