@@ -222,7 +222,7 @@ def apply_company_models(*, root: Path, scenarios: list[dict], baseline: list[di
                 fact=fundamentals.get(ticker, {}), quote=market.get(ticker, {}), policy=policy)
             prices = verified['prices']
             price = number(market[ticker]['last_price'])
-            ratio = max(Decimal(0), prices['base'] - price) / max(Decimal('.01'), price - prices['bear']) if prices['bear'] < price else Decimal(99)
+            ratio = max(Decimal(0), prices['base'] - price) / max(Decimal('.01'), price - prices['bear']) if prices['bear'] < price else None
             upside = (prices['base']/price-1)*100
             score = 9 if price <= prices['bear'] else 7 if price <= prices['base'] else 5 if price <= prices['bull'] else 3
             proof = {'case_id': record['case_id'], 'version': record['version'], 'record_sha256': record['record_sha256'],
@@ -232,7 +232,8 @@ def apply_company_models(*, root: Path, scenarios: list[dict], baseline: list[di
             by_ticker[ticker] = {'ticker': ticker, 'status': 'complete', 'as_of_market_session': market[ticker]['market_session_date'],
                 'current_price': float(price), 'scenario_prices': {k: float(v) for k,v in prices.items()},
                 'expected_upside_pct': round(float(upside), 2), 'base_scenario_gap_pct': round(float(upside), 2),
-                'bear_downside_pct': round(float((prices['bear']/price-1)*100), 2), 'reward_to_risk': round(float(ratio), 2),
+                'bear_downside_pct': round(float((prices['bear']/price-1)*100), 2), 'reward_to_risk': round(float(ratio), 2) if ratio is not None else None,
+                'reward_to_risk_status': 'measured' if ratio is not None else 'downside_not_below_share_price',
                 'valuation_score_0_to_10': score, 'company_model_admission': proof, 'policy_comparator': comparator,
                 'metric_interpretation': {'method_status': 'admitted_source_bound_company_model', 'method': record['method'],
                     'horizon': record['horizon'], 'expected_upside_pct': 'base_scenario_gap_not_probability_weighted_expected_return',

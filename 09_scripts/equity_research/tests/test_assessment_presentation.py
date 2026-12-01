@@ -62,7 +62,7 @@ class AssessmentPresentationTests(unittest.TestCase):
             self.assertIn(line, plain)
         shown, incomplete = follow._displayed_actions(alert, plain, html, stamp)
         self.assertFalse(incomplete)
-        self.assertEqual([(r['ticker'], r['side'], r['quantity']) for r in shown], [('TEST', 'buy', 4)])
+        self.assertEqual([(r['ticker'], r['side'], r['quantity']) for r in shown], [('TEST', 'buy', 10)])
         # A modified archived body cannot acquire the execution-assumption branch.
         self.assertEqual(follow._displayed_actions(alert, plain.replace('Entry: LIMIT', 'Assess'), html, stamp), ([], True))
 

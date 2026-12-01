@@ -55,7 +55,7 @@ class LocalAccountAuthorityTests(unittest.TestCase):
         c = self.build()
         self.assertEqual(c['global_blockers'], [])
         self.assertEqual(c['decisions'][0]['decision'], 'ACTIONABLE_BUY')
-        self.assertEqual(c['decisions'][0]['shares'], 4)
+        self.assertEqual(c['decisions'][0]['shares'], 10)
         self.assertEqual(before, (self.d['account'], self.v['open_orders']))
         review = self.d['tactical_review']['open_orders']
         self.assertFalse(review['broker_inventory_verified'])

@@ -100,7 +100,7 @@ def valuation_trim_review_required(
         not isinstance(prices, dict)
         or "bull" not in prices
         or "expected_upside_pct" not in valuation
-        or "reward_to_risk" not in valuation
+        or valuation.get("reward_to_risk") is None
     ):
         return False
     bull_price = as_float(str(prices.get("bull", 0) or 0), "bull_price")
@@ -248,7 +248,7 @@ def main() -> None:
             reason = (
                 f"Dynamic weight {weight:.4f}% exceeds the {default_cap:.2f}% default cap, "
                 f"current price ${price:.2f} is above the ${bull_price:.2f} bull scenario, "
-                f"expected upside is {expected_upside:.2f}%, and reward/risk is {reward_to_risk:.2f}; "
+                f"the base-scenario gap is {expected_upside:.2f}%, and reward/risk is {reward_to_risk:.2f}; "
                 f"reducing {change} whole share(s) is the minimum default-cap review scenario."
             )
             trim_condition = (

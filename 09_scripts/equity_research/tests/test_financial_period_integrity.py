@@ -333,7 +333,12 @@ class FinancialPeriodIntegrityTests(unittest.TestCase):
         self.assertEqual(sec_source["accepted_at_utc"], "2026-08-02T04:00:00Z")
         self.assertEqual(bundle["records"][0]["inputs"]["total_debt"]["value"], "100")
 
-    def run_valuation_main(self, financial_row):
+    def test_policy_comparator_below_bear_range_cannot_report_a_finite_payoff_ratio(self):
+        scenarios, _ = self.run_valuation_main(row(), price="0.01")
+        self.assertGreater(scenarios[0]["scenario_prices"]["bear"], 0.01)
+        self.assertIsNone(scenarios[0]["reward_to_risk"])
+
+    def run_valuation_main(self, financial_row, price="10"):
         policy_text = valuation.POLICY_PATH.read_text()
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -346,7 +351,7 @@ class FinancialPeriodIntegrityTests(unittest.TestCase):
             fixtures = {
                 "BASELINE_PATH": {"ticker": "TST", "valuation_check": "", "valuation_reasonableness_score": ""},
                 "FUNDAMENTALS_PATH": financial_row,
-                "MARKET_SNAPSHOT_PATH": {"ticker": "TST", "last_price": "10", "market_session_date": "2026-09-03", "data_timestamp": "2026-09-03T21:00:00Z"},
+                "MARKET_SNAPSHOT_PATH": {"ticker": "TST", "last_price": price, "market_session_date": "2026-09-03", "data_timestamp": "2026-09-03T21:00:00Z"},
             }
             for name, record in fixtures.items():
                 with paths[name].open("w", newline="") as handle:

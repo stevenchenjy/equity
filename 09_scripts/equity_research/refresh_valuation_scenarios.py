@@ -271,7 +271,7 @@ def main() -> int:
         downside_pct = (prices["bear"] / price - 1.0) * 100.0
         reward_to_risk = (
             max(0.0, prices["base"] - price) / max(0.01, price - prices["bear"])
-            if prices["bear"] < price else 99.0
+            if prices["bear"] < price else None
         )
         valuation_score = (
             9.0 if price <= prices["bear"] else 7.0 if price <= prices["base"]
@@ -303,7 +303,8 @@ def main() -> int:
                 "method_status": "transparent_policy_comparator_not_company_specific_cash_flow_valuation",
             },
             "bear_downside_pct": round(downside_pct, 2),
-            "reward_to_risk": round(reward_to_risk, 2),
+            "reward_to_risk": round(reward_to_risk, 2) if reward_to_risk is not None else None,
+            "reward_to_risk_status": "measured" if reward_to_risk is not None else "downside_not_below_share_price",
             "valuation_score_0_to_10": valuation_score,
             "adjustments_applied": adjustments,
             "strongest_positive_evidence": f"revenue_growth_pct={growth:.2f}",

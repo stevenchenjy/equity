@@ -446,7 +446,7 @@ def main() -> None:
                 "valuation_base_price": str(prices.get("base", "")),
                 "valuation_bull_price": str(prices.get("bull", "")),
                 "expected_upside_pct": str(valuation.get("expected_upside_pct", "")),
-                "reward_to_risk_estimate": str(valuation.get("reward_to_risk", "")),
+                "reward_to_risk_estimate": "" if valuation.get("reward_to_risk") is None else str(valuation["reward_to_risk"]),
                 "strongest_positive_evidence": valuation.get("strongest_positive_evidence", ""),
                 "strongest_negative_evidence": valuation.get("strongest_negative_evidence", ""),
                 "valuation_source": valuation.get("fundamental_source_url", ""),
@@ -591,7 +591,7 @@ def main() -> None:
             eligibility_label = "eligible_buy_review"
             action = "eligible_buy_review"
             reason = (
-                f"The {sizing_tier} gates pass: expected upside {expected_upside:.2f}%, "
+                f"The {sizing_tier} gates pass with a base-scenario gap of {expected_upside:.2f}%, "
                 f"reward/risk {reward_to_risk:.2f}, and a {suggested_whole_shares}-share scenario is "
                 f"{suggested_position_pct:.4f}% of the account. The proposal shares a bounded budget "
                 "with the eligible core tranche and higher-ranked stock proposals; "
@@ -626,7 +626,7 @@ def main() -> None:
                 "controlled_research_packet_exists": "yes",
                 "valuation_applicability": valuation_applicability,
                 "expected_upside_pct": f"{expected_upside:.2f}" if valuation.get("status") == "complete" else "",
-                "reward_to_risk_estimate": f"{reward_to_risk:.2f}" if valuation.get("status") == "complete" else "",
+                "reward_to_risk_estimate": f"{reward_to_risk:.2f}" if valuation.get("status") == "complete" and valuation.get("reward_to_risk") is not None else "",
                 "weekly_score_pass": "yes" if weekly_pass else "no",
                 "confidence_pass": "yes" if confidence_pass else "no",
                 "expected_upside_pass": "yes" if expected_upside_pass else "no",

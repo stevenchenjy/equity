@@ -128,6 +128,14 @@ class CompanyValuationTests(unittest.TestCase):
         self.assertEqual(self.baseline[0]['valuation_reasonableness_score'], '7')
         self.assertFalse(row['automatic_action_allowed'])
 
+    def test_price_at_or_below_bear_case_has_no_measurable_downside_ratio(self):
+        for price in ('8', '7'):
+            with self.subTest(price=price):
+                self.quote['last_price'] = price
+                row = self.project()[0][0]
+                self.assertIsNone(row['reward_to_risk'])
+                self.assertEqual(row['reward_to_risk_status'], 'downside_not_below_share_price')
+
     def test_no_opt_in_preserves_existing_behavior(self):
         rows, report = models.apply_company_models(root=self.root, scenarios=[self.comparator], baseline=self.baseline,
             fundamentals={'ABC': self.fact}, market={'ABC': self.quote}, current=CURRENT)

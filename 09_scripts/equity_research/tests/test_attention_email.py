@@ -261,10 +261,10 @@ class AttentionEmailTests(unittest.TestCase):
         contract['content_sha256']=canonical_sha256({k:v for k,v in contract.items() if k!='content_sha256'})
         subject,plain,document=render_email(self.decision)
         draft=row['order_draft']
-        self.assertIn('BUY 4 TEST — LIMIT ≤ $102.00 · DAY',subject)
-        self.assertTrue(visible_html_text(document).startswith('BUY 4 TEST'))
+        self.assertIn('BUY 10 TEST — LIMIT ≤ $102.00 · DAY',subject)
+        self.assertTrue(visible_html_text(document).startswith('BUY 10 TEST'))
         for body in (plain,visible_html_text(document)):
-            self.assertIn('invalidate $98.00; planned loss $16.00 (0.16%)',body)
+            self.assertIn('invalidate $98.00; planned loss $40.00 (0.40%)',body)
             self.assertIn(f"Target / review: ${draft['initial_reassessment_price']:.2f}",body)
             self.assertIn(draft['trigger_rule'],body)
             self.assertIn(draft['invalidation_rule'],' '.join(body.split()))
@@ -274,7 +274,7 @@ class AttentionEmailTests(unittest.TestCase):
             for omitted in ('MODEL_ESSAY','Capital: approximately','weight 0.00%','Cash: $'):
                 self.assertNotIn(omitted,body)
         shown,incomplete=follow._displayed_actions(self.decision,plain,document,self.builder.v['current'])
-        self.assertFalse(incomplete);self.assertEqual(shown[0]['quantity'],4)
+        self.assertFalse(incomplete);self.assertEqual(shown[0]['quantity'],10)
 
     def test_v5_stop_and_marketable_limit_headers_keep_trigger_and_cancellation(self):
         for kind in ('STOP','MARKETABLE_LIMIT'):
@@ -367,7 +367,7 @@ class AttentionEmailTests(unittest.TestCase):
             self.assertIn(' '.join(line.split()), ' '.join(visible.split()))
         shown, incomplete = follow._displayed_actions(self.decision, plain, document, self.builder.v['current'])
         self.assertFalse(incomplete)
-        self.assertEqual([(r['ticker'], r['side'], r['quantity']) for r in shown], [('TEST', 'buy', 4)])
+        self.assertEqual([(r['ticker'], r['side'], r['quantity']) for r in shown], [('TEST', 'buy', 10)])
         self.assertEqual(self.decision, before)
 
     def test_large_unfinished_queue_is_counted_not_promoted_or_dumped(self):
@@ -576,7 +576,7 @@ class AttentionEmailTests(unittest.TestCase):
             self.assertIn(line, plain)
         shown, incomplete = follow._displayed_actions(alert, plain, document, self.builder.v['current'])
         self.assertFalse(incomplete)
-        self.assertEqual([(r['ticker'], r['side'], r['quantity']) for r in shown], [('TEST', 'buy', 4)])
+        self.assertEqual([(r['ticker'], r['side'], r['quantity']) for r in shown], [('TEST', 'buy', 10)])
 
     def test_v3_alert_keeps_historical_renderer(self):
         self.decision['email_brief_version'] = 'equity_action_email_v3'
