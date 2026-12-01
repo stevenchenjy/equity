@@ -11,7 +11,7 @@
   "strategies": [
     {
       "strategy_id": "reviewed-core-v3",
-      "version": 81,
+      "version": 82,
       "adapter": "core_tranche",
       "state": "VERSIONED_PRODUCTION_STRATEGY",
       "origin": "existing_approved_policy",
@@ -55,9 +55,9 @@
         "09_scripts/equity_research/investment_reasoning.py": "954eff4c5729c3a3c158fdcb834836b17380a31e7f36ddbaa18cc7c1b02c2f19",
         "09_scripts/equity_research/thesis_retrospective.py": "f5a05fc9d9ff41567e41def220a82a20906e7d1416b637290fead6883a5c22c3",
         "09_scripts/equity_research/investment_plans.py": "ac3a7d550c780553b1ffed7dc55e9774392005aebb3c2260eff36dd38809d369",
-        "09_scripts/equity_research/run_full_universe_market_data.py": "2ce66b23906aad3dea77e764bc2a42d8c440ac545fe174f04ba91e78701ea37a",
-        "00_project_control/market_feed_backup.md": "30e07518538c83a32165f765d4f2e7115a825b4e30c131835ae0f5b1e8fe317e",
-        "09_scripts/equity_research/market_backup.py": "8a30d3242ab4cd93d351b4fd9f9d018699940ba7d69a6a5f5761f17a91813a63",
+        "09_scripts/equity_research/run_full_universe_market_data.py": "e6f03b9f4908b9b37f446a5e6e1653c4f5e9e1c8fbd5fa71dbe7797eda2a1fd3",
+        "00_project_control/market_feed_backup.md": "594019a4122ff4b930751f587ed17ddf6661bc3e2ea33c101945ae6f865aa1e2",
+        "09_scripts/equity_research/market_backup.py": "c525b470761de02698694688b33a08c2689df81c6f3db9b39ed013cce92a4470",
         "01_policies/market_data_feeds.json": "7b2091bfc217f7b964386cf8f8316ca84689b1dde1494c8746fda523f8f20533",
         "09_scripts/equity_research/daily_common.py": "8f9010b11e03dc1e8aa371628366a345c9141214510a249228dd695ceb6441b8",
         "09_scripts/equity_research/account_access.py": "863c76bc2782762ffa29bd28b05111551032ac721f942d1b5769fd8a48a73a2d",
@@ -113,12 +113,15 @@
         "09_scripts/equity_research/account_feedback_gate.py": "55069927663b31530ad9b6d45ca870c9e8657c392c7069151e13bdb50168f06f",
         "09_scripts/equity_research/run_short_assessment.py": "27bfa6d2a1fc7242fefc6acf1a3d1b8217943e288f45731d4db3deec883cb50d",
         "09_scripts/equity_research/decision_publication.py": "cf457332a9940966548381d031903364c98d2c30ae65351598278a46bd2c6c1c",
-        "09_scripts/equity_research/market_splits.py": "a3119d95983aac90d4a21d1f7894e89bb6ca4731cbe8197d0b9050b8f21a3941"
+        "09_scripts/equity_research/market_splits.py": "ab27d76db8029ca2b12f12ceba24a87290b6699c95cc036222d235b57a1b2a5e",
+        "09_scripts/equity_research/market_data_adapter.py": "8fdb52658ad147a327196eda0d70aa47235963260cdda6e9e47e7339260ca10c",
+        "09_scripts/equity_research/market_regime.py": "0251ba6dc23750632bcf37cefc8580b258486a445fc3f162cf649ca1a1ec50d4",
+        "09_scripts/equity_research/production_strategies.py": "c6b653a4490e6e8f58120f1105de5673784f178745e75f6d9c2f2a40c27bf580"
       }
     },
     {
       "strategy_id": "reviewed-company-v3",
-      "version": 83,
+      "version": 84,
       "adapter": "reviewed_company",
       "state": "VERSIONED_PRODUCTION_STRATEGY",
       "origin": "existing_approved_policy",
@@ -168,9 +171,9 @@
         "09_scripts/equity_research/long_horizon_research.py": "7d861a07ee9fba16538bef4fddff685b148e4bc28d96496697bc743bb7fea9ec",
         "09_scripts/equity_research/investment_reasoning.py": "954eff4c5729c3a3c158fdcb834836b17380a31e7f36ddbaa18cc7c1b02c2f19",
         "09_scripts/equity_research/thesis_retrospective.py": "f5a05fc9d9ff41567e41def220a82a20906e7d1416b637290fead6883a5c22c3",
-        "09_scripts/equity_research/run_full_universe_market_data.py": "2ce66b23906aad3dea77e764bc2a42d8c440ac545fe174f04ba91e78701ea37a",
-        "00_project_control/market_feed_backup.md": "30e07518538c83a32165f765d4f2e7115a825b4e30c131835ae0f5b1e8fe317e",
-        "09_scripts/equity_research/market_backup.py": "8a30d3242ab4cd93d351b4fd9f9d018699940ba7d69a6a5f5761f17a91813a63",
+        "09_scripts/equity_research/run_full_universe_market_data.py": "e6f03b9f4908b9b37f446a5e6e1653c4f5e9e1c8fbd5fa71dbe7797eda2a1fd3",
+        "00_project_control/market_feed_backup.md": "594019a4122ff4b930751f587ed17ddf6661bc3e2ea33c101945ae6f865aa1e2",
+        "09_scripts/equity_research/market_backup.py": "c525b470761de02698694688b33a08c2689df81c6f3db9b39ed013cce92a4470",
         "01_policies/market_data_feeds.json": "7b2091bfc217f7b964386cf8f8316ca84689b1dde1494c8746fda523f8f20533",
         "09_scripts/equity_research/daily_common.py": "8f9010b11e03dc1e8aa371628366a345c9141214510a249228dd695ceb6441b8",
         "09_scripts/equity_research/account_access.py": "863c76bc2782762ffa29bd28b05111551032ac721f942d1b5769fd8a48a73a2d",
@@ -223,12 +226,15 @@
         "09_scripts/equity_research/account_feedback_gate.py": "55069927663b31530ad9b6d45ca870c9e8657c392c7069151e13bdb50168f06f",
         "09_scripts/equity_research/run_short_assessment.py": "27bfa6d2a1fc7242fefc6acf1a3d1b8217943e288f45731d4db3deec883cb50d",
         "09_scripts/equity_research/decision_publication.py": "cf457332a9940966548381d031903364c98d2c30ae65351598278a46bd2c6c1c",
-        "09_scripts/equity_research/market_splits.py": "a3119d95983aac90d4a21d1f7894e89bb6ca4731cbe8197d0b9050b8f21a3941"
+        "09_scripts/equity_research/market_splits.py": "ab27d76db8029ca2b12f12ceba24a87290b6699c95cc036222d235b57a1b2a5e",
+        "09_scripts/equity_research/market_data_adapter.py": "8fdb52658ad147a327196eda0d70aa47235963260cdda6e9e47e7339260ca10c",
+        "09_scripts/equity_research/market_regime.py": "0251ba6dc23750632bcf37cefc8580b258486a445fc3f162cf649ca1a1ec50d4",
+        "09_scripts/equity_research/production_strategies.py": "c6b653a4490e6e8f58120f1105de5673784f178745e75f6d9c2f2a40c27bf580"
       }
     },
     {
       "strategy_id": "reviewed-tactical-v3",
-      "version": 82,
+      "version": 83,
       "adapter": "reviewed_tactical",
       "state": "VERSIONED_PRODUCTION_STRATEGY",
       "origin": "existing_approved_policy",
@@ -237,7 +243,7 @@
         "01_policies/tactical_trade_policy.json": "014590b9b31d81687449d7941b3497a34dfdeb8425eea5168ced5c4fa40d6a47",
         "00_project_control/active_production_config.json": "b4be9055733e5c0d67750206494315b8017d9b9c546b1e1e97fc9c724cd41cb6",
         "09_scripts/equity_research/portfolio_construction.py": "35d6ab706ead66cee19806e695122f313b50f7ba7a676bc2e4fdc40b3601f70e",
-        "09_scripts/equity_research/tactical_review.py": "a83202e2ea5488c962916db6e418f5129f17a2670e470d13ca693e01cc0bb8f9",
+        "09_scripts/equity_research/tactical_review.py": "bd9f7d4ce295b2d680fb2213ca2f577d1dba0e5ae747e51b9654f33505867e20",
         "09_scripts/equity_research/capital_decision.py": "c9c874d3b60e4322156564ccc3fcacf49cbf72b3b6a2169fefb3eaebde156f00",
         "00_project_control/allocation_policy.md": "2ed0b0d0be082dff1906bf6c3a12a1ce3ced147cf4dd052f082c98180ed09c6f",
         "09_scripts/equity_research/capital_escalation.py": "41c99dbd7ff68c28fac2fef7af0b1396043e62ecb8a0370a073a08615bdb8379",
@@ -277,9 +283,9 @@
         "09_scripts/equity_research/investment_reasoning.py": "954eff4c5729c3a3c158fdcb834836b17380a31e7f36ddbaa18cc7c1b02c2f19",
         "09_scripts/equity_research/thesis_retrospective.py": "f5a05fc9d9ff41567e41def220a82a20906e7d1416b637290fead6883a5c22c3",
         "09_scripts/equity_research/investment_plans.py": "ac3a7d550c780553b1ffed7dc55e9774392005aebb3c2260eff36dd38809d369",
-        "09_scripts/equity_research/run_full_universe_market_data.py": "2ce66b23906aad3dea77e764bc2a42d8c440ac545fe174f04ba91e78701ea37a",
-        "00_project_control/market_feed_backup.md": "30e07518538c83a32165f765d4f2e7115a825b4e30c131835ae0f5b1e8fe317e",
-        "09_scripts/equity_research/market_backup.py": "8a30d3242ab4cd93d351b4fd9f9d018699940ba7d69a6a5f5761f17a91813a63",
+        "09_scripts/equity_research/run_full_universe_market_data.py": "e6f03b9f4908b9b37f446a5e6e1653c4f5e9e1c8fbd5fa71dbe7797eda2a1fd3",
+        "00_project_control/market_feed_backup.md": "594019a4122ff4b930751f587ed17ddf6661bc3e2ea33c101945ae6f865aa1e2",
+        "09_scripts/equity_research/market_backup.py": "c525b470761de02698694688b33a08c2689df81c6f3db9b39ed013cce92a4470",
         "01_policies/market_data_feeds.json": "7b2091bfc217f7b964386cf8f8316ca84689b1dde1494c8746fda523f8f20533",
         "09_scripts/equity_research/daily_common.py": "8f9010b11e03dc1e8aa371628366a345c9141214510a249228dd695ceb6441b8",
         "09_scripts/equity_research/account_access.py": "863c76bc2782762ffa29bd28b05111551032ac721f942d1b5769fd8a48a73a2d",
@@ -333,12 +339,15 @@
         "09_scripts/equity_research/account_feedback_gate.py": "55069927663b31530ad9b6d45ca870c9e8657c392c7069151e13bdb50168f06f",
         "09_scripts/equity_research/run_short_assessment.py": "27bfa6d2a1fc7242fefc6acf1a3d1b8217943e288f45731d4db3deec883cb50d",
         "09_scripts/equity_research/decision_publication.py": "cf457332a9940966548381d031903364c98d2c30ae65351598278a46bd2c6c1c",
-        "09_scripts/equity_research/market_splits.py": "a3119d95983aac90d4a21d1f7894e89bb6ca4731cbe8197d0b9050b8f21a3941"
+        "09_scripts/equity_research/market_splits.py": "ab27d76db8029ca2b12f12ceba24a87290b6699c95cc036222d235b57a1b2a5e",
+        "09_scripts/equity_research/market_data_adapter.py": "8fdb52658ad147a327196eda0d70aa47235963260cdda6e9e47e7339260ca10c",
+        "09_scripts/equity_research/market_regime.py": "0251ba6dc23750632bcf37cefc8580b258486a445fc3f162cf649ca1a1ec50d4",
+        "09_scripts/equity_research/production_strategies.py": "c6b653a4490e6e8f58120f1105de5673784f178745e75f6d9c2f2a40c27bf580"
       }
     },
     {
       "strategy_id": "maintained-exit-v3",
-      "version": 82,
+      "version": 83,
       "adapter": "maintained_exit",
       "state": "VERSIONED_PRODUCTION_STRATEGY",
       "origin": "existing_approved_policy",
@@ -385,9 +394,9 @@
         "09_scripts/equity_research/long_horizon_research.py": "7d861a07ee9fba16538bef4fddff685b148e4bc28d96496697bc743bb7fea9ec",
         "09_scripts/equity_research/investment_reasoning.py": "954eff4c5729c3a3c158fdcb834836b17380a31e7f36ddbaa18cc7c1b02c2f19",
         "09_scripts/equity_research/thesis_retrospective.py": "f5a05fc9d9ff41567e41def220a82a20906e7d1416b637290fead6883a5c22c3",
-        "09_scripts/equity_research/run_full_universe_market_data.py": "2ce66b23906aad3dea77e764bc2a42d8c440ac545fe174f04ba91e78701ea37a",
-        "00_project_control/market_feed_backup.md": "30e07518538c83a32165f765d4f2e7115a825b4e30c131835ae0f5b1e8fe317e",
-        "09_scripts/equity_research/market_backup.py": "8a30d3242ab4cd93d351b4fd9f9d018699940ba7d69a6a5f5761f17a91813a63",
+        "09_scripts/equity_research/run_full_universe_market_data.py": "e6f03b9f4908b9b37f446a5e6e1653c4f5e9e1c8fbd5fa71dbe7797eda2a1fd3",
+        "00_project_control/market_feed_backup.md": "594019a4122ff4b930751f587ed17ddf6661bc3e2ea33c101945ae6f865aa1e2",
+        "09_scripts/equity_research/market_backup.py": "c525b470761de02698694688b33a08c2689df81c6f3db9b39ed013cce92a4470",
         "01_policies/market_data_feeds.json": "7b2091bfc217f7b964386cf8f8316ca84689b1dde1494c8746fda523f8f20533",
         "09_scripts/equity_research/daily_common.py": "8f9010b11e03dc1e8aa371628366a345c9141214510a249228dd695ceb6441b8",
         "09_scripts/equity_research/account_access.py": "863c76bc2782762ffa29bd28b05111551032ac721f942d1b5769fd8a48a73a2d",
@@ -441,7 +450,10 @@
         "09_scripts/equity_research/account_feedback_gate.py": "55069927663b31530ad9b6d45ca870c9e8657c392c7069151e13bdb50168f06f",
         "09_scripts/equity_research/run_short_assessment.py": "27bfa6d2a1fc7242fefc6acf1a3d1b8217943e288f45731d4db3deec883cb50d",
         "09_scripts/equity_research/decision_publication.py": "cf457332a9940966548381d031903364c98d2c30ae65351598278a46bd2c6c1c",
-        "09_scripts/equity_research/market_splits.py": "a3119d95983aac90d4a21d1f7894e89bb6ca4731cbe8197d0b9050b8f21a3941"
+        "09_scripts/equity_research/market_splits.py": "ab27d76db8029ca2b12f12ceba24a87290b6699c95cc036222d235b57a1b2a5e",
+        "09_scripts/equity_research/market_data_adapter.py": "8fdb52658ad147a327196eda0d70aa47235963260cdda6e9e47e7339260ca10c",
+        "09_scripts/equity_research/market_regime.py": "0251ba6dc23750632bcf37cefc8580b258486a445fc3f162cf649ca1a1ec50d4",
+        "09_scripts/equity_research/production_strategies.py": "c6b653a4490e6e8f58120f1105de5673784f178745e75f6d9c2f2a40c27bf580"
       }
     }
   ]
