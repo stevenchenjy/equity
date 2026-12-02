@@ -1,4 +1,32 @@
 {
+  "after_close_installed_verification": {
+    "calendar_clocks_et": [
+      "12:46",
+      "15:46"
+    ],
+    "current_status": "pending_close",
+    "due_after_et": "18:00",
+    "first_completed_utc": "2026-12-02T21:32:44.026277+00:00",
+    "interval_seconds": 1800,
+    "last_exit_code": 0,
+    "loaded": true,
+    "manual_installed_module_on_genuine_session": "2026-12-02",
+    "manual_reconciliations_returned_same_verified_path": true,
+    "original_manual_accounts_and_marks_unchanged": true,
+    "original_report_hashes_verified": true,
+    "private_manual_markdown_sections_verified": [
+      "account close comparison",
+      "household close comparison"
+    ],
+    "release": "e564bec9fc8a75debe6ce1140388716ccc9b37b6123858322b2f46d113de0971",
+    "repeat_completed_utc": "2026-12-02T21:33:12.386821+00:00",
+    "runs": 2,
+    "runtime_files_verified_against_commit": 61,
+    "scheduled_account_sessions_published": 0,
+    "source_commit": "cb5d6972e1e3a67dc0cc0b3073e875f21054520f",
+    "test_count_operations": 10,
+    "verified_scope": "The installed publisher ran before the registered 18:00 ET cutoff. The manual private report used the existing genuine marked account vintage. Synthetic cases exercised the positive after-cutoff branch and restart."
+  },
   "first_deployment": {
     "broker_health": "authenticated",
     "broker_read_status": {
