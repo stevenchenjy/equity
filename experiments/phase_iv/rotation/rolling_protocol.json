@@ -1,0 +1,7 @@
+{
+  "status": "Supplement after examining the registered 2011–25 retrospective and 2026 prefit control comparisons, before calculating annual prefit controls. Descriptive only.",
+  "hypothesis": "Whether annual forward application of the previous year's QQQ risk and exposure estimates changes the interpretation of the full-period descriptive match.",
+  "dates": "January 2012–November 2026. Use only prior calendar year Phase III historical funded-return and opening-exposure observations to fit two weights. Invest on the first following session close and maintain each weight weekly under the same next-close account engine. Weekly orders that cross a calendar-year boundary use only the available year-end data.",
+  "controls": ["prior-year risk-matched QQQ/cash, 24 bisections", "prior-year net-underlying-exposure QQQ/cash"],
+  "interpretation": "Two controls, no search or new trading signal. Summarize continuous net performance, risk and cost against a continuous identically funded frozen rotation. A supplementary additive attribution divides QQQ exposure P&L into average and varying exposure, including the leverage decision."
+}
