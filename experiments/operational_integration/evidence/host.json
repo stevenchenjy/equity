@@ -1,0 +1,316 @@
+{
+  "checked_utc": "2026-12-02T21:37:14.131235+00:00",
+  "frozen_trees": {
+    "multi_strategy": "e8d855d6018630337a0b392377ff141c3cec304d",
+    "phase_ii": "3c1d433b8425361aaa3eb4b9a56881c6f6503434",
+    "phase_iii": "8c7e2eb072efa67ac54a85b5d725106164376650",
+    "phase_iv": "fe82d74d8e501bf50552866ebc7d50bb5238d245",
+    "phase_v": "6f7c63d11167ecf95682baa31ffe6f42c5d1efaf",
+    "phase_vi": "ef152944362b964a04dab113f0038a273fbe08c1"
+  },
+  "independent_production_refresh": {
+    "final_strict_comparison_exit_code": 1,
+    "latest_clean_witness_utc": "2026-12-02T21:31:39.998692+00:00",
+    "observed_utc": "2026-12-02T21:38:02.305430+00:00",
+    "process_observation": "Existing run_daily_refresh_scheduler.py and run_daily_refresh.py processes started at 16:33 ET in the production checkout. SEC admission files appeared during this run.",
+    "production_files_modified_by_integration": 0,
+    "scheduler": "com.steven.equity_research.dailyrefresh",
+    "trading_code_deployment": false,
+    "working_tree_changes": 4,
+    "working_tree_paths_at_check": [
+      {
+        "git_status": " M",
+        "path": "03_source_data/equity_research/daily_evidence_ledger.csv"
+      },
+      {
+        "git_status": " M",
+        "path": "03_source_data/equity_research/sec_acceptance_extension_admission_audit.csv"
+      },
+      {
+        "git_status": "??",
+        "path": "03_source_data/equity_research/sec_acceptance_extensions/sec_acceptance_extension_v126.json"
+      },
+      {
+        "git_status": "??",
+        "path": "03_source_data/equity_research/sec_acceptance_extensions/sec_acceptance_extension_v127.json"
+      }
+    ]
+  },
+  "original_collectors": {
+    "account": {
+      "account_source_coverage": "capture heartbeat measures local records received; continuous brokerage coverage is external",
+      "checked_prefix_tables": [
+        "blobs",
+        "baseline",
+        "sources",
+        "facts",
+        "parsed",
+        "snapshot_supplements",
+        "runs"
+      ],
+      "files_verified": 3,
+      "fresh": true,
+      "last_capture_utc": "2026-12-02T04:42:10.441734+00:00",
+      "latest_due": "2026-12-01T21:25:00-05:00",
+      "matching_source_revision": "9a9aae7ec23e9d1eba01768e9425d9ae4a7dea19",
+      "private_checkpoint_rows_preserved": true,
+      "provenance": "matching commit for release members; legacy packaging identifies installed bytes by content hash",
+      "raw_blobs_verified": true,
+      "release_id": "33252ce7064429791c6b410381bf4aa1ce5793ce3250efd297844bf08b8591db"
+    },
+    "as_of_utc": "2026-12-02T21:37:12.436155+00:00",
+    "calendar_maintenance": {
+      "DTC Veterans Day 2028 settlement confirmation": {
+        "begin_review_on": "2028-10-02",
+        "due": false,
+        "review_before": "2028-11-09"
+      },
+      "NYSE next-year operational calendar extension": {
+        "due": false,
+        "review_before": "2028-12-29"
+      }
+    },
+    "decisions": {
+      "decisions": 681,
+      "files_verified": 8,
+      "input_errors": 0,
+      "matching_source_revision": "e8a46d8eda53afd32b291a1a8f1cb0878d502e67",
+      "outcomes": 0,
+      "provenance": "matching commit for release members; legacy packaging identifies installed bytes by content hash",
+      "receipt_age_seconds": 279.14,
+      "release_id": "f2a9b5c231c36887c77ca38c98fe0374ce634e9cdf040d7c3077865fc3a5cd6d",
+      "verified_rows": 682
+    },
+    "inventory": {
+      "active_python_worker_counts": {
+        "account": 0,
+        "decisions": 0,
+        "health": 0,
+        "nasdaq": 0,
+        "portfolios": 0,
+        "witness": 0
+      },
+      "extra_loaded_research_labels": [],
+      "plist_scan_unreadable": 0,
+      "production_neighbor_loaded": {
+        "com.steven.equity_research.dailydecision": true,
+        "com.steven.equity_research.dailyrefresh": true,
+        "com.steven.equity_research.sessionawake": true,
+        "com.steven.equity_research.shadoweval": false,
+        "com.steven.equity_research.ssdmount": true,
+        "com.steven.equity_research.swingobserver": true
+      },
+      "schedules_by_role": {
+        "account": [
+          "org.equity.research.local-account-evidence-v1"
+        ],
+        "decisions": [
+          "local.equity.research.decision-evaluation-v1"
+        ],
+        "health": [
+          "org.equity.research.phase-vi-health-v1"
+        ],
+        "nasdaq": [
+          "org.equity.research.nasdaq-shadow-v1"
+        ],
+        "portfolios": [
+          "org.equity.research.phase-vi-collector-v1"
+        ],
+        "witness": [
+          "user_cron"
+        ]
+      }
+    },
+    "issues": [],
+    "jobs": {
+      "account": {
+        "daily_local": {
+          "Hour": 21,
+          "Minute": 25
+        },
+        "interval_seconds": null,
+        "label": "org.equity.research.local-account-evidence-v1",
+        "last_exit": "0",
+        "plist_sha256": "74fbb0eb3422365ca89e9539ab6c832d21e356d468330dd91ca31fb702b7e395",
+        "runs": "1",
+        "state": "not running"
+      },
+      "decisions": {
+        "daily_local": null,
+        "interval_seconds": 900,
+        "label": "local.equity.research.decision-evaluation-v1",
+        "last_exit": "0",
+        "plist_sha256": "8c7fffe897317bc6dc6fdbf75b78cfb9c88375d6c828b64bc958708ec8b689ac",
+        "runs": "61",
+        "state": "not running"
+      },
+      "health": {
+        "daily_local": null,
+        "interval_seconds": 1800,
+        "label": "org.equity.research.phase-vi-health-v1",
+        "last_exit": "0",
+        "plist_sha256": "5855f9f3231c03ba1e51d66f746bb7b57db6ab16b01eb52f5e6cf52b38d280c9",
+        "runs": "8",
+        "state": "not running"
+      },
+      "nasdaq": {
+        "daily_local": null,
+        "interval_seconds": 900,
+        "label": "org.equity.research.nasdaq-shadow-v1",
+        "last_exit": "0",
+        "plist_sha256": "8ee66ea14e3dd0694aaac9938de2370292a88c1b76ec562a385f41a37800da67",
+        "runs": "72",
+        "state": "not running"
+      },
+      "portfolios": {
+        "daily_local": null,
+        "interval_seconds": 900,
+        "label": "org.equity.research.phase-vi-collector-v1",
+        "last_exit": "0",
+        "plist_sha256": "f42aec3bb71437968f26765cd31b6d95fdeeab3853c4bbbca6ee10d4a050b747",
+        "runs": "14",
+        "state": "not running"
+      }
+    },
+    "nasdaq": {
+      "files_verified": 10,
+      "fills": 0,
+      "heartbeat_age_seconds": 534.74,
+      "matching_source_revision": "f98b9af49ccaec9863d085bef39879dfb569411b",
+      "mirror_matches": true,
+      "next_eligible": "2026-12-02T17:00:00-05:00",
+      "past_due": false,
+      "provenance": "matching commit for release members; legacy packaging identifies installed bytes by content hash",
+      "registration_commit": "bec14263ad312e4f836ae96f5ac3c597c7b09ae3",
+      "release_id": "b37d8ec69e13b9a1e26b406c029141d95093c3303eec03d87d9dc5196d88ac2f",
+      "sessions": 0
+    },
+    "phase_vi": {
+      "files_verified": 30,
+      "fills": 0,
+      "health": "ok",
+      "issues": [],
+      "missed_sessions": [],
+      "preserved_inception": true,
+      "recorded_closes": 0,
+      "registered_at": "2026-12-02T18:31:04.727699+00:00",
+      "release_id": "6fecd5aa06c238112a546b6876496c68df22d02359c190fee3341cb645574204",
+      "replayed_packets": 0,
+      "scheduled_health_stale": false,
+      "sessions": 0,
+      "source_commit": "59e5a4e0b06e70e0c2683b95a0db1d4f13e86b40"
+    },
+    "status": "ok",
+    "storage": {
+      "attention": false,
+      "filesystem_free_bytes": 51270606848,
+      "homes": {
+        "EquityAccountResearch": {
+          "allocated_bytes": 60735488,
+          "diagnostic_archive_bytes": 0,
+          "diagnostic_log_bytes": {
+            "logs/capture.err": 0,
+            "logs/capture.out": 294
+          },
+          "logical_bytes": 58607412,
+          "regular_files": 53
+        },
+        "EquityDecisionResearch": {
+          "allocated_bytes": 6926336,
+          "diagnostic_archive_bytes": 0,
+          "diagnostic_log_bytes": {
+            "collector.log": 39563,
+            "errors.log": 0
+          },
+          "logical_bytes": 5863924,
+          "regular_files": 58
+        },
+        "EquityMultiHorizonResearch": {
+          "allocated_bytes": 454656,
+          "diagnostic_archive_bytes": 0,
+          "diagnostic_log_bytes": {
+            "collector.err.log": 0,
+            "collector.log": 13412,
+            "health.err.log": 0,
+            "health.log": 8068
+          },
+          "logical_bytes": 373777,
+          "regular_files": 46
+        },
+        "EquityNasdaqShadow": {
+          "allocated_bytes": 1654784,
+          "diagnostic_archive_bytes": 0,
+          "diagnostic_log_bytes": {
+            "logs/collector.err": 0,
+            "logs/collector.log": 49640
+          },
+          "logical_bytes": 1575966,
+          "regular_files": 36
+        },
+        "EquityNasdaqShadowWitness": {
+          "allocated_bytes": 352256,
+          "diagnostic_archive_bytes": 0,
+          "diagnostic_log_bytes": {
+            "cron.log": 37517
+          },
+          "logical_bytes": 315433,
+          "regular_files": 14
+        }
+      },
+      "log_roll_threshold_bytes": 16777216,
+      "logs_due_for_roll": 0,
+      "low_space_attention_bytes": 2147483648,
+      "retention": "Research ledgers, source receipts, private account records and witnesses retained. No automatic deletion. Diagnostic rollover is on demand.",
+      "total_logical_bytes": 66736512
+    },
+    "witness": {
+      "files_verified": 1,
+      "heartbeat_age_seconds": 311.64,
+      "matching_source_revision": "9a9aae7ec23e9d1eba01768e9425d9ae4a7dea19",
+      "provenance": "matching commit for release members; legacy packaging identifies installed bytes by content hash",
+      "release_id": "21c43f5af901893b249db844cbad38323bc7d94feef1932c92f16f28d3e81062",
+      "shared_primary_lock_on_takeover": true,
+      "used_takeover_at_last_run": false
+    }
+  },
+  "original_vi_registration_and_head": [
+    true,
+    true
+  ],
+  "prior_service_continuity": {
+    "account_scheduler_plist_unchanged": true,
+    "prior_nasdaq_verified_prefix_present": true,
+    "prior_phase_v_verified_prefix_present": true
+  },
+  "production": {
+    "after_utc": "2026-12-02T21:37:14.429810+00:00",
+    "before_utc": "2026-12-02T21:06:39.024763+00:00",
+    "crontab_unchanged": true,
+    "existing_job_count": 9,
+    "existing_job_files_unchanged": true,
+    "existing_jobs_loaded_unchanged": true,
+    "production_clean": false,
+    "production_head": "0b68725d34e807b675cc9238f5659153eb0aed22",
+    "production_head_unchanged": true,
+    "protected_file_count": 4,
+    "recorded_positions_and_execution_inputs_unchanged": true
+  },
+  "report_service": {
+    "cadence_seconds": 1800,
+    "daily_local_triggers": [
+      {
+        "Hour": 12,
+        "Minute": 46
+      },
+      {
+        "Hour": 15,
+        "Minute": 46
+      }
+    ],
+    "files_checked": 61,
+    "label": "org.equity.research.integration-reports-v1",
+    "loaded": true,
+    "release_id": "e564bec9fc8a75debe6ce1140388716ccc9b37b6123858322b2f46d113de0971",
+    "source_commit": "cb5d6972e1e3a67dc0cc0b3073e875f21054520f"
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "checked_utc": "2026-12-02T21:38:02.320987+00:00",
+  "existing_production_regression_suite": {
+    "failures": 0,
+    "passed": 2254,
+    "skip": "test_replay_scratch.test_real_cross_device_link_and_configured_child_when_two_test_volumes_are_available requires /dev/shm on a separate writable filesystem.",
+    "skipped": 1,
+    "source": "Unchanged project test suite run outside the production checkout.",
+    "tests_run": 2255
+  },
+  "independent_clean_checkout": {
+    "git_status_before_and_after_replay": "clean",
+    "method": "Detached Git checkout with fresh outputs. The authoring and independent integration verifier results matched byte for byte.",
+    "phase_vi_committed_artifacts_byte_identical": 26,
+    "prior_hardening_committed_artifacts_byte_identical": 7,
+    "prior_hardening_independent_period_files_byte_identical": 4,
+    "revision": "b115e10f338cb730296dcdc4b2bfd3c11936342f"
+  },
+  "installed_publisher_source": "cb5d6972e1e3a67dc0cc0b3073e875f21054520f",
+  "new_integration": {
+    "deterministic_strategy_artifacts_sha256": {
+      "lifecycle.json": "c5de52eb652aeba0b28b422c12d32b8cae670764cc216040ee7e7f20573034c1",
+      "matched.json": "18c5f56ec780772aac7c28a423c34d71aceea12a915ca50ae2996daff2738353",
+      "risk.json": "14380dde4823dc53a9bb99c860efaf3ac26db5cf8c713f1f821a0f128453e93a"
+    },
+    "failures": 0,
+    "separate_cost_registration_sha256": "21f0969e7728a0bbbb015e3e816d892f9a66fae3d836f17332c8adcc7703497e",
+    "skipped": 0,
+    "test_modules": [
+      "experiments.operational_integration.account.test_account",
+      "experiments.operational_integration.account.test_broker_account",
+      "experiments.operational_integration.account.test_independent",
+      "experiments.operational_integration.broker.test_adapter",
+      "experiments.operational_integration.broker.test_reconciliation",
+      "experiments.operational_integration.operations.test_account_close",
+      "experiments.operational_integration.operations.test_operations",
+      "experiments.operational_integration.strategy.test_prospective",
+      "experiments.operational_integration.strategy.test_strategy",
+      "experiments.operational_integration.test_host"
+    ],
+    "tested": 49,
+    "uses_live_account": false
+  },
+  "original_frozen_phase_vi_collector_source": "59e5a4e0b06e70e0c2683b95a0db1d4f13e86b40",
+  "private_user_visible_checks": {
+    "all_displayed_returns_benchmark_pnl_and_session_counts_match_rounding": true,
+    "broken_local_links": 0,
+    "consistent_tables": 28,
+    "overflowing_pages": 0,
+    "private_amounts_and_account_receipts_included": false,
+    "rendered_documents": 5,
+    "renderer": "Pandoc GFM and offline desktop Chromium, 1440 px viewport",
+    "return_windows_recomputed_from_private_daily_marks": 2
+  },
+  "prospective": {
+    "cutoff": "2026-12-02T21:37:14.131235+00:00",
+    "decisions": 681,
+    "nasdaq_fills": 0,
+    "nasdaq_sessions": 0,
+    "outcomes": 0,
+    "shadow_fills": 0,
+    "shadow_sessions": 0
+  },
+  "public_document_review": {
+    "external_http_links_rechecked_by_this_renderer": false,
+    "graph_display_name_audit": "PASS",
+    "relative_links_resolved": true,
+    "rendered_markdown_documents": 5,
+    "rendered_links": 54
+  },
+  "research_regressions": {
+    "failures": 0,
+    "phase_i_through_v_tests": 175,
+    "phase_vi_hardening_tests": 52,
+    "phase_vi_tests": 63,
+    "skips": 0
+  },
+  "scenario_evidence": {
+    "authentication_expiration": "broker/test_adapter.py",
+    "defined_risk_option_and_assignment": "strategy/results/matched.json",
+    "direct_short": "strategy/results/matched.json",
+    "genuine_margin_financing": "strategy/results/matched.json",
+    "inverse_etf": "strategy/results/matched.json",
+    "leveraged_etf": "strategy/results/matched.json",
+    "margin_breach_and_liquidation": "strategy/results/risk.json",
+    "missing_market_data": "strategy/test_strategy.py",
+    "ordinary_equity_purchase": "strategy/results/matched.json",
+    "portfolio_hedge": "strategy/results/lifecycle.json",
+    "process_crash_and_recovery": [
+      "operations/test_operations.py",
+      "operations/test_account_close.py",
+      "strategy/test_prospective.py"
+    ],
+    "rejected_opportunity": "strategy/results/lifecycle.json"
+  },
+  "verified_source_commit": "b115e10f338cb730296dcdc4b2bfd3c11936342f"
+}
