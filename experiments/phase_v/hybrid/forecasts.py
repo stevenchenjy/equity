@@ -85,12 +85,31 @@ def design(f, extra):
     )
 
 
+def finite_dot(left, right):
+    """Multiply bounded forecast arrays and fail closed on invalid inputs or output."""
+    if not np.isfinite(left).all() or not np.isfinite(right).all():
+        raise ValueError("Nonfinite forecast operand")
+    # NumPy 1.26's matmul ufunc on Apple Accelerate raises invalid floating-point
+    # flags even for small finite arrays. dot computes the same BLAS contraction.
+    product = np.dot(left, right)
+    if not np.isfinite(product).all():
+        raise FloatingPointError("Nonfinite forecast dot product")
+    return product
+
+
 def fit(x, y, weights):
+    if not np.isfinite(weights).all() or not (weights > 0).all():
+        raise ValueError("Forecast training weights must be finite and positive")
     penalty = np.eye(x.shape[1])
     penalty[0, 0] = 0
-    return np.linalg.solve(
-        (x * weights[:, None]).T @ x + penalty, (x * weights[:, None]).T @ y
-    )
+    with np.errstate(over="raise", invalid="raise"):
+        weighted_transpose = (x * weights[:, None]).T
+        gram = finite_dot(weighted_transpose, x) + penalty
+        target = finite_dot(weighted_transpose, y)
+    coefficients = np.linalg.solve(gram, target)
+    if not np.isfinite(coefficients).all():
+        raise FloatingPointError("Nonfinite forecast coefficients")
+    return coefficients
 
 
 def fold_plan(f, field, when, year):
@@ -134,7 +153,7 @@ def predict(f):
             for model, extra in MODELS.items():
                 x = design(f, extra)
                 coef = fit(x[tr], y[tr].to_numpy(), weights.to_numpy())
-                data[model] = x[te] @ coef
+                data[model] = finite_dot(x[te], coef)
             pred.append(data)
             info.append(
                 dict(

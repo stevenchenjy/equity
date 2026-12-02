@@ -64,6 +64,9 @@ def receipt():
         or json.loads(original["body"])["protocol_sha256"] != expected["protocol.json"]
     ):
         raise ValueError("receipt differs from verified evidence")
+    attempt = json.loads((HOME / "last_attempt.json").read_bytes())
+    if attempt["status"] != "ok" or attempt["finished_utc"] != recent["finished_utc"]:
+        raise ValueError("latest service attempt is partial or failed")
     checked = datetime.now(timezone.utc)
     age = (checked - datetime.fromisoformat(recent["finished_utc"])).total_seconds()
     if (

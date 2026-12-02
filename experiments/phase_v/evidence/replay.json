@@ -1,0 +1,59 @@
+{
+  "artifact_counts": {
+    "account": 1,
+    "construction": 9,
+    "history": 6,
+    "hybrid": 20,
+    "instruments": 2
+  },
+  "sha256": {
+    "account": {
+      "coverage.json": "d724609bfcc0f8261b08687b46c1dedef623905dc7084a8813439c73c84a2c64"
+    },
+    "construction": {
+      "allocation_daily_primary.csv.gz": "04541d568497ad804648534ccf85c354c7638fbd23c42b7509ac923c4c126de4",
+      "allocation_inference.csv": "2c1eee1adfad25748020d1b176377d305bf18dc7ebc8e512018d92b3c1e8e7af",
+      "allocation_returns.csv.gz": "8f3e0727d341c5ddc38abd7ce41d03ab15518fa641917bc3c993a712979d57a1",
+      "allocation_summary.csv": "3267fbb1ca77c21fb144ad215f2dcca080c510cd698caa7c8823e984ecb06f75",
+      "allocation_targets.csv.gz": "f65bd10eebce7b99bee867a27e6609fa2084ad5e19c0754ece7ec719c8fb9a12",
+      "allocation_trades_primary.csv.gz": "adea6dcaee7acc3894dd6f859daf0008dbf1e24d073d9f76a4e734580d861336",
+      "entry_inference.csv": "f7b8543955a79fbb4f8db10529d0f65ecd1e31e5843e49e927dbebfa4a64578f",
+      "entry_summary.csv": "97607e12c4a56af7114e8df70cd67ceb3522742167a5a62afc0900cb31e9d99e",
+      "opportunity_slots.csv.gz": "784eab01250a64375b1769f161a025cec23b07fa0756cb91c2256bf77e4cd7b6"
+    },
+    "history": {
+      "confidence.csv": "51d0f8470b32365378ce4a89d894f822467d3e0ea635cd3ae9bebbfe272fc917",
+      "coverage.json": "bc1bd4d9e8cbf810bd090995d8121055cd0c651006eb7b337269e16ad275437b",
+      "inventory.csv": "3bd3d751105330033c4c7b2bff7153ee865c0358449fe761e263568330a3d4c9",
+      "matched_dispositions.csv": "da10866e4e9650d313e115b0e415b84964f005adcbcba7557bbbb7c515b6a361",
+      "quality.csv": "7744124878b7686a64ad60ae6be2fbbb8b4ed1200100466b93cfc9227f8fa932",
+      "scenarios.csv": "7db812e1b29406b07c5ee074ef8ab8dbc8991cac03035f60fd172910bf790bae"
+    },
+    "hybrid": {
+      "acceptance_horizons.csv": "2f4d89bc43543a9c339aa8155800d586bb5d54bd778503cbc8ab56b04f6859ea",
+      "acceptance_labels.csv.gz": "85dda4f1777334c07c0897fdd4c7396e6c0f7078638b85e1a7e66327df15f6ce",
+      "company_horizons.csv": "0d871a3be62d04f99c2fe38ab0ba940856855e406ea4978535fdf6c964efcb66",
+      "decision_panel.csv.gz": "73006a191f88ec541f16c170ef02c4c0f02411bce47c2917ff881367da76206b",
+      "feature_coverage.csv": "9069ce3e7d971a1cdfc2a6d53e4775b50bc57c75ddca707a1e41117f0d78c96a",
+      "filing_event_labels.csv.gz": "7c3edab6d5eb770c87af9b7b3e58538d0cda48477e43c97a7d72435bfecd870e",
+      "filing_horizons.csv": "3403651a102c25370f0344ccdc0b4fd29d0c49386ce7d30f321e86aa9cbbc747",
+      "folds.csv": "7659d0cbfe16cd84a8d75a9d23a624038b9558226f211a03e91c528228ec8abf",
+      "forecasts.csv.gz": "d16348f2f9a8ac5c99d43d47add28d0bdd8ab33706a633aabb701e364e807a6e",
+      "horizon_comparison.png": "475d2196a22c086af774bd066789a285df3f6e9a12ef9b5e4b29a54239393648",
+      "liquidity_diagnostic.csv": "f9c4268c339663111733f9c223bfdb8bd76fdbbc6fa73131b9498638db9cd08c",
+      "partial_ic_by_date.csv.gz": "c6cb1fb7bb6a0b38aca7f3f652874d76c1d1e45190098b48ca65933a192d252b",
+      "primary.csv": "a323a5a1b33852e24d9ba503ee086252d5d19624e559dc4860b22599feab72b3",
+      "quarter_release_context.csv": "a43d5d69029ed105de961de4a9b4cd3b7269c5bd7fa47943f5be53cba6e95b67",
+      "ranked_sleeves.csv.gz": "555d272dd7090cffe07cb0683a132699a0506e9b4f4f848727af337578be6623",
+      "report_arrival.csv": "fc1ef47e780da37ca015b2ae6ca9cd460e083fdbf56541dc3d0a7330493df37f",
+      "return_horizons.csv": "3eaeba6b73f073d293f2e8d7b56e91ab1e90ae41abf616ca0cc87748b8ab3f87",
+      "sector_strength.csv": "b71a9122ee567a068d2778cbcdbfa9b5327d50c36d2dca8c8e545f6fab188a31",
+      "sector_strength_by_date.csv.gz": "b0b23001896e483172e3d45f3660d20e07dd34d6161e5defee7de382bc7012f9",
+      "signal_increment.csv": "a1b9ec41e0e5f40ff327a2228b460e0712fcb51b6934f97329201b021ec5cf1e"
+    },
+    "instruments": {
+      "cash_hurdles.csv": "0d7b38875e00ac5b5598de35d7d4a324a34be504793aa13663ace766810cc327",
+      "path_comparisons.csv": "9e0be3efe07a90c8a089877b87eb3e476389f7799f6cf99d260b983b23a35bea"
+    }
+  }
+}

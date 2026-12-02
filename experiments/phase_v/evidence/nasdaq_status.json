@@ -5,7 +5,7 @@
     "20": "2026-12-30",
     "60": "2027-03-01"
   },
-  "checked_utc": "2026-12-02T06:03:57.577301+00:00",
+  "checked_utc": "2026-12-02T06:31:05.523972+00:00",
   "cron_domain": "system",
   "cron_state": "running",
   "current_witness_version_seen_in_scheduled_run": true,
@@ -18,7 +18,7 @@
   "one_witness_entry_for_this_release": true,
   "original_collector_sha256": "c8cb123dbbc3740fe45f8ef678828cae835d8ced19135dd161d412aba8c389ad",
   "original_job_last_exit": "0",
-  "original_job_runs": 10,
+  "original_job_runs": 12,
   "original_plist_matches_activation": true,
   "personal_account_or_broker_data": false,
   "physical_logout_tested": false,
@@ -41,7 +41,7 @@
   "sealed_public_sources": 5,
   "system_scheduler_receipt": {
     "account_count": 6,
-    "checked_utc": "2026-12-02T06:02:01.898695+00:00",
+    "checked_utc": "2026-12-02T06:17:01.750458+00:00",
     "fills": {
       "cash": 0,
       "nasdaq_126": 0,
@@ -54,7 +54,7 @@
     "head": "eb1d1943f14deafe886ef54a5ff8b5a265a5fb57d964b0838915abd87201ad39",
     "late_dates_including_anchor": [],
     "mode": "scheduled",
-    "parent_process": 39906,
+    "parent_process": 41935,
     "sessions_after_anchor": 0,
     "used_frozen_collector": false,
     "witness_sha256": "21c43f5af901893b249db844cbad38323bc7d94feef1932c92f16f28d3e81062"

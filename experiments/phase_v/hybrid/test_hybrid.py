@@ -3,7 +3,7 @@
 import unittest
 import numpy as np
 import pandas as pd
-from forecasts import blocks, holm, net_return, partial_one
+from forecasts import blocks, finite_dot, fit, holm, net_return, partial_one
 from inputs import HERE, prior, verify
 from panel import HORIZONS, Markets
 
@@ -16,6 +16,21 @@ class HybridTests(unittest.TestCase):
             HERE / "results/decision_panel.csv.gz", parse_dates=["decision"]
         )
         cls.results = HERE / "results"
+
+    def test_finite_native_forecast_contractions(self):
+        # This shape reproduces false matmul flags on the native Accelerate build.
+        x = (np.arange(300 * 15).reshape(300, 15) % 7) / 7
+        with np.errstate(all="raise"):
+            values = finite_dot(x, np.ones(15))
+            np.testing.assert_allclose(values, x.sum(axis=1), atol=1e-14)
+            coef = fit(x, values, np.ones(len(x)))
+            self.assertTrue(np.isfinite(finite_dot(x, coef)).all())
+        with self.assertRaises(ValueError):
+            finite_dot(x, np.repeat(np.nan, 15))
+        with self.assertRaises(ValueError):
+            fit(x, values, np.zeros(len(x)))
+        with self.assertRaises(FloatingPointError):
+            finite_dot(np.full((1, 2), np.finfo(float).max), np.ones(2))
 
     def test_frozen_sources_and_historical_members(self):
         verify()

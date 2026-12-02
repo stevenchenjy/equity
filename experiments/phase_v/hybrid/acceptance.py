@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import numpy as np
 import pandas as pd
-from forecasts import MODELS, design, fit, fold_plan
+from forecasts import MODELS, design, finite_dot, fit, fold_plan
 from inputs import CACHE, DATA, HERE, digest, prior
 from panel import HORIZONS, quarter_data
 
@@ -122,9 +122,10 @@ def evaluate(out):
         ).quarter_target_accession.transform("size")
         for model, extra in MODELS.items():
             matrix = design(f, extra)
-            view[model] = matrix[ix] @ fit(
+            coef = fit(
                 matrix[train], f.loc[train, "quarter_target"].to_numpy(), w.to_numpy()
             )
+            view[model] = finite_dot(matrix[ix], coef)
         scored.append(view)
     scored = pd.concat(scored)
     records = []

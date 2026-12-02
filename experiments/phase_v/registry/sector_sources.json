@@ -1,0 +1,73 @@
+{
+  "crosswalk_sha256": "59fbd073c3609ee675ab4e6de10b18ddb4b813b697a17e78be87ee73f1d55a46",
+  "entries": 503,
+  "sources": {
+    "XLB": {
+      "asof": "2026-11-30",
+      "equities": 24,
+      "raw_sha256": "82394ff784d1cc507deac733651a7360c00d256efde2a3e7bac99434fbddf6ce",
+      "url": "https://www.ssga.com/library-content/products/fund-data/etfs/us/holdings-daily-us-en-xlb.xlsx"
+    },
+    "XLC": {
+      "asof": "2026-11-30",
+      "equities": 22,
+      "raw_sha256": "d7dd1674f9c4cc0821ba853b0e04bac374edf9b73ad989f25c548d8e4fd15968",
+      "url": "https://www.ssga.com/library-content/products/fund-data/etfs/us/holdings-daily-us-en-xlc.xlsx"
+    },
+    "XLE": {
+      "asof": "2026-11-30",
+      "equities": 21,
+      "raw_sha256": "b06c8461605054e19b88cb7f155751310017944272891f7569d024443cbc75b3",
+      "url": "https://www.ssga.com/library-content/products/fund-data/etfs/us/holdings-daily-us-en-xle.xlsx"
+    },
+    "XLF": {
+      "asof": "2026-11-30",
+      "equities": 76,
+      "raw_sha256": "555feb377ef0170e605910e9ef3c2256b43d3d8370d7c0a85297a373db83adf5",
+      "url": "https://www.ssga.com/library-content/products/fund-data/etfs/us/holdings-daily-us-en-xlf.xlsx"
+    },
+    "XLI": {
+      "asof": "2026-11-30",
+      "equities": 83,
+      "raw_sha256": "6d00ba17958cc59d5ff67543e497b5691dbe12388697d029990ba296ae1ce17b",
+      "url": "https://www.ssga.com/library-content/products/fund-data/etfs/us/holdings-daily-us-en-xli.xlsx"
+    },
+    "XLK": {
+      "asof": "2026-11-30",
+      "equities": 76,
+      "raw_sha256": "c7643a1d2c675300b2f061775908e3d7982541edfee2e739c7b024a9f84f6653",
+      "url": "https://www.ssga.com/library-content/products/fund-data/etfs/us/holdings-daily-us-en-xlk.xlsx"
+    },
+    "XLP": {
+      "asof": "2026-11-30",
+      "equities": 33,
+      "raw_sha256": "c0a11eef90dc15a9a082d283e5c2c1e84123c8a4cf06921f04a4c32f5e7270a0",
+      "url": "https://www.ssga.com/library-content/products/fund-data/etfs/us/holdings-daily-us-en-xlp.xlsx"
+    },
+    "XLRE": {
+      "asof": "2026-11-30",
+      "equities": 30,
+      "raw_sha256": "e4500c1c70476ecf2d2f8210d6cb883aec0e62c4d35a864d2d282fdadc4806a6",
+      "url": "https://www.ssga.com/library-content/products/fund-data/etfs/us/holdings-daily-us-en-xlre.xlsx"
+    },
+    "XLU": {
+      "asof": "2026-11-30",
+      "equities": 31,
+      "raw_sha256": "6453471010365159551da0d7b13006ac6ecd0229fe5b792cb66902f9c0603abc",
+      "url": "https://www.ssga.com/library-content/products/fund-data/etfs/us/holdings-daily-us-en-xlu.xlsx"
+    },
+    "XLV": {
+      "asof": "2026-11-30",
+      "equities": 60,
+      "raw_sha256": "8dd2b9f25a8245704b3fd4c5fe963f6e986caa420b35029e468bd52db875091e",
+      "url": "https://www.ssga.com/library-content/products/fund-data/etfs/us/holdings-daily-us-en-xlv.xlsx"
+    },
+    "XLY": {
+      "asof": "2026-11-30",
+      "equities": 47,
+      "raw_sha256": "e5e45da39e4092fc7174a2f985ee92adf5bda115dfbd20216d6940bd13418257",
+      "url": "https://www.ssga.com/library-content/products/fund-data/etfs/us/holdings-daily-us-en-xly.xlsx"
+    }
+  },
+  "utc": "2026-12-02T06:22:58.104919+00:00"
+}

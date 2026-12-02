@@ -1,0 +1,22 @@
+{
+  "checked_utc": "2026-12-02T06:31:05.211815+00:00",
+  "label": "local.equity.research.decision-evaluation-v1",
+  "release_id": "f2a9b5c231c36887c77ca38c98fe0374ce634e9cdf040d7c3077865fc3a5cd6d",
+  "release_verified": true,
+  "run_interval_seconds": 900,
+  "runs_in_this_load": 1,
+  "last_exit_code": 0,
+  "last_completed_utc": "2026-12-02T06:30:46.523922+00:00",
+  "source_and_price_errors": 0,
+  "chain_verified": true,
+  "verified_rows": 1,
+  "head": "5bb651073809b8506a5fdded0ab6446c2776a0d0d2aa04c93cfe8d94f73d9150",
+  "inception_utc": "2026-12-02T05:59:26.368559+00:00",
+  "inception_digest": "5bb651073809b8506a5fdded0ab6446c2776a0d0d2aa04c93cfe8d94f73d9150",
+  "decisions": 0,
+  "checkpoint_outcomes": 0,
+  "source_cohorts": {},
+  "capture_cohorts": {},
+  "custody": "local private user account",
+  "requires_logged_in_user": true
+}
