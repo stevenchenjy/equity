@@ -75,11 +75,31 @@ def input_pair(broker_dir):
     ]
 
 
+def calculation_version():
+    files = [
+        Path(__file__).parent / (name + ".py")
+        for name in ("reconcile", "daily", "lots", "sync", "performance", "records")
+    ]
+    files += [
+        BASE / "phase_iv/account" / (name + ".py")
+        for name in ("capture", "sources", "measurement")
+    ]
+    return sha256(
+        b"".join(p.name.encode() + b"\0" + p.read_bytes() + b"\0" for p in files)
+    ).hexdigest()
+
+
 def reconcile(
     private=PRIVATE, runtime=RUNTIME, live=LIVE, broker_dir=None, report_key=None
 ):
     os.umask(0o077)
+    private = Path(private).absolute()
+    if any((ancestor / ".git").exists() for ancestor in (private, *private.parents)):
+        raise ValueError("account reports require a private directory outside Git")
+    if private.is_relative_to(live) or private.is_relative_to(runtime):
+        raise ValueError("account reports require an independent research directory")
     private_directory(private, create=True)
+    method = calculation_version()
     at = datetime.now(UTC)
     final = private / at.strftime("%Y%m%dT%H%M%S%fZ")
     expected = None
@@ -90,7 +110,7 @@ def reconcile(
         ):
             raise ValueError("expected elapsed ISO session")
         expected = input_pair(broker_dir)
-        version = sha256(" ".join(expected).encode()).hexdigest()
+        version = sha256(" ".join([method, *expected]).encode()).hexdigest()
         root = private_directory(
             private, private / "scheduled" / report_key, create=True
         )
@@ -132,6 +152,7 @@ def reconcile(
         write(work / "broker-comparison.json", broker)
         outcome = {
             "observed_at": at.isoformat(),
+            "calculation_sha256": method,
             "authorized_local_sources_examined": active,
             "new_source_versions": new_sources,
             "new_local_facts": new_facts,
