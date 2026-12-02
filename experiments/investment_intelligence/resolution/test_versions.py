@@ -31,7 +31,14 @@ class Versions(unittest.TestCase):
         }
 
     def publish(
-        self, *, signal="version-a", action="defer", legacy=False, day_session=None
+        self,
+        *,
+        signal="version-a",
+        action="defer",
+        legacy=False,
+        day_session=None,
+        leads=(),
+        useful=True,
     ):
         at = self.start + timedelta(minutes=30 * self.seq)
         self.seq += 1
@@ -50,6 +57,7 @@ class Versions(unittest.TestCase):
                     research_resolution="assessment",
                     summary="Example.",
                     evidence_key=signal,
+                    has_new_evidence=useful,
                     trigger="Check the next quarterly filing.",
                     sources=[],
                     public_review_evidence=["Published sales grew 3%."],
@@ -58,7 +66,7 @@ class Versions(unittest.TestCase):
                 p["resolution"] = {
                     "as_of": now.isoformat(),
                     "cases": [note],
-                    "discovery": {"leads": []},
+                    "discovery": {"leads": list(leads)},
                 }
                 p["instruments"]["market_hours_validation"] = {
                     "subjects": [
@@ -125,6 +133,47 @@ class Versions(unittest.TestCase):
             .st_size,
             0,
         )
+
+    def test_repeated_public_discovery_and_returning_sector_leadership(self):
+        def leads(symbol):
+            return [
+                {
+                    "symbol": symbol,
+                    "kind": "sector_comparison",
+                    "evidence_key": symbol,
+                    "detail": "relative leadership",
+                },
+                {
+                    "symbol": "TEST",
+                    "kind": "material_filing",
+                    "evidence_key": "filing-once",
+                    "detail": "dated 10-Q",
+                },
+            ]
+
+        a, b, c, d = (
+            self.publish(leads=leads(x))["resolution_registry"]
+            for x in ("XLI", "XLI", "XLK", "XLI")
+        )
+        self.assertEqual(
+            [r["discovery_events"] for r in (a, b, c, d)],
+            [["XLI", "filing-once"], [], ["XLK"], ["XLI"]],
+        )
+        self.assertNotEqual(
+            a["discovery_event_ids"]["XLI"], d["discovery_event_ids"]["XLI"]
+        )
+        self.assertEqual(len(self.calls), 3)
+        publisher.audit(self.db, self.home)
+
+    def test_control_without_new_evidence_crosses_upgrade_as_monitor(self):
+        before = self.publish(legacy=True)
+        p = self.publish(useful=False)
+        self.assertEqual(p["resolution_registry"]["unchanged_monitoring"], 1)
+        self.assertEqual(
+            p["resolution_registry"]["events"][0]["decision_id"],
+            before["observations"][0]["decision_id"],
+        )
+        self.assertFalse(self.calls)
 
     def test_missing_quote_does_not_erase_last_comparable_term(self):
         first = self.publish(day_session={"band": "typical"})
