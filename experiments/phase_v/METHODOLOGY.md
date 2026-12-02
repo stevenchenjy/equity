@@ -17,4 +17,3 @@ The maintained and production repositories both pointed to `0b68725d` at inspect
 ## What Phase V can test
 
 Archived as-of signals and decisions permit subsequent security markouts at fixed horizons, conditional on sufficient mature prices. A filed quarterly result and the associated equity return are separate outcomes. Capital allocation can be simulated under common assumptions. Missing forecasts, omitted alternatives, historical market depth, and owner reasoning absent at the time remain unknown. An exact broker-to-recommendation link needs its source, version and chronology. The prospective registry seals these omissions and later outcomes independently. [Decision census](history/README.md) · [Experimental registry](registry/README.md)
-

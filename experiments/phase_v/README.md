@@ -36,6 +36,8 @@ python3.13 -m unittest discover -s experiments/phase_v -p test_phase_v.py -q
 
 A detached-checkout replay independently checked the hybrid, funded construction and instrument results, plus the local private aggregates. The byte checks are recorded by file; operating timestamps are deliberately separate. Synthetic registry tests cover time boundaries, input failures and recovery, rejected and deferred decisions and all six checkpoint markouts. A genuine future outcome becomes evidence only at its registered horizon. [Replay hashes](evidence/replay.json) · [Private aggregate replay](history/replay.json)
 
+All **45 Phase V tests** passed, as did 34 Phase III and 37 Phase IV tests. The existing suite ran 2,255 tests with one skip and zero failures. The fresh checkout reproduced **38 artifacts** byte-for-byte, including six private-source historical aggregate tables and the account coverage. All 12 research documents rendered successfully and their local links resolved. The production checkout was clean at `0b68725d` and all four registered adapters passed admission. [Verification receipt](evidence/verification.json)
+
 ### Read current collector state
 
 ~~~sh
@@ -45,4 +47,3 @@ launchctl print "gui/$(id -u)/org.equity.research.local-account-evidence-v1"
 ~~~
 
 The first two commands audit this Mac. Installing the experimental decision register is a separate action documented in its operating guide. Production source, prior research artifacts, the original Nasdaq and account collectors, and the research-only recommendation service each have their own evidence of operation. [Decision service](registry/README.md) · [Nasdaq evidence](evidence/nasdaq_status.json) · [Account coverage](account/coverage.json)
-

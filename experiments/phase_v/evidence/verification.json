@@ -1,0 +1,42 @@
+{
+  "verified_utc": "2026-12-02T06:33:47.315987+00:00",
+  "tested_research_source": "e8a46d8eda53afd32b291a1a8f1cb0878d502e67",
+  "detached_checkout_after_replay_clean": true,
+  "offline_replay_artifacts": {
+    "account": 1,
+    "construction": 9,
+    "history": 6,
+    "hybrid": 20,
+    "instruments": 2
+  },
+  "phase_v_tests": {
+    "history": 6,
+    "account": 4,
+    "hybrid": 11,
+    "construction": 9,
+    "registry": 11,
+    "integrated": 4
+  },
+  "phase_v_tests_passed": 45,
+  "inherited_research_tests": {
+    "phase_iii": 34,
+    "phase_iv": 37,
+    "skips": 0,
+    "failures": 0
+  },
+  "existing_production_regression_suite": {
+    "ran": 2255,
+    "skipped": 1,
+    "failures": 0
+  },
+  "protected_prior_research_files": 672,
+  "production_git_head": "0b68725d34e807b675cc9238f5659153eb0aed22",
+  "production_working_tree_clean": true,
+  "production_adapters_ready": true,
+  "current_display_guard": {
+    "status": "PASS",
+    "issues": []
+  },
+  "rendered_markdown_documents": 12,
+  "public_operation": "research-only collection on this Mac; no external delivery or production deployment"
+}

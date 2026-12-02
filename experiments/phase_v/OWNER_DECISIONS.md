@@ -12,4 +12,3 @@ The research has reached a decision about evidence: none of the active strategie
 | **6. What evidence would authorize a later production change?** | Choose a useful minimum net improvement, tolerable loss, comparison benchmark and independent review period before seeing future results. Decide which calibration or implementation failures should stop a candidate. The frozen Nasdaq primary review is June 3, 2027. That review is an evidence checkpoint, not an adoption date. |
 
 **What already runs.** The recommendation collector records all supported source dispositions and separates missing evidence, counterevidence and actual performance. The original Nasdaq collector and its recovery witness continue separately. Neither task requires an investment choice today. [Decision collection](registry/README.md) · [Nasdaq record](evidence/nasdaq_status.json)
-

@@ -57,4 +57,3 @@ The following **fictional schema example** is deliberately undated. Substitute a
 ~~~
 
 For later evidence, use a separate object with `kind=follow_up`, the sealed ledger `decision_id`, an aware `observed_at`, `source_reference` and `outcome` of realized, missed, unknown, invalidated, executed, deferred or declined. The latter records an annotation with evidence. Broker quantity, price, fees and cash flows belong to the independently reconciled account ledger. [Working capture adapters](capture.py) · [Evaluation](evaluate.py) · [Synthetic end-to-end tests](test_registry.py) · [Independent recovery and revision tests](test_audit.py)
-

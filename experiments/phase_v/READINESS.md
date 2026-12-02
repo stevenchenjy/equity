@@ -14,4 +14,3 @@
 | Portfolio of strategies, advanced trading or household deployment | Distinct durable drivers, a chosen objective, synchronized accounts, broker-specific terms and appropriate authorization are missing. A favorable synthetic payoff does not establish a tradable opportunity. |
 
 **Stop** optimizing nearby Nasdaq windows, re-ranking the reused histories, treating filing deterioration or bank-pair searches as proven signals, escalating leverage because a retrospective CAGR rises, and mining thresholds for the best entry or allocation result. Record new information and falsifiable decisions before their outcomes. [Earlier failed studies](../phase_iii/FAILED.md) · [Phase IV eligibility](../phase_iv/REGISTRY.md) · [Machine-readable readiness matrix](evidence/readiness.csv)
-
