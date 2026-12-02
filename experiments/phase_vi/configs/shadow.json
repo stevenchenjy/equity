@@ -56,8 +56,8 @@
   "clock": "After 18:00 America/New_York fetch USD daily US bars, use observed regular close for valuation, actual acquisition/seal UTC as available timestamp. No generated signal can trade its own closing bar. Intraday B cutoff 30 minutes before official close. If collection after following open, mark observed-late and suppress old decisions and counterfactual new fills; existing timely sealed orders may be marked at a recovered eligible close only as late reconstruction, kept outside clean primary sample.",
   "cash_rate_annual": 0.03,
   "financing_rate_annual": 0.065,
-  "quote_model": "Anonymous Yahoo chart unadjusted nominal session close, current per-share split basis restored for past days if retrieved after new split. Actual split/distribution events; ex-date credit is an explicit modeled payment-time approximation when pay date unavailable. Spreads/depth/fees/slippage are simulated, not auction data. U.S. exchange calendar as published to 2028; require schedule extension for later marks. Threshold to model display is floor(0.0001 × observed daily volume), modeled half-spread 5 bp; buyer/seller executable prices and direct costs per execution/config.json.",
-  "sizing": "2 percentage point target band for target weights; absolute quantities sealed using previous available price and NAV, sales before buys; settled funds/fees/market movements may reduce or reject fills. No forced use of available capital.",
+  "quote_model": "Anonymous Yahoo chart unadjusted nominal session close, current per-share split basis restored for past days if retrieved after new split. Actual split/distribution events; ex-date credit is an explicit modeled payment-time approximation when pay date unavailable. Spreads/depth/fees/slippage are simulated, not auction data. U.S. exchange calendar as published to 2028; require schedule extension for later marks. Threshold to model display is floor(0.0001 \u00d7 observed daily volume), modeled half-spread 5 bp; buyer/seller executable prices and direct costs per execution/config.json.",
+  "sizing": "2 percentage point target band for target weights; absolute quantities sealed using previous available price and NAV, sales before buys; settled funds/fees/market movements may reduce or reject fills. No forced use of available capital. A protective hedge uses a 0.25 percentage point band so a 1.25% D hedge is reachable. A zero target may close an existing sleeve regardless of band. No automatic replacement of an owner-sourced company holding by a different name without positive net replacement evidence.",
   "attribution": "Prior holdings and prior estimated betas, observed SPY and sector returns and actual instrument returns. Use fixed baseline exposures and explicit counterfactual portfolios for sizing and timing. Separate cash, costs, hedge and financing. Disclose unavailable factor channels in residual. All contribution identities in dollars. Subsequent opportunities linked to fixed 1/5/10/20/60/126/252-session security markouts as appropriate; market markouts independent from fills.",
   "universe": [
     "SPY",
@@ -67,5 +67,6 @@
     "IEF",
     "GLD"
   ],
-  "registry": "Read-only Phase V sealed inputs; inception-filtered, append-only Phase VI extensions keyed to original source identifiers. No changes to previous collectors."
+  "registry": "Read-only Phase V sealed inputs; inception-filtered, append-only Phase VI extensions keyed to original source identifiers. No changes to previous collectors.",
+  "preactivation_amendment": "Dimension check before any Phase VI prospective state or observation: the general two-point band exceeded the entire maximum D hedge. The smaller hedge-specific band is fixed before activation."
 }
