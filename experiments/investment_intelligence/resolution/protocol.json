@@ -1,0 +1,11 @@
+{
+  "name": "opportunity-resolution-observer-v1",
+  "registered_at": "2026-12-02T23:30:13.544314+00:00",
+  "base_commit": "9cbaf79ca9e876836e40e48e32b75038e9ed43ab",
+  "scope": "Prospective research classification and reporting only. The existing observer and all frozen allocation, execution and outcome rules retain their original writers and eligibility.",
+  "clock": "Applies first to the next genuinely observed report slot begun after registration and installation. Old records remain sealed. Compare with earlier original subjects and dispositions using their original clocks; label the first new evidence version explicitly.",
+  "identity": "Use the original subject for a stable investment opportunity; identify each observation by its actual report slot and subject. Link sequences of substantive thesis versions to the previous version. Use a distinct investment decision ID for an actual change in disposition, actionable terms or selected funding decision. A revised thesis can keep the prior decision. Returning to a prior state after a revision receives a new transition ID.",
+  "triggers": "New opportunity, material issuer filing or catalyst, changed evidence or valuation, changed instrument economics or a changed decision can trigger one read-only Codex reassessment for the grouped material observations. Routine reruns and the same durable request never launch another inference. The current research investigation supplies the initial reviewed evidence. Private account inputs and broker quote values stay local.",
+  "execution": "Explicitly distinguish own observer with zero orders/fills from referenced original simulated orders, fills and completed outcomes with namespaced source identifiers. No order writer or paid model API. No cross-book pooling or inferred markouts.",
+  "market_hours": "Observe beginning with the next genuine regular exchange session on the existing callback. Keep five-second freshness and trusted provider clocks. Record actual observations, source limitations and fixtures separately."
+}
