@@ -1,0 +1,10 @@
+{
+  "broker_prices_withheld": true,
+  "household_reconciled_windows": 1,
+  "independent_spy_overlap": 14,
+  "matched_household_dates": 10,
+  "matched_secondary_dates": 16,
+  "moomoo_reconciled_windows": 1,
+  "public_spy_max_abs_discrepancy_bp": 0.000708,
+  "single_contribution_return_crosschecked": true
+}
