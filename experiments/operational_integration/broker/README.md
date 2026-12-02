@@ -2,6 +2,8 @@
 
 On December 2, 2026, the owner authorized `quote:read` and `trade:read`. A deterministic process used those grants to read account balances, positions, orders, filled transactions, cash activity, fees, market history, equity and option books, option Greeks/IV and indicative risk terms. The research process submitted zero orders. Business success, freshness, permission for a given field and execution feasibility have distinct evidence. [Dated, value-free results](evidence.json)
 
+The 23 configured read tools each returned a successful business response. Four on-demand checks on December 2 at 4:39 p.m. Eastern verified market session state, the stock quote and its provider clock, dated IV and historical volatility on a listed option, and an account-specific margin preview for one standard QQQ call spread. The preview returned option buying power, estimated buying-power change and margin detail for the chosen two contracts and indicative price. Product approval, reserved buying power, broker acceptance and firm execution remain unverified. The probe runs separately from the scheduled publisher and retains only field-presence and success flags. Reproduce it with `python3 -B -m experiments.operational_integration.broker.extra_reads`. [Official account preview fields](https://open.moomoo.com/api/trading/trade/get-combo-trading-info) · [Dated probe evidence](evidence.json)
+
 ## Private operation
 
 ```sh

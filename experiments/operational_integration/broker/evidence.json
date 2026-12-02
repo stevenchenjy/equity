@@ -21,6 +21,7 @@
   "effective_read_tools": [
     "account_authorized_trd_accs",
     "account_cash_logs",
+    "account_combo_trading_info",
     "account_fills_history",
     "account_funds",
     "account_order_fees",
@@ -33,10 +34,13 @@
     "quote_corporate_actions_stock_splits",
     "quote_history_kline",
     "quote_market_snapshot",
+    "quote_market_state",
     "quote_option_chain",
     "quote_option_expiration_date",
+    "quote_option_volatility",
     "quote_order_book",
     "quote_stock_basicinfo",
+    "quote_stock_quote",
     "trading_margin_ratio"
   ],
   "observations": [
@@ -112,11 +116,44 @@
       "source": "installed reporting LaunchAgent current.json and last_attempt.json; launchctl in user GUI domain",
       "utc": "2026-12-02T21:26:29Z",
       "verified_transport_modules_match_git": "b9c61bbe"
+    },
+    {
+      "checks": {
+        "account_combo_trading_info": {
+          "buying_power_change_numeric": true,
+          "buying_power_field_numeric": true,
+          "margin_preview_rows_present": true,
+          "order_or_option_approval_verified": false,
+          "order_submitted": false,
+          "status": "verified_read"
+        },
+        "quote_market_state": {
+          "recognized_market_state": true,
+          "status": "verified_read"
+        },
+        "quote_option_volatility": {
+          "nonempty": true,
+          "status": "verified_read",
+          "timestamp_iv_and_hv_present": true
+        },
+        "quote_stock_quote": {
+          "positive_last_price": true,
+          "provider_date_and_time_present": true,
+          "status": "verified_read"
+        }
+      },
+      "limits": "Read-only account-specific sizing and margin indication for that hypothetical pair at that moment. Approval, held capacity, contractual financing, executable price, order acceptance, and fill were not tested.",
+      "preview_basis": "A one-unit standard QQQ call debit vertical at the observed indicative ask, using the nearest listed expiry strictly after the current exchange date. Underlying and individual contracts matched.",
+      "raw_data_retained": false,
+      "scope": "quote:read for three market-data reads and trade:read for the account-specific combo buying-power query",
+      "source": "authorized on-demand Codex MCP session; four supplemental configured read tools, once each",
+      "utc": "2026-12-02T21:39:58.637975+00:00"
     }
   ],
   "official_sources": {
     "client": "https://developers.openai.com/codex/app-server",
     "client_scopes": "https://developers.openai.com/codex/mcp",
+    "combo_buying_power_and_margin_read": "https://open.moomoo.com/api/trading/trade/get-combo-trading-info",
     "market_rights": "https://open.moomoo.com/api/overview/api-authority",
     "official_cli": "https://open.moomoo.com/cli/install",
     "provider_oauth": "https://open.moomoo.com/mcp-docs/authentication",
