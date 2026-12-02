@@ -1,0 +1,99 @@
+{
+  "account_settings": {
+    "commission_bps": 0.5,
+    "financing_spread_bps": 150,
+    "half_spread_bps": 1.0,
+    "initial_margin": 0.5,
+    "maintenance_margin": 0.25,
+    "max_gross": 2.0,
+    "short_borrow_bps": 50,
+    "shortable": [],
+    "slippage_bps": 1.0,
+    "starting_capital": 100000
+  },
+  "allocation": 0.25963168314082946,
+  "benchmarks": [
+    "cash",
+    "spy",
+    "qqq",
+    "tqqq",
+    "static_scaled_qqq"
+  ],
+  "calendar": {
+    "after_registration": "First scheduled regular session whose open is strictly after specification commit time. The account starts at the prior close, initialized from the most recent previously scheduled signal, provided inception intent is sealed before the first session opens. Otherwise it remains in cash until a new scheduled signal.",
+    "early_close": "13:00",
+    "early_closes": [
+      "2026-12-24",
+      "2027-11-26"
+    ],
+    "expected_anchor": "2026-12-01",
+    "expected_first": "2026-12-02",
+    "holidays": [
+      "2026-12-25",
+      "2027-01-01",
+      "2027-01-18",
+      "2027-02-15",
+      "2027-03-26",
+      "2027-05-31",
+      "2027-06-18",
+      "2027-07-05",
+      "2027-09-06",
+      "2027-11-25",
+      "2027-12-24"
+    ],
+    "regular_close": "16:00",
+    "regular_open": "09:30",
+    "source": "https://www.nyse.com/trade/hours-calendars",
+    "timezone": "America/New_York"
+  },
+  "checkpoints": {
+    "126": "2027-06-03",
+    "20": "2026-12-30",
+    "60": "2027-03-01"
+  },
+  "clock": "First observed exchange session close in each Monday-Friday week. Target exposed fraction is the fixed allocation times the selected Phase II raw ETF weight. Other capital earns the lagged cash rate. Fill subsequent session close from a previously sealed decision only. No value from a future close enters order formation.",
+  "data": {
+    "cash_rate": "Federal Reserve H.15 3-month Treasury constant-maturity yield, last observation at least seven calendar days before interval end, maximum age 15 calendar days, ACT/365 simple on free cash.",
+    "cutoff": "Collect finalized observed closes starting 60 minutes after scheduled close. Label late records if first persist after the next scheduled open. Missing or invalid observations never generate retroactive trade decisions. Fail closed on identity, schema or calendar discrepancies.",
+    "price_source": "Yahoo Finance chart, public adjusted daily closes, active symbol and New York session validation, positive volume. For ongoing marks chain each current and previous adjusted close ratio from one same-vintage response to the archived previous mark. Preserve raw closes, adjustments, dividends and splits as returned."
+  },
+  "evaluation": "At each checkpoint report net total return and daily-annualized volatility, maximum drawdown, cash Sharpe, net excess versus each benchmark, simulated traded notional, costs and fill count. Evaluate the full dated sample and disclose late/missing observations. After session 126 the study ends. No parameter changes or automated promotion.",
+  "hypothesis": "Does the already-selected and sized Nasdaq rotation add net return over a static exposure control while reducing loss relative to QQQ in new data?",
+  "integrity": "Append one immutable ledger record per session or inception containing hashes of previous record, frozen specification and source snapshots, observed time, decision, order, execution, portfolio state and benchmarks. An existing record may never be replaced by collection. Checkpoints count actual scheduled regular sessions. No retrospective signal or late fill is credited as timely. Ad hoc market closures require explicit documented calendar correction and review.",
+  "limits": "QQQ/TQQQ/SQQQ are actual ETF total returns; no short sales or account leverage in strategy or benchmarks. All portfolios use Phase I virtual fractional total-return units, friction, initial anchor and financing mechanics. Simulated records only.",
+  "nasdaq_rule": {
+    "accelerate": true,
+    "control": "nasdaq_unlevered",
+    "family": "nasdaq_rotation",
+    "frequency": "week",
+    "id": "nasdaq_126",
+    "inverse_weight": 0.3333333333333333,
+    "kind": "nasdaq",
+    "leverage": 1,
+    "lookback": 126,
+    "momentum_window": 63,
+    "selection_group": "nasdaq_window",
+    "symbols": [
+      "QQQ",
+      "TQQQ",
+      "SQQQ"
+    ],
+    "use_inverse": true,
+    "vol_threshold": 0.25,
+    "vol_window": 21
+  },
+  "phase_ii_commit": "60fa457c",
+  "phase_ii_decision_lock": "5f64b4ea",
+  "source_sha256": {
+    "multi_strategy/engine.py": "3217bb3002720e5106614788eb21e2b877fb9633dfa04be213b818a79940ab58",
+    "multi_strategy/strategies.py": "6be52a090fc8540bf8db85515426605c6483333c24e7528140cb74c9b1609377",
+    "phase_ii/data/prices.csv.gz": "ae75847252f21a8c12213c76acdd6dc4db6020704184625b3aed9f629e79b9de",
+    "phase_ii/data/rates.csv.gz": "269dc063ffe563c91611b160873ea6caa4f96628fc62cb98ecc8618b7051be5e",
+    "phase_ii/grid.json": "8518bb8a37b74a6f7999dab68b766214c522cad08872b7a37809743b3e6a441e",
+    "phase_ii/protocol.json": "904c6e39982a44a84ea80b082232f924449b099b484000636dd9a1e1eddec240",
+    "phase_ii/results/locked.json": "eed6c4f3de09825166b66adaa4716e36ffb372026a273a631b7a20db193dab32",
+    "phase_ii/signals_ii.py": "bd358d7b0a8ef618ab18706d97809288a112679dee242df7e1813d7cb9e89b74"
+  },
+  "static_control": "Static QQQ weight equal to allocation, residual Treasury cash, monthly rebalancing on the first session of the month and an inception order at the anchor.",
+  "version": 1
+}
