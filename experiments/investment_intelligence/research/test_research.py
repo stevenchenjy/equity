@@ -179,6 +179,20 @@ class SourceTests(unittest.TestCase):
             ),
         )
 
+    def test_original_held_observation_keeps_its_identity_across_release(self):
+        at = stamp(INTRADAY)
+        event = native.canonical_events(sample_registry("HOLD"), GENDIGEST, at)["EXM"]
+        row = self.source_row()
+        row["horizon"] = "1–3 years"
+        original = row["decision_key"]
+        native.apply_native(row, event, at)
+        self.assertEqual(
+            row["decision_key"],
+            registry.digest(
+                [original, "HOLD", event["reason"], None, row["status"], "EXM"]
+            ),
+        )
+
     def test_native_negative_missing_data_and_pending_filing(self):
         for action, expect in (
             ("REJECTED", "rejected"),

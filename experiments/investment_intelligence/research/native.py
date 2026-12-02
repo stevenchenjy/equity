@@ -135,7 +135,7 @@ def apply_native(row, native, asof, *, pending=False):
             reason,
             (impl or {}).get("instruction_id"),
             row["status"],
-            row.get("horizon"),
+            # The observer subject already binds the horizon. Preserve version-one identities on replay.
             sym,
         ]
     )
