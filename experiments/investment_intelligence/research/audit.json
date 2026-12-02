@@ -1,0 +1,248 @@
+{
+  "as_of": "2026-12-02T22:11:49.065537+00:00",
+  "live": {
+    "actions": {
+      "BLOCKED": 465,
+      "HOLD": 12,
+      "NO_ACTION": 13,
+      "NO_NEW_POSITION": 13,
+      "expired": 6,
+      "fundamental_weakening_review": 4,
+      "hold": 15,
+      "maintained_plan_review": 24,
+      "reconcile_plan": 9,
+      "research_prerequisites_unresolved": 176,
+      "watch_only": 16
+    },
+    "capture_and_forecast": {
+      "dated_source_market_sessions": 132,
+      "explicit_forecast_horizon": 0,
+      "explicit_forecast_probability": 0,
+      "late_captures": 0,
+      "mapped_sector": 429,
+      "market_session_before_generation_date": 132,
+      "missing_explicit_information_cutoff": 753,
+      "publication_only_clocks": 0,
+      "security_markout_eligible": 736
+    },
+    "checkpoints": [
+      {
+        "anchor": "2026-12-03",
+        "eligible_end": "2026-12-04",
+        "horizon": 1,
+        "security_records": 736
+      },
+      {
+        "anchor": "2026-12-03",
+        "eligible_end": "2026-12-10",
+        "horizon": 5,
+        "security_records": 736
+      },
+      {
+        "anchor": "2026-12-03",
+        "eligible_end": "2026-12-17",
+        "horizon": 10,
+        "security_records": 736
+      },
+      {
+        "anchor": "2026-12-03",
+        "eligible_end": "2027-01-04",
+        "horizon": 20,
+        "security_records": 736
+      },
+      {
+        "anchor": "2026-12-03",
+        "eligible_end": "2027-03-03",
+        "horizon": 60,
+        "security_records": 736
+      },
+      {
+        "anchor": "2026-12-03",
+        "eligible_end": "2027-06-07",
+        "horizon": 126,
+        "security_records": 736
+      }
+    ],
+    "decision_records": 753,
+    "due_missing": 0,
+    "duplicate_event_ids": 0,
+    "frozen_mark_records": 0,
+    "independent_forecasts": null,
+    "interpretation": "A source-generation clock establishes when a record existed. A field-level information cutoff requires dated inputs. Within-origin material signatures do not prove economic independence across capital, snapshot and publication sources. No-action outcomes describe omitted security exposure.",
+    "native_decision_groups": 594,
+    "observed_outcomes": 0,
+    "origin_sessions": 1,
+    "origin_specific_material_signatures": 185,
+    "origins": {
+      "capital_generation": 13,
+      "capital_opportunity": 490,
+      "journal": 6,
+      "publication": 4,
+      "published_opportunity": 108,
+      "snapshot": 132
+    },
+    "outcomes_by_horizon": {
+      "1": {
+        "due": 0,
+        "observed": 0
+      },
+      "10": {
+        "due": 0,
+        "observed": 0
+      },
+      "126": {
+        "due": 0,
+        "observed": 0
+      },
+      "20": {
+        "due": 0,
+        "observed": 0
+      },
+      "5": {
+        "due": 0,
+        "observed": 0
+      },
+      "60": {
+        "due": 0,
+        "observed": 0
+      }
+    },
+    "outcomes_due": 0,
+    "repeat_events_within_native_groups": 159,
+    "repeat_material_snapshots_within_same_origin": 568,
+    "seal_sessions": 1,
+    "source_clock": {
+      "matches_native_clock": 753
+    },
+    "unique_event_ids": 753
+  },
+  "original": {
+    "actions": {
+      "BLOCKED": 434,
+      "HOLD": 11,
+      "NO_ACTION": 12,
+      "NO_NEW_POSITION": 12,
+      "expired": 1,
+      "fundamental_weakening_review": 4,
+      "hold": 12,
+      "maintained_plan_review": 24,
+      "reconcile_plan": 6,
+      "research_prerequisites_unresolved": 149,
+      "watch_only": 16
+    },
+    "capture_and_forecast": {
+      "dated_source_market_sessions": 99,
+      "explicit_forecast_horizon": 0,
+      "explicit_forecast_probability": 0,
+      "late_captures": 0,
+      "mapped_sector": 387,
+      "market_session_before_generation_date": 99,
+      "missing_explicit_information_cutoff": 681,
+      "publication_only_clocks": 0,
+      "security_markout_eligible": 665
+    },
+    "checkpoints": [
+      {
+        "anchor": "2026-12-03",
+        "eligible_end": "2026-12-04",
+        "horizon": 1,
+        "security_records": 665
+      },
+      {
+        "anchor": "2026-12-03",
+        "eligible_end": "2026-12-10",
+        "horizon": 5,
+        "security_records": 665
+      },
+      {
+        "anchor": "2026-12-03",
+        "eligible_end": "2026-12-17",
+        "horizon": 10,
+        "security_records": 665
+      },
+      {
+        "anchor": "2026-12-03",
+        "eligible_end": "2027-01-04",
+        "horizon": 20,
+        "security_records": 665
+      },
+      {
+        "anchor": "2026-12-03",
+        "eligible_end": "2027-03-03",
+        "horizon": 60,
+        "security_records": 665
+      },
+      {
+        "anchor": "2026-12-03",
+        "eligible_end": "2027-06-07",
+        "horizon": 126,
+        "security_records": 665
+      }
+    ],
+    "decision_records": 681,
+    "due_missing": 0,
+    "duplicate_event_ids": 0,
+    "frozen_mark_records": 0,
+    "independent_forecasts": null,
+    "interpretation": "A source-generation clock establishes when a record existed. A field-level information cutoff requires dated inputs. Within-origin material signatures do not prove economic independence across capital, snapshot and publication sources. No-action outcomes describe omitted security exposure.",
+    "native_decision_groups": 553,
+    "observed_outcomes": 0,
+    "origin_sessions": 1,
+    "origin_specific_material_signatures": 121,
+    "origins": {
+      "capital_generation": 12,
+      "capital_opportunity": 457,
+      "journal": 1,
+      "publication": 4,
+      "published_opportunity": 108,
+      "snapshot": 99
+    },
+    "outcomes_by_horizon": {
+      "1": {
+        "due": 0,
+        "observed": 0
+      },
+      "10": {
+        "due": 0,
+        "observed": 0
+      },
+      "126": {
+        "due": 0,
+        "observed": 0
+      },
+      "20": {
+        "due": 0,
+        "observed": 0
+      },
+      "5": {
+        "due": 0,
+        "observed": 0
+      },
+      "60": {
+        "due": 0,
+        "observed": 0
+      }
+    },
+    "outcomes_due": 0,
+    "repeat_events_within_native_groups": 128,
+    "repeat_material_snapshots_within_same_origin": 560,
+    "seal_sessions": 1,
+    "source_clock": {
+      "matches_native_clock": 681
+    },
+    "unique_event_ids": 681
+  },
+  "original_cutoff": "2026-12-02T21:37:12.436155+00:00",
+  "outcome_origin": "Next regular US session strictly after NY seal date. Endpoint is 1/5/10/20/60/126 sessions later; prices eligible from 18:00 NY.",
+  "registered_checkpoints": [
+    1,
+    5,
+    10,
+    20,
+    60,
+    126
+  ],
+  "scope": "Read-only verified Phase V chain prefix, aggregate counts and checkpoint eligibility. Source-specific raw payloads, identifiers, account values and market prices stay in private custody.",
+  "source": "Phase V verified read-only ledger prefix",
+  "status": "verified"
+}

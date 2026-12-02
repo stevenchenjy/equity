@@ -1,0 +1,51 @@
+# Dated opportunity research and decision-registry audit
+
+This module publishes private company and market research for the existing reporting worker. Its first operating trial on December 2, 2026 produced twelve cases across ten symbols. The highest-priority cases were Eaton and Salesforce. The source capital plan blocked both. The report also covered two earnings issuers, existing positions, broad equity, a Nasdaq-100 swing, a directional short review and portfolio protection. The finite candidate list begins with qualified native drafts, then the first covered production watch candidate and the first recent material issuer event. Held symbols supplied by the household report remain in scope.
+
+Eaton reported increasing Electrical and Aerospace backlog. The medium-term case tests whether it converts orders into revenue, margins and cash per share over the next four quarters. A separate three-year case shows the terminal prices implied by production’s fixed revenue growth, cash margin, dilution and exit multiple assumptions. Those scenarios have no estimated probabilities. The source had no currently adopted issuer valuation for a new deployment. [Eaton Q3 release](https://www.eaton.com/us/en-us/company/news-insights/news-releases/2026/eaton-reports-record-third-quarter-2026-results.html)
+
+Salesforce filed its quarterly earnings release after the December 2 regular close. Revenue and current remaining performance obligations grew while free cash flow declined, and acquired revenue contributed to reported growth. The private trial bound these observations to the original SEC exhibit. It retained the earlier filed July data with its own period and acceptance timestamps. The regular close precedes the earnings announcement and therefore gives no post-release market reaction. A new model must reconcile organic growth and per-share cash conversion. [Salesforce earnings exhibit](https://www.sec.gov/Archives/edgar/data/1108524/000110852426000258/crm-q3fy27xexhibit991.htm)
+
+The sector panel uses matched, independently received current and previous nominal closes. The technical panel uses contiguous, split-adjusted production history from its own dated session. The broad equity proxies describe their respective markets. The separate breadth source reported insufficient coverage on December 2. The next Fed meeting and its scheduling status come from the published meeting calendar. The dated calendar advances after each event and returns no event when its verified coverage expires. [Federal Reserve calendar](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm)
+
+## Audit of the frozen 681 decisions
+
+The preceding operational trial reported 681 original Phase V decisions at 21:37:12 UTC on December 2. We copied the private registry and WAL while holding the existing collector’s shared lock, verified the chain from genesis through each cutoff, and recomputed the frozen decision identities. The expanding live cohort has its own cutoff. Both cohorts originated on a single US session. The aggregate artifact reports counts, source clock coverage and benchmark eligibility. Individual records and account information remain in owner-private custody. [Prior operating receipt](../../operational_integration/evidence/host.json) · [Timestamped audit](audit.json)
+
+| Observation | Frozen original | Later observed cohort |
+|---|---:|---:|
+| Sealed decisions and distinct source event IDs | 681 | 753 |
+| Original source decision groups | 553 | 594 |
+| Further records within those groups | 128 | 159 |
+| Distinct within-source material signatures | 121 | 185 |
+| Further records sharing those signatures | 560 | 568 |
+| Eligible ticker-level observations | 665 | 736 |
+| Eligible observations with a frozen sector benchmark | 387 | 429 |
+| Observations carrying explicit forecast horizon or probability | 0 | 0 |
+| Dated market-session snapshots from the prior session | 99 | 132 |
+| Due or observed outcome checkpoints | 0 | 0 |
+
+All original decision timestamps matched the corresponding source-generation, decision or publication clock, and preceded their seals. None of the 681 original records carried a formal field-level information cutoff. Repeated source snapshots, copied publication rows and multi-name capital releases cannot establish an independent forecast count. The original collector groups by source, plan or item anchor, ticker and original session. The additional signature compares declared thesis, model/review versions, documented blockers, scenarios and signed terms within a source. Distinct origins can still describe the same economic decision, and embedded source prose can change between otherwise similar cases. Both grouping counts are descriptive.
+
+The frozen evaluator measures the underlying security against SPY and its sector ETF when mapped at original capture. Its return unit is the underlying security even for a decision to wait, reject or reduce. The results do not represent a funded or directional short portfolio. Each origin is the first full regular-session close strictly after the New York seal date. For the 665 eligible original records the anchor is December 3. The 1-, 5-, 10-, 20-, 60- and 126-session endpoint dates are December 4, December 10, December 17, January 4, March 3 and June 7. The first three are in 2026 and the other three in 2027. Each becomes evaluable at 18:00 New York time. Arithmetic, dates, bounds, security identity and SPY/sector alignment are checked against each frozen adjacent gross return, nominal mark and source receipt. Synthetic positive and corrupt paths exercise these checks while the real endpoints are pending. [Frozen evaluator](../../phase_v/registry/evaluate.py) · [Audit implementation](registry.py)
+
+## Publication and eligibility
+
+- The company source binds the current immutable publication directory, canonical manifest, daily decision and capital member by digest. Mutable supplement files must exist by the cutoff. File modification time, embedded generation, SEC acceptance and local receipt gates prevent later content appearing in an earlier report. A historical call may return less information when older source-file vintages are unavailable.
+- Quotes have their own observation clocks. The bounded public-market stage requests each exact session’s Yahoo Finance chart with no extended hours. It validates the symbol, instrument class, currency, New York exchange timezone, daily granularity, positive nominal close, provider regular-market clock and local receipt. The latest available regular session and its immediate predecessor are written once per symbol into the private cache. The independent technology and industrial comparisons use the same two sessions and exclude distributions. A current report may show a separately labeled prior completed mark when the latest public mark is unavailable.
+- Source B must authenticate the latest original capital generation against the currently published member and respect its actual time window, signed side, native trigger, size, limit, cancel conditions and invalidation. A buy or add can become a conditional paper candidate. An explicit sell can only become a reduction of existing paper inventory. A deferred original remains deferred. Rejection and invalidation prevent entry. An expired draft becomes no action. Auxiliary and repackaged rows cannot promote an issuer. The immutable native source ID and source seal travel with the private case. A candidate by itself establishes neither a fill nor funding. [Original translation](../../phase_vi/engines/active.py) · [Reporting adapter](native.py)
+- The report admits a quantified issuer scenario for capital comparison only when a current conditional entry has an exact signed valuation record, matching review and model identities, a current financial period, source method, horizon, prices and review window, and a latest completed-session mark. A pending earnings update suppresses positive promotion. Research-only policy sensitivity grids and qualitative cases remain visible on their research horizon. User-selected drawdown and leverage limits remain unresolved.
+- The journal identity uses substantive issuer evidence, original decisions, material filing accessions, model review, scenarios, and approved terms. Price and report-receipt refreshes by themselves retain the same case identity. Distinct holding periods and purposes form different cases on the same instrument. [Journal registration](../registration.json)
+
+## Local replay
+
+The research module uses the standard library and existing installed Phase V registry, Phase VI engine/calendar, shadow market and private filesystem helpers. It reads the known production, registry and existing collector paths. No development-checkout paths are required at runtime. Source manifests, current fundamentals, earnings-incorporation status, reviewed dossiers and tactical history can be missing individually. A missing or unverifiable prospective source disables promotion while available company research remains readable. A malformed canonical decision publication fails closed.
+
+From the isolated research repository, run the offline checks and print a current aggregate verification. The second command needs the existing owner-private source stores.
+
+```sh
+python3 -m unittest -v experiments.investment_intelligence.research.test_research
+python3 -c 'from datetime import datetime, timezone; from experiments.investment_intelligence.research.live_source import build; r=build(datetime.now(timezone.utc)); print(r["coverage"],r["registry"]["status"])'
+```
+
+Use `live_source.stage_public_closes(symbols=...)` before a new publication cutoff to stage independent factual closes. The immutable receipts live in `~/Library/Application Support/EquityInvestmentIntelligencePublicCloses`. The report normally calls the stage itself. The `build(as_of, symbols=())` path is read-only. `load_public_closes(as_of, symbols)` returns eligible owner-private observations. `refresh_market(market, as_of)` recomputes the section against two matched public sessions. `render(report)` creates the Markdown used by the private worker. Exact observation URLs and timestamps are retained with each public-instrument price. The published audit contains no underlying brokerage or market values.
