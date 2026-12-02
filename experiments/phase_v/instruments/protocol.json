@@ -1,0 +1,6 @@
+{
+  "scope": "Conditional implementation choice for an already specified Nasdaq exposure or its hedge, on the Phase IV observed ledger. An individual-stock idea can use its shares or options; an index fund represents only the market component. No new forecasts, trade registrations, or pricing history.",
+  "methods": "Every Phase IV delta-matched structure, cash inclusive, plus equal stressed-loss sensitivity. Four retail capitals. Pair each return with its path's same-capital cash terminal wealth. Report flat, up20, down20 two-state break-even probability versus cash, equal up/down mix and 25/75 and 75/25 sensitivity. Conditional weights are hypothetical, not predictive. Report all nine path stresses and matched-loss alternatives.",
+  "operability": "Report actual status, contracts, committed capital, delta deviation and drag. Distinguish whole-lot mismatch, locate, liquidity, collateral permission, and theoretical risk from simulated losses. Assess a usable funded exposure against requested opening delta within ten percentage points on the flat path; show first tested capital and exceptions. Do not extrapolate a continuous account minimum.",
+  "inference": "Arithmetic transformation of pre-observed deterministic scenarios, no new strategy family or hypothesis test. Retain all rows, parameters and misses."
+}

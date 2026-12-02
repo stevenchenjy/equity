@@ -1,0 +1,10 @@
+{
+  "scope": "Census of historical production recommendation snapshots, archived published capital decisions and research opportunity states, with separate versioned plans, theses, valuation observations and actual owner fills.",
+  "cutoff": "2026-12-01T23:59:59-05:00",
+  "source_roles": "Separate system recommendation, published manual plan, research workflow and evidenced actual fill. Retain raw actions, failed/waiting decisions, duplicates and contradictory instructions in private records. Never infer execution or owner rejection from status, ticker or co-occurrence.",
+  "timing": "For every timestamped decision use first NYSE session strictly after the America/New_York recording date as origin at its close. Hold 1/5/10/20/60/126 additional complete sessions, exclude any missing price path. Use archive observations only as predictors. Newly retrieved adjusted closes only as outcomes through cutoff. No imputation.",
+  "outcomes": "Per-symbol USD total return, difference versus SPY and source-supported sector ETF, closing MFE/MAE inclusive of opening zero. Equal-weight first within repeated ticker and origin and raw action within source class. Separately summarize available as-recorded price scenario midpoint distance and barriers using nominal close with split handling, ambiguous targets/dated catalysts unknown. Decision-direction labels only where explicit; examine hypothetical add/reduce directional relative wins descriptively. HOLD/watch/defer carry no directional forecast.",
+  "inference": "Descriptive census, no selection threshold or optimization, no strategy or family of confirmatory tests. Show mature/available denominators and distinct decision-origin dates; bootstrap clustered origin-date mean for broad descriptive outcomes only where sufficient observations; resampling overlapping horizons exploratory. No causal skill or strategy return.",
+  "account_matching": "Exact manual trade key explicitly linked in both records or typed decision ID on authoritative fill. No ticker/time matching, no inference from same economic position.",
+  "registered_at_utc": "2026-12-02T05:51:58.238498+00:00"
+}
