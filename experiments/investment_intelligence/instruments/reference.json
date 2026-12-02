@@ -4,20 +4,20 @@
     "as_of": "2026-11-04T16:00:00-05:00",
     "source": "https://danaincorporated.gcs-web.com/static-files/786d566c-8525-4396-954d-2837ad4efa01#page=101",
     "basis": "Eaton ordinary share closing price reported in the Nov 5 merger proxy; historical illustration only",
-    "retrieved_at": "2026-12-02T22:00:00+00:00"
+    "available_in_research_from": "2026-12-02T17:10:30-05:00"
   },
   "CRM": {
     "price": 170.92,
     "as_of": "2026-06-10T16:00:00-04:00",
     "source": "https://www.sec.gov/Archives/edgar/data/1665650/000121390026068380/ea0294692-01_424b2.htm",
     "basis": "June 10 closing stock price disclosed in the SEC-filed pricing supplement; historical illustration only",
-    "retrieved_at": "2026-12-02T22:00:00+00:00"
+    "available_in_research_from": "2026-12-02T17:10:30-05:00"
   },
   "QQQ": {
     "price": 658.1500244140625,
     "as_of": "2026-11-30T16:00:00-05:00",
     "source": "experiments/phase_ii/data/prices.csv.gz",
     "basis": "Nov 30 frozen Phase II adjusted-close reference; historical illustration only",
-    "retrieved_at": "2026-12-02T22:00:00+00:00"
+    "available_in_research_from": "2026-12-02T17:10:30-05:00"
   }
 }

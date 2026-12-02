@@ -81,7 +81,7 @@ def public_example(sym, at, supplied):
     ):
         return None
     try:
-        received = ref.get("retrieved_at", when)
+        received = ref.get("retrieved_at") or ref.get("available_in_research_from")
         if stamp(when) > stamp(received) or stamp(received) > stamp(at):
             return None
     except (ValueError, TypeError):
