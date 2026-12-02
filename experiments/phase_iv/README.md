@@ -6,7 +6,7 @@ This isolated research branch starts from `cde8f56a`. The Nasdaq attribution and
 
 ## Reproduce the studies
 
-The pinned data and original Python environment support offline replay. The reference machine uses Python 3.13.2, NumPy 1.26.4, pandas 2.3.3, Matplotlib 3.10.9 and openpyxl 3.1.5. The account measurement and mock broker have no live brokerage route. Run the commands from this directory in a separate checkout to preserve the delivered files. Release verification checks the immutable dependencies inherited from Phases I–III.
+The pinned data support offline replay. A separate checkout used Python 3.12.6 with NumPy 1.26.4, pandas 2.3.3, Matplotlib 3.10.9 and openpyxl 3.1.5. The original Nasdaq service runs on Python 3.13.2. The account measurement and mock broker have no live brokerage route. Run the commands from this directory in a separate checkout to preserve the delivered files. Release verification checks the immutable dependencies inherited from Phases I–III.
 
 ```sh
 python3 evidence/baseline.py
@@ -31,6 +31,12 @@ python3 -m unittest discover -v
 The yield replay uses the protected historical source cache on the audited machine. To use a different location, set `EQUITY_YIELD_CACHE` to the authorized cache directory. Its manifests identify the original inputs. The source-specific guide explains restoration, restrictions and changed vendor vintages. Private account replay uses the dated database and archive of retained source bytes. The user-facing account coverage in the Git tree contains aggregate evidence counts only. [Yield sources and offline verification](yield_study/README.md) · [Private archive replay and owner requirements](account/README.md)
 
 The operating audit is a dated snapshot of two local schedulers. Historical simulations and unit tests do not install jobs. On the running Mac, `python3 forward/audit.py` reads the current collector and witness. A new report date will give a different timestamp and may include additional real sessions. The account guide explains how to restore the original December 1 vintage into a temporary private directory. [Shadow operation and failure recovery](forward/README.md)
+
+## Verification results
+
+A detached checkout of `a7b24bb5` independently reproduced all **52 result files byte for byte** using the archived inputs. These comprised 14 rotation outputs, 10 execution outputs and 28 yield outputs, including the three static figures. All 37 Phase IV tests passed in that checkout. An independent restore of the protected account vintage reproduced seven private reports and ledgers and preserved the 13 original Phase III files. The 93 prior research tests passed. The existing application suite ran 2,255 tests with zero failures and one skip.
+
+The independent Nasdaq witness executed from system cron at 11:47 p.m. Eastern on December 1. Its receipt matched the final code hash and the original ledger head. The independently scheduled local account collector also exited successfully. The static production-state guard and active display-name checks passed. The production and maintained `main` checkouts stayed at `0b68725d`. Everything under `experiments/phase_iv` was delivered locally on the research branch. [Service evidence](forward/operational_receipt.json) · [Private-data verification and coverage](account/README.md)
 
 ## Where to find the outputs
 
