@@ -199,7 +199,7 @@ def pending_calendar_reviews(now):
     return review
 
 
-def schedule_scan():
+def schedule_scan(verified_additional_labels=()):
     roots = [
         OWNER / "Library/LaunchAgents",
         Path("/Library/LaunchAgents"),
@@ -296,7 +296,7 @@ def schedule_scan():
             + str({k: len(v) for k, v in discovered.items()})
         )
     # An unloaded duplicate label can still be an unwanted schedule at the next login.
-    labels = set(ROLES.values())
+    labels = set(ROLES.values()) | set(verified_additional_labels)
     unknown = [
         s.split()[-1]
         for s in call("/bin/launchctl", "list").splitlines()
@@ -404,9 +404,18 @@ def account_proof(home, now, schedule):
     )
 
 
-def audit():
+def audit(verified_additional_labels=None):
+    if verified_additional_labels is None:
+        verified_additional_labels = []
+        # This integration branch can also audit hosts that still run only the original six roles.
+        from experiments.operational_integration.operations import deploy
+
+        if (OWNER / "Library/LaunchAgents" / (deploy.LABEL + ".plist")).is_file():
+            from experiments.operational_integration.host import report_service
+
+            verified_additional_labels.append(report_service()["label"])
     now = datetime.now(UTC)
-    cfg, witness, schedules = schedule_scan()
+    cfg, witness, schedules = schedule_scan(verified_additional_labels)
     inherited = baseline.services()
     past = object_json(ROOT / "evidence/baseline.json")
     baseline.continuity(past["services_before_new_service_activation"], inherited)

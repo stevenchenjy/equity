@@ -1,0 +1,136 @@
+{
+  "assessment": [
+    {
+      "criterion": 1,
+      "status": "operational",
+      "verification": "The official HTTP server is registered and the two requested read scopes completed OAuth.",
+      "evidence": "connection.json"
+    },
+    {
+      "criterion": 2,
+      "status": "operational",
+      "verification": "Live quote reads and a real account read succeeded through Codex and the installed publisher.",
+      "evidence": "../broker/evidence.json"
+    },
+    {
+      "criterion": 3,
+      "status": "operational",
+      "verification": "Read capabilities were exercised and advanced permissions that the provider could not establish are identified.",
+      "evidence": "../broker/evidence.json",
+      "blocker": "The grant does not establish every account-specific product permission.",
+      "next_action": "Obtain dated broker terms only for the additional instrument under consideration."
+    },
+    {
+      "criterion": 4,
+      "status": "operational",
+      "verification": "The deterministic read-only client verifies provider business status, normalized records, pagination, caps, retries, missing fields and source timestamps.",
+      "evidence": "../broker/README.md"
+    },
+    {
+      "criterion": 5,
+      "status": "simulated",
+      "verification": "Authenticated observed venue spreads, option legs and Greeks informed in-memory diagnostics. Eight funded routes were exercised on matched inputs.",
+      "evidence": "../strategy/README.md",
+      "blocker": "After-hours observations and incomplete evidence prevent a broker-verified executable comparison.",
+      "next_action": "Collect a timely eligible observation under the separately registered control once retention rights are evidenced."
+    },
+    {
+      "criterion": 6,
+      "status": "operational",
+      "verification": "Missing data, expired rights, authentication failure, stale receipts and incomplete routes block positive execution classification.",
+      "evidence": "../broker/evidence.json"
+    },
+    {
+      "criterion": 7,
+      "status": "simulated",
+      "verification": "The original four-engine decision path reaches funded fills, monitoring and attribution. Rejections, deferrals, invalidation, no action and forced deleveraging are covered.",
+      "evidence": "../strategy/results/lifecycle.json"
+    },
+    {
+      "criterion": 8,
+      "status": "operational",
+      "verification": "The five books retain their original inception, budgets, clocks and single collector.",
+      "evidence": "host.json"
+    },
+    {
+      "criterion": 9,
+      "status": "operational",
+      "verification": "The independent Nasdaq primary/mirror and frozen release matched, with its separate checkpoint clocks.",
+      "evidence": "host.json"
+    },
+    {
+      "criterion": 10,
+      "status": "operational",
+      "verification": "Original prefixes and hash chains verify. The limited QQQ diagnostic was registered before any eligible session and rejects hindsight collection.",
+      "evidence": "../strategy/quote_cost_registration.json"
+    },
+    {
+      "criterion": 11,
+      "status": "operational",
+      "verification": "Authenticated transactions and order fees extend the local account record. Matched closing values and period returns reproduce independently.",
+      "evidence": "account_crosscheck.json",
+      "blocker": "Historical simultaneous broker statement valuations and complete Chase flow coverage are missing outside the reconstructed windows.",
+      "next_action": "Supply the specified Chase records and both transfer legs. Preserve the eventual distribution payment and withholding."
+    },
+    {
+      "criterion": 12,
+      "status": "operational",
+      "verification": "A dedicated installed research label writes private daily, weekly, monthly, and registered checkpoint reports and tracks broker auth, outcomes, incidents and gaps.",
+      "evidence": "../operations/evidence.json",
+      "blocker": "Some scheduled actions have a future first eligible close or checkpoint.",
+      "next_action": "Leave the existing user session and scheduler available. A pending slot is recorded until eligible."
+    },
+    {
+      "criterion": 13,
+      "status": "operational",
+      "verification": "The reporter recovered after a process exit, verified immutable outputs on retry, kept one label and preserved earlier service roles and account vintages.",
+      "evidence": "../operations/evidence.json",
+      "blocker": "Host-offline notifications and an independent lost-host restore have not been demonstrated.",
+      "next_action": "Off-host notification or backup custody needs a separate authorized destination."
+    },
+    {
+      "criterion": 14,
+      "status": "operational",
+      "verification": "A clean checkout reproduces the registered deterministic artifacts and hardening reports.",
+      "evidence": "verification.json"
+    },
+    {
+      "criterion": 15,
+      "status": "operational",
+      "verification": "New integration tests and inherited research and project regressions passed.",
+      "evidence": "verification.json",
+      "blocker": "One existing cross-device test requires a writable /dev/shm volume on a different filesystem.",
+      "next_action": "Run that original test on a qualifying host when verifying cross-device behavior."
+    },
+    {
+      "criterion": 16,
+      "status": "operational",
+      "verification": "Production stayed clean at the specified revision. Protected execution records, holdings, and existing schedules matched.",
+      "evidence": "host.json"
+    },
+    {
+      "criterion": 17,
+      "status": "operational",
+      "verification": "The configured client and adapter expose read operations only. All investment execution was simulated.",
+      "evidence": "connection.json"
+    },
+    {
+      "criterion": 18,
+      "status": "operational",
+      "verification": "Original account receipts, orders, fills, positions, values and private identifiers are stored outside Git. The branch retains aggregate checks and synthetic/public fixtures.",
+      "evidence": "../account/README.md"
+    }
+  ],
+  "capability_limits": {
+    "theoretical": [
+      "Account-executable atomic option spreads and full financing/short/hedge implementation without certified terms."
+    ],
+    "blocked": [
+      "Economic quote-control retention without verified written rights.",
+      "Natural OAuth refresh not yet observed. The expired-token failure path was tested using fixtures. Confirm a future authorized read after a natural refresh."
+    ],
+    "unsupported": [
+      "Trading, unlocking trading, changing watchlists, paid subscriptions and account upgrades in this adapter."
+    ]
+  }
+}

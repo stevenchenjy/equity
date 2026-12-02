@@ -1,0 +1,43 @@
+{
+  "allowed_read_tools": [
+    "account_authorized_trd_accs",
+    "account_cash_logs",
+    "account_combo_trading_info",
+    "account_fills_history",
+    "account_funds",
+    "account_order_fees",
+    "account_orders_history",
+    "account_positions",
+    "account_trading_info",
+    "quote_combo_option_quote",
+    "quote_corporate_actions_dividends",
+    "quote_corporate_actions_rehab",
+    "quote_corporate_actions_stock_splits",
+    "quote_history_kline",
+    "quote_market_snapshot",
+    "quote_market_state",
+    "quote_option_chain",
+    "quote_option_expiration_date",
+    "quote_option_volatility",
+    "quote_order_book",
+    "quote_stock_basicinfo",
+    "quote_stock_quote",
+    "trading_margin_ratio"
+  ],
+  "authentication_status": "o_auth",
+  "checked_at": "2026-12-02T21:23:57.173502+00:00",
+  "cli_version": "codex-cli 0.171.0-alpha.13.2",
+  "enabled": true,
+  "granted_read_categories_verified_separately_by_actual_operations": true,
+  "login_storage_mode": "Codex OS keyring",
+  "official_catalog_entries": 107,
+  "official_catalog_sha256": "36e981705ff8fa4fa6b3db1d521c69f29ce271b60987c8a0ce6573cbced945b5",
+  "official_endpoint": "https://mcp.moomoo.com/mcp",
+  "public_authentication_documentation": "https://open.moomoo.com/mcp-docs/authentication",
+  "requested_business_scopes": [
+    "quote:read",
+    "trade:read"
+  ],
+  "server": "moomoo",
+  "source": "https://open.moomoo.com/api/biz/mcp/tools"
+}
