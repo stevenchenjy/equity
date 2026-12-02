@@ -1,0 +1,8 @@
+{
+  "source_registration": "bec14263ad312e4f836ae96f5ac3c597c7b09ae3",
+  "spec_sha256": "31993efdb1a4a5374bd0032f279222d0af2e2ad4ebdfed0feb0efe200e47b4a2",
+  "primary_checkpoint": {"sessions": 126, "scheduled": "2027-06-03"},
+  "interim_operational_checkpoints": {"20": "2026-12-30", "60": "2027-03-01"},
+  "assessment": "Preserve the original rule, benchmark choices, capital, schedule and ledger. Audit order causality, source and deadline clocks, missed or late bars, deterministic replay, independent cash/units/benchmark arithmetic, retries, and checkpoint counts. Evaluate session-independent collection on existing authorized local infrastructure. Local custody is not external attestation.",
+  "statistical_interpretation": "Interim performance is descriptive. The primary endpoint is the frozen 126-session net return minus its registered static QQQ/cash control, interpreted with drawdown versus QQQ and timely coverage. No parameter changes or automatic promotion."
+}

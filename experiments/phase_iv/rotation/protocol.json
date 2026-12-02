@@ -1,0 +1,13 @@
+{
+  "hypothesis": "The already-selected 126-session rotation predicts the sign and magnitude of future Nasdaq returns beyond its passive exposure and asymmetric leverage.",
+  "design": "Retrospective attribution and diagnostics on previously observed Phase II and III data. No trading rule or candidate optimization.",
+  "periods": {"history": ["2011-01-03", "2025-12-31"], "recent": ["2026-01-02", "2026-11-30"]},
+  "inputs": "Phase II pinned adjusted prices and lagged Treasury rates. Phase III daily states, published returns and registered 126-session allocation and next-close execution.",
+  "cash_start": "Each original period has its own prior-close cash anchor. Use the actual previous close holdings for the next return; end-of-day weights would leak performance.",
+  "pnl": "Exact additive dollars from fixed allocation times QQQ, average directional weight minus fixed allocation, timing around average directional weight, extra signed 2x exposure in the leveraged legs, deviations of fund returns from signed 3x QQQ, cash yield and explicit costs. Validate every NAV and prior result. Means over the measured period are descriptive.",
+  "volatility": "Separate instrument-level weighted-day log convexity of the synthetic daily reset from actual fund tracking. Examine directional state and return volatility; no options Greeks assigned to the ETF portfolio.",
+  "controls": "Cash, unscaled QQQ and SPY, weekly constant QQQ at original scale, average underlying-equivalent signed and absolute exposure, return-volatility matched static QQQ and SPY. For 2026 controls use 2025 exposures and volatility only. For 2011–25 also report whole-window descriptive matches, not investable ex ante.",
+  "best_days": {"counts": [1,3,5,10], "panels": ["same dates selected by frozen rotation", "same dates selected by QQQ", "each portfolio's own best dates"]},
+  "forecast": "Two one-sided descriptive tests per period on nonoverlapping complete weekly next-close-to-next-close holding intervals: balanced sign accuracy among nonflat calls, and covariance of predeclared target signed leverage with subsequent QQQ total return. All circular weekly shifts form each null distribution. Holm over the four tests. Show unconditional always-up hit rate and 95% paired circular-block intervals with four-week blocks and 4000 draws. Intervals descriptive; previously inspected data and nonstationarity limit inference.",
+  "eligibility": "An adjusted p-value below .05 plus a positive advantage over relevant matched exposures would support historical predictive evidence. Strategy promotion and prospective findings require future independent observations. No new strategy introduced."
+}
