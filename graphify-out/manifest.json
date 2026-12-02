@@ -5375,8 +5375,8 @@
     "semantic_hash": ""
   },
   "experiments/operational_integration/broker/evidence.json": {
-    "mtime": 1796246822.486514,
-    "ast_hash": "9bd4314fe285b8a8fbac149354ff0e43",
+    "mtime": 1796247641.055097,
+    "ast_hash": "00c851a9028cbf67a2eded74556b220e",
     "semantic_hash": ""
   },
   "experiments/operational_integration/broker/marks.py": {
@@ -5515,8 +5515,8 @@
     "semantic_hash": ""
   },
   "experiments/operational_integration/REPORT.md": {
-    "mtime": 1796247515.1352148,
-    "ast_hash": "fc41e48f2ce859dac26b8e7d108a01ad",
+    "mtime": 1796247620.0345945,
+    "ast_hash": "111d4351356ca2929a2bd4663a9ff9de",
     "semantic_hash": ""
   },
   "experiments/operational_integration/account/README.md": {
@@ -5525,8 +5525,8 @@
     "semantic_hash": ""
   },
   "experiments/operational_integration/broker/README.md": {
-    "mtime": 1796247058.219195,
-    "ast_hash": "0afebc2172394312834a2634c0e7ef91",
+    "mtime": 1796247641.055595,
+    "ast_hash": "023cc347cc4aaa607058c1c2e56af04a",
     "semantic_hash": ""
   },
   "experiments/operational_integration/operations/README.md": {
@@ -5545,8 +5545,8 @@
     "semantic_hash": ""
   },
   "experiments/operational_integration/evidence/acceptance.json": {
-    "mtime": 1796247421.1401985,
-    "ast_hash": "9d192a5a758f360fcabf2ce6f347d229",
+    "mtime": 1796247628.5750492,
+    "ast_hash": "88f46ddef78a5475b611a4ed8e54786d",
     "semantic_hash": ""
   },
   "experiments/operational_integration/evidence/account_crosscheck.json": {
@@ -5560,8 +5560,8 @@
     "semantic_hash": ""
   },
   "experiments/operational_integration/evidence/verification.json": {
-    "mtime": 1796247482.321211,
-    "ast_hash": "915ce50cd8221c4f3b06c0d9584fceb7",
+    "mtime": 1796247582.970275,
+    "ast_hash": "64f7eadfb8e932acc4db9bbeb9e5478b",
     "semantic_hash": ""
   },
   "experiments/operational_integration/operations/close_account.py": {
@@ -5572,6 +5572,11 @@
   "experiments/operational_integration/operations/test_account_close.py": {
     "mtime": 1796247135.444529,
     "ast_hash": "cef4a1e85b3932e03e76b9476ea606c8",
+    "semantic_hash": ""
+  },
+  "experiments/operational_integration/broker/extra_reads.py": {
+    "mtime": 1796247597.3438096,
+    "ast_hash": "079c6a6844f6677f1b6657b3f4b11d07",
     "semantic_hash": ""
   }
 }

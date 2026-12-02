@@ -15,7 +15,7 @@
     {
       "criterion": 3,
       "status": "operational",
-      "verification": "Read capabilities were exercised and advanced permissions that the provider could not establish are identified.",
+      "verification": "All 23 configured read operations succeeded. An account-specific QQQ vertical preview supplied buying-power and margin estimates. Firm pricing, actual trading approval, personal financing and committed short terms still require additional evidence.",
       "evidence": "../broker/evidence.json",
       "blocker": "The grant does not establish every account-specific product permission.",
       "next_action": "Obtain dated broker terms only for the additional instrument under consideration."

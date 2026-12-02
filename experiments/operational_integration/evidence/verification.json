@@ -1,5 +1,12 @@
 {
-  "checked_utc": "2026-12-02T21:38:02.320987+00:00",
+  "authenticated_business_reads": {
+    "account_spread_margin_estimate": true,
+    "actual_order_submitted": false,
+    "configured": 23,
+    "proof": "../broker/evidence.json",
+    "returned_success": 23
+  },
+  "checked_utc": "2026-12-02T21:41:15.122927+00:00",
   "existing_production_regression_suite": {
     "failures": 0,
     "passed": 2254,
@@ -14,7 +21,7 @@
     "phase_vi_committed_artifacts_byte_identical": 26,
     "prior_hardening_committed_artifacts_byte_identical": 7,
     "prior_hardening_independent_period_files_byte_identical": 4,
-    "revision": "b115e10f338cb730296dcdc4b2bfd3c11936342f"
+    "revision": "cbaab3cf086fc55ec686a42ed8869b2d22f1e9ca"
   },
   "installed_publisher_source": "cb5d6972e1e3a67dc0cc0b3073e875f21054520f",
   "new_integration": {
@@ -42,6 +49,14 @@
     "uses_live_account": false
   },
   "original_frozen_phase_vi_collector_source": "59e5a4e0b06e70e0c2683b95a0db1d4f13e86b40",
+  "privacy_review": {
+    "changed_source_history_and_generated_graph_checked": true,
+    "comparison_basis": "Known private account, order and deal identifiers, private-file and receipt digests, full private paths and credential-shaped literals.",
+    "credential_matches": 0,
+    "genuine_private_identifier_matches": 0,
+    "known_private_dataset_digest_matches": 0,
+    "private_absolute_path_matches": 0
+  },
   "private_user_visible_checks": {
     "all_displayed_returns_benchmark_pnl_and_session_counts_match_rounding": true,
     "broken_local_links": 0,
@@ -65,8 +80,8 @@
     "external_http_links_rechecked_by_this_renderer": false,
     "graph_display_name_audit": "PASS",
     "relative_links_resolved": true,
-    "rendered_markdown_documents": 5,
-    "rendered_links": 54
+    "rendered_links": 56,
+    "rendered_markdown_documents": 5
   },
   "research_regressions": {
     "failures": 0,
@@ -93,5 +108,5 @@
     ],
     "rejected_opportunity": "strategy/results/lifecycle.json"
   },
-  "verified_source_commit": "b115e10f338cb730296dcdc4b2bfd3c11936342f"
+  "verified_source_commit": "cbaab3cf086fc55ec686a42ed8869b2d22f1e9ca"
 }
