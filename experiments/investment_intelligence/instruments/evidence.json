@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "basis": "Actual read-only on-demand owner-view trial. Public evidence stores only clocks and capability flags.",
+  "started_at": "2026-12-02T22:08:49.129651+00:00",
+  "completed_at": "2026-12-02T22:08:52.660335+00:00",
+  "session": "after_regular_close",
+  "auth_status": "authenticated",
+  "actual_orders": 0,
+  "simulated_fills": 0,
+  "underlyings": [
+    {
+      "symbol": "ETN",
+      "source_clocks": {
+        "last_trade_or_proxy": "2026-12-02T22:04:18.925000+00:00",
+        "underlying_received": "2026-12-02T22:08:49.416643+00:00",
+        "regular_close": "2026-12-02T16:00:00-05:00",
+        "venue_exchange": null,
+        "venue_received": null,
+        "contract_chain_received": "2026-12-02T22:08:51.295076+00:00"
+      },
+      "ordinary_mark_observed": true,
+      "completed_regular_close_observed": true,
+      "observed_regular_annualized_volatility": true,
+      "two_sided_equity_venue_book_observed": false,
+      "related_daily_etfs_observed": [
+        "ETNG"
+      ],
+      "margin_terms_read": true,
+      "account_size_query_read": true,
+      "options": {
+        "standard_listed_contracts_with_terms": 3,
+        "two_sided_fields": true,
+        "greeks_iv_volume_oi_available": true,
+        "current_5s_leg_books": false,
+        "combo_returned": true,
+        "atomic_execution_verified": false
+      },
+      "both_long_call_and_put_priced": true,
+      "expiry_payoff_and_overnight_gap_calculated_for_vertical": true,
+      "vertical_quote_method": "broker_combo_indication",
+      "public_reference_available": true,
+      "timed_source_day_for_independent_illustration": "2026-12-02T16:00:00-05:00",
+      "execution_verified": false,
+      "issue_codes": [
+        "missing_or_stale_venue_book"
+      ]
+    },
+    {
+      "symbol": "CRM",
+      "source_clocks": {
+        "last_trade_or_proxy": "2026-12-02T22:08:49.304000+00:00",
+        "underlying_received": "2026-12-02T22:08:49.416643+00:00",
+        "regular_close": "2026-12-02T16:00:00-05:00",
+        "venue_exchange": "2026-12-02T22:08:49.347000+00:00",
+        "venue_received": "2026-12-02T22:08:49.697116+00:00",
+        "contract_chain_received": "2026-12-02T22:08:51.842913+00:00"
+      },
+      "ordinary_mark_observed": true,
+      "completed_regular_close_observed": true,
+      "observed_regular_annualized_volatility": true,
+      "two_sided_equity_venue_book_observed": true,
+      "related_daily_etfs_observed": [
+        "CRMG"
+      ],
+      "margin_terms_read": true,
+      "account_size_query_read": true,
+      "options": {
+        "standard_listed_contracts_with_terms": 3,
+        "two_sided_fields": true,
+        "greeks_iv_volume_oi_available": true,
+        "current_5s_leg_books": false,
+        "combo_returned": true,
+        "atomic_execution_verified": false
+      },
+      "both_long_call_and_put_priced": true,
+      "expiry_payoff_and_overnight_gap_calculated_for_vertical": true,
+      "vertical_quote_method": "broker_combo_indication",
+      "public_reference_available": true,
+      "timed_source_day_for_independent_illustration": "2026-12-02T16:00:00-05:00",
+      "execution_verified": false,
+      "issue_codes": []
+    },
+    {
+      "symbol": "QQQ",
+      "source_clocks": {
+        "last_trade_or_proxy": "2026-12-02T22:08:39.694000+00:00",
+        "underlying_received": "2026-12-02T22:08:49.416643+00:00",
+        "regular_close": "2026-12-02T16:00:00-05:00",
+        "venue_exchange": "2026-12-02T22:08:50.117000+00:00",
+        "venue_received": "2026-12-02T22:08:50.291358+00:00",
+        "contract_chain_received": "2026-12-02T22:08:52.433289+00:00"
+      },
+      "ordinary_mark_observed": true,
+      "completed_regular_close_observed": true,
+      "observed_regular_annualized_volatility": true,
+      "two_sided_equity_venue_book_observed": true,
+      "related_daily_etfs_observed": [
+        "TQQQ",
+        "SQQQ"
+      ],
+      "margin_terms_read": true,
+      "account_size_query_read": true,
+      "options": {
+        "standard_listed_contracts_with_terms": 3,
+        "two_sided_fields": true,
+        "greeks_iv_volume_oi_available": true,
+        "current_5s_leg_books": false,
+        "combo_returned": true,
+        "atomic_execution_verified": false
+      },
+      "both_long_call_and_put_priced": true,
+      "expiry_payoff_and_overnight_gap_calculated_for_vertical": true,
+      "vertical_quote_method": "broker_combo_indication",
+      "public_reference_available": true,
+      "timed_source_day_for_independent_illustration": "2026-12-02T16:00:00-05:00",
+      "execution_verified": false,
+      "issue_codes": []
+    }
+  ],
+  "presentation_checks": {
+    "ten_rows_per_underlying": true,
+    "private_view_contains_all_observed_contract_identities": true,
+    "retained_output_omits_all_observed_contract_identities": true,
+    "retained_view_shows_profile_comparison": true,
+    "public_evidence_has_no_account_positions_cash_costs_or_market_quote_values": true
+  }
+}
