@@ -1,0 +1,226 @@
+{
+  "actual_callback": {
+    "actual_broker_request_distribution": {
+      "attempts_by_tool": {
+        "account_authorized_trd_accs": 1,
+        "account_trading_info": 3,
+        "quote_combo_option_quote": 1,
+        "quote_history_kline": 7,
+        "quote_market_snapshot": 2,
+        "quote_market_state": 1,
+        "quote_option_chain": 3,
+        "quote_option_expiration_date": 3,
+        "quote_order_book": 16,
+        "trading_margin_ratio": 1
+      },
+      "business_tool_attempts": 38,
+      "combo_requests_saved_by_batch": 2,
+      "contract_snapshot_requests_saved_by_batch": 2,
+      "failed_reads_by_code": {},
+      "logical_reads": 38,
+      "model_calls": 0,
+      "processing_issues_by_code": {
+        "missing_or_stale_venue_book": 2
+      },
+      "successful_reads": 38
+    },
+    "expected_open": "2026-12-03T09:30:00-05:00",
+    "firm_atomic_spreads": 0,
+    "genuine_validation_status": "pending_regular_session",
+    "indicated_spreads": 3,
+    "known_subject_revisions": 10,
+    "market_hours_actual": false,
+    "monitoring_requires_mac_awake_and_user_session_loaded": true,
+    "new_public_screen_candidate": "BRBR",
+    "number_with_original_native_draft": 0,
+    "public_close_cache_hits": 24,
+    "public_close_network_requests": 2,
+    "research_dispositions": {
+      "deferred": 10,
+      "no_action": 3
+    },
+    "research_only_fills": 0,
+    "research_only_orders": 0,
+    "settled_household_coverage": "partial",
+    "source_events_previously_observed": 36,
+    "standard_option_contracts": 9,
+    "subject_count": 13,
+    "unchanged_controls": 2,
+    "unknown_household_capital_excluded": true,
+    "v1_initial_decisions": 12,
+    "v1_monitor_repeats_before_upgrade": 24
+  },
+  "checked_utc": "2026-12-02T23:45:07.686689+00:00",
+  "clean_replay": {
+    "byte_identical_example_files": 18,
+    "failures": 0,
+    "skips": 0,
+    "tests": 61,
+    "verified_functional_revision": "e1ba8af05622c82898ebfac1bc398cd3195cbe80"
+  },
+  "inherited": {
+    "failures": 0,
+    "operational_integration": 49,
+    "phase_vi": 63,
+    "phase_vi_hardening": 52,
+    "phases_i_to_v": 175,
+    "skips": 0,
+    "total": 339
+  },
+  "installed_input_replay": {
+    "additional_model_calls": 0,
+    "frozen_rules_unchanged": true,
+    "installed_source": "e1ba8af05622c82898ebfac1bc398cd3195cbe80",
+    "mode": "isolated unchanged-input replay of installed code over a copy of the first sealed case set; later slot is synthetic",
+    "monitoring_events": 13,
+    "new_decisions": 0,
+    "owner_database_writes": 0,
+    "registered_opportunities_preserved": 13,
+    "same_slot_fetched_nothing": true
+  },
+  "original_case_count": 12,
+  "presentation": {
+    "early_session_first_observation": "pending the first real regular-session callback",
+    "existing_report_entry_names_new_candidate_and_unchanged_controls": true,
+    "first_sealed_appendix_top_headings": 2,
+    "installed_template_uses_single_appendix_title": true,
+    "offline_documents_rendered_including_adjacent_accounts": 10,
+    "sealed_observation_links_valid": true,
+    "source_check_render_verified": true
+  },
+  "privacy": {
+    "genuine_broker_identifier_matches": 0,
+    "private_file_digests_or_exact_paths": 0,
+    "source_verified_overlapping_numeric_literal": true
+  },
+  "production_regressions": {
+    "failures": 0,
+    "pass": 2254,
+    "reason": "Real cross-filesystem fixture requires a separately writable /dev/shm mount.",
+    "skip": 1,
+    "tests": 2255
+  },
+  "public_issuer_downloads_matched": 5,
+  "publication": {
+    "active_issues": [],
+    "actual_order_writer": false,
+    "all_originals_immutable": true,
+    "checked_utc": "2026-12-02T23:43:31.488639+00:00",
+    "codex": {
+      "error": null,
+      "state": "completed",
+      "subscription_auth_only": true,
+      "usage": {
+        "cached_input_tokens": 0,
+        "input_tokens": 16235,
+        "output_tokens": 420,
+        "reasoning_output_tokens": 42,
+        "total_tokens": 16655
+      }
+    },
+    "existing_report_schedule_reused": true,
+    "first_sealed": "2026-12-02T23:39:34.018937+00:00",
+    "first_v2": {
+      "cumulative": {
+        "distinct_decisions": 13,
+        "raw_events": 13,
+        "thesis_revisions": 10,
+        "unchanged_monitoring": 2,
+        "unique_opportunities": 13
+      },
+      "new_decisions": 1,
+      "new_opportunities": 1,
+      "raw_events": 13,
+      "thesis_revisions": 10,
+      "unchanged_monitoring": 2,
+      "unique_opportunities": 13
+    },
+    "frozen": {
+      "independent_copy": {
+        "both_archived_files_equal_to_independent_copy": true,
+        "checked_at": "2026-12-02T23:37:12.310797+00:00",
+        "first_two_ledger_hash_links_verified": true,
+        "sealed_at": "2026-12-02T22:13:23.998920+00:00",
+        "session": "2026-12-02",
+        "simulated_benchmark_fills": 4,
+        "simulated_rule_fills": 1
+      },
+      "nasdaq_sessions": 1,
+      "original_tree_and_ledger_prefix": true,
+      "phase_v_outcomes": 0,
+      "shadow_fills": 0,
+      "shadow_sessions": 0,
+      "simulated_primary_fills": 1
+    },
+    "highlights": {
+      "firm_atomic": 0,
+      "new_leads": 9,
+      "new_market_data": "pending_regular_session",
+      "next_open": "2026-12-03T09:30:00-05:00",
+      "runtime_broker_business_reads": 38
+    },
+    "latest_slot": "intelligence/2026-12-02/postmarket-1830",
+    "latest_v2": {
+      "distinct_decisions": 13,
+      "raw_events": 13,
+      "thesis_revisions": 10,
+      "unchanged_monitoring": 2,
+      "unique_opportunities": 13
+    },
+    "market_scope": "authenticated",
+    "old_and_new_slot": "intelligence/2026-12-02/postmarket-1830",
+    "original_files_verified": 14,
+    "original_followup_count": 12,
+    "original_journal_rows_verified": 36,
+    "original_resolution_counts": {
+      "deferred": 9,
+      "no_action": 3
+    },
+    "previous_revision": "ebeb622378fa13b3d3fb9cca2490520602b4086a",
+    "production": {
+      "after_utc": "2026-12-02T23:43:26.206386+00:00",
+      "before_utc": "2026-12-02T23:29:36.491822+00:00",
+      "crontab_unchanged": true,
+      "existing_job_count": 9,
+      "existing_job_files_unchanged": true,
+      "existing_jobs_loaded_unchanged": true,
+      "production_clean": false,
+      "production_head": "0b68725d34e807b675cc9238f5659153eb0aed22",
+      "production_head_unchanged": true,
+      "protected_file_count": 4,
+      "recorded_positions_and_execution_inputs_unchanged": true
+    },
+    "same_dirty_paths": true,
+    "service": {
+      "cadence_seconds": 1800,
+      "daily_local_triggers": [
+        {
+          "Hour": 12,
+          "Minute": 46
+        },
+        {
+          "Hour": 15,
+          "Minute": 46
+        }
+      ],
+      "files_checked": 102,
+      "label": "org.equity.research.integration-reports-v1",
+      "loaded": true,
+      "release_id": "ca35aa5e2c1bc822b63c98717caaed0cbd0ea2e4630d41fe3dae5de5d6252014",
+      "source_commit": "e1ba8af05622c82898ebfac1bc398cd3195cbe80"
+    },
+    "weekly_monthly_outcomes": 0
+  },
+  "registered_before_first_capture": {
+    "final_installed_release": "e1ba8af05622c82898ebfac1bc398cd3195cbe80",
+    "first_published_at": "2026-12-02T23:39:34.018937+00:00",
+    "first_research_release": "72654977c61fc7e5e83b96278adcee12ff59730c",
+    "registration": "ec4bb9a745094d7666cbd76da930db8a7a7c6780"
+  },
+  "review_source_checks": {
+    "dated_source_clarifications": 5,
+    "extra_model_calls": 0,
+    "original_model_output_preserved": true,
+    "verified_rendering": true
+  }
+}

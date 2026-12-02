@@ -40,6 +40,8 @@ The existing half-hour callback groups material changes into one Codex review. T
 
 Regular-session validation starts with a genuine callback after 09:30 Eastern on December 3. The option comparison requires synchronized underlying and leg books, broker market states, source timestamps and the original five-second freshness check. An indicative spread can still lack a firm complex-order quote. Fixture coverage and actual market observations have separate status values. [Instrument operating guide](instruments/README.md)
 
+The December 2 follow-up, sealed at 18:39 Eastern, recorded ten revised theses and two unchanged controls among the twelve original cases. BellRing Brands entered as a thirteenth opportunity with a deferred disposition. The original nine deferrals had explicit next checks. One grouped Codex assessment received dated source clarifications, including the scope of Eaton’s Electrical Global backlog growth and BellRing’s annual margin comparison. An isolated replay over the same evidence produced thirteen monitoring events and zero additional inference calls. [Opportunity-resolution verification](evidence/resolution-verification.json)
+
 ## Verification
 
 The operational trial, installed revision, original publication checks, frozen collector counts and offline regression results are recorded in the [deployment evidence](evidence/verification.json). All private financial records and the actual decision reports are stored outside Git.
