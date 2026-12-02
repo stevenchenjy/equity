@@ -1,0 +1,14 @@
+{
+  "objective": "Secondary pre-registered bank-rule observation after Phase I/Phase II historical development. The five rules, original fixed 2015 roster, execution cost model and factor exposures are unchanged from equities/protocol.json and equities_design.md.",
+  "signal_lock_sha256":"a84774c91d4c40df90ce6c0083da56b898f591cd3aa6d59d6dfa4f098acb95b5",
+  "design_lock_sha256":"22d8bf9a132e0316c0021adf7aa288308e85c7345a50cafeb56a558af1cdc85f",
+  "start":"2026-01-01", "last_eligible_session":"2026-11-30",
+  "primary_end":"The last shared observed US trading session through 2026-11-30 with a valid return for each of six French factors, all eight bank stocks, the SPY/QQQ/TQQQ controls and the lagged Treasury input. Use one identical start, end and session grid for all ten accounts. Require continuous price/calendar and risk-factor data throughout the common interval.",
+  "additional_end":"If common-factor publication stops earlier, separately report all identical frozen accounts to 2026-11-30 when returns, disclosure, rates and the 45-day-lagged neutral-risk inputs exist for every required decision. Otherwise document the limiting input, with no imputation.",
+  "benchmark":"All eight banks equally weighted using the established monthly clock. Additional controls SPY, QQQ, TQQQ and cash",
+  "inference":"Apply the existing joint one-sided max-t bootstrap across all five active bank portfolios vs equal banks, fixed 20-session circular blocks and 2000 draws, seed 712031. Use the primary interval only for familywise testing and six-factor attribution, with a single cutoff for all 10 accounts. The extension has limited independent blocks.",
+  "costs":"Reuse the original equities protocol base and adverse fee settings. Fresh USD 100000 cash anchor at 2025-12-31. Use latest scheduled eligible pre-start decision at anchor and execute on the first subsequent close.",
+  "sources":"Reuse historical bank snapshots for formation and append new daily returns linked via each bank's old and newly downloaded December 31 close. Read original 2025 annual 10-Ks after filing date plus two sessions. Preserve historical accession rows exactly and append the new year. Use latest available French dated daily returns for attribution and 45-day-lagged covariance. Use Phase II public Treasury and matched ETF observations. No interpolation of asset or factor returns.",
+  "selection":"All five frozen active rules reported; no post hoc winner promoted, no refitting or rule changes.",
+  "claims":"Reserved from this bank-rule development. Public outcomes and sector market history may already be known; neither prospective paper experience nor independent universe."
+}

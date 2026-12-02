@@ -1,0 +1,126 @@
+{
+  "controls": [
+    {
+      "candidate": "trend_1",
+      "fit_first": "2016-01-04",
+      "fit_last": "2018-12-31",
+      "fit_sessions": 754,
+      "period": "examined",
+      "residual_cash": 0.2823649361229482,
+      "weights": {
+        "GLD": 0.15069020516456613,
+        "IEF": 0.12968227460465567,
+        "QQQ": 0.21407459946200677,
+        "SPY": 0.2231879846458232
+      }
+    },
+    {
+      "candidate": "trend_15",
+      "fit_first": "2016-01-04",
+      "fit_last": "2018-12-31",
+      "fit_sessions": 754,
+      "period": "examined",
+      "residual_cash": -0.07546264778791922,
+      "weights": {
+        "GLD": 0.22575030323322473,
+        "IEF": 0.19438013079302638,
+        "QQQ": 0.32089600049641354,
+        "SPY": 0.33443621326525463
+      }
+    },
+    {
+      "candidate": "nasdaq_200",
+      "fit_first": "2016-01-04",
+      "fit_last": "2018-12-31",
+      "fit_sessions": 754,
+      "period": "examined",
+      "residual_cash": 0.1263876681749192,
+      "weights": {
+        "QQQ": 0.11947380093823624,
+        "SQQQ": 0.028847052695310994,
+        "TQQQ": 0.7252914781915336
+      }
+    },
+    {
+      "candidate": "regime_200",
+      "fit_first": "2016-01-04",
+      "fit_last": "2018-12-31",
+      "fit_sessions": 754,
+      "period": "examined",
+      "residual_cash": -0.337648908912231,
+      "weights": {
+        "GLD": 0.4456221309185253,
+        "IEF": 0.44492331650956435,
+        "SPY": 0.4471034614841412
+      }
+    },
+    {
+      "candidate": "trend_1",
+      "fit_first": "2023-01-03",
+      "fit_last": "2025-12-31",
+      "fit_sessions": 752,
+      "period": "reserved",
+      "residual_cash": 0.19298417072686924,
+      "weights": {
+        "GLD": 0.2318203744094123,
+        "IEF": 0.1460971027494837,
+        "QQQ": 0.21137477985683903,
+        "SPY": 0.21772357225739575
+      }
+    },
+    {
+      "candidate": "trend_15",
+      "fit_first": "2023-01-03",
+      "fit_last": "2025-12-31",
+      "fit_sessions": 752,
+      "period": "reserved",
+      "residual_cash": -0.20643072391062467,
+      "weights": {
+        "GLD": 0.3467518030103558,
+        "IEF": 0.21791738267318725,
+        "QQQ": 0.31614403150593556,
+        "SPY": 0.325617506721146
+      }
+    },
+    {
+      "candidate": "nasdaq_200",
+      "fit_first": "2023-01-03",
+      "fit_last": "2025-12-31",
+      "fit_sessions": 752,
+      "period": "reserved",
+      "residual_cash": 0.07414583419622134,
+      "weights": {
+        "QQQ": 0.1361211473768647,
+        "SQQQ": 0.017290530962022967,
+        "TQQQ": 0.772442487464891
+      }
+    },
+    {
+      "candidate": "regime_200",
+      "fit_first": "2023-01-03",
+      "fit_last": "2025-12-31",
+      "fit_sessions": 752,
+      "period": "reserved",
+      "residual_cash": -0.40073010254875996,
+      "weights": {
+        "GLD": 0.4688996459490047,
+        "IEF": 0.4634743001044542,
+        "SPY": 0.4683561564953011
+      }
+    }
+  ],
+  "identity": {
+    "core.py": "18fcd1aead1cc55cb3d27b1c657bddb695b95f3505c353e2460488e475835e68",
+    "data/prices.csv.gz": "ae75847252f21a8c12213c76acdd6dc4db6020704184625b3aed9f629e79b9de",
+    "data/rates.csv.gz": "269dc063ffe563c91611b160873ea6caa4f96628fc62cb98ecc8618b7051be5e",
+    "grid.json": "8518bb8a37b74a6f7999dab68b766214c522cad08872b7a37809743b3e6a441e",
+    "phase_one/analytics.py": "fd3c3cc53b0e4928db73b2906573cf6072cd6af99bd5a93e91e0492d654927cc",
+    "phase_one/engine.py": "3217bb3002720e5106614788eb21e2b877fb9633dfa04be213b818a79940ab58",
+    "phase_one/run.py": "b72efb457e6e5e198921af03c416ca077c8b2f580e92b6e8f9c1b90ad2447b8c",
+    "phase_one/strategies.py": "6be52a090fc8540bf8db85515426605c6483333c24e7528140cb74c9b1609377",
+    "protocol.json": "904c6e39982a44a84ea80b082232f924449b099b484000636dd9a1e1eddec240",
+    "signals_ii.py": "bd358d7b0a8ef618ab18706d97809288a112679dee242df7e1813d7cb9e89b74",
+    "timing/attribution.py": "e49274ae6161c9f6482316daf813309cab5f8f83f2e5f222fcacc8cfe92fece6",
+    "timing/design.json": "5a59bd93e9a418e696c59ceda6172b1c9401942810457b55b80ecef70943223a"
+  }
+}

@@ -1,0 +1,295 @@
+{
+  "calendar_sha256": "78632e6b47a17aafe3e2075d4ca2f734c6a0f486454e6ff93d0ff243d7600107",
+  "phase_i_overlap": {
+    "matching_rates": 5275,
+    "prices": {
+      "GLD": {
+        "max_daily_return_delta_bps": 0.0,
+        "returns": 5282
+      },
+      "IEF": {
+        "max_daily_return_delta_bps": 0.03285,
+        "returns": 5282
+      },
+      "IWD": {
+        "max_daily_return_delta_bps": 0.01498,
+        "returns": 5282
+      },
+      "IWF": {
+        "max_daily_return_delta_bps": 0.01521,
+        "returns": 5282
+      },
+      "QQQ": {
+        "max_daily_return_delta_bps": 0.01797,
+        "returns": 5282
+      },
+      "SH": {
+        "max_daily_return_delta_bps": 0.00999,
+        "returns": 4913
+      },
+      "SPY": {
+        "max_daily_return_delta_bps": 0.01511,
+        "returns": 5282
+      },
+      "TQQQ": {
+        "max_daily_return_delta_bps": 0.00993,
+        "returns": 3996
+      }
+    }
+  },
+  "prices": {
+    "EEM": {
+      "cash_distribution_dates": 44,
+      "first": "2005-01-03",
+      "issuer_split_log_verified": false,
+      "last": "2026-11-30",
+      "max_nasdaq_close_delta_bps": 0.00033,
+      "max_payout_error_bps": 0.00825,
+      "nasdaq_2025_11_sessions": 19,
+      "sessions": 5512,
+      "split_ratios": {
+        "2005-06-09": 3.0,
+        "2008-07-24": 3.0
+      },
+      "unchanged_adj_close_count": 36,
+      "worst_reconciliation_date": "2008-03-03",
+      "zero_volume_dates": []
+    },
+    "EFA": {
+      "cash_distribution_dates": 41,
+      "first": "2005-01-03",
+      "issuer_split_log_verified": false,
+      "last": "2026-11-30",
+      "max_nasdaq_close_delta_bps": 0.00039,
+      "max_payout_error_bps": 0.00885,
+      "nasdaq_2025_11_sessions": 19,
+      "sessions": 5512,
+      "split_ratios": {
+        "2005-06-09": 3.0
+      },
+      "unchanged_adj_close_count": 43,
+      "worst_reconciliation_date": "2006-12-05",
+      "zero_volume_dates": []
+    },
+    "GLD": {
+      "cash_distribution_dates": 0,
+      "first": "2005-01-03",
+      "issuer_split_log_verified": false,
+      "last": "2026-11-30",
+      "max_nasdaq_close_delta_bps": 0.00035,
+      "max_payout_error_bps": 0.0,
+      "nasdaq_2025_11_sessions": 19,
+      "sessions": 5512,
+      "split_ratios": {},
+      "unchanged_adj_close_count": 20,
+      "worst_reconciliation_date": "2026-11-30",
+      "zero_volume_dates": []
+    },
+    "IEF": {
+      "cash_distribution_dates": 262,
+      "first": "2005-01-03",
+      "issuer_split_log_verified": false,
+      "last": "2026-11-30",
+      "max_nasdaq_close_delta_bps": 0.00038,
+      "max_payout_error_bps": 0.0168,
+      "nasdaq_2025_11_sessions": 19,
+      "sessions": 5512,
+      "split_ratios": {},
+      "unchanged_adj_close_count": 48,
+      "worst_reconciliation_date": "2008-01-04",
+      "zero_volume_dates": []
+    },
+    "IWD": {
+      "cash_distribution_dates": 87,
+      "first": "2005-01-03",
+      "issuer_split_log_verified": false,
+      "last": "2026-11-30",
+      "max_nasdaq_close_delta_bps": 0.00033,
+      "max_payout_error_bps": 0.01023,
+      "nasdaq_2025_11_sessions": 19,
+      "sessions": 5512,
+      "split_ratios": {},
+      "unchanged_adj_close_count": 24,
+      "worst_reconciliation_date": "2006-07-28",
+      "zero_volume_dates": []
+    },
+    "IWF": {
+      "cash_distribution_dates": 88,
+      "first": "2005-01-03",
+      "issuer_split_log_verified": false,
+      "last": "2026-11-30",
+      "max_nasdaq_close_delta_bps": 0.00032,
+      "max_payout_error_bps": 0.01384,
+      "nasdaq_2025_11_sessions": 19,
+      "sessions": 5512,
+      "split_ratios": {
+        "2026-04-29": 4.0
+      },
+      "unchanged_adj_close_count": 45,
+      "worst_reconciliation_date": "2005-03-23",
+      "zero_volume_dates": []
+    },
+    "IWM": {
+      "cash_distribution_dates": 87,
+      "first": "2005-01-03",
+      "issuer_split_log_verified": false,
+      "last": "2026-11-30",
+      "max_nasdaq_close_delta_bps": 0.00031,
+      "max_payout_error_bps": 0.01199,
+      "nasdaq_2025_11_sessions": 19,
+      "sessions": 5512,
+      "split_ratios": {
+        "2005-06-09": 2.0
+      },
+      "unchanged_adj_close_count": 12,
+      "worst_reconciliation_date": "2006-04-27",
+      "zero_volume_dates": []
+    },
+    "QQQ": {
+      "cash_distribution_dates": 88,
+      "first": "2005-01-03",
+      "issuer_split_log_verified": false,
+      "last": "2026-11-30",
+      "max_nasdaq_close_delta_bps": 0.00047,
+      "max_payout_error_bps": 0.01249,
+      "nasdaq_2025_11_sessions": 19,
+      "sessions": 5512,
+      "split_ratios": {},
+      "unchanged_adj_close_count": 26,
+      "worst_reconciliation_date": "2005-05-23",
+      "zero_volume_dates": []
+    },
+    "SH": {
+      "cash_distribution_dates": 36,
+      "first": "2006-06-21",
+      "issuer_split_log_verified": true,
+      "last": "2026-11-30",
+      "max_nasdaq_close_delta_bps": 0.00046,
+      "max_payout_error_bps": 0.00652,
+      "nasdaq_2025_11_sessions": 19,
+      "sessions": 5143,
+      "split_ratios": {
+        "2016-06-24": 0.5,
+        "2024-11-07": 0.25
+      },
+      "unchanged_adj_close_count": 121,
+      "worst_reconciliation_date": "2011-02-22",
+      "zero_volume_dates": []
+    },
+    "SPY": {
+      "cash_distribution_dates": 87,
+      "first": "2005-01-03",
+      "issuer_split_log_verified": false,
+      "last": "2026-11-30",
+      "max_nasdaq_close_delta_bps": 0.00045,
+      "max_payout_error_bps": 0.01058,
+      "nasdaq_2025_11_sessions": 19,
+      "sessions": 5512,
+      "split_ratios": {},
+      "unchanged_adj_close_count": 16,
+      "worst_reconciliation_date": "2007-04-18",
+      "zero_volume_dates": []
+    },
+    "SQQQ": {
+      "cash_distribution_dates": 26,
+      "first": "2010-02-11",
+      "issuer_split_log_verified": true,
+      "last": "2026-11-30",
+      "max_nasdaq_close_delta_bps": 0.00054,
+      "max_payout_error_bps": 0.00638,
+      "nasdaq_2025_11_sessions": 19,
+      "sessions": 4226,
+      "split_ratios": {
+        "2012-05-11": 0.25,
+        "2014-01-24": 0.25,
+        "2017-01-12": 0.25,
+        "2019-05-24": 0.25,
+        "2020-08-18": 0.2,
+        "2022-01-13": 0.2,
+        "2024-11-07": 0.2,
+        "2025-11-20": 0.2
+      },
+      "unchanged_adj_close_count": 32,
+      "worst_reconciliation_date": "2017-03-28",
+      "zero_volume_dates": [
+        "2010-02-11",
+        "2010-02-12",
+        "2010-02-16",
+        "2010-02-17",
+        "2010-02-18",
+        "2010-02-19",
+        "2010-02-22",
+        "2010-02-23",
+        "2010-02-24",
+        "2010-02-25",
+        "2010-02-26",
+        "2010-03-01",
+        "2010-03-02",
+        "2010-03-03",
+        "2010-03-04",
+        "2010-03-05",
+        "2010-03-08",
+        "2010-03-10",
+        "2010-03-11",
+        "2010-03-12",
+        "2010-03-15",
+        "2010-03-16",
+        "2010-03-17",
+        "2010-03-18",
+        "2010-03-29",
+        "2010-03-30",
+        "2010-04-08",
+        "2010-04-09",
+        "2010-04-12"
+      ]
+    },
+    "TLT": {
+      "cash_distribution_dates": 261,
+      "first": "2005-01-03",
+      "issuer_split_log_verified": false,
+      "last": "2026-11-30",
+      "max_nasdaq_close_delta_bps": 0.00041,
+      "max_payout_error_bps": 0.01819,
+      "nasdaq_2025_11_sessions": 19,
+      "sessions": 5512,
+      "split_ratios": {},
+      "unchanged_adj_close_count": 24,
+      "worst_reconciliation_date": "2012-02-29",
+      "zero_volume_dates": []
+    },
+    "TQQQ": {
+      "cash_distribution_dates": 22,
+      "first": "2010-02-11",
+      "issuer_split_log_verified": true,
+      "last": "2026-11-30",
+      "max_nasdaq_close_delta_bps": 0.00036,
+      "max_payout_error_bps": 0.00647,
+      "nasdaq_2025_11_sessions": 19,
+      "sessions": 4226,
+      "split_ratios": {
+        "2011-02-25": 2.0,
+        "2012-05-11": 2.0,
+        "2014-01-24": 2.0,
+        "2017-01-12": 2.0,
+        "2018-05-24": 3.0,
+        "2021-01-21": 2.0,
+        "2022-01-13": 2.0,
+        "2025-11-20": 2.0
+      },
+      "unchanged_adj_close_count": 11,
+      "worst_reconciliation_date": "2011-10-03",
+      "zero_volume_dates": []
+    }
+  },
+  "rates": {
+    "first": "2004-12-01",
+    "last": "2026-11-30",
+    "max_calendar_gap": 4,
+    "observations": 5503
+  },
+  "sessions": 5512,
+  "sha256_uncompressed": {
+    "prices.csv.gz": "a2c9cf14c207e5a544d4b90dc15d6498f7af961b9f48de3c6d639ecb9e28b443",
+    "rates.csv.gz": "6f5d1bb3492ce89c7c1c5140e93b89b34a9de6c7d467869430c2a44b105de2f9"
+  }
+}
