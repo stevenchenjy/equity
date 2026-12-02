@@ -93,7 +93,20 @@ def nasdaq(asof):
         for k, d in SPEC["checkpoints"].items()
     }
     fills = 0
+    simulated_orders, simulated_fills = {}, {}
     for i, r in enumerate(items):
+        primary = r["accounts"]["nasdaq_126"]
+        for order in primary["orders"]:
+            order_id = "nasdaq/primary/order/" + order["id"]
+            simulated_orders[order_id] = {"id": order_id, "sealed_at": r["sealed_utc"]}
+        for index, execution in enumerate(primary["executions"]):
+            fill_id = f"nasdaq/primary/fill/{r['session']}/{index}"
+            simulated_fills[fill_id] = {
+                "id": fill_id,
+                "order_id": "nasdaq/primary/order/" + execution["order_id"],
+                "sealed_at": r["sealed_utc"],
+            }
+
         fills += len(r["accounts"]["nasdaq_126"]["executions"])
         if str(i) in pending:
             pending[str(i)].update(
@@ -115,6 +128,16 @@ def nasdaq(asof):
         last_session=last.get("session"),
         latest_seal=last.get("sealed_utc"),
         simulated_primary_fills=fills,
+        source_lineage={
+            "orders": {
+                "count": len(simulated_orders),
+                "latest": list(simulated_orders.values())[-12:],
+            },
+            "fills": {
+                "count": len(simulated_fills),
+                "latest": list(simulated_fills.values())[-12:],
+            },
+        },
         late_marks=sum(not r["observed_timely"] for r in items),
         checkpoints=pending,
         accounts=st,
@@ -129,6 +152,7 @@ def decisions(asof, start=None, end=None):
     decisions = {}
     selected = {}
     groups = defaultdict(list)
+    latest_outcomes = []
     counts = Counter()
     head = "0" * 64
     events = 0
@@ -171,6 +195,14 @@ def decisions(asof, start=None, end=None):
                         raise ValueError("outcome lacks its captured source decision")
                     if in_window:
                         groups[(src[0], r["sessions"])].append(r)
+                        latest_outcomes.append(
+                            {
+                                "id": "phase-v/outcome/" + identity,
+                                "decision_id": "phase-v/decision/" + r["decision_id"],
+                                "sealed_at": sealed,
+                            }
+                        )
+                        latest_outcomes = latest_outcomes[-12:]
     quality = []
     for (action, horizon), rr in sorted(groups.items()):
 
@@ -199,6 +231,7 @@ def decisions(asof, start=None, end=None):
         source_head=head,
         decisions=counts["decision"],
         outcomes=counts["outcome"],
+        recent_outcomes=latest_outcomes,
         actions=dict(Counter(x[0] for x in selected.values())),
         origins=dict(Counter(x[1] for x in selected.values())),
         tickers_mapped=sum(bool(x[2]) for x in selected.values()),
@@ -341,6 +374,19 @@ class Inputs:
             registry_registered_at=ev["registration"]["registered_at"],
             shadow_head=ev["head"],
             shadow_events=ev["events"],
+            simulated_source_lineage={
+                kind: {
+                    "count": len(ev["trail"][kind]),
+                    "latest": [
+                        {
+                            "id": "phase-vi/" + kind + "/" + r["key"],
+                            "sealed_at": r["sealed_at"],
+                        }
+                        for r in ev["trail"][kind][-12:]
+                    ],
+                }
+                for kind in ("order", "fill", "order_outcome")
+            },
             shadow_sessions=last.get("session_number", 0),
             shadow_simulated_fills={b: fills[b] for b in "ABCDE"},
             shadow_last_session=last.get("day"),

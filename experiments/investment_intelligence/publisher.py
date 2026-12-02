@@ -9,6 +9,7 @@ import posixpath
 from experiments.operational_integration.operations import worker
 from experiments.phase_vi_hardening.reporting import custody
 from . import journal
+from .resolution import report as followup_report, reviews, versions
 
 DETAILS = ("company-research.md", "instruments.md", "portfolio.md")
 
@@ -116,7 +117,7 @@ def collect(start, view):
     for name, content in details.items():
         if not re.search(r"^# [^#]", content, re.M):
             details[name] = f"# {titles[name]}\n\n" + content
-    return dict(
+    result = dict(
         portfolio=account,
         research=research,
         instruments=observed,
@@ -132,6 +133,30 @@ def collect(start, view):
             "sealed_outcomes": view["decisions"]["outcomes"],
         },
     )
+    if versions.eligible(start):
+        from .resolution import cases as followup
+
+        checked = datetime.now(UTC)
+        result["resolution"] = {
+            "as_of": checked.isoformat(),
+            "cases": followup.resolve(research, checked),
+            "discovery": followup.discovery(research, checked),
+            "source_lineage": {
+                "phase_vi": view.get("simulated_source_lineage"),
+                "nasdaq_primary": view["nasdaq"].get("source_lineage"),
+                "phase_v_outcomes": {
+                    "count": view["decisions"].get("outcomes"),
+                    "latest": view["decisions"].get("recent_outcomes"),
+                },
+            },
+        }
+        result["resolution"]["telemetry"] = followup_report.telemetry(result)
+        result["detail_markdown"]["company-research.md"] = (
+            followup_report.detail(result["resolution"]["cases"], research)
+            + "\n"
+            + details["company-research.md"].replace("# Dated", "## Dated", 1)
+        )
+    return result
 
 
 def detail_files(packet):
@@ -163,12 +188,32 @@ def current(db, home, status):
     if row is None:
         return {"status": status, "latest": None}
     slot, asof, body = row
-    observed = json.loads(body)["instruments"]
+    packet = json.loads(body)
+    observed = packet["instruments"]
     broker_status = observed.get("auth_status")
     unavailable = observed.get(
         "scope"
     ) == "broker_read_unavailable" or broker_status not in (None, "authenticated")
     return {
+        **(
+            {
+                "resolution_registry": {
+                    k: v
+                    for k, v in packet["resolution_registry"].items()
+                    if k
+                    in (
+                        "raw_events",
+                        "unique_opportunities",
+                        "thesis_revisions",
+                        "new_decisions",
+                        "unchanged_monitoring",
+                    )
+                },
+                "codex_review": reviews.status(db, packet.get("codex_review")),
+            }
+            if "resolution_registry" in packet
+            else {}
+        ),
         "market_read_unavailable": unavailable,
         "status": status,
         "latest": slot,
@@ -186,14 +231,17 @@ def scheduled(
     collector=collect,
     clock=lambda: datetime.now(UTC),
     fail=lambda stage: None,
+    reviewer=reviews.analyze,
 ):
     from .summary import markdown
 
+    reviews.initialize(db)
     slot = journal.slot(start)
     if slot is None:
         return current(db, home, "outside_registered_hours")
     worker.publish_pending(db, home, fail)
     if db.execute("SELECT 1 FROM bundles WHERE slot=?", (slot,)).fetchone():
+        reviews.dispatch(db, home, reviewer)
         return current(db, home, "already_published")
     packet = collector(start, view)
     end = journal.stamp(clock())
@@ -209,6 +257,7 @@ def scheduled(
         authority="Owner-only investment research and simulated decision support. Funded orders: zero.",
     )
     journal.initialize(db)
+    versions.initialize(db)
     with db:
         db.execute("BEGIN IMMEDIATE")
         if db.execute("SELECT 1 FROM bundles WHERE slot=?", (slot,)).fetchone():
@@ -230,15 +279,70 @@ def scheduled(
                 row["existing_performance_report"] = posixpath.relpath(
                     legacy[0] + "/report.md", slot
                 )
+        if "resolution" in packet:
+            if not versions.eligible(start):
+                raise ValueError("research resolution precedes registration")
+            first = db.execute(
+                "SELECT slot FROM opportunity_events ORDER BY seq LIMIT 1"
+            ).fetchone()
+            packet["resolution"]["original_review_slot"] = first[0] if first else slot
+            if not first:
+                attach_original_cases(db, packet, end)
+            packet["resolution_registry"] = versions.record(db, packet)
+            packet["codex_review"] = reviews.enqueue(db, packet)
         body = worker.encoded(packet)
-        md = markdown(packet).encode()
+        md = (
+            followup_report.markdown(packet)
+            if "resolution" in packet
+            else markdown(packet)
+        ).encode()
         db.execute(
             "INSERT INTO bundles(slot,asof,body,md,sha,md_sha) VALUES(?,?,?,?,?,?)",
             (slot, end.isoformat(), body, md, worker.digest(body), worker.digest(md)),
         )
     fail("intelligence_after_commit")
     worker.publish_pending(db, home, fail)
+    reviews.dispatch(db, home, reviewer)
     return current(db, home, "published")
+
+
+def attach_original_cases(db, packet, cutoff):
+
+    row = db.execute(
+        "SELECT body FROM bundles WHERE slot=?",
+        ("intelligence/2026-12-02/postmarket-1700",),
+    ).fetchone()
+    if not row:
+        return
+    from .resolution import cases as followup
+
+    first = json.loads(row[0])
+    original = first["research"]
+    original_notes = followup.resolve(original, cutoff)
+
+    def pair(c):
+        return c["symbol"], c["case_family"], c["horizon"]
+
+    if {pair(n) for n in original_notes} != {
+        pair(c) for c in original["opportunities"]
+    }:
+        raise ValueError("original research case missing from follow-up")
+    packet["resolution"]["original_audit"] = dict(
+        slot=first["slot"], original_sealed_at=first["sealed_at"], cases=original_notes
+    )
+    shown = {pair(n) for n in packet["resolution"]["cases"]}
+    absent = [
+        (n, c)
+        for n, c in zip(original_notes, original["opportunities"], strict=True)
+        if pair(n) not in shown
+    ]
+    if absent:
+        packet["detail_markdown"]["company-research.md"] += (
+            "\n"
+            + followup_report.detail(
+                [n for n, c in absent], {"opportunities": [c for n, c in absent]}
+            )
+        )
 
 
 def audit(db, home):
@@ -304,6 +408,8 @@ def audit(db, home):
             previous[subject] = state, decision
             decisions.add(decision)
             observed += 1
+        if "resolution_registry" in packet:
+            versions.verify(db, packet)
         packets += 1
     if (
         packets

@@ -84,8 +84,23 @@ def files():
     }
     for folder, nameset in dirs.items():
         names.update(folder + "/" + x + ".py" for x in nameset.split())
+    names.update(
+        "09_scripts/equity_research/" + module + ".py"
+        for module in (
+            "shadow_llm_provider",
+            "daily_common",
+            "equity_naming",
+            "portfolio_archive",
+        )
+    )
+    names.update(
+        (
+            "00_project_control/shadow_llm_config.json",
+            "01_policies/equity_display_names.json",
+        )
+    )
     intelligence = REPO / "experiments/investment_intelligence"
-    for folder in ("", "instruments", "portfolio", "research"):
+    for folder in ("", "instruments", "portfolio", "research", "resolution"):
         for member in (intelligence / folder).glob("*"):
             if (
                 member.is_file()
@@ -342,8 +357,14 @@ def main():
             from experiments.investment_intelligence.publisher import deps
             from experiments.investment_intelligence.journal import protocol
 
+            from experiments.investment_intelligence.resolution import cases, versions
+            from datetime import datetime, UTC
+
             deps()
             protocol()
+            versions.eligible(datetime.now(UTC))
+            if not callable(cases.resolve) or not callable(cases.discovery):
+                raise ValueError("missing opportunity resolution entry point")
             if not all(
                 map(
                     callable, [broker_main, run, scheduled_status, reconcile, mark_main]

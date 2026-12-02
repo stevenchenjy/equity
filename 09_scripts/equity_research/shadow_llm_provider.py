@@ -318,6 +318,7 @@ class CodexCliProvider:
         expected_sha256: str,
         timeout_seconds: int = 420,
         maximum_output_bytes: int = 1_000_000,
+        chatgpt_only: bool = False,
     ) -> None:
         if executable.is_symlink():
             raise ShadowProviderError(
@@ -352,6 +353,7 @@ class CodexCliProvider:
         self.expected_sha256 = expected_sha256
         self.timeout_seconds = timeout_seconds
         self.maximum_output_bytes = maximum_output_bytes
+        self.chatgpt_only = chatgpt_only
         self.revalidate()
 
     def revalidate(self) -> None:
@@ -418,6 +420,8 @@ class CodexCliProvider:
                 str(output_path),
                 "-",
             ]
+            if self.chatgpt_only:
+                command.extend(["-c", 'forced_login_method="chatgpt"'])
             for feature in DISABLED_CODEX_FEATURES:
                 command.extend(["--disable", feature])
             self.revalidate()
