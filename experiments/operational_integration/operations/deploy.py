@@ -1,0 +1,309 @@
+"""Stage committed research reporting code and manage its one dedicated macOS user job."""
+
+import argparse
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import plistlib
+import re
+import subprocess
+import sys
+import tempfile
+
+HOME = Path.home() / "Library/Application Support/EquityOperationalReports"
+AGENTS = Path.home() / "Library/LaunchAgents"
+LABEL = "org.equity.research.integration-reports-v1"
+PYTHON = "/Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13"
+ENTRY = "experiments/operational_integration/operations/deploy.py"
+REPO = Path(__file__).resolve().parents[3]
+DOMAIN = f"gui/{os.getuid()}"
+
+
+def sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def binary(obj):
+    return (json.dumps(obj, sort_keys=True, separators=(",", ":")) + "\n").encode()
+
+
+def git(*args):
+    return subprocess.check_output(["/usr/bin/git", "-C", str(REPO), *args])
+
+
+def files():
+    from experiments.phase_vi.shadow.install import FILES
+
+    names = set(FILES)
+    names.update(
+        [
+            "experiments/phase_iii/forward/specification.json",
+            "experiments/phase_vi_hardening/calendar/settlement_review.py",
+        ]
+    )
+    dirs = {
+        "experiments/phase_vi_hardening/reporting": "custody evidence lineage measures render",
+        "experiments/phase_vi_hardening/broker": "source readiness",
+        "experiments/operational_integration/broker": "adapter transport collect",
+        "experiments/operational_integration/operations": "sources worker deploy account_cadence",
+    }
+    for folder, nameset in dirs.items():
+        names.update(folder + "/" + x + ".py" for x in nameset.split())
+    return sorted(names)
+
+
+def verify(release):
+    if release.is_symlink() or not re.fullmatch(r"[a-f0-9]{64}", release.name):
+        raise ValueError("unexpected release path")
+    m = json.loads((release / "release.json").read_bytes())
+    if sha(binary(m)) != release.name or not re.fullmatch(
+        "[a-f0-9]{40,64}", m["source_commit"]
+    ):
+        raise ValueError("release manifest hash mismatch")
+    seen = set()
+    for p in release.rglob("*"):
+        if p.is_symlink():
+            raise ValueError("release symlink")
+        if p.is_file():
+            seen.add(p.relative_to(release).as_posix())
+    if set(m["files"]) | {"release.json"} != seen:
+        raise ValueError("release file list mismatch")
+    for k, h in m["files"].items():
+        if sha((release / k).read_bytes()) != h:
+            raise ValueError("release file differs: " + k)
+    return m
+
+
+def args(release, command="_run"):
+    return [PYTHON, "-I", "-B", str(release / ENTRY), command]
+
+
+def stage(home):
+    from experiments.phase_vi_hardening.reporting import custody
+
+    releases = custody.private_directory(home, home / "releases", create=True)
+    commit = git("rev-parse", "--verify", "HEAD^{commit}").decode().strip()
+    data = {}
+    for name in files():
+        source = REPO / name
+        if source.is_symlink() or not source.is_file():
+            raise ValueError("missing runtime file: " + name)
+        data[name] = git("show", commit + ":" + name)
+        if data[name] != source.read_bytes():
+            raise ValueError("runtime file differs from commit: " + name)
+    manifest = {"source_commit": commit, "files": {k: sha(v) for k, v in data.items()}}
+    key = sha(binary(manifest))
+    release = releases / key
+    if not release.exists():
+        with tempfile.TemporaryDirectory(dir=releases) as tmp:
+            work = Path(tmp) / key
+            for k, raw in data.items():
+                p = work / k
+                p.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+                p.write_bytes(raw)
+            (work / "release.json").write_bytes(binary(manifest))
+            verify(work)
+            work.rename(release)
+    verify(release)
+    subprocess.run(args(release, "_check"), capture_output=True, check=True)
+    return release
+
+
+def job(home, release):
+    return dict(
+        Label=LABEL,
+        ProgramArguments=args(release),
+        WorkingDirectory=str(release),
+        StartInterval=1800,
+        RunAtLoad=True,
+        Umask=0o077,
+        ProcessType="Background",
+        StandardOutPath=str(home / "logs/publisher.log"),
+        StandardErrorPath=str(home / "logs/errors.log"),
+    )
+
+
+def ctl(*a):
+    return subprocess.run(["/bin/launchctl", *a], capture_output=True, text=True)
+
+
+def check_ctl(*a):
+    r = ctl(*a)
+    if r.returncode:
+        raise RuntimeError(f"launchctl {a[0]} failed: " + r.stderr.strip())
+
+
+def inspect(home, agents):
+    plist = agents / (LABEL + ".plist")
+    loaded = ctl("print", DOMAIN + "/" + LABEL)
+    rel = None
+    if plist.is_symlink():
+        raise ValueError("unsafe agent plist")
+    if plist.is_file():
+        actual = plistlib.loads(plist.read_bytes())
+        rel = Path(actual["WorkingDirectory"])
+        if rel.parent != home / "releases" or actual != job(home, rel):
+            raise ValueError("unsafe agent ownership")
+    if loaded.returncode == 0 and (
+        not rel
+        or f"path = {plist}" not in loaded.stdout
+        or "run interval = 1800 seconds" not in loaded.stdout
+    ):
+        raise ValueError("unexpected loaded service")
+    if loaded.returncode == 0:
+        argblock = re.search(
+            r"^\s*arguments = \{\n(.*?)^\s*\}", loaded.stdout, re.M | re.S
+        )
+        if not argblock or [
+            v.strip() for v in argblock[1].splitlines() if v.strip()
+        ] != args(rel):
+            raise ValueError("loaded arguments differ from the pinned release")
+    return plist, rel, loaded
+
+
+def deploy(home, agents, release, replace=False):
+    from experiments.phase_vi.shadow.common import written
+    from experiments.phase_vi_hardening.reporting import custody
+
+    dest, old, loaded = inspect(home, agents)
+    from itertools import chain
+
+    for p in chain.from_iterable(
+        x.glob("*.plist")
+        for x in (agents, Path("/Library/LaunchAgents"), Path("/Library/LaunchDaemons"))
+    ):
+        if p == dest:
+            continue
+        try:
+            parsed = plistlib.loads(p.read_bytes())
+        except (OSError, ValueError, plistlib.InvalidFileException):
+            continue
+        line = " ".join(parsed.get("ProgramArguments") or [])
+        if (
+            ENTRY in line
+            or "experiments.operational_integration.operations.worker" in line
+            or parsed.get("Label") == LABEL
+        ):
+            raise ValueError("duplicate reporting scheduler definition: " + p.name)
+    cron = subprocess.run(["/usr/bin/crontab", "-l"], text=True, capture_output=True)
+    if any(
+        (ENTRY in ln or "experiments.operational_integration.operations.worker" in ln)
+        for ln in cron.stdout.splitlines()
+        if not ln.lstrip().startswith("#")
+    ):
+        raise ValueError("duplicate reporting cron schedule")
+    if old != release and old and not replace:
+        raise ValueError("different registered report release; use activate --replace")
+    if old and old != release and loaded.returncode == 0:
+        check_ctl("bootout", DOMAIN + "/" + LABEL)
+        loaded = ctl("print", DOMAIN + "/" + LABEL)
+    logs = custody.private_directory(home, home / "logs", create=True)
+    for name in ("publisher.log", "errors.log"):
+        path = logs / name
+        if not custody.regular(path, private=True, missing=True):
+            fd = os.open(
+                path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600
+            )
+            os.close(fd)
+    if not old or old != release:
+        written(dest, plistlib.dumps(job(home, release)))
+    if loaded.returncode:
+        check_ctl("bootstrap", DOMAIN, str(dest))
+    _, actual, observed = inspect(home, agents)
+    if actual != release or observed.returncode:
+        raise ValueError("job failed activation")
+
+
+def status(home, agents):
+    _, release, loaded = inspect(home, agents)
+    result = dict(
+        label=LABEL,
+        loaded=loaded.returncode == 0,
+        release=release.name if release else None,
+    )
+    if release:
+        result.update(source_commit=verify(release)["source_commit"])
+    for k in ("runs", "last exit code", "state"):
+        m = re.search(r"^\s*" + k + r" = (.+)$", loaded.stdout, re.M)
+        if m:
+            result[k.replace(" ", "_")] = m[1].strip()
+    if (home / "last_attempt.json").is_file():
+        result["last_attempt"] = json.loads((home / "last_attempt.json").read_bytes())
+    return result
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument(
+        "action",
+        choices=[
+            "stage",
+            "activate",
+            "status",
+            "stop",
+            "audit",
+            "_check",
+            "_run",
+            "_audit",
+        ],
+    )
+    p.add_argument("--replace", action="store_true")
+    o = p.parse_args()
+    os.umask(0o077)
+    if o.action in ("_check", "_run", "_audit"):
+        if sys.version_info[:2] != (3, 13):
+            raise ValueError("registered interpreter is Python 3.13")
+        verify(REPO)
+        sys.path.insert(0, str(REPO))
+        from experiments.operational_integration.operations.worker import run, audit
+
+        if o.action == "_check":
+            from experiments.operational_integration.broker.collect import (
+                main as broker_main,
+            )
+
+            if not callable(broker_main) or not callable(run):
+                raise ValueError("missing installed worker entry point")
+        if o.action == "_run":
+            print(json.dumps(run(), sort_keys=True))
+        if o.action == "_audit":
+            print(json.dumps(audit(), sort_keys=True))
+        return
+    from experiments.phase_vi_hardening.reporting import custody
+
+    if o.action == "audit":
+        _, release, _ = inspect(HOME, AGENTS)
+        if not release:
+            raise ValueError("reporting service not installed")
+        subprocess.run(args(release, "_audit"), check=True)
+        return
+    if o.action == "status":
+        print(json.dumps(status(HOME, AGENTS), indent=2))
+        return
+    custody.private_directory(HOME, create=True)
+    with (HOME / "deployment.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if o.action == "stop":
+            path, rel, loaded = inspect(HOME, AGENTS)
+            if not loaded.returncode:
+                check_ctl("bootout", DOMAIN + "/" + LABEL)
+            if rel:
+                path.unlink()
+        else:
+            release = stage(HOME)
+            if o.action == "activate":
+                deploy(HOME, AGENTS, release, o.replace)
+            print(
+                json.dumps(
+                    dict(
+                        release=release.name,
+                        source_commit=verify(release)["source_commit"],
+                    )
+                )
+            )
+
+
+if __name__ == "__main__":
+    main()

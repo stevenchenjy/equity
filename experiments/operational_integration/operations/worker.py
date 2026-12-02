@@ -1,0 +1,531 @@
+"""One deterministic report publisher for the five books, Nasdaq and sealed recommendations."""
+
+from collections import Counter
+from datetime import date, datetime, timedelta
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import sqlite3
+import subprocess
+import sys
+from experiments.phase_vi.execution.calendar_clock import session
+from experiments.phase_vi.shadow.common import NY, UTC, stamp, written
+from experiments.phase_vi_hardening.reporting import custody
+from experiments.phase_vi_hardening.reporting.render import (
+    markdown as portfolio_markdown,
+)
+from .sources import Inputs, issues, SUPPORT, authorization, window
+from .account_cadence import capture_accounts
+
+HOME = SUPPORT / "EquityOperationalReports"
+HERE = Path(__file__).resolve().parent
+UTCNOW = lambda: datetime.now(UTC)
+
+
+def encoded(obj):
+    return (json.dumps(obj, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
+
+
+def digest(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def planned(inputs, overview, now):
+    today = now.astimezone(NY).date()
+    latest = {}
+    for item in inputs.shadow["trail"]["valuation"]:
+        d = date.fromisoformat(item["body"]["day"])
+        at = stamp(item["sealed_at"])
+        latest["daily/" + str(d) + "/final"] = ("daily", str(d), at, None)
+        for k in ("weekly", "monthly"):
+            start, end, _ = window(
+                k,
+                None,
+                None,
+                at
+                if at.astimezone(NY).date() == d
+                else datetime.combine(d, datetime.min.time(), NY),
+            )
+            last = end
+            while last >= start and not session(last):
+                last -= timedelta(days=1)
+            if d == last:
+                label = str(start) if k == "weekly" else str(start)[:7]
+                latest[k + "/" + label + "/final"] = (
+                    k,
+                    label,
+                    min(now, datetime.combine(end, datetime.max.time(), NY)),
+                    None,
+                )
+    for item in inputs.shadow["trail"]["checkpoint"]:
+        n = int(item["key"])
+        latest[f"checkpoint/{n}"] = ("checkpoint", None, stamp(item["sealed_at"]), n)
+    for num, record in overview["nasdaq"]["checkpoints"].items():
+        if record["status"] == "sealed":
+            latest["nasdaq/" + num] = (
+                "nasdaq",
+                None,
+                stamp(record["sealed_at"]),
+                int(num),
+            )
+    # Deliver initial in-progress snapshots, even before the first complete session.
+    if session(today):
+        latest.setdefault(
+            "daily/" + str(today) + "/preview", ("daily", str(today), now, None)
+        )
+    for k in ("weekly", "monthly"):
+        start, _, _ = window(k, None, None, now)
+        period = str(start) if k == "weekly" else str(start)[:7]
+        latest[k + "/" + period + "/preview/" + str(today)] = (k, period, now, None)
+    return latest
+
+
+def lines_quality(r):
+    q = r["quality"]
+    text = [
+        "## Recommendation outcomes",
+        "",
+        f"{r['decisions']} captured decisions and {r['outcomes']} sealed outcome records were available at this cutoff.",
+    ]
+    if q:
+        text += [
+            "",
+            "| Source action | Sessions | Records | Mean security return | Mean excess vs SPY |",
+            "|---|---:|---:|---:|---:|",
+        ]
+        for x in q:
+            text.append(
+                f"| {x['action']} | {x['horizon']} | {x['observed']} | {x['mean_security_return']:.2%} | {x['mean_excess_spy']:.2%} |"
+            )
+        text += [
+            "",
+            "Returns measure subsequent security marks. Repeated recommendations and overlapping horizons can share observations.",
+        ]
+    else:
+        text += [
+            "",
+            "No captured recommendation has a sealed outcome for a registered horizon.",
+        ]
+    return text
+
+
+def nasdaq_lines(n):
+    text = [
+        "## Frozen Nasdaq experiment",
+        "",
+        f"{n['sessions']} completed sessions and {n['simulated_primary_fills']} simulated strategy fills through {n['last_session'] or 'no sealed close'}.",
+        "",
+        "| Registered session | Market date | Status |",
+        "|---:|---|---|",
+    ]
+    for k, x in sorted(n["checkpoints"].items(), key=lambda kv: int(kv[0])):
+        text.append(f"| {k} | {x['scheduled_date']} | {x['status']} |")
+    return text
+
+
+def render(r):
+    if "portfolio" in r:
+        text = [
+            portfolio_markdown(r["portfolio"]).rstrip(),
+            "",
+            *lines_quality(r["recommendations"]),
+            "",
+            *nasdaq_lines(r["nasdaq"]),
+        ]
+        if "instrument_pnl" in r:
+            text += [
+                "",
+                "## Marked instrument contributions",
+                "",
+                "| Book | Symbol | Lagged holding P&L ($) | Execution costs ($) | Net attributed ($) |",
+                "|---|---|---:|---:|---:|",
+            ]
+            for b, z in r["instrument_pnl"].items():
+                for sym, p in z["symbols"].items():
+                    text.append(
+                        f"| {b} | {sym} | {p['holding_pnl']:.2f} | {p['execution_costs']:.2f} | {p['net']:.2f} |"
+                    )
+            text += [
+                "",
+                "Lagged units use observed adjusted instrument returns. Cash, financing and remaining basis differences are separate in the JSON reconciliation.",
+            ]
+    elif r.get("kind") == "nasdaq":
+        x = r["nasdaq_checkpoint"]
+        text = [
+            f"# Nasdaq checkpoint {r['session']}",
+            "",
+            f"Frozen original observation sealed {x['sealed_at']}.",
+            "",
+            "| Account | Net return | Timely sessions |",
+            "|---|---:|---:|",
+        ]
+        for k, v in x["accounts"].items():
+            text.append(f"| {k} | {v['net_return']:.2%} | {v['timely_sessions']} |")
+    else:
+        text = [
+            "# Operational research status",
+            "",
+            f"Observed {r['as_of']}.",
+            "",
+            f"Five shadow books have {r['shadow_sessions']} completed sessions and {sum(r['shadow_simulated_fills'].values())} simulated fills. Their latest independent health receipt is {r['shadow_health']['status']}.",
+            "",
+            *nasdaq_lines(r["nasdaq"]),
+            "",
+            *lines_quality(r["decisions"]),
+            "",
+            "## Broker and operating exceptions",
+            "",
+            f"Read-only broker discovery reports {r['broker']['auth_status']} at {r['broker']['recorded_at'] or 'an unavailable receipt time'}.",
+            "",
+            f"Open operating issues: {', '.join(r['issues']) or 'none observed'}.",
+            "",
+            f"Upcoming calendar reviews include DTC/OCC settlement from {r['calendar']['settlement_review']['begin_on']} with decision by {r['calendar']['settlement_review']['decision_by']}, and the NYSE calendar extension by {r['calendar']['exchange_calendar']['review_by']}.",
+        ]
+        text += [
+            "",
+            "| Shadow checkpoint | Status |",
+            "|---:|---|",
+            *[
+                f"| {n} | {s} |"
+                for n, s in sorted(
+                    r["shadow_checkpoints"].items(), key=lambda kv: int(kv[0])
+                )
+            ],
+        ]
+    if "publication_health" in r:
+        h = r["publication_health"]
+        text += [
+            "",
+            "## Operating status at publication",
+            "",
+            f"Observed {h['observed_at']}. Broker discovery was {h['broker_auth_status']}. Open exceptions: {', '.join(h['issues']) or 'none observed'}.",
+        ]
+    return ("\n".join(text) + "\n").encode()
+
+
+def open_store(home):
+    path = home / "deliveries.sqlite3"
+    for ext in ("", "-shm", "-wal"):
+        custody.regular(Path(str(path) + ext), private=True, missing=True)
+    db = sqlite3.connect(path, timeout=30)
+    db.execute("PRAGMA journal_mode=WAL")
+    db.executescript("""
+    CREATE TABLE IF NOT EXISTS bundles(slot TEXT PRIMARY KEY,asof TEXT NOT NULL,body BLOB NOT NULL,md BLOB NOT NULL,
+        sha TEXT NOT NULL,md_sha TEXT NOT NULL,published INTEGER NOT NULL DEFAULT 0);
+    CREATE TRIGGER IF NOT EXISTS sealed BEFORE UPDATE OF slot,asof,body,md,sha,md_sha ON bundles BEGIN SELECT RAISE(ABORT,'immutable'); END;
+    CREATE TRIGGER IF NOT EXISTS keep BEFORE DELETE ON bundles BEGIN SELECT RAISE(ABORT,'immutable'); END;
+    CREATE TABLE IF NOT EXISTS alerts(id INTEGER PRIMARY KEY,code TEXT NOT NULL,state TEXT NOT NULL,at TEXT NOT NULL,
+        desktop_claimed INTEGER NOT NULL DEFAULT 0,desktop_status TEXT);
+    CREATE TABLE IF NOT EXISTS account_vintages(digest TEXT PRIMARY KEY,role TEXT,start TEXT,end TEXT,complete INTEGER,new_rows INTEGER,overlap_rows INTEGER,changed_rows INTEGER);
+    CREATE TABLE IF NOT EXISTS account_facts(id TEXT, version TEXT, category TEXT,PRIMARY KEY(id,version));
+    CREATE TABLE IF NOT EXISTS broker_runs(slot TEXT PRIMARY KEY,at TEXT NOT NULL,result TEXT NOT NULL);
+    """)
+    return db
+
+
+def publish_pending(db, home, fail):
+    for slot, body, md, sha, mdsha in db.execute(
+        "SELECT slot,body,md,sha,md_sha FROM bundles WHERE published=0 ORDER BY rowid"
+    ).fetchall():
+        if digest(body) != sha or digest(md) != mdsha:
+            raise ValueError("stored report fingerprint mismatch")
+        dest = custody.private_directory(home, home / "reports" / slot, create=True)
+        custody.publish(dest / "report.json", body, private=True)
+        fail("between_formats")
+        custody.publish(dest / "report.md", md, private=True)
+        custody.publish(
+            dest / "receipt.json",
+            encoded(dict(slot=slot, json_sha256=sha, markdown_sha256=mdsha)),
+            private=True,
+        )
+        with db:
+            db.execute("UPDATE bundles SET published=1 WHERE slot=?", (slot,))
+
+
+def notice(code, state):
+    # Only a generic local banner is sent; details always remain in the private inbox.
+    script = 'display notification "A local research status changed. Open the private operating report." with title "Equity research operations"'
+    try:
+        cp = subprocess.run(
+            ["/usr/bin/osascript", "-e", script], capture_output=True, timeout=8
+        )
+        return (
+            "submitted_local_notification"
+            if cp.returncode == 0
+            else "local_notification_unavailable"
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return "local_notification_unavailable"
+
+
+def alerts(db, home, codes, now, notify):
+    last = {k: s for k, s in db.execute("SELECT code,state FROM alerts ORDER BY id")}
+    current = set(codes)
+    old = {k for k, s in last.items() if s == "opened"}
+    with db:
+        for state, keys in [("opened", current - old), ("resolved", old - current)]:
+            db.executemany(
+                "INSERT INTO alerts(code,state,at) VALUES(?,?,?)",
+                [(key, state, now.isoformat()) for key in sorted(keys)],
+            )
+    dest = custody.private_directory(home, home / "notifications", create=True)
+    for ident, code, state, at, claimed in db.execute(
+        "SELECT id,code,state,at,desktop_claimed FROM alerts ORDER BY id"
+    ):
+        item = dict(id=ident, code=code, state=state, at=at)
+        custody.publish(dest / f"{ident:06d}.json", encoded(item), private=True)
+        if not claimed:
+            with db:
+                db.execute("UPDATE alerts SET desktop_claimed=1 WHERE id=?", (ident,))
+            result = notify(code, state)
+            with db:
+                db.execute(
+                    "UPDATE alerts SET desktop_status=? WHERE id=?", (result, ident)
+                )
+    written(
+        dest / "current.json",
+        encoded(dict(asof=now.isoformat(), open=sorted(current), external_messages=0)),
+    )
+
+
+def broker_call(args):
+    root = Path(__file__).resolve().parents[3]
+    bootstrap = "import runpy,sys;sys.path.insert(0,sys.argv.pop(1));runpy.run_module('experiments.operational_integration.broker.collect',run_name='__main__')"
+    try:
+        cp = subprocess.run(
+            [sys.executable, "-I", "-B", "-c", bootstrap, str(root), *args],
+            cwd=root,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=180,
+        )
+        return "completed" if cp.returncode == 0 else "unavailable"
+    except (OSError, subprocess.TimeoutExpired):
+        return "timed_out_or_unavailable"
+
+
+def broker_cycle(db, now, call):
+    day = str(now.astimezone(NY).date())
+
+    def once(key, args):
+        row = db.execute(
+            "SELECT result FROM broker_runs WHERE slot=?", (key,)
+        ).fetchone()
+        if row:
+            return row[0]
+        result = call(args)
+        with db:
+            db.execute(
+                "INSERT INTO broker_runs VALUES(?,?,?)", (key, now.isoformat(), result)
+            )
+        return result
+
+    # Timed read-only discovery is independent of each collector and human approval flow.
+    hr = now.strftime("%Y-%m-%dT%H")
+    h = once("discovery/" + hr, ["health"])
+    result = {"discovery": h}
+    checked = UTCNOW()
+    auth = authorization(checked)
+    if (
+        h == "completed"
+        and auth["auth_status"] == "authenticated"
+        and auth.get("recorded_at")
+        and timedelta(0) <= checked - stamp(auth["recorded_at"]) <= timedelta(hours=2)
+    ):
+        quote_prefix = "quote/" + day + "/"
+        done = db.execute(
+            "SELECT 1 FROM broker_runs WHERE slot LIKE ? AND result='completed' LIMIT 1",
+            (quote_prefix + "%",),
+        ).fetchone()
+        result["read_probe"] = (
+            "completed"
+            if done
+            else once(quote_prefix + hr, ["quotes", "--symbol", "US.QQQ"])
+        )
+        result["account_sync"] = capture_accounts(db, now, call)
+    return result
+
+
+def run(
+    home=HOME,
+    *,
+    clock=UTCNOW,
+    inputs=Inputs,
+    notify=notice,
+    refresh=broker_cycle,
+    fail=lambda stage: None,
+):
+    os.umask(0o077)
+    custody.private_directory(home, create=True)
+    custody.regular(home / "publisher.lock", private=True, missing=True)
+    with (home / "publisher.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return {"status": "already_running"}
+        db = open_store(home)
+        prior_issues = []
+        try:
+            prior_issues = [
+                k
+                for k, s in db.execute(
+                    "SELECT code,state FROM alerts WHERE id IN (SELECT MAX(id) FROM alerts GROUP BY code)"
+                )
+                if s == "opened"
+            ]
+            publish_pending(db, home, fail)
+            broker = refresh(db, clock(), broker_call)
+            now = clock()
+            data = inputs(now)
+            view = data.overview()
+            view["broker_poll"] = broker
+            view["issues"] = issues(view, now)
+            view["account_sync"] = [
+                dict(
+                    zip(
+                        (
+                            "role",
+                            "start",
+                            "end",
+                            "complete",
+                            "new_rows",
+                            "overlap_rows",
+                            "changed_rows",
+                        ),
+                        row,
+                        strict=True,
+                    )
+                )
+                for row in db.execute(
+                    "SELECT role,start,end,complete,new_rows,overlap_rows,changed_rows FROM account_vintages ORDER BY rowid DESC LIMIT 2"
+                )
+            ]
+            if any(v != "completed" for v in broker.values()):
+                view["issues"].append("broker_discovery_or_read_incomplete")
+            for slot, (kind, period, cut, n) in planned(data, view, now).items():
+                if db.execute("SELECT 1 FROM bundles WHERE slot=?", (slot,)).fetchone():
+                    continue
+                packet = data.report(kind, period, cut, n)
+                packet["delivery_scope"] = (
+                    "scheduled private research reporting; simulated accounts"
+                )
+                packet["publication_health"] = dict(
+                    observed_at=now.isoformat(),
+                    broker_auth_status=view["broker"]["auth_status"],
+                    issues=view["issues"],
+                    loaded=view["loaded"],
+                    calendar=view["calendar"],
+                )
+                packet["created_at"] = now.isoformat()
+                body = encoded(packet)
+                md = render(packet)
+                with db:
+                    db.execute(
+                        "INSERT INTO bundles(slot,asof,body,md,sha,md_sha) VALUES(?,?,?,?,?,?)",
+                        (slot, packet["cutoff"], body, md, digest(body), digest(md)),
+                    )
+                fail("after_commit")
+                publish_pending(db, home, fail)
+            alerts(db, home, view["issues"], now, notify)
+            view["delivered_slots"] = [
+                row[0]
+                for row in db.execute(
+                    "SELECT slot FROM bundles WHERE published=1 ORDER BY slot"
+                )
+            ]
+            written(home / "current.json", encoded(view))
+            written(home / "current.md", render(view))
+            result = dict(
+                status="ok",
+                finished_at=now.isoformat(),
+                reports=len(view["delivered_slots"]),
+                issues=view["issues"],
+                source_events=view["shadow_events"],
+                shadow_sessions=view["shadow_sessions"],
+                nasdaq_sessions=view["nasdaq"]["sessions"],
+                decisions=view["decisions"]["decisions"],
+                outcomes=view["decisions"]["outcomes"],
+                current_json_sha256=digest((home / "current.json").read_bytes()),
+                current_md_sha256=digest((home / "current.md").read_bytes()),
+            )
+            written(home / "last_attempt.json", encoded(result))
+            return result
+        except Exception as exc:
+            now = clock()
+            err = dict(
+                status="failed", at=now.isoformat(), error_class=type(exc).__name__
+            )
+            written(home / "last_attempt.json", encoded(err))
+            alerts(
+                db, home, set(prior_issues) | {"reporting_cycle_failed"}, now, notify
+            )
+            raise
+        finally:
+            db.close()
+
+
+def audit(home=HOME):
+    """Read all published artifacts against their immutable stored record and delivery receipt."""
+    from contextlib import closing
+
+    custody.private_directory(home)
+    with (home / "publisher.lock").open("rb") as lock:
+        fcntl.flock(lock, fcntl.LOCK_SH)
+        with closing(
+            sqlite3.connect(
+                (home / "deliveries.sqlite3").as_uri() + "?mode=ro", uri=True
+            )
+        ) as db:
+            db.execute("PRAGMA query_only=ON")
+            db.execute("BEGIN")
+            if db.execute("PRAGMA quick_check").fetchone()[0] != "ok":
+                raise ValueError("operating database integrity failure")
+            counts = Counter()
+            for slot, body, md, sha, mdsha, done in db.execute(
+                "SELECT slot,body,md,sha,md_sha,published FROM bundles"
+            ):
+                dest = custody.private_directory(home, home / "reports" / slot)
+                if not done or not dest:
+                    raise ValueError("delivery pending")
+                proof = json.loads(custody.read(dest / "receipt.json", private=True))
+                if (
+                    digest(body) != sha
+                    or digest(md) != mdsha
+                    or custody.read(dest / "report.json", private=True) != body
+                    or custody.read(dest / "report.md", private=True) != md
+                    or proof != dict(slot=slot, json_sha256=sha, markdown_sha256=mdsha)
+                ):
+                    raise ValueError("stored and published report differ")
+                counts[slot.split("/")[0]] += 1
+            last = json.loads(custody.read(home / "last_attempt.json", private=True))
+            if last["status"] != "ok":
+                raise ValueError("latest reporting cycle failed")
+            for ext in ("json", "md"):
+                if (
+                    digest(custody.read(home / ("current." + ext), private=True))
+                    != last[f"current_{ext}_sha256"]
+                ):
+                    raise ValueError("current report and receipt differ")
+            returns = {
+                "reports_verified": sum(counts.values()),
+                "frequency_counts": dict(counts),
+                "last_delivery": last["finished_at"],
+                "fresh_now": timedelta(0)
+                <= UTCNOW() - stamp(last["finished_at"])
+                < timedelta(minutes=90),
+                "notification_events": db.execute(
+                    "SELECT COUNT(*) FROM alerts"
+                ).fetchone()[0],
+                "account_vintages": db.execute(
+                    "SELECT COUNT(*) FROM account_vintages"
+                ).fetchone()[0],
+                "open_issues": last["issues"],
+                "external_messages": 0,
+            }
+    return returns
+
+
+if __name__ == "__main__":
+    print(json.dumps(run(), sort_keys=True))
