@@ -11,6 +11,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from zoneinfo import TZPATH
 
 HOME = Path.home() / "Library/Application Support/EquityOperationalReports"
 AGENTS = Path.home() / "Library/LaunchAgents"
@@ -19,6 +20,32 @@ PYTHON = "/Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13"
 ENTRY = "experiments/operational_integration/operations/deploy.py"
 REPO = Path(__file__).resolve().parents[3]
 DOMAIN = f"gui/{os.getuid()}"
+WALL_CLOCKS = ((12, 46), (15, 46))
+# Only the initial, committed interval-only publication is eligible for in-place migration.
+INITIAL_DEPLOY_SHA = "2b5169d770a80d110a439f8a0784665ab89cc40458ae8f412d1137d3482f0922"
+
+
+def eastern_host(localtime=Path("/etc/localtime")):
+    """launchd calendar intervals follow the system zone, regardless of task environment."""
+    return any(
+        (zone := Path(folder) / "America/New_York").is_file()
+        and localtime.is_file()
+        and zone.samefile(localtime)
+        for folder in TZPATH
+    ) or localtime.resolve().parts[-2:] == ("America", "New_York")
+
+
+def loaded_clocks(output):
+    result = []
+    for block in re.findall(
+        r"stream = com\.apple\.launchd\.calendarinterval[^}]*descriptor = \{([^}]+)\}",
+        output,
+    ):
+        fields = dict(re.findall(r'"(\w+)" => (\d+)', block))
+        if set(fields) != {"Hour", "Minute"}:
+            raise ValueError("unexpected publisher calendar trigger fields")
+        result.append((int(fields["Hour"]), int(fields["Minute"])))
+    return tuple(sorted(result))
 
 
 def sha(raw):
@@ -40,13 +67,17 @@ def files():
     names.update(
         [
             "experiments/phase_iii/forward/specification.json",
+            "experiments/operational_integration/strategy/quote_cost_registration.json",
             "experiments/phase_vi_hardening/calendar/settlement_review.py",
+            "experiments/phase_vi_hardening/controls/protocol.json",
+            "experiments/phase_vi_hardening/controls/source.py",
         ]
     )
     dirs = {
         "experiments/phase_vi_hardening/reporting": "custody evidence lineage measures render",
         "experiments/phase_vi_hardening/broker": "source readiness",
         "experiments/operational_integration/broker": "adapter transport collect",
+        "experiments/operational_integration/strategy": "prospective",
         "experiments/operational_integration/operations": "sources worker deploy account_cadence",
     }
     for folder, nameset in dirs.items():
@@ -117,6 +148,7 @@ def job(home, release):
         ProgramArguments=args(release),
         WorkingDirectory=str(release),
         StartInterval=1800,
+        StartCalendarInterval=[dict(Hour=h, Minute=m) for h, m in WALL_CLOCKS],
         RunAtLoad=True,
         Umask=0o077,
         ProcessType="Background",
@@ -144,7 +176,13 @@ def inspect(home, agents):
     if plist.is_file():
         actual = plistlib.loads(plist.read_bytes())
         rel = Path(actual["WorkingDirectory"])
-        if rel.parent != home / "releases" or actual != job(home, rel):
+        if rel.parent != home / "releases":
+            raise ValueError("unexpected registered release root")
+        manifest = verify(rel)
+        expected = job(home, rel)
+        if manifest["files"].get(ENTRY) == INITIAL_DEPLOY_SHA:
+            expected.pop("StartCalendarInterval")
+        if actual != expected:
             raise ValueError("unsafe agent ownership")
     if loaded.returncode == 0 and (
         not rel
@@ -153,6 +191,11 @@ def inspect(home, agents):
     ):
         raise ValueError("unexpected loaded service")
     if loaded.returncode == 0:
+        registered_clocks = tuple(
+            (i["Hour"], i["Minute"]) for i in actual.get("StartCalendarInterval", [])
+        )
+        if loaded_clocks(loaded.stdout) != registered_clocks:
+            raise ValueError("loaded calendar triggers differ from the registered job")
         argblock = re.search(
             r"^\s*arguments = \{\n(.*?)^\s*\}", loaded.stdout, re.M | re.S
         )
@@ -168,6 +211,10 @@ def deploy(home, agents, release, replace=False):
     from experiments.phase_vi_hardening.reporting import custody
 
     dest, old, loaded = inspect(home, agents)
+    if not eastern_host():
+        raise ValueError(
+            "New York system timezone required for scheduled intraday observation clocks"
+        )
     from itertools import chain
 
     for p in chain.from_iterable(
@@ -264,7 +311,11 @@ def main():
                 main as broker_main,
             )
 
-            if not callable(broker_main) or not callable(run):
+            from experiments.operational_integration.strategy.prospective import (
+                scheduled_status,
+            )
+
+            if not all(map(callable, [broker_main, run, scheduled_status])):
                 raise ValueError("missing installed worker entry point")
         if o.action == "_run":
             print(json.dumps(run(), sort_keys=True))

@@ -6,6 +6,7 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -198,6 +199,8 @@ def render(r):
         ]
         text += [
             "",
+            f"Registered single-venue QQQ cost diagnostic: {r['quote_cost_diagnostic']['status']} ({r['quote_cost_diagnostic']['economic_observations']} economic observations reported by this check).",
+            "",
             "| Shadow checkpoint | Status |",
             "|---:|---|",
             *[
@@ -364,6 +367,24 @@ def broker_cycle(db, now, call):
     return result
 
 
+def quote_observation():
+    from .deploy import eastern_host
+    from experiments.operational_integration.strategy.prospective import (
+        scheduled_status,
+    )
+
+    if not eastern_host():
+        return dict(status="host_timezone_changed", economic_observations=0)
+    observed = scheduled_status()
+    status = observed["status"]
+    count = observed["economic_observations"]
+    if not isinstance(status, str) or not re.fullmatch(r"[a-z][a-z0-9_]{0,79}", status):
+        raise ValueError("unexpected diagnostic status")
+    if type(count) is not int or count not in (0, 1):
+        raise ValueError("unexpected diagnostic count")
+    return dict(status=status, economic_observations=count)
+
+
 def run(
     home=HOME,
     *,
@@ -371,6 +392,7 @@ def run(
     inputs=Inputs,
     notify=notice,
     refresh=broker_cycle,
+    observe=quote_observation,
     fail=lambda stage: None,
 ):
     os.umask(0o077)
@@ -391,13 +413,27 @@ def run(
                 )
                 if s == "opened"
             ]
+            try:
+                observation = observe()
+            except Exception as exc:
+                observation = dict(
+                    status="diagnostic_callback_failed",
+                    economic_observations=0,
+                    error_class=type(exc).__name__,
+                )
             publish_pending(db, home, fail)
             broker = refresh(db, clock(), broker_call)
             now = clock()
             data = inputs(now)
             view = data.overview()
             view["broker_poll"] = broker
+            view["quote_cost_diagnostic"] = observation
             view["issues"] = issues(view, now)
+            if observation["status"] in (
+                "diagnostic_callback_failed",
+                "host_timezone_changed",
+            ):
+                view["issues"].append(observation["status"])
             view["account_sync"] = [
                 dict(
                     zip(
@@ -432,6 +468,7 @@ def run(
                     broker_auth_status=view["broker"]["auth_status"],
                     issues=view["issues"],
                     loaded=view["loaded"],
+                    quote_cost_diagnostic=observation,
                     calendar=view["calendar"],
                 )
                 packet["created_at"] = now.isoformat()

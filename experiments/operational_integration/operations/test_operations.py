@@ -75,6 +75,7 @@ def cycle(home, fail=lambda s: None, inputs=Example, notify=lambda *a: "fixture_
         clock=lambda: NOW,
         inputs=inputs,
         notify=notify,
+        observe=lambda: dict(status="outside_window", economic_observations=0),
         refresh=lambda *a: {"discovery": "completed"},
         fail=fail,
     )
@@ -270,6 +271,67 @@ class Operations(unittest.TestCase):
             worker.broker_cycle(db, NOW, call)
             worker.broker_cycle(db, NOW, call)
             self.assertEqual(calls.count(["quotes", "--symbol", "US.QQQ"]), 1)
+
+    def test_calendar_trigger_pair_and_initial_migration(self):
+        config = deploy.job(self.store, self.store / "releases" / ("a" * 64))
+        self.assertEqual(
+            config["StartCalendarInterval"],
+            [{"Hour": 12, "Minute": 46}, {"Hour": 15, "Minute": 46}],
+        )
+        self.assertEqual(config["StartInterval"], 1800)
+        trigger = '\nstream = com.apple.launchd.calendarinterval\nmonitor = UserEventAgent\ndescriptor = {\n"Minute" => 46\n"Hour" => %s\n}\n'
+        self.assertEqual(
+            deploy.loaded_clocks(trigger % 15 + trigger % 12), deploy.WALL_CLOCKS
+        )
+        with self.assertRaisesRegex(ValueError, "trigger fields"):
+            deploy.loaded_clocks((trigger % 15).replace('"Hour"', '"Weekday"'))
+        self.assertEqual(deploy.loaded_clocks("run interval = 1800 seconds"), ())
+        self.assertTrue(
+            deploy.eastern_host(Path("/usr/share/zoneinfo/America/New_York"))
+        )
+        self.assertFalse(
+            deploy.eastern_host(Path("/usr/share/zoneinfo/America/Los_Angeles"))
+        )
+
+    def test_diagnostic_status_is_allowlisted_and_failure_isolated(self):
+        target = (
+            "experiments.operational_integration.strategy.prospective.scheduled_status"
+        )
+        with patch(
+            target,
+            return_value=dict(
+                status="not_due", economic_observations=0, private_derived=12
+            ),
+        ):
+            self.assertEqual(
+                worker.quote_observation(),
+                dict(status="not_due", economic_observations=0),
+            )
+        with (
+            patch.object(deploy, "eastern_host", return_value=False),
+            patch(target) as reader,
+        ):
+            self.assertEqual(
+                worker.quote_observation()["status"], "host_timezone_changed"
+            )
+            reader.assert_not_called()
+
+        def broken():
+            raise RuntimeError("private error detail")
+
+        result = worker.run(
+            self.store,
+            clock=lambda: NOW,
+            inputs=Example,
+            refresh=lambda *a: {},
+            observe=broken,
+            notify=lambda *a: "fixture",
+        )
+        self.assertEqual(result["reports"], 3)
+        self.assertEqual(result["issues"], ["diagnostic_callback_failed"])
+        raw = (self.store / "current.json").read_bytes()
+        self.assertNotIn(b"private error detail", raw)
+        self.assertEqual(cycle(self.store)["issues"], [])
 
     def test_duplicate_definition_refuses_before_loading(self):
         agents = self.root / "launch"
