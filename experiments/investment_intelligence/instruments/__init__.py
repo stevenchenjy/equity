@@ -487,6 +487,7 @@ def build(as_of, symbols, portfolio=None):
                 "failed_reads_by_code": {},
                 "processing_issues_by_code": {v: 1 for v in market["issues"].values()},
                 "contract_snapshot_requests_saved_by_batch": 0,
+                "combo_requests_saved_by_batch": 0,
                 "model_calls": 0,
             },
         ),

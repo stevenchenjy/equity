@@ -6,7 +6,13 @@ import unittest
 from unittest.mock import patch
 
 from experiments.operational_integration.broker.transport import BrokerError
-from .market import TimedReader, classify_quote_permission, contract_snapshots
+from .market import (
+    TimedReader,
+    classify_quote_permission,
+    combo_quotes,
+    contract_snapshots,
+    provider_sessions,
+)
 from .market_hours import book_check, net_debit, next_open, validation
 from .test_instruments import market
 
@@ -32,18 +38,33 @@ def fixture(end=END, origin="fixture"):
         provenance=origin,
         request_telemetry={"successful_reads": 3},
     )
-    data["assets"]["QQQ"].update(book=book, mark_basis="broker_snapshot_last_price")
+    data["assets"]["QQQ"].update(
+        book=book,
+        mark_basis="broker_snapshot_last_price",
+        security_status="NORMAL",
+        suspension=False,
+    )
     options = data["options"]["QQQ"]
     for leg in options["legs"].values():
         leg.update(
             asof=start,
             received_at=received,
             snapshot_asof=start,
+            security_status="NORMAL",
+            suspension=False,
             firm_size_source=True,
             standard=True,
             fresh_at_completion=True,
         )
     options["combo"] = {"bid": 3.5, "ask": 4, "received_at": received}
+    data["market_states"] = {
+        s: {
+            "state": "AFTERNOON",
+            "date": int(end.strftime("%Y%m%d")),
+            "received_at": received,
+        }
+        for s in ["QQQ", *(v["code"] for v in options["legs"].values())]
+    }
     return data
 
 
@@ -195,6 +216,136 @@ class SessionValidationTests(unittest.TestCase):
                 classify_quote_permission({"content": [{"text": json.dumps(envelope)}]})
         self.assertEqual(net_debit({"bid": -0.5, "ask": 3}, 10), 3)
         self.assertIsNone(net_debit({"bid": 4, "ask": 3}, 10))
+
+    def test_combo_binding_survives_reordering_and_partial_entitlement(self):
+        groups = {
+            s: [
+                {"code": "US." + s + "1", "side": "BUY", "quantity": 1},
+                {"code": "US." + s + "2", "side": "SELL", "quantity": 1},
+            ]
+            for s in ("ETN", "CRM", "QQQ")
+        }
+        issues = {}
+
+        def row(s, price, code=0):
+            return {
+                "legs": groups[s],
+                "ask_price": price,
+                "bid_price": price - 0.1,
+                "rsp_code": code,
+            }
+
+        with patch(
+            "experiments.investment_intelligence.instruments.market.list_read",
+            return_value=("example", [row("QQQ", 1), row("ETN", 3), row("CRM", 2, -9)]),
+        ) as fetch:
+            data, saved = combo_quotes(None, groups, issues)
+        self.assertEqual(fetch.call_count, 1)
+        self.assertEqual((data["QQQ"]["ask"], data["ETN"]["ask"], saved), (1, 3, 2))
+        self.assertEqual(issues, {"CRM/combo": "permission_denied"})
+        with patch(
+            "experiments.investment_intelligence.instruments.market.list_read",
+            side_effect=[
+                BrokerError("partial_provider_response"),
+                ("a", [row("ETN", 3)]),
+                BrokerError("permission_denied"),
+                ("b", [row("QQQ", 1)]),
+            ],
+        ) as fetch:
+            recovered, saved = combo_quotes(None, groups, {})
+        self.assertEqual((fetch.call_count, saved, len(recovered)), (4, 0, 2))
+        with patch(
+            "experiments.investment_intelligence.instruments.market.list_read",
+            return_value=("c", [row("ETN", 3), row("ETN", 3)]),
+        ):
+            data, _ = combo_quotes(None, groups, {})
+        self.assertFalse(data)
+        sample = fixture()
+        sample["options"]["QQQ"]["legs"]["call"]["venue"] = "US"
+        actual = validation(sample, ["QQQ"], END)["subjects"][0]
+        self.assertFalse(actual["leg_books"]["call"]["individual_venue_identified"])
+        self.assertFalse(actual["combo_realtime_read_permission_observed"])
+
+    def test_halt_missing_or_future_provider_state_prevents_material_economics(self):
+        for kind in ("halt", "prior_date", "closing", "later_receipt", "missing"):
+            data = fixture(origin="authenticated_mcp")
+            code = data["options"]["QQQ"]["legs"]["call"]["code"]
+            if kind == "halt":
+                data["options"]["QQQ"]["legs"]["call"]["suspension"] = True
+            elif kind == "prior_date":
+                data["market_states"][code]["date"] = 20261202
+            elif kind == "closing":
+                data["market_states"][code]["state"] = "CLOSED"
+            elif kind == "later_receipt":
+                data["market_states"][code]["received_at"] = (
+                    END + timedelta(seconds=1)
+                ).isoformat()
+            else:
+                del data["market_states"][code]
+            actual = validation(data, ["QQQ"], END)["subjects"][0]
+            self.assertTrue(actual["synchronized_underlying_and_vertical"])
+            self.assertIsNone(actual["material_economics_state"], kind)
+
+    def test_market_state_read_checks_origin_schema_and_symbol_binding(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        from .market import ORIGIN, SERVER
+
+        params = {"code_list": {}, "is_contain_ba": {}}
+        tool = "quote_market_state"
+        row = {
+            "code": "US.QQQ",
+            "market_state": "AFTERNOON",
+            "time_date": 20261203,
+            "trade_section": [
+                {
+                    "begin_timestamp": int(END.timestamp()) - 60,
+                    "end_timestamp": int(END.timestamp()) + 60,
+                    "trade_section_type": 12,
+                }
+            ],
+        }
+        entry = {
+            "httpOrigin": ORIGIN,
+            "name": SERVER,
+            "authStatus": "oAuth",
+            "tools": {
+                tool: {"inputSchema": {"properties": params, "required": ["code_list"]}}
+            },
+        }
+
+        def connection(server, body):
+            rpc = Mock()
+            rpc.request.side_effect = [
+                {"data": [server]},
+                {"structuredContent": {"s": "ok", "d": {"market_state_list": body}}},
+            ]
+            return SimpleNamespace(
+                rpc=rpc, tools=set(), auth_status="authenticated", thread="fixture"
+            )
+
+        conn = connection(entry, [row])
+        with patch(
+            "experiments.investment_intelligence.instruments.market.clock",
+            return_value=END.isoformat(),
+        ):
+            read = TimedReader(conn)
+            states = provider_sessions(read, ["QQQ"])
+        self.assertTrue(states["QQQ"]["regular_section_active"])
+        self.assertEqual(read.transport.attempts[tool], 1)
+        for bad, code in (
+            (
+                entry | {"httpOrigin": "https://example.invalid"},
+                "unverified_server_origin",
+            ),
+            (entry | {"tools": {}}, "missing_or_changed_market_state_tool"),
+        ):
+            conn = connection(bad, [row])
+            with self.assertRaisesRegex(BrokerError, code):
+                provider_sessions(TimedReader(conn), ["QQQ"])
+            self.assertEqual(conn.rpc.request.call_count, 1)
+        with self.assertRaisesRegex(BrokerError, "market_state_symbol_binding_failed"):
+            provider_sessions(TimedReader(connection(entry, [row, row])), ["QQQ"])
 
     def test_retries_are_metered_and_short_circuited_deadline_is_not_a_request(self):
         class RetryOnce:

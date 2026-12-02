@@ -28,10 +28,10 @@ def render(report):
             basis = (
                 "Fixture"
                 if status == "fixture_regular_sample"
-                else "Authenticated regular-session"
+                else "Authenticated callback in scheduled regular hours"
             )
             out.append(
-                f"{basis} sample. {validation['synchronized_vertical_count']} of {len(validation['subjects'])} subjects had a current underlying and both call-leg venue books at completion. No independently timestamped firm complex quote was available."
+                f"{basis} sample. {validation['synchronized_vertical_count']} of {len(validation['subjects'])} subjects had a current underlying and both call-leg provider books at completion. The broker confirmed regular sessions and usable security states for {validation['provider_confirmed_synchronized_vertical_count']} of those sets. No independently timestamped firm complex quote was available."
             )
         out.append("")
     by_symbol = {x["symbol"]: x for x in validation.get("subjects", [])}
@@ -39,12 +39,18 @@ def render(report):
         out.extend([f"### {item['symbol']}", ""])
         check = by_symbol.get(item["symbol"])
         if check:
+            session_info = check["provider_sessions"].get("underlying", {})
+            session_name = (
+                (session_info.get("provider_state") or "unavailable")
+                .replace("_", " ")
+                .lower()
+            )
             states = ", ".join(
                 f"{k.replace('_', ' ')} {v['status'].replace('_', ' ')}"
                 for k, v in check["leg_books"].items()
             )
             out.append(
-                f"At the sample cutoff, the underlying venue book was {check['underlying_book']['status'].replace('_', ' ')}. Option venue checks returned {states}. Vertical pricing used {check['vertical_price_evidence'].replace('_', ' ')}."
+                f"The broker reported {session_name} for the underlying. At the sample cutoff its provider book was {check['underlying_book']['status'].replace('_', ' ')}. Option book checks returned {states}. Vertical pricing used {check['vertical_price_evidence'].replace('_', ' ')}."
             )
             out.append("")
         public = item.get("public_illustration")

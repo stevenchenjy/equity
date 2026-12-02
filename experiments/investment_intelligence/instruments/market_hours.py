@@ -1,6 +1,7 @@
 """Evaluate one existing quote sample at its original completion clock."""
 
 from datetime import datetime, time, timedelta
+import re
 
 from experiments.phase_vi.execution.calendar_clock import NY, regular, session, stamp
 
@@ -26,7 +27,7 @@ def next_open(at):
 def in_session(at):
     try:
         regular(at)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return False
     return True
 
@@ -35,9 +36,18 @@ def book_check(book, end, *, option=False):
     book = book or {}
     received = book.get("received_at") if option else book.get("available_at")
     source = book.get("asof")
+    venue = book.get("venue") if not option or book.get("firm_size_source") else None
+    venue = (
+        venue
+        if isinstance(venue, str) and re.fullmatch(r"[A-Z0-9_.-]{1,16}", venue)
+        else None
+    )
     result = dict(
         provider_at=source,
-        venue=book.get("venue") if not option or book.get("firm_size_source") else None,
+        provider_venue_label=venue,
+        individual_venue_identified=bool(
+            venue in {"NASDAQ", "ARCA", "NYSE", "AMEX", "IEX", "BATS"}
+        ),
         received_at=received,
         age_seconds=None,
         source_to_receipt_seconds=None,
@@ -110,6 +120,49 @@ def economics_state(long, short, width):
     }
 
 
+def session_evidence(record, snapshot, end):
+    record = record or {}
+    state = record.get("state")
+    state = (
+        state
+        if isinstance(state, str) and re.fullmatch(r"[A-Z_]{1,32}", state)
+        else None
+    )
+    day = record.get("date")
+    day = str(day) if str(day).isdigit() and len(str(day)) == 8 else None
+    received = record.get("received_at")
+    security = snapshot.get("security_status")
+    security = (
+        security
+        if isinstance(security, str) and re.fullmatch(r"[A-Z_]{1,32}", security)
+        else None
+    )
+    suspended = snapshot.get("suspension")
+    suspended = suspended if type(suspended) is bool else None
+    # The status endpoint supplies a dated state and a receipt clock, not a trade timestamp.
+    confirmed = bool(
+        (
+            state in {"MORNING", "AFTERNOON"}
+            or state == "FUTURE_OPEN"
+            and record.get("regular_section_active") is True
+        )
+        and record.get("regular_section_active") is not False
+        and day == end.astimezone(NY).strftime("%Y%m%d")
+        and received
+        and in_session(received)
+        and stamp(received) <= end
+    )
+    return {
+        "provider_state": state,
+        "provider_trading_date": day,
+        "received_at": received,
+        "regular_market_state_confirmed": confirmed,
+        "provider_regular_section_active": record.get("regular_section_active"),
+        "security_status": security,
+        "reported_suspension": suspended,
+    }
+
+
 def subject_check(sym, market, end, live_eligible):
     asset = market["assets"].get(sym, {})
     opt = market["options"].get(sym, {})
@@ -130,11 +183,37 @@ def subject_check(sym, market, end, live_eligible):
     long, short = legs.get("call", {}), legs.get("higher_call", {})
     width = (number(short.get("strike")) or 0) - (number(long.get("strike")) or 0)
     has_net = net_debit(combo, width) is not None
+    provider_states = market.get("market_states", {})
+    security = {"underlying": session_evidence(provider_states.get(sym), asset, end)}
+    security.update(
+        {
+            k: session_evidence(provider_states.get(leg.get("code")), leg, end)
+            for k, leg in quoted.items()
+        }
+    )
+    required_sessions = [
+        security.get(k, {}) for k in ("underlying", "call", "higher_call")
+    ]
+    session_confirmed = all(
+        z.get("regular_market_state_confirmed") for z in required_sessions
+    )
+    status_usable = all(
+        z.get("reported_suspension") is not True
+        and z.get("security_status") in (None, "NORMAL")
+        and (
+            z.get("reported_suspension") is False
+            or z.get("security_status") == "NORMAL"
+        )
+        for z in required_sessions
+    )
     return {
         "symbol": sym,
         "underlying_mark_observed": bool(asset.get("mark")),
         "underlying_mark_basis": asset.get("mark_basis"),
         "underlying_snapshot_or_bar_at": asset.get("asof"),
+        "provider_sessions": security,
+        "vertical_regular_session_confirmed": session_confirmed,
+        "vertical_reported_security_states_usable": status_usable,
         "underlying_book": underlying,
         "leg_books": books,
         "snapshot_update_times": {k: v.get("snapshot_asof") for k, v in quoted.items()},
@@ -166,7 +245,7 @@ def subject_check(sym, market, end, live_eligible):
         "synchronized_underlying_and_vertical": spread_books,
         "complete_four_book_set": spread_books and books["put"]["status"] == "fresh",
         "material_economics_state": economics_state(long, short, width)
-        if live_eligible and spread_books
+        if live_eligible and spread_books and session_confirmed and status_usable
         else None,
         "vertical_price_evidence": "provider_net_indication"
         if has_net
@@ -176,7 +255,11 @@ def subject_check(sym, market, end, live_eligible):
             else "unavailable"
         ),
         "provider_combo_received_at": combo.get("received_at"),
-        "combo_realtime_read_permission_observed": bool(combo.get("received_at")),
+        "combo_realtime_read_permission_observed": bool(
+            combo.get("received_at")
+            and market.get("provenance") == "authenticated_mcp"
+            and market.get("auth_status") == "authenticated"
+        ),
         "provider_combo_exchange_at": None,
         "firm_atomic_quote_verified": False,
         "margin_initial_estimate": percent(cash.get("im_long_ratio")) is not None,
@@ -238,6 +321,14 @@ def validation(market, symbols, cutoff):
         "subjects": subjects,
         "synchronized_vertical_count": sum(
             s["synchronized_underlying_and_vertical"] for s in subjects
+        )
+        if eligible and (observed or source == "fixture")
+        else 0,
+        "provider_confirmed_synchronized_vertical_count": sum(
+            s["synchronized_underlying_and_vertical"]
+            and s["vertical_regular_session_confirmed"]
+            and s["vertical_reported_security_states_usable"]
+            for s in subjects
         )
         if eligible and (observed or source == "fixture")
         else 0,

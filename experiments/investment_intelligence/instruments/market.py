@@ -9,11 +9,16 @@ from time import monotonic
 from experiments.operational_integration.broker.adapter import (
     NY,
     Reader,
+    decode,
     normalize_record,
     rows,
     venue_books,
 )
-from experiments.operational_integration.broker.transport import BrokerError
+from experiments.operational_integration.broker.transport import (
+    ORIGIN,
+    SERVER,
+    BrokerError,
+)
 from experiments.phase_vi.execution.calendar_clock import (
     EARLY,
     latest_completed,
@@ -361,6 +366,8 @@ def option_row(term, snapshot, venue):
         "kind": term["option_type"].lower(),
         "style": p.get("option_area_type"),
         "standard": True,
+        "suspension": p.get("suspension"),
+        "security_status": p.get("sec_status"),
         "expiry": term["expiry"],
         "strike": strike,
         "multiplier": int(m),
@@ -381,26 +388,143 @@ def option_row(term, snapshot, venue):
     }
 
 
-def indicative_combo(r, legs):
-    order = [
-        {"code": "US." + legs[0]["code"], "side": "BUY", "quantity": 1},
-        {"code": "US." + legs[1]["code"], "side": "SELL", "quantity": 1},
-    ]
-    rec, rs = list_read(
-        r, "quote_combo_option_quote", {"combo_list": [{"legs": order}]}
+def provider_sessions(reader, names):
+    """Use the specifically authorized market-state read for all requested symbols."""
+    tool = "quote_market_state"
+    conn = reader.transport.conn
+    params = {"code_list": ["US." + s for s in names], "is_contain_ba": True}
+    if reader.stop_reason or monotonic() >= reader.deadline:
+        raise BrokerError(reader.stop_reason or "sample_deadline")
+    directory = conn.rpc.request(
+        "mcpServerStatus/list",
+        {
+            "threadId": conn.thread,
+            "serverName": SERVER,
+            "detail": "toolsAndAuthOnly",
+            "limit": 1,
+        },
     )
-    if len(rs) != 1 or rs[0].get("legs") != order or rs[0].get("rsp_code") != 0:
-        raise BrokerError("unmatched_combo")
-    q = rs[0]
-    return {
-        "ask": number(q.get("ask_price")),
-        "bid": number(q.get("bid_price")),
-        "bid_size": number(q.get("bid_volume")),
-        "ask_size": number(q.get("ask_volume")),
-        "received_at": rec,
-        "exchange_asof": None,
-        "firm_atomic_verified": False,
-    }
+    servers = directory.get("data", [])
+    if (
+        len(servers) != 1
+        or servers[0].get("httpOrigin") != ORIGIN
+        or servers[0].get("name") != SERVER
+    ):
+        raise BrokerError("unverified_server_origin")
+    if servers[0].get("authStatus") != "oAuth":
+        raise BrokerError("authentication_required")
+    schema = servers[0].get("tools", {}).get(tool, {}).get("inputSchema", {})
+    if not set(params) <= schema.get("properties", {}).keys() or not set(
+        schema.get("required", ())
+    ) <= set(params):
+        raise BrokerError("missing_or_changed_market_state_tool")
+    if monotonic() >= reader.deadline:
+        raise BrokerError("sample_deadline")
+    reader.reads[tool] += 1
+    reader.transport.attempts[tool] += 1
+    try:
+        response = conn.rpc.request(
+            "mcpServer/tool/call",
+            {
+                "threadId": conn.thread,
+                "server": SERVER,
+                "tool": tool,
+                "arguments": params,
+            },
+        )
+        classify_quote_permission(response)
+        payload = decode(response)
+    except BrokerError as exc:
+        reader.failures[exc.code] += 1
+        raise
+    received = clock()
+    reader.successes[tool] += 1
+    if not isinstance(payload, dict) or not isinstance(
+        payload.get("market_state_list"), list
+    ):
+        raise BrokerError("invalid_market_state_response")
+    result = {}
+    for row in payload["market_state_list"]:
+        symbol = row.get("code", "").removeprefix("US.")
+        if symbol not in names or symbol in result:
+            raise BrokerError("market_state_symbol_binding_failed")
+        sections = row.get("trade_section") or []
+        instant = stamp(received).timestamp()
+        active_sections = [
+            x.get("trade_section_type")
+            for x in sections
+            if isinstance(x, dict)
+            and type(x.get("begin_timestamp")) is int
+            and type(x.get("end_timestamp")) is int
+            and x["begin_timestamp"] <= instant < x["end_timestamp"]
+        ]
+        result[symbol] = {
+            "state": row.get("market_state"),
+            "regular_section_active": any(k in (12, 21, 22) for k in active_sections)
+            if active_sections
+            else None,
+            "date": row.get("time_date"),
+            "received_at": received,
+        }
+    return result
+
+
+def combo_quotes(reader, groups, issues):
+    """Bind by exact echoed legs. A provider can reorder a batch or reject one spread."""
+
+    def query(orders):
+        return list_read(
+            reader,
+            "quote_combo_option_quote",
+            {"combo_list": [{"legs": legs} for legs in orders]},
+        )
+
+    if not groups:
+        return {}, 0
+    sample = safe(partial(query, groups.values()), issues, "combo_quotes")
+    saved = max(0, len(groups) - 1)
+    if sample is None:
+        # Mixed permissions can make the whole batch partial. Isolate just those failures.
+        if len(groups) < 2 or issues["combo_quotes"] not in {
+            "partial_provider_response",
+            "permission_denied",
+            "invalid_provider_response",
+        }:
+            return {}, 0
+        received = {
+            s: safe(partial(query, [legs]), issues, s + "/combo")
+            for s, legs in groups.items()
+        }
+        saved = 0
+    else:
+        received = dict.fromkeys(groups, sample)
+    out = {}
+    for symbol, order in groups.items():
+        reply = received[symbol]
+        if reply is None:
+            continue
+        at, quotes = reply
+        matched = [q for q in quotes if q.get("legs") == order]
+        tag = symbol + "/combo"
+        if len(matched) != 1:
+            issues[tag] = "unmatched_combo"
+            continue
+        q = matched[0]
+        if q.get("rsp_code") != 0:
+            issues[tag] = (
+                "permission_denied" if q.get("rsp_code") == -9 else "combo_rejected"
+            )
+            continue
+        out[symbol] = {
+            "ask": number(q.get("ask_price")),
+            "bid": number(q.get("bid_price")),
+            "bid_size": number(q.get("bid_volume")),
+            "ask_size": number(q.get("ask_volume")),
+            "received_at": at,
+            "exchange_asof": None,
+            "firm_atomic_verified": False,
+        }
+    return out, saved
 
 
 def collect(conn, symbols):
@@ -435,6 +559,8 @@ def collect(conn, symbols):
                 "received_at": snap["received_at"],
                 "mark_basis": "broker_snapshot_last_price",
                 "snapshot_session_field": snap["raw"].get("data_date"),
+                "suspension": snap["raw"].get("suspension"),
+                "security_status": snap["raw"].get("sec_status"),
                 "after_hours_quote_field": number(snap["raw"].get("after_price")),
                 "regular_close": regular,
                 "book": b,
@@ -524,6 +650,18 @@ def collect(conn, symbols):
         for s, (_, terms) in selected.items()
     }
     quotes, saved = contract_snapshots(reader, groups, issues)
+    market_states = (
+        safe(
+            partial(
+                provider_sessions,
+                reader,
+                [*symbols, *(n for names in groups.values() for n in names)],
+            ),
+            issues,
+            "provider_market_states",
+        )
+        or {}
+    )
     for s in symbols:
         underlying_book = safe(partial(book, reader, s), issues, s + "/book")
         if s in assets:
@@ -537,6 +675,7 @@ def collect(conn, symbols):
             ("call", "higher_call", "put"), terms, names, strict=True
         ):
             if not quotes.get(name):
+                issues[s + "/" + role + "_contract"] = "missing_contract_snapshot"
                 continue
             venue = safe(partial(book, reader, name), issues, s + "/" + role + "_book")
             leg = safe(
@@ -546,16 +685,18 @@ def collect(conn, symbols):
             )
             if leg:
                 legs[role] = leg
-        combo = (
-            safe(
-                partial(indicative_combo, reader, [legs["call"], legs["higher_call"]]),
-                issues,
-                s + "/combo",
-            )
-            if {"call", "higher_call"} <= legs.keys()
-            else None
-        )
-        opts[s] = {**meta, "legs": legs, "combo": combo}
+        opts[s] = {**meta, "legs": legs}
+    orders = {
+        s: [
+            {"code": "US." + opt["legs"][role]["code"], "side": side, "quantity": 1}
+            for role, side in (("call", "BUY"), ("higher_call", "SELL"))
+        ]
+        for s, opt in opts.items()
+        if {"call", "higher_call"} <= opt["legs"].keys()
+    }
+    combos, combo_saved = combo_quotes(reader, orders, issues)
+    for s, opt in opts.items():
+        opt["combo"] = combos.get(s)
     completed = clock()
     for v in assets.values():
         if v.get("book"):
@@ -570,6 +711,7 @@ def collect(conn, symbols):
             )
     return {
         "assets": assets,
+        "market_states": market_states,
         "provenance": "authenticated_mcp",
         "request_telemetry": {
             "business_tool_attempts": sum(reader.transport.attempts.values()),
@@ -579,6 +721,7 @@ def collect(conn, symbols):
             "failed_reads_by_code": dict(reader.failures),
             "processing_issues_by_code": dict(Counter(issues.values())),
             "contract_snapshot_requests_saved_by_batch": saved,
+            "combo_requests_saved_by_batch": combo_saved,
             "model_calls": 0,
         },
         "options": opts,
