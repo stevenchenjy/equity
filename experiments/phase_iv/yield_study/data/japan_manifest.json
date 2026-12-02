@@ -1,0 +1,273 @@
+{
+  "timestamp": "2026-12-02T04:32:39.062209+00:00",
+  "roster_url": "https://www.blackrock.com/varnish-api/blk-one01-product-data/product-data/api/v1/get-fund-document?appType=PRODUCT_PAGE&appSubType=ISHARES&targetSite=us-ishares&locale=en_US&portfolioId=239665&userType=individual&asOfDate=20201231&component=holdings",
+  "receipts": {
+    "7203": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/7203.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "c0b6d5b9eb4024dd79921eb30eda4c86455cffb55a79aadb4b90da0c010c7f9c",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "6758": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/6758.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "a9f9308ce76a08a7c5b906c5b5e17b171a42ea8ce70a1e68262ea0cf0c5b3a2b",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "9984": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/9984.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "60038ad936a1a44b8cfcf31c3dedb03ed068329866e7d0469333589da0226566",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "6861": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/6861.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "c6886541af8ad992150dd810b9cb16ae7316ce8c1a37cf2e8bd6e79ae1c8fa3e",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "7974": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/7974.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "67607b47311c6b7a5df16a6eda36ec46b606d6a50818d5458ff523113631f73d",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "4063": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/4063.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "b37ad31d0a2dcbc0f26586025a01cb0c74509abf7c612a291765f656e4514cb2",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "4568": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/4568.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "1fdf1eadd85eb9a412c747ba438cbb3f800643d2d253d66741249b2750c543ec",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "4502": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/4502.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "25b3aff057c0cb7da18d3734db95c942098994f6f9e55a0f3991a92b50a1eb67",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "6098": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/6098.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "95b02ba0e3e5d0543ad41e5f9f11d219c7ee7a11b4f3d8a6be67cbbfcb4ce36a",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "6594": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/6594.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "7cee056d08006857ca801786c182c688813ef843d632f1bbd81139b51e35aaf4",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "8035": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/8035.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "d3a344e654cdfdc5b8cebb2cb9df9061aae6b971e1df661543c9a61b3377a98c",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "6367": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/6367.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "b8c44c2cb829c4c5c6e8ea3e9e9404a9ee09748a162d68f728994a8a30eff1e8",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "8306": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/8306.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "c42bb119eb0d0c6c5e2d86453c79198072c4cdecc43c7d944864f5159ae00cef",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "9983": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/9983.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "df6300a550ea78a696b6b18fe27567e56627dc3772fb644ecde5ea47113840ab",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "7741": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/7741.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "69c5a31d79994c27407d5fbe6d612bb9753e180c79464e6c0760ba3206fdcb21",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "6981": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/6981.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "b35e1f49286f69858056ecc86809613bfa316d868881327a1d93a455b71ef3a7",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "9433": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/9433.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "22159cd420f5ad64ae5685620c5f36e4a8eeb82cb072d39ff54bfc981b903560",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "6954": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/6954.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "9fe1a193e007b7fe33f5ecaac45569213da5427bc6f94112f9e3e8ac47e41948",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "7267": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/7267.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "864583d07f8ade8612a35c353778fdad9aec743c28ae43d580f44f32b1d5ac56",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "2413": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/2413.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "24910e02c82b9cd3af0e7c32841eec0ccad168ec6a31d60f4e6df0cec5098bc0",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "8316": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/8316.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "91fe54865356ab1db2750b8b2eae8cdece383cceb7b3179645177b4180c3dd2a",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "8001": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/8001.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "1633273e2dd7e7878d3f2b74c93ef87f21843a343eba316146b6d10638ce6733",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "6501": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/6501.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "8c40106d2d805a6486afa1d4ded107c9b815e8d0cf075104cc2c80ffe3887389",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "4452": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/4452.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "b14c4475782c9255806928e5427abf3244e31d6c7d38f56eea026f7b6484b9be",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "9434": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/9434.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "ecff96c6e567391e4ed6c751ab8df951309dcc7f21a1856b0e6970225f1721db",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "4519": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/4519.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "b8d2047b17e41669a79dd780fbd846713b7551f78a46b086e9487fb05f89fea0",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "6273": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/6273.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "f377b78d3a0da0e80b63f9ab0eb5902231671d6d6a4fa8db3856fa991a2acf7f",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "4661": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/4661.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "6b608a8b6ed2696cd01084665ecf8764025c9db06d151f30db3223c94a83a8d9",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "9432": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/9432.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "25697dfe475ba5e2abfac478a2475256590d8c7d4894d40452212fda2af34080",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "8058": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/8058.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "76f0ba41f15f3baab98adba171516a228d09b5cc2ac52dc63b6fa10e33865e16",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "JPY=X": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/JPY=X?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "CCY",
+      "raw_sha256": "8a634102eabcea953a89a8dc68524be686c28feea65652b0ca7de6d25f86670a",
+      "first": "2019-01-01",
+      "last": "2026-11-30"
+    },
+    "1306.T": {
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/1306.T?period1=1546300800&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "currency": "JPY",
+      "exchange": "JPX",
+      "raw_sha256": "f32b25391022f2bdd94f0ac0f7283d9477eb20570fded9be1c1c2e08b4cfa5bf",
+      "first": "2019-01-04",
+      "last": "2026-11-30"
+    },
+    "nomura": {
+      "url": "https://www.nomura-am.co.jp/fund/etf/history/ETF_1306.csv",
+      "raw_sha256": "3b85fb08ec374fc41787f3c33d7f7d74b60f18262a853135bd4bb405ee0a1bfe"
+    }
+  },
+  "files": {
+    "ewj_20201231.csv": "f9a2a9e3e9479382ea98623d08d40b9a36a5e08877a7fa124519e4a88c35047f",
+    "japan_roster.csv": "bc17d726f377a7de63517a120550302cfc94400ad108d01b011448a14c530993",
+    "japan_quotes.csv.gz": "34ad6c95731ac3978357c7b7f84f30a96062706193f458e81e2897232e81baf3",
+    "japan_events.csv.gz": "efec26cfda8e8331a1ea343c6a59d94b5be386e3b9eec1a8a33c7782d03d4610",
+    "nomura_1306.csv": "3b85fb08ec374fc41787f3c33d7f7d74b60f18262a853135bd4bb405ee0a1bfe"
+  }
+}

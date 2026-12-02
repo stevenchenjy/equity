@@ -1,0 +1,11 @@
+{
+  "roster_source_equity_count": 301,
+  "roster_first_30_count": 30,
+  "total_security_sessions": 57780,
+  "max_adjusted_return_vs_explicit_cash_error_bp": 0.006192915473768323,
+  "benchmark_price_vendor_anomalous_days": {
+    "2026-03-30": -0.8816701051292749,
+    "2026-04-01": 9.42971873975554
+  },
+  "benchmark_primary": "issuer reinvested NAV"
+}

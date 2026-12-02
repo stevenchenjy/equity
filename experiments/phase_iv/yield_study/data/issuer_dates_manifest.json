@@ -1,0 +1,15 @@
+{
+  "sources": {
+    "CVX": {
+      "url": "https://chevroncorp.gcs-web.com/stock-information/dividend-history",
+      "sha256": "ed7a51ba47dd33241d7c8d64073c8fc064b7e7411db06e640e37d09f0ce41c5f"
+    },
+    "VZ": {
+      "url": "https://www.verizon.com/about/investors/dividend-history",
+      "sha256": "f1aaa82fad5d1e365c9ae85062a74654cef87d1ba474dc02244a649e90680d75"
+    }
+  },
+  "files": {
+    "issuer_declared.csv.gz": "4d0a10f26dbcd19567b5fdbfb178dc29f3e99b195a18c8a6c6c168eea6ead89c"
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "timestamp": "2026-12-02T04:38:08.663775+00:00",
+  "receipts": {
+    "AAPL": {
+      "url": "https://api.nasdaq.com/api/quote/AAPL/dividends?assetclass=stocks",
+      "sha256": "674afb4d996d8beba581c8a2085bdc412237666aa7aa522f33202ed3fe196e81",
+      "rows": 84
+    },
+    "AMGN": {
+      "url": "https://api.nasdaq.com/api/quote/AMGN/dividends?assetclass=stocks",
+      "sha256": "4e8f380334144aa9ac678c544a6a9b7f23f8f1b92fa9b267ba0ae6198c6c9988",
+      "rows": 56
+    },
+    "AXP": {
+      "url": "https://api.nasdaq.com/api/quote/AXP/dividends?assetclass=stocks",
+      "sha256": "b89695b4db2c5ddd1a7ff40f2e2872a52096a694174195396b0fcc9097d47071",
+      "rows": 0
+    },
+    "BA": {
+      "url": "https://api.nasdaq.com/api/quote/BA/dividends?assetclass=stocks",
+      "sha256": "b89695b4db2c5ddd1a7ff40f2e2872a52096a694174195396b0fcc9097d47071",
+      "rows": 0
+    },
+    "CAT": {
+      "url": "https://api.nasdaq.com/api/quote/CAT/dividends?assetclass=stocks",
+      "sha256": "b89695b4db2c5ddd1a7ff40f2e2872a52096a694174195396b0fcc9097d47071",
+      "rows": 0
+    },
+    "CRM": {
+      "url": "https://api.nasdaq.com/api/quote/CRM/dividends?assetclass=stocks",
+      "sha256": "b89695b4db2c5ddd1a7ff40f2e2872a52096a694174195396b0fcc9097d47071",
+      "rows": 0
+    },
+    "CSCO": {
+      "url": "https://api.nasdaq.com/api/quote/CSCO/dividends?assetclass=stocks",
+      "sha256": "d9af0c80687a1d09fd66fa51231960eddb5361691424f9bcce5f82ec0db2f4b8",
+      "rows": 55
+    },
+    "CVX": {
+      "url": "https://api.nasdaq.com/api/quote/CVX/dividends?assetclass=stocks",
+      "sha256": "b89695b4db2c5ddd1a7ff40f2e2872a52096a694174195396b0fcc9097d47071",
+      "rows": 0
+    },
+    "DIS": {
+      "url": "https://api.nasdaq.com/api/quote/DIS/dividends?assetclass=stocks",
+      "sha256": "b89695b4db2c5ddd1a7ff40f2e2872a52096a694174195396b0fcc9097d47071",
+      "rows": 0
+    },
+    "DOW": {
+      "url": "https://api.nasdaq.com/api/quote/DOW/dividends?assetclass=stocks",
+      "sha256": "b89695b4db2c5ddd1a7ff40f2e2872a52096a694174195396b0fcc9097d47071",
+      "rows": 0
+    },
+    "GS": {
+      "url": "https://api.nasdaq.com/api/quote/GS/dividends?assetclass=stocks",
+      "sha256": "b89695b4db2c5ddd1a7ff40f2e2872a52096a694174195396b0fcc9097d47071",
+      "rows": 0
+    },
+    "HD": {
+      "url": "https://api.nasdaq.com/api/quote/HD/dividends?assetclass=stocks",
+      "sha256": "b89695b4db2c5ddd1a7ff40f2e2872a52096a694174195396b0fcc9097d47071",
+      "rows": 0
+    },
+    "HON": {
+      "url": "https://api.nasdaq.com/api/quote/HON/dividends?assetclass=stocks",
+      "sha256": "9c48631b3fe213d01937c319d317797881ae8c8004d1f7f9806ad0e275cd38dd",
+      "rows": 96
+    },
+    "IBM": {
+      "url": "https://api.nasdaq.com/api/quote/IBM/dividends?assetclass=stocks",
+      "sha256": "b89695b4db2c5ddd1a7ff40f2e2872a52096a694174195396b0fcc9097d47071",
+      "rows": 0
+    },
+    "INTC": {
+      "url": "https://api.nasdaq.com/api/quote/INTC/dividends?assetclass=stocks",
+      "sha256": "2bd80405774bfd4f6ba651e7c6a0a36fd46d90f3751489dc2af6e78b19743da9",
+      "rows": 88
+    },
+    "JNJ": {
+      "url": "https://api.nasdaq.com/api/quote/JNJ/dividends?assetclass=stocks",
+      "sha256": "b89695b4db2c5ddd1a7ff40f2e2872a52096a694174195396b0fcc9097d47071",
+      "rows": 0
+    },
+    "JPM": {
+      "url": "https://api.nasdaq.com/api/quote/JPM/dividends?assetclass=stocks",
+      "sha256": "b89695b4db2c5ddd1a7ff40f2e2872a52096a694174195396b0fcc9097d47071",
+      "rows": 0
+    },
+    "KO": {
+      "url": "https://api.nasdaq.com/api/quote/KO/dividends?assetclass=stocks",
+      "sha256": "b89695b4db2c5ddd1a7ff40f2e2872a52096a694174195396b0fcc9097d47071",
+      "rows": 0
+    },
+    "MCD": {
+      "url": "https://api.nasdaq.com/api/quote/MCD/dividends?assetclass=stocks",
+      "sha256": "b89695b4db2c5ddd1a7ff40f2e2872a52096a694174195396b0fcc9097d47071",
+      "rows": 0
+    },
+    "MMM": {
+      "url": "https://api.nasdaq.com/api/quote/MMM/dividends?assetclass=stocks",
+      "sha256": "b89695b4db2c5ddd1a7ff40f2e2872a52096a694174195396b0fcc9097d47071",
+      "rows": 0
+    },
+    "MRK": {
+      "url": "https://api.nasdaq.com/api/quote/MRK/dividends?assetclass=stocks",
+      "sha256": "b89695b4db2c5ddd1a7ff40f2e2872a52096a694174195396b0fcc9097d47071",
+      "rows": 0
+    },
+    "MSFT": {
+      "url": "https://api.nasdaq.com/api/quote/MSFT/dividends?assetclass=stocks",
+      "sha256": "2213e7d4f455bbee81eaa96d4981f3571a74178062781cefb7cb7fbd0c93796a",
+      "rows": 55
+    },
+    "NKE": {
+      "url": "https://api.nasdaq.com/api/quote/NKE/dividends?assetclass=stocks",
+      "sha256": "b89695b4db2c5ddd1a7ff40f2e2872a52096a694174195396b0fcc9097d47071",
+      "rows": 0
+    },
+    "PG": {
+      "url": "https://api.nasdaq.com/api/quote/PG/dividends?assetclass=stocks",
+      "sha256": "b89695b4db2c5ddd1a7ff40f2e2872a52096a694174195396b0fcc9097d47071",
+      "rows": 0
+    },
+    "TRV": {
+      "url": "https://api.nasdaq.com/api/quote/TRV/dividends?assetclass=stocks",
+      "sha256": "b89695b4db2c5ddd1a7ff40f2e2872a52096a694174195396b0fcc9097d47071",
+      "rows": 0
+    },
+    "UNH": {
+      "url": "https://api.nasdaq.com/api/quote/UNH/dividends?assetclass=stocks",
+      "sha256": "b89695b4db2c5ddd1a7ff40f2e2872a52096a694174195396b0fcc9097d47071",
+      "rows": 0
+    },
+    "V": {
+      "url": "https://api.nasdaq.com/api/quote/V/dividends?assetclass=stocks",
+      "sha256": "b89695b4db2c5ddd1a7ff40f2e2872a52096a694174195396b0fcc9097d47071",
+      "rows": 0
+    },
+    "VZ": {
+      "url": "https://api.nasdaq.com/api/quote/VZ/dividends?assetclass=stocks",
+      "sha256": "b89695b4db2c5ddd1a7ff40f2e2872a52096a694174195396b0fcc9097d47071",
+      "rows": 0
+    },
+    "WBA": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/WBA/dividend",
+      "sha256": "09c40e9af548035b9a00f669346624676eb4982d0001f29e90950bef902f6755",
+      "rows": 20
+    },
+    "WMT": {
+      "url": "https://api.nasdaq.com/api/quote/WMT/dividends?assetclass=stocks",
+      "sha256": "3a047e7174d9371b9bd0228bef26de0869f1930d7e9fbab88658d771e1218c7a",
+      "rows": 94
+    },
+    "AMZN": {
+      "url": "https://api.nasdaq.com/api/quote/AMZN/dividends?assetclass=stocks",
+      "sha256": "2d0b7335d6da7bc87266849e6d466501ce824419b2d9cbfcd23fae2f36c06ea3",
+      "rows": 0
+    },
+    "NVDA": {
+      "url": "https://api.nasdaq.com/api/quote/NVDA/dividends?assetclass=stocks",
+      "sha256": "d1ce47ebcc7c33af008144a56f968d65a3e5f9a35b8cda41ae0471bfaf5efe97",
+      "rows": 54
+    },
+    "SHW": {
+      "url": "https://api.nasdaq.com/api/quote/SHW/dividends?assetclass=stocks",
+      "sha256": "b89695b4db2c5ddd1a7ff40f2e2872a52096a694174195396b0fcc9097d47071",
+      "rows": 0
+    },
+    "GOOGL": {
+      "url": "https://api.nasdaq.com/api/quote/GOOGL/dividends?assetclass=stocks",
+      "sha256": "c13ba052775a7419d17c71e1c7c8bb725620578c36a2ad1c629eb113a7a6b24d",
+      "rows": 11
+    }
+  },
+  "files": {
+    "distribution_dates.csv.gz": "6d14a8dc194e3ac30ffa270e7d08a005cdd271017a5b3e535015e558c065a373"
+  }
+}

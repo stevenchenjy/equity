@@ -1,0 +1,57 @@
+{
+  "timestamp": "2026-12-02T04:35:33.454704+00:00",
+  "receipts": {
+    "us_dp.zip": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Portfolios_Formed_on_D-P_CSV.zip",
+      "raw_sha256": "427c4f967135bf2a411cde0a630b6360274691daed908d720c1d729dd7638cb9"
+    },
+    "us5.zip": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_5_Factors_2x3_CSV.zip",
+      "raw_sha256": "17d7a575e71d6764a70ddec3f8d887756c0eebf3a60f64d6ba95d2adde3fed26"
+    },
+    "us_mom.zip": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Momentum_Factor_CSV.zip",
+      "raw_sha256": "27ed60e5b2caa9ea334a261cddfa864a9926f6bf45e9677c95dfd835c5abb315"
+    },
+    "international.zip": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_International_Indices.zip",
+      "raw_sha256": "6292f7eadfbd7f7dbe9a3fd08d4181f59509973ee4a222040c34b0e4223a687b"
+    },
+    "countries.zip": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_International_Countries.zip",
+      "raw_sha256": "6041ff104726d6aadfea76c4ef25af35594e799b90064b76b6bb83bd4acb0091"
+    },
+    "exus5.zip": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_5_Factors_CSV.zip",
+      "raw_sha256": "aa9f4b1acdc486befb03c314d52942fd460cb1c18cc807f8142cac122c8e0a1b"
+    },
+    "exus_mom.zip": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_MOM_Factor_CSV.zip",
+      "raw_sha256": "bc8480434d2fbcfe47c6d51eb87b5e733b96ad9f91d848a403ff49f54a32c30b"
+    },
+    "jp5.zip": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_5_Factors_CSV.zip",
+      "raw_sha256": "e45b8c573578ad12529e8a72606cf208abbc446c4a5e9a6241913be6d0a66daa"
+    },
+    "jp_mom.zip": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_Mom_Factor_CSV.zip",
+      "raw_sha256": "ca8965806929d2429c4eb24f2cc0b903dca03ea779ffd5118f16b6f22e37b0ea"
+    },
+    "qmj.xlsx": {
+      "url": "https://www.aqr.com/-/media/AQR/Documents/Insights/Data-Sets/Quality-Minus-Junk-Factors-Monthly.xlsx",
+      "raw_sha256": "22b465bdd8d873c7d1f5eaf99c8ab1fdf3e9b626d802c0fc8862ae18796e5c64"
+    }
+  },
+  "files": {
+    "us_dp.zip": "427c4f967135bf2a411cde0a630b6360274691daed908d720c1d729dd7638cb9",
+    "us5.zip": "17d7a575e71d6764a70ddec3f8d887756c0eebf3a60f64d6ba95d2adde3fed26",
+    "us_mom.zip": "27ed60e5b2caa9ea334a261cddfa864a9926f6bf45e9677c95dfd835c5abb315",
+    "international.zip": "6292f7eadfbd7f7dbe9a3fd08d4181f59509973ee4a222040c34b0e4223a687b",
+    "countries.zip": "6041ff104726d6aadfea76c4ef25af35594e799b90064b76b6bb83bd4acb0091",
+    "exus5.zip": "aa9f4b1acdc486befb03c314d52942fd460cb1c18cc807f8142cac122c8e0a1b",
+    "exus_mom.zip": "bc8480434d2fbcfe47c6d51eb87b5e733b96ad9f91d848a403ff49f54a32c30b",
+    "jp5.zip": "e45b8c573578ad12529e8a72606cf208abbc446c4a5e9a6241913be6d0a66daa",
+    "jp_mom.zip": "ca8965806929d2429c4eb24f2cc0b903dca03ea779ffd5118f16b6f22e37b0ea",
+    "qmj.xlsx": "22b465bdd8d873c7d1f5eaf99c8ab1fdf3e9b626d802c0fc8862ae18796e5c64"
+  }
+}

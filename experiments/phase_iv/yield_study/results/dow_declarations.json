@@ -1,0 +1,15 @@
+{
+  "unique_selected_cash_events": 206,
+  "matched_declaration_dates": 76,
+  "declared_before_or_on_ex": 76,
+  "same_day": 0,
+  "median_calendar_days": 33.5,
+  "min_days": 9.0,
+  "max_days": 76.0,
+  "no_independent_declaration": 130,
+  "exceptional_proxy_events_in_selected_windows": 0,
+  "all_proxy_events": 4,
+  "cash_kind_values": [
+    "Cash"
+  ]
+}
