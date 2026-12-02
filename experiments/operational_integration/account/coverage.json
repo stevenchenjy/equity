@@ -33,6 +33,7 @@
     "synchronized_statement_marks": 0,
     "valuation_status": "reconstructed"
   },
+  "calculation_sha256": "f6dd0df5729fb2e78e88b9a20e9d14c6449b511601b3dff8b2a656587fec784f",
   "confirmed_fills": 43,
   "continuous_windows": {
     "exact_twr": 3,
@@ -70,5 +71,5 @@
   "new_local_facts": 0,
   "new_local_valuations": 0,
   "new_source_versions": 0,
-  "observed_at": "2026-12-02T21:29:41.548192+00:00"
+  "observed_at": "2026-12-02T21:31:59.622496+00:00"
 }

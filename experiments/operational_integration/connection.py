@@ -72,7 +72,7 @@ def status():
         "authentication_status": entry["auth_status"],
         "requested_business_scopes": sorted(scope),
         "allowed_read_tools": sorted(READS),
-        "granted_read_categories_verified_separately_by_actual_operations": True,
+        "dated_authenticated_operation_receipt": "../broker/evidence.json",
         "login_storage_mode": "Codex OS keyring",
         "cli_version": subprocess.check_output([CLI, "--version"], text=True).strip(),
         "official_catalog_entries": len(listing),

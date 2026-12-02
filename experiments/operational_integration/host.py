@@ -18,6 +18,13 @@ from experiments.phase_vi_hardening.operations.boundary import (
 from .operations import deploy
 
 
+class BoundaryDifference(ValueError):
+    def __init__(self, checks):
+        self.checks = checks
+        failed = [key for key, value in checks.items() if value is False]
+        super().__init__("Before/after checks failed: " + ", ".join(failed))
+
+
 def production_and_neighbors(before, after, new_label):
     if (
         new_label in before["services"]
@@ -30,9 +37,7 @@ def production_and_neighbors(before, after, new_label):
         reduced[field] = {k: v for k, v in after[field].items() if k != new_label}
     checks = isolation.compare(before, reduced)
     if not all(v for v in checks.values() if isinstance(v, bool)):
-        raise ValueError(
-            "prior scheduler, production state, or execution input changed"
-        )
+        raise BoundaryDifference(checks)
     return checks
 
 
@@ -101,9 +106,13 @@ def run(before=None):
     }
     if before:
         prod, old, vi = (json.loads(Path(f).read_bytes()) for f in before)
-        result["production"] = production_and_neighbors(
-            prod, isolation.snap(), report["label"]
-        )
+        try:
+            result["production"] = production_and_neighbors(
+                prod, isolation.snap(), report["label"]
+            )
+        except BoundaryDifference as exc:
+            # Keep the observed facts in stdout even when the CLI must exit nonzero.
+            result["production"] = exc.checks
         result["prior_service_continuity"] = baseline.continuity(
             old, baseline.services()
         )
@@ -123,4 +132,6 @@ if __name__ == "__main__":
     p.add_argument(
         "--starting-witnesses", nargs=3, metavar=("PRODUCTION", "SERVICES", "PHASE_VI")
     )
-    print(json.dumps(run(p.parse_args().starting_witnesses), indent=2, sort_keys=True))
+    receipt = run(p.parse_args().starting_witnesses)
+    print(json.dumps(receipt, indent=2, sort_keys=True))
+    raise SystemExit(int(any(v is False for v in receipt.get("production", {}).values())))

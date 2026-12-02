@@ -75,7 +75,7 @@
     {
       "criterion": 12,
       "status": "operational",
-      "verification": "A dedicated installed research label writes private daily, weekly, monthly, and registered checkpoint reports and tracks broker auth, outcomes, incidents and gaps.",
+      "verification": "The installed research service published daily, weekly and monthly previews, verified their hashes on restart and tracked broker health, recommendation outcomes and gaps. The installed private closing calculation reproduced a genuine account report. Scheduled close and checkpoint publications follow their registered clocks.",
       "evidence": "../operations/evidence.json",
       "blocker": "Some scheduled actions have a future first eligible close or checkpoint.",
       "next_action": "Leave the existing user session and scheduler available. A pending slot is recorded until eligible."
@@ -105,7 +105,7 @@
     {
       "criterion": 16,
       "status": "operational",
-      "verification": "Production stayed clean at the specified revision. Protected execution records, holdings, and existing schedules matched.",
+      "verification": "Production HEAD remained at the specified revision. Protected holdings, execution inputs, existing jobs and crontab matched the starting witness. Production’s existing daily refresh generated working-tree changes during final verification.",
       "evidence": "host.json"
     },
     {
