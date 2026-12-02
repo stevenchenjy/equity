@@ -91,7 +91,7 @@ def files():
                 member.is_file()
                 and member.suffix in (".py", ".json")
                 and not member.name.startswith("test_")
-                and member.name != "verify.py"
+                and member.name not in {"verify.py", "evidence.py", "evidence.json"}
             ):
                 names.add(member.relative_to(REPO).as_posix())
     names.update(
