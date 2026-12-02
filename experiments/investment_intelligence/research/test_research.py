@@ -146,6 +146,39 @@ class SourceTests(unittest.TestCase):
             native.canonical_events(snapshot, "mismatched", stamp(INTRADAY))
         )
 
+    def test_independent_qqq_context_cannot_hide_a_native_etf_instruction(self):
+        from unittest.mock import patch
+
+        actual = native.canonical_events(sample_registry(), GENDIGEST, stamp(INTRADAY))[
+            "EXM"
+        ]
+        actual["underlying"] = "QQQ"
+        actual["implementation"]["symbol"] = "QQQ"
+        with patch.object(
+            registry, "audit", return_value=({"status": "unverified"}, {"QQQ": actual})
+        ):
+            got = live.build(
+                stamp(INTRADAY),
+                runtime=self.dir,
+                cache=self.dir,
+                registry_home=self.dir,
+            )
+        q = [q for q in got["opportunities"] if q["symbol"] == "QQQ"]
+        self.assertEqual(
+            {e["case_family"] for e in q},
+            {"native_capital_review", "tactical_directional_short", "market_swing"},
+        )
+        self.assertEqual(
+            [e["case_family"] for e in q if e["eligible_for_simulated_entry"]],
+            ["native_capital_review"],
+        )
+        self.assertIn(
+            "long term",
+            next(
+                e["horizon"] for e in q if e["case_family"] == "native_capital_review"
+            ),
+        )
+
     def test_native_negative_missing_data_and_pending_filing(self):
         for action, expect in (
             ("REJECTED", "rejected"),
@@ -241,7 +274,13 @@ class SourceTests(unittest.TestCase):
         self.assertTrue(xyz["citations"])
         self.assertIn("could not be verified", live.render(r))
         self.assertTrue(live.calendar(self.now))
-        self.assertFalse(live.calendar(stamp("2026-12-10T17:00:00Z")))
+        self.assertEqual(
+            live.calendar(stamp("2026-12-10T17:00:00Z"))[0]["start"], "2027-01-26"
+        )
+        self.assertEqual(
+            live.calendar(stamp("2026-12-10T17:00:00Z"))[0]["status"], "tentative"
+        )
+        self.assertFalse(live.calendar(stamp("2028-01-01T17:00:00Z")))
         self.assertFalse(live.calendar(stamp("2026-12-02T17:00:00Z")))
         with self.assertRaises(ValueError):
             live.build(datetime(2026, 12, 2), runtime=self.dir, registry_home=self.dir)

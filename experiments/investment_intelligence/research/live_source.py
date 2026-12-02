@@ -219,20 +219,43 @@ def calendar(cutoff):
     if not eligible(FED_OBS, cutoff):
         return []
     dates = [
-        ("2026-12-08", "2026-12-09", "FOMC meeting and Summary of Economic Projections")
+        (
+            "2026-12-08",
+            "2026-12-09",
+            "FOMC meeting and Summary of Economic Projections",
+            "scheduled",
+            FED_OBS,
+        )
     ]
+    observed_2027 = "2026-12-02T22:12:42+00:00"
+    for start, end in (
+        ("01-26", "01-27"),
+        ("03-16", "03-17"),
+        ("04-27", "04-28"),
+        ("06-08", "06-09"),
+        ("07-27", "07-28"),
+        ("09-14", "09-15"),
+        ("10-26", "10-27"),
+    ):
+        dates.append(
+            ("2027-" + start, "2027-" + end, "FOMC meeting", "tentative", observed_2027)
+        )
     return [
         {
             "start": a,
             "end": b,
             "description": c,
-            "status": "scheduled",
+            "status": status,
             "source": FED_URL,
-            "observed_at": FED_OBS,
+            "observed_at": observed,
         }
-        for a, b, c in dates
-        if b >= str(cutoff.astimezone(NY).date())
-    ]
+        for a, b, c, status, observed in dates
+        if eligible(observed, cutoff) and b >= str(cutoff.astimezone(NY).date())
+    ][:1]
+
+
+def event_summary(event):
+    return f" The Federal Reserve lists a {event['status']} meeting for {event['start']} through {event['end']}. Changes in the expected path of rates could affect long-duration equities."
 
 
 def market_data(runtime, cutoff, market_rows, prices):
@@ -276,7 +299,7 @@ def market_data(runtime, cutoff, market_rows, prices):
         )
     ev = calendar(cutoff)
     if ev:
-        summary += f" The Federal Reserve has scheduled its meeting for {ev[0]['start']} through {ev[0]['end']}. A change in projected rates could affect long-duration equities."
+        summary += event_summary(ev[0])
     return {
         "summary": summary,
         "sectors": sectors,
@@ -326,7 +349,7 @@ def case(sym, family, horizon, context):
         ds = {}
     model = models.get("companies", {}).get(sym, {})
     covered = bool(native or obs or ds or events or sym in ETF)
-    hypothesis = CASES.get(sym) or ETF.get(sym)
+    hypothesis = (CASES.get(sym) or ETF.get(sym)) if covered else None
     if not hypothesis:
         hypothesis = (
             (
@@ -756,6 +779,22 @@ def build(
         )
         row = case(s, family, horizon, context)
         filed_event(row, runtime, cutoff)
+        original = native.get(s)
+        distinct_native = (
+            original
+            and original["status"] in {"PROPOSED", "REJECTED"}
+            and family in {"portfolio_hedge", "market_swing"}
+        )
+        if distinct_native:
+            from copy import deepcopy
+
+            original_row = deepcopy(row)
+            original_row["case_family"] = "native_capital_review"
+            original_row["decision_key"] = registry.digest(
+                [row["decision_key"], "native_capital_review"]
+            )
+            apply_native(original_row, original, cutoff)
+            cases.append(original_row)
         if family not in {"portfolio_hedge", "market_swing"}:
             apply_native(
                 row,
@@ -806,7 +845,7 @@ def render(report):
     for ev in calendar_rows:
         lines.extend(
             [
-                f"Scheduled for {ev['start']} through {ev['end']}. {ev['description']}. [Federal Reserve calendar]({ev['source']})",
+                f"{ev['status'].capitalize()} for {ev['start']} through {ev['end']}. {ev['description']}. [Federal Reserve calendar]({ev['source']})",
                 "",
             ]
         )
@@ -965,7 +1004,7 @@ def refresh_market(market, as_of, prices=None, *, cache=CACHE):
     summary += f" These are nominal close-to-close returns. Production regime {market['regime']} ({market['regime_status']}) with {market['coverage']['breadth_names']} breadth constituents reported."
     if market["calendar"]:
         c = market["calendar"][0]
-        summary += f" The Federal Reserve has scheduled its meeting for {c['start']} through {c['end']}. A change in projected rates could affect long-duration equities."
+        summary += event_summary(c)
     return {
         **market,
         "summary": summary,

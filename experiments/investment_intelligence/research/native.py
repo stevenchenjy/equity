@@ -100,6 +100,14 @@ def apply_native(row, native, asof, *, pending=False):
         elif impl["side"] == "sell":
             row["eligible_for_simulated_reduction"] = True
             row["status"] = "conditional_paper_reduction"
+        period = native.get("holding_period") or {}
+        row["native_horizon"] = period
+        row["horizon"] = str(
+            period.get("source_horizon")
+            or "native day instruction, holding horizon unspecified"
+        ).replace("_", " ")
+        if native.get("directional_thesis"):
+            row["thesis"] = native["directional_thesis"]
         row["invalidation"] = native["invalidation"]
         row["uncertainty"] = (
             "The source limit, cancellation terms and original window bind any paper comparison. Fill, quantity and funding are unresolved."
@@ -127,6 +135,7 @@ def apply_native(row, native, asof, *, pending=False):
             reason,
             (impl or {}).get("instruction_id"),
             row["status"],
+            row.get("horizon"),
             sym,
         ]
     )
