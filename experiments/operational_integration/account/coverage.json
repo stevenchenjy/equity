@@ -1,0 +1,74 @@
+{
+  "attributed_fill_pnl_count": 0,
+  "authorized_local_sources_examined": 12,
+  "broker": {
+    "account_cash_logs": 7,
+    "account_fills_history": 3,
+    "account_orders_history": 11,
+    "cash_activity_counts": {
+      "broker_credit": 2,
+      "execution": 3,
+      "fee": 1,
+      "funding": 1
+    },
+    "cash_log_reconciled_to_zero_open_and_current_cash": true,
+    "complete_history": true,
+    "completed_flat_to_flat_holdings": 1,
+    "explicit_broker_links_to_local_execution": 0,
+    "gross_distribution_receivable_present": true,
+    "history_end": "2026-12-02",
+    "history_market": "US",
+    "history_start": "2026-01-01",
+    "household_clock_supported_close_dates": 8,
+    "household_flow_free_return_windows": 1,
+    "household_marked_close_dates": 10,
+    "latest_bar_status": "post_close_observed_provider_finality_unconfirmed",
+    "moomoo_clock_supported_close_dates": 14,
+    "moomoo_flow_free_return_windows": 1,
+    "moomoo_marked_close_dates": 16,
+    "orders_with_confirmed_fees": 3,
+    "receipt_nav_reconciles": true,
+    "single_contribution_period_measured": true,
+    "status": "authenticated_account_read",
+    "synchronized_statement_marks": 0,
+    "valuation_status": "reconstructed"
+  },
+  "confirmed_fills": 43,
+  "continuous_windows": {
+    "exact_twr": 3,
+    "flow_covered": 2
+  },
+  "evidence": "Aggregate coverage. Private source extracts, balances, holdings, transactions and reconstructed returns remain in the separate owner-only report.",
+  "explicitly_linked_fills": 3,
+  "link_chronology": {
+    "after_fill": 1,
+    "same_date_unknown": 2
+  },
+  "link_types": {
+    "delivery_envelope": 1,
+    "versioned_plan": 2
+  },
+  "local_measurement": {
+    "additional_after_close_checks_against_original_marks": 2,
+    "additional_broker_observations": 6,
+    "adjacent_observation_intervals": 13,
+    "benchmark_comparable_intervals": 3,
+    "combined_account_measured_intervals": 0,
+    "combined_synchronized_valuations": 0,
+    "exact_twr_intervals": 7,
+    "flow_accounted_intervals": 9,
+    "inputs_pending_local_review": 0,
+    "matching_additional_share_cash_and_nav_checks": 2,
+    "money_weighted_intervals": 9,
+    "phase_iii_broker_observations_preserved": 8,
+    "phase_iii_daily_marks_preserved": 42,
+    "phase_iii_full_outputs_preserved": 13,
+    "separate_accounts_with_reconciled_nav": 1,
+    "unique_broker_observations": 14,
+    "unverified_flow_intervals": 4
+  },
+  "new_local_facts": 0,
+  "new_local_valuations": 0,
+  "new_source_versions": 0,
+  "observed_at": "2026-12-02T21:28:34.356706+00:00"
+}

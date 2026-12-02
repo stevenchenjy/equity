@@ -1,0 +1,19 @@
+# Actual account reconciliation
+
+The reconciliation runs against a private SQLite copy of the existing account collector. It rescans its authorized local inputs, verifies current execution-to-recommendation references, and reads the owner's authenticated US Moomoo account extract and derived closing marks. Each run writes a new owner-only directory under `~/Library/Application Support/EquityIntegrationAccount`. The shareable receipt contains coverage counts. The private report contains amounts, dated positions, NAV, comparison periods and the actual source evidence.
+
+~~~sh
+python3.13 -B -m experiments.operational_integration.account.reconcile
+~~~
+
+The output identifies the new private directory. Open `REPORT.md`, `ACCOUNT_REPORT.md` and `broker-comparison.json` in that directory. The third file contains the cash ledger, signed exposure, reported realized and unrealized P&L, individual closing valuations and benchmark comparisons. The copied source files allow private independent verification. [Coverage receipt](coverage.json) · [Reconciliation](reconcile.py)
+
+## Measurement
+
+- For Chase, the calculation preserves the broker-observed intervals and independently marked closing windows. It also links consecutive observations when the complete activity register supports the entire interval. Multi-interval money-weighted returns use dated cash flows. Gaps break the calculation.
+- For Moomoo, the reader checks USD balances, each running cash balance, complete order and fill windows, trade-side cash totals, and fees by order. It compares the inferred opening inventory against the final reported positions. The closing values use actual nominal prices and signed units. Free cash, buying power and NAV have separate meanings. The broker returns current funds and positions on separate reads, so their receipt times do not establish a synchronized historical broker statement.
+- Transfers into the account count as funding. Broker coupons count as economic credits. The report presents cash-basis and gross distribution-accrual results. Tax withholding and cash payment can change the realized distribution. The history uses posted dates with an unspecified time zone. Trade principal and order fees enter at the actual execution clock. An after-hours fill first appears at the next regular close. The report excludes closing values whose cash could fall on either side of the exchange close, and shows those dates separately. The most recent retrieved bar carries no finality flag.
+- The household calculation joins the aligned exchange closes from both reconstructions. Its window ends when a source is missing or an external or unclassified funding event could affect the interval. A measured flow-free window supports a period TWR and MWR of the same amount. The result measures observed household growth including broker credits. It supplies no evidence of independent investment skill.
+- Explicit references require the versioned recommendation or delivery digest and the execution chronology. A date/side/size/price match can suggest a candidate. Exact broker references and account identity are needed to establish a cross-system binding. Attributable recommendation P&L needs both an appropriate instruction and lot-level evidence. [Link verification](records.py) · [Closing valuations](daily.py)
+
+To extend the record, supply Chase activity and complete dated balances for the uncovered September 24–October 19 interval and following November 23, plus both dated legs of household transfers. Definitive combined statement returns require both accounts' valuations at the same cutoff and evidence immediately around any intervening flows. Preserve Moomoo's final distribution payment and tax entries when they post. The existing read-only connection can collect subsequent supported records.
