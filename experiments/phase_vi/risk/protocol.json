@@ -1,0 +1,29 @@
+{
+  "schema": "equity_phase_vi_risk_research_v1",
+  "status": "exploratory engineering and conditional risk feasibility; no performance-based selection or confirmatory alpha hypotheses",
+  "registered_at_utc": "2026-12-02T17:59:45.573288+00:00",
+  "capitals_usd": [1000,2500,5000,10000,25000,50000,100000],
+  "profiles": [
+    {"id":"L100_D10","effective_leverage":1.0,"drawdown_threshold":0.10},
+    {"id":"L100_D15","effective_leverage":1.0,"drawdown_threshold":0.15},
+    {"id":"L100_D20","effective_leverage":1.0,"drawdown_threshold":0.20},
+    {"id":"L125_D25","effective_leverage":1.25,"drawdown_threshold":0.25},
+    {"id":"L150_D30","effective_leverage":1.5,"drawdown_threshold":0.30},
+    {"id":"L200_D40","effective_leverage":2.0,"drawdown_threshold":0.40},
+    {"id":"L300_D50","effective_leverage":3.0,"drawdown_threshold":0.50}
+  ],
+  "shadow": {
+    "C":{"profile":"L100_D20","budgets":{"A":0.60,"B":0.20,"C":0.15,"D":0.00},"reserve":0.05,"allowed":["ordinary"]},
+    "D":{"profile":"L150_D30","budgets":{"A":0.55,"B":0.20,"C":0.15,"D":0.05},"reserve":0.05,"allowed":["ordinary","leveraged_etf","inverse_etf"]},
+    "E":{"profile":"L125_D25","budgets":{"A":0.00,"B":0.00,"C":0.70,"D":0.20},"reserve":0.10,"allowed":["ordinary","leveraged_etf","inverse_etf"]}
+  },
+  "shadow_policy": "Each engine equally shares its fixed funded-asset budget among eligible candidates in that sleeve. Missing opportunities leave cash. Cap each security allocation by its source-authorized maximum NAV fraction. All shadow defaults are long, fully paid holdings. Approved-for-simulation inverse and daily-reset ETFs use absolute signed multiples in gross-exposure ceilings. Absence of essential inputs defers. Other instruments remain alternative stress representations until contemporaneous executable inputs permit a separate registered version. All risk scales are reductions, never a leverage permission.",
+  "adaptive": {"volatility_target":0.15,"volatility_lookback":63,"volatility_reference":"trailing annualized SPY total-return volatility at signal close","drawdown_ratios":[0.5,0.75,1.0],"multipliers":[1.0,0.75,0.5,0.25],"joint_rule":"minimum of 1, target/volatility, drawdown multiplier; fixed control 1; compare same starting budgets and ceiling"},
+  "profile_replay":"Observed ETF history January 2011 through November 2026, actual QQQ/TQQQ total returns. Monthly scheduled target, first observed session of each month signal and next session close execution, daily trim upon observed drift above ceiling scheduled for next close; no look-ahead or fractional cash borrowing. Exposure 0..1 uses funded QQQ plus cash; 1..3 uses QQQ and TQQQ interpolation. Deduct 5 bps on traded notional, 7-day-lagged annual Treasury rate ACT/365 on cash. Fixed vs adaptive at each registered ceiling with independent NAV drawdown. Evaluation thresholds diagnostic and may be breached in a gap. Replayed markets have been examined.",
+  "capital_replay":"Reuse Phase V price, selection, tax-lot denomination and settlement-aware funded ledger on its full covered November 2021–November 2026 six-stock portfolio. Compare equal weight and a fixed 5% cash reserve across all seven capitals, whole vs 0.001 units at 5 bps/side. Retain all 13 registered Phase V sizing evidence rows as existing comparisons. Additional representative three-asset allocation fixture uses equal, fixed engine, confidence, expected net edge after uncertainty, inverse volatility, equal risk contribution and cost-aware replacement on identical assumptions.",
+  "instrument_size_fixture":"Two-sided synthetic $100 spot, 5bp half-spread + 1bp commission (minimum $0.01), 5% reserve. Minimum $2,000 account equity for modeled margin. Compare a 20% single-opportunity funded budget for ordinary, QQQ-like 3x and inverse funds, direct short with 50% initial collateral, one $100-strike put priced $5 and a $5-wide debit vertical costing $2 with 100-share multipliers, plus a stock+put protective package. Borrow, entitlements, live quotes, fractional fills, price depths, actual contracts unavailable.",
+  "stress":"One shared $100k mixed synthetic book plus targeted concentrated margin and short books. Report explicit market -20%, sector tech -30%/semiconductors -45%, single-name -50%, correlated equity selloff, short squeeze +100%, IV +20 volatility points, financing/borrow +500 bp, higher maintenance, 10x spreads/limited depth, physical option expiration and early assignment, and forced liquidation/negative-equity exposure. Show design assumptions and loss severity rather than inventing event probabilities.",
+  "conditional_impairment":"For each of 14 registered funded ETF replays use seed 20261202, 2000 circular 21-session blocks resampled to 252-sessions of realized net portfolio returns. Report fraction crossing the profile threshold and a 50% loss from initial NAV, expected shortfall of one-year terminal returns, drawdown severity, binomial Monte Carlo standard error. This resamples already realized policy return sequences instead of regenerating decisions under counterfactual prices; estimates are conditional model descriptors.",
+  "risk":"Mark signed positions by quantity, contract multiplier and midpoint; economic delta by underlying including ETF signed inverse/daily reset; separate gross/net, beta, portfolio-level historical one-session VaR/CVaR 95%, covariance risk contributions, mark-to-market and per-position evidence for options, financing and borrowing. Require at least 63 synchronous complete close-to-close asset and benchmark returns; report missing without filling. Drawdown recovery durations from the original peak and unresolved continuing intervals. Option nonlinear stress uses revaluation.",
+  "owner_defaults":"Engineering defaults are hypothetical. No actual account permissions, maximum leverage, maximum drawdown or funded real allocation supplied."
+}
