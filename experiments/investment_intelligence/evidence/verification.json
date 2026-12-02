@@ -1,0 +1,304 @@
+{
+  "actual_private_document_render": {
+    "horizons": [
+      "1\u201320 sessions",
+      "1\u20133 years",
+      "1\u20134 quarters",
+      "1\u20135 sessions",
+      "5\u201320 sessions"
+    ],
+    "local_link_failures": 0,
+    "main_report_verified_sections": [
+      "Capital allocation",
+      "Decision summary",
+      "Existing holdings",
+      "Instrument comparison",
+      "Market overview",
+      "Prospective evidence",
+      "Research opportunities",
+      "Risk assessment"
+    ],
+    "main_report_words": 857,
+    "number_of_tables": 11,
+    "private_fields_included": false,
+    "rendered_offline_documents": {
+      "company-research.md": true,
+      "current.md": true,
+      "instruments.md": true,
+      "portfolio.md": true,
+      "report.md": true
+    }
+  },
+  "authentication": {
+    "allowlisted_read_tools": 23,
+    "observed_oauth_status": "o_auth",
+    "official_endpoint": "https://mcp.moomoo.com/mcp",
+    "permissions_modified": false,
+    "scope": [
+      "quote:read",
+      "trade:read"
+    ]
+  },
+  "checked_utc": "2026-12-02T22:17:12.409309+00:00",
+  "clean_checkout": {
+    "authoring_and_detached_verifier_match": true,
+    "deterministic_files": 18,
+    "verified_source": "ebeb622378fa13b3d3fb9cca2490520602b4086a",
+    "working_tree_after_detached_replay": "clean"
+  },
+  "final_installed_probe": {
+    "actual_orders": 0,
+    "as_of": "2026-12-02T22:16:18.351568+00:00",
+    "auth": "authenticated",
+    "case_count": 12,
+    "economic_dispositions_identical_to_registered_packet": true,
+    "funded_orders": 0,
+    "installed_source": "ebeb622378fa13b3d3fb9cca2490520602b4086a",
+    "observation_journal_writes": 0,
+    "option_coverage": [
+      {
+        "atomic_execution_verified": false,
+        "combo_returned": true,
+        "current_5s_leg_books": false,
+        "greeks_iv_volume_oi_available": true,
+        "standard_listed_contracts_with_terms": 3,
+        "two_sided_fields": true
+      },
+      {
+        "atomic_execution_verified": false,
+        "combo_returned": true,
+        "current_5s_leg_books": false,
+        "greeks_iv_volume_oi_available": true,
+        "standard_listed_contracts_with_terms": 3,
+        "two_sided_fields": true
+      },
+      {
+        "atomic_execution_verified": false,
+        "combo_returned": true,
+        "current_5s_leg_books": false,
+        "greeks_iv_volume_oi_available": true,
+        "standard_listed_contracts_with_terms": 3,
+        "two_sided_fields": true
+      }
+    ],
+    "route_counts": [
+      10,
+      10,
+      10
+    ],
+    "separate_business_reads_under_final_installed_code": true
+  },
+  "first_report_scope": {
+    "durable_numeric_scenarios": "Based on independently retrieved completed closes and explicit model assumptions. Owner-only live terminal shows the timestamped broker quotes, Greeks, premium, payoffs, financing estimates and lot feasibility.",
+    "full_household_nav": "Withheld for the current cutoff because account dates and transfer/posting evidence differ.",
+    "future_checkpoint": "Existing seal and cutoff rules apply. No returns are inferred from research dispositions.",
+    "live_trial": "After the regular session. Instrument terms are indicative, with stale or incomplete observed venue books.",
+    "premarket_and_regular_session": "Register windows and early-close routing exercised in deterministic tests. The first live publication was postmarket."
+  },
+  "independent_checks": {
+    "all_three_registered_appendices_match_sealed_packet": true,
+    "appended_private_source_files_or_broker_identifiers_in_git": false,
+    "registered_outcomes_preserved": true,
+    "source_vs_production_display_audit": "PASS",
+    "verified_original_account_balances_buying_power_and_signed_stress": true
+  },
+  "journal_registration_commit": "10e9a1324be75f343fadf95f6f8e6c8170fc5792",
+  "new_tests_and_replay": {
+    "deterministic_replay": {
+      "counts": {
+        "distinct_decisions": 2,
+        "monitoring_repeats": 1,
+        "observations": 3,
+        "reports": 3
+      },
+      "public_example_files": {
+        "intelligence/2026-12-03/regular-1000/company-research.md": "5de06018cf926eea2e2cf41b6f112a89697f7848d3ac796ac463e14d8319ef98",
+        "intelligence/2026-12-03/regular-1000/instruments.md": "5de06018cf926eea2e2cf41b6f112a89697f7848d3ac796ac463e14d8319ef98",
+        "intelligence/2026-12-03/regular-1000/portfolio.md": "5de06018cf926eea2e2cf41b6f112a89697f7848d3ac796ac463e14d8319ef98",
+        "intelligence/2026-12-03/regular-1000/receipt.json": "cf52789d8097f4bfbac0b98d88935dc6f62423ea594faf94320a5c64d339f502",
+        "intelligence/2026-12-03/regular-1000/report.json": "290bbcb482163b8dc9e4a16b59e5c838abc11aabb83bfc29b1fcfb764dc5b4be",
+        "intelligence/2026-12-03/regular-1000/report.md": "f85c3cb995a5f0a8d0ef23e8bd4453e1e5fd26e3a582336ce6719b6423246f64",
+        "intelligence/2026-12-03/regular-1030/company-research.md": "5de06018cf926eea2e2cf41b6f112a89697f7848d3ac796ac463e14d8319ef98",
+        "intelligence/2026-12-03/regular-1030/instruments.md": "5de06018cf926eea2e2cf41b6f112a89697f7848d3ac796ac463e14d8319ef98",
+        "intelligence/2026-12-03/regular-1030/portfolio.md": "5de06018cf926eea2e2cf41b6f112a89697f7848d3ac796ac463e14d8319ef98",
+        "intelligence/2026-12-03/regular-1030/receipt.json": "1ef93925c7fb259dd8e6ca76b9bf3e373ae0d89466faefddec3c5509b30fedd3",
+        "intelligence/2026-12-03/regular-1030/report.json": "5cf0ed249c5a84860657c85628a20901b4a51838e65d8947419c30ee286e96ec",
+        "intelligence/2026-12-03/regular-1030/report.md": "716f1c56febe8449f679934743796e5da77a08f10137c8065061049615938344",
+        "intelligence/2026-12-03/regular-1100/company-research.md": "5de06018cf926eea2e2cf41b6f112a89697f7848d3ac796ac463e14d8319ef98",
+        "intelligence/2026-12-03/regular-1100/instruments.md": "5de06018cf926eea2e2cf41b6f112a89697f7848d3ac796ac463e14d8319ef98",
+        "intelligence/2026-12-03/regular-1100/portfolio.md": "5de06018cf926eea2e2cf41b6f112a89697f7848d3ac796ac463e14d8319ef98",
+        "intelligence/2026-12-03/regular-1100/receipt.json": "e244ba4862eb4f9a29cbec3b1d4b336ed543de97322ce4b6ac44597fefb080cb",
+        "intelligence/2026-12-03/regular-1100/report.json": "3b0ee3b2c96a8d2f5be3fb46bb2705b663ada0b32d7e7074e41dce7e803bbbf2",
+        "intelligence/2026-12-03/regular-1100/report.md": "8a5fb105d5e71be884ffb0c45bbac7c5ab98a319df96fd88a94e28b96f7265b1"
+      }
+    },
+    "failures": 0,
+    "separate_register": "8d08c92f703869ea825e6ab8e7ed02432d4987c1d5d66743a48d9becf98c9379",
+    "skips": 0,
+    "test_modules": [
+      "experiments.investment_intelligence.instruments.test_instruments",
+      "experiments.investment_intelligence.portfolio.test_portfolio",
+      "experiments.investment_intelligence.research.test_research",
+      "experiments.investment_intelligence.test_publisher"
+    ],
+    "tests": 32
+  },
+  "original_live_capture": {
+    "cutoff_scope": "First postmarket report before the independent Nasdaq close. Later data advances naturally.",
+    "initial_registry": {
+      "decisions": {
+        "decisions": 753,
+        "outcomes": 0
+      },
+      "nasdaq": {
+        "fills": 0,
+        "sessions": 0
+      },
+      "phase_vi": {
+        "fills": 0,
+        "health": "ok",
+        "sessions": 0
+      }
+    },
+    "initial_unique_cases": 12,
+    "original_case_dispositions": {
+      "deferred": 9,
+      "no_action": 3
+    },
+    "sealed_utc": "2026-12-02T22:11:51.847173+00:00",
+    "source_commit": "f82d8bfe73b5e73de320f2bf83f8ce666a80ca19",
+    "source_received_via_existing_user_launchd_service": true
+  },
+  "previous_research_tests": {
+    "failures": 0,
+    "hardening": 52,
+    "operational_integration": 49,
+    "phase_i_to_v": 175,
+    "phase_vi": 63,
+    "skips": 0
+  },
+  "production_suite": {
+    "failed": 0,
+    "passed": 2254,
+    "run": 2255,
+    "skip": "Original real cross-device-link test requires a separate writable /dev/shm filesystem.",
+    "skipped": 1
+  },
+  "release": {
+    "as_of": "2026-12-02T22:17:11.707781+00:00",
+    "case_statuses": {
+      "deferred": 9,
+      "no_action": 3
+    },
+    "current_publisher": {
+      "cadence_seconds": 1800,
+      "daily_local_triggers": [
+        {
+          "Hour": 12,
+          "Minute": 46
+        },
+        {
+          "Hour": 15,
+          "Minute": 46
+        }
+      ],
+      "files_checked": 86,
+      "label": "org.equity.research.integration-reports-v1",
+      "loaded": true,
+      "release_id": "77a9c8cc2f38d0e1242f2dc5e6e429ad4ac51578342713e468f42c8e66e9f0c7",
+      "source_commit": "ebeb622378fa13b3d3fb9cca2490520602b4086a"
+    },
+    "current_unique_cases": 12,
+    "existing_label_and_cadence_preserved": true,
+    "frozen_counts": {
+      "decisions": {
+        "decisions": 753,
+        "outcomes": 0
+      },
+      "nasdaq": {
+        "benchmark_fills": 4,
+        "fills": 5,
+        "independent_copy_bytes_verified": true,
+        "last_seal_utc": "2026-12-02T22:13:23.998920+00:00",
+        "primary_strategy_fills": 1,
+        "sessions": 1
+      },
+      "phase_vi": {
+        "fills": 0,
+        "health": "ok",
+        "sessions": 0
+      }
+    },
+    "frozen_research_trees_equal": true,
+    "frozen_source_trees": {
+      "multi_strategy": "e8d855d6018630337a0b392377ff141c3cec304d",
+      "phase_ii": "3c1d433b8425361aaa3eb4b9a56881c6f6503434",
+      "phase_iii": "8c7e2eb072efa67ac54a85b5d725106164376650",
+      "phase_iv": "fe82d74d8e501bf50552866ebc7d50bb5238d245",
+      "phase_v": "6f7c63d11167ecf95682baa31ffe6f42c5d1efaf",
+      "phase_vi": "ef152944362b964a04dab113f0038a273fbe08c1"
+    },
+    "household_snapshot": "partial",
+    "market_scopes": {
+      "grant_verified_without_new_login": true,
+      "number_of_instrument_subjects": 3,
+      "routes_per_subject": [
+        10,
+        10,
+        10
+      ]
+    },
+    "phase_vi_registration_and_original_hash_prefix_preserved": true,
+    "prior_collector_continuity": {
+      "account_scheduler_plist_unchanged": true,
+      "prior_nasdaq_verified_prefix_present": true,
+      "prior_phase_v_verified_prefix_present": true
+    },
+    "prior_immutable_files_verified": 9,
+    "prior_publisher_source": "cb5d6972e1e3a67dc0cc0b3073e875f21054520f",
+    "production": {
+      "after_utc": "2026-12-02T22:17:11.925513+00:00",
+      "before_utc": "2026-12-02T21:51:41.120381+00:00",
+      "concurrent_source_evidence_paths_only": true,
+      "crontab_unchanged": true,
+      "current_git_dirty_paths": 4,
+      "existing_job_count": 9,
+      "existing_job_files_unchanged": true,
+      "existing_jobs_loaded_unchanged": true,
+      "initial_git_dirty_paths": 4,
+      "production_clean": false,
+      "production_head": "0b68725d34e807b675cc9238f5659153eb0aed22",
+      "production_head_unchanged": true,
+      "protected_file_count": 4,
+      "recorded_positions_and_execution_inputs_unchanged": true,
+      "same_git_status_paths": true
+    },
+    "publisher_audit": {
+      "account_vintages": 2,
+      "external_messages": 0,
+      "frequency_counts": {
+        "daily": 1,
+        "intelligence": 1,
+        "monthly": 1,
+        "weekly": 1
+      },
+      "fresh_now": true,
+      "intelligence": {
+        "distinct_decisions": 12,
+        "monitoring_repeats": 0,
+        "observations": 12,
+        "reports": 1
+      },
+      "last_delivery": "2026-12-02T22:15:58.194823+00:00",
+      "notification_events": 0,
+      "open_issues": [],
+      "reports_verified": 4
+    },
+    "registered_committed_before_collection": true,
+    "scope": "Separate prospectively registered research; original execution inputs and scheduled workloads verified independently.",
+    "trial_broker_states": {
+      "chase": "stale",
+      "moomoo": "fresh"
+    }
+  }
+}
