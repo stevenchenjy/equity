@@ -19,6 +19,7 @@ from experiments.phase_vi_hardening.reporting.render import (
 )
 from .sources import Inputs, issues, SUPPORT, authorization, window
 from .account_cadence import capture_accounts
+from .close_account import refresh as refresh_account_close
 
 HOME = SUPPORT / "EquityOperationalReports"
 HERE = Path(__file__).resolve().parent
@@ -201,6 +202,8 @@ def render(r):
             "",
             f"Registered single-venue QQQ cost diagnostic: {r['quote_cost_diagnostic']['status']} ({r['quote_cost_diagnostic']['economic_observations']} economic observations reported by this check).",
             "",
+            f"Scheduled actual-account close report: {r['actual_account_report']['status']}.",
+            "",
             "| Shadow checkpoint | Status |",
             "|---:|---|",
             *[
@@ -210,6 +213,9 @@ def render(r):
                 )
             ],
         ]
+    pointer = r.get("actual_account_report", {}).get("private_report")
+    if pointer:
+        text += ["", f"[Open the private actual-account reconciliation](<{pointer}>)"]
     if "publication_health" in r:
         h = r["publication_health"]
         text += [
@@ -393,6 +399,7 @@ def run(
     notify=notice,
     refresh=broker_cycle,
     observe=quote_observation,
+    close_report=refresh_account_close,
     fail=lambda stage: None,
 ):
     os.umask(0o077)
@@ -423,17 +430,31 @@ def run(
                 )
             publish_pending(db, home, fail)
             broker = refresh(db, clock(), broker_call)
+            try:
+                actual_account = close_report(clock(), broker, broker_call)
+            except Exception as exc:
+                actual_account = dict(
+                    status="account_report_unavailable", error_class=type(exc).__name__
+                )
             now = clock()
             data = inputs(now)
             view = data.overview()
             view["broker_poll"] = broker
             view["quote_cost_diagnostic"] = observation
+            view["actual_account_report"] = actual_account
             view["issues"] = issues(view, now)
             if observation["status"] in (
                 "diagnostic_callback_failed",
                 "host_timezone_changed",
             ):
                 view["issues"].append(observation["status"])
+            if actual_account.get("previous_session_missing"):
+                view["issues"].append("previous_after_close_account_report_missing")
+            if actual_account["status"] in (
+                "account_report_unavailable",
+                "broker_account_sync_unavailable",
+            ):
+                view["issues"].append(actual_account["status"])
             view["account_sync"] = [
                 dict(
                     zip(
@@ -469,6 +490,7 @@ def run(
                     issues=view["issues"],
                     loaded=view["loaded"],
                     quote_cost_diagnostic=observation,
+                    actual_account_report=actual_account,
                     calendar=view["calendar"],
                 )
                 packet["created_at"] = now.isoformat()

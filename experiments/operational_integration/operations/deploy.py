@@ -76,9 +76,11 @@ def files():
     dirs = {
         "experiments/phase_vi_hardening/reporting": "custody evidence lineage measures render",
         "experiments/phase_vi_hardening/broker": "source readiness",
-        "experiments/operational_integration/broker": "adapter transport collect",
+        "experiments/operational_integration/broker": "adapter transport collect marks",
+        "experiments/operational_integration/account": "daily lots sync performance records reconcile",
+        "experiments/phase_iv/account": "capture measurement sources",
         "experiments/operational_integration/strategy": "prospective",
-        "experiments/operational_integration/operations": "sources worker deploy account_cadence",
+        "experiments/operational_integration/operations": "sources worker deploy account_cadence close_account",
     }
     for folder, nameset in dirs.items():
         names.update(folder + "/" + x + ".py" for x in nameset.split())
@@ -311,11 +313,19 @@ def main():
                 main as broker_main,
             )
 
+            from experiments.operational_integration.account.reconcile import reconcile
+            from experiments.operational_integration.broker.marks import (
+                main as mark_main,
+            )
             from experiments.operational_integration.strategy.prospective import (
                 scheduled_status,
             )
 
-            if not all(map(callable, [broker_main, run, scheduled_status])):
+            if not all(
+                map(
+                    callable, [broker_main, run, scheduled_status, reconcile, mark_main]
+                )
+            ):
                 raise ValueError("missing installed worker entry point")
         if o.action == "_run":
             print(json.dumps(run(), sort_keys=True))

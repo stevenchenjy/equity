@@ -77,6 +77,7 @@ def cycle(home, fail=lambda s: None, inputs=Example, notify=lambda *a: "fixture_
         notify=notify,
         observe=lambda: dict(status="outside_window", economic_observations=0),
         refresh=lambda *a: {"discovery": "completed"},
+        close_report=lambda *a: dict(status="pending_close"),
         fail=fail,
     )
 
@@ -325,6 +326,7 @@ class Operations(unittest.TestCase):
             inputs=Example,
             refresh=lambda *a: {},
             observe=broken,
+            close_report=lambda *a: dict(status="pending_close"),
             notify=lambda *a: "fixture",
         )
         self.assertEqual(result["reports"], 3)

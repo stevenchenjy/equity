@@ -32,12 +32,18 @@ The source collectors can operate and advance while this job is stopped. On rest
 
 The publisher runs read-only official Codex MCP discovery once per hour. Under verified recent authentication it schedules a bounded QQQ quote/capability probe and account synchronization once per New York calendar day. A failed read can retry in a later hour. Market-data archive entitlement is never passed by the scheduler. Account data stays in the existing private broker root. The scheduled collector preserves the initial full year-to-date extract by content digest under `EquityBrokerResearch/scheduled/anchors/` and writes each new account/position/history capture separately under `scheduled/captures/`. The rolling range overlaps the last successful end date by six calendar days and widens after downtime. The operating database counts exact repeated rows, new identities and changed versions. Rows lacking stable identity support exact-row matching only. Incomplete reads stay partial. An accepted discovery receipt alone does not establish executable quotes or independent consolidated NBBO. Broker failures leave the portfolio reporting path available.
 
+### After-close account reconstruction
+
+On each exchange session the same publisher runs a second, private account reconciliation on its first callback after 18:00 New York time. It requires a same-day post-cutoff funds and positions receipt and full authenticated US history. It keeps earlier verified sections from the original year-to-date anchor or the last completed reconstruction, refreshes the entire final overlapping broker section, and checks consecutive microsecond coverage for cash, orders and fills. It carries historical order-fee evidence and uses the latest fees from the refreshed section. An incompatible account set or page grid requires a new full-range read. Incomplete reads retry in a later hour.
+
+Each session has a private folder in `EquityBrokerResearch/scheduled/nav/YYYY-MM-DD/`. Its `completed.json` identifies the matched account extract, derived closing marks and private reconciliation. The current operating report links to the reconciliation. Each marks file binds the account digest and exchange date. A restart can recover a staged source, verified marks and an already completed report. A missed prior session is identified in operating status. A subsequently reconstructed history retains its actual observation time. Before the daily cutoff the report shows `pending_close`. The machine must be awake and the owner session loaded for a callback to run.
+
 ## Error reporting and maintenance
 
 `last_attempt.json` describes the latest run. `notifications/current.json` and the numbered private notification receipts persist incident openings and recoveries. For each transition, the job also attempts a generic local macOS Notification Center banner. A successful submission cannot verify human display or receipt. No email, chat or other external notification is sent. The current report checks health timestamps, missed sessions, decision-source errors, the Nasdaq witness, registered job loading, broker authentication, deadlines for settlement evidence and the next exchange calendar. A stopped or sleeping computer cannot send a local banner. The separate audit includes the age of the last delivery.
 
 ```sh
-"$OP_PY" -m unittest experiments.operational_integration.operations.test_operations -v
+"$OP_PY" -m unittest experiments.operational_integration.operations.test_operations experiments.operational_integration.operations.test_account_close -v
 ```
 
 Tests exercise a real process exit after SQLite commit and partial file publication, restart, duplicate suppression, concurrent execution, incident opening and recovery, account history overlap, read-permission gating, duplicate job definitions, original checkpoint scheduling and instrument P&L reconciliation. All brokerage inputs in those tests are synthetic.
