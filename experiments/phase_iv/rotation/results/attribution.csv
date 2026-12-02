@@ -1,0 +1,17 @@
+component,dollars,points_on_initial_nav,period
+passive_at_allocation,112478.039133,112.478039133,history
+mean_directional_weight_difference,-25376.311274,-25.376311274,history
+directional_timing,-13938.9925288,-13.9389925288,history
+extra_leverage,98355.872202,98.355872202,history
+fund_tracking,-24473.4636965,-24.4734636965,history
+cash_yield,36433.937198,36.433937198,history
+execution_cost,-1860.2416916,-1.8602416916,history
+change_in_nav,181618.839342,181.618839342,history
+passive_at_allocation,2352.13150312,2.35213150312,recent
+mean_directional_weight_difference,-679.595576162,-0.679595576162,recent
+directional_timing,1908.88535971,1.90888535971,recent
+extra_leverage,6227.71596548,6.22771596548,recent
+fund_tracking,-1235.39249337,-1.23539249337,recent
+cash_yield,3050.95900004,3.05095900004,recent
+execution_cost,-166.776378131,-0.166776378131,recent
+change_in_nav,11457.9273807,11.4579273807,recent

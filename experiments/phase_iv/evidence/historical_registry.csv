@@ -1,0 +1,152 @@
+origin,identifier,role_or_family,evidence_for_independent_alpha,assessment,source_path
+I,cash,cash,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,multi_strategy/protocol.json
+I,spy,hold,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,multi_strategy/protocol.json
+I,qqq,hold,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,multi_strategy/protocol.json
+I,tqqq,hold,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,multi_strategy/protocol.json
+I,trend100m,trend,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,multi_strategy/protocol.json
+I,trend150m,trend,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,multi_strategy/protocol.json
+I,trend200m,trend,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,multi_strategy/protocol.json
+I,trend200w,trend,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,multi_strategy/protocol.json
+I,inverse_regime,inverse,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,multi_strategy/protocol.json
+I,conditional_hedge,hedge,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,multi_strategy/protocol.json
+I,relative_momentum,momentum,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,multi_strategy/protocol.json
+I,multi_trend,multi_trend,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,multi_strategy/protocol.json
+I,inverse_vol,inverse_vol,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,multi_strategy/protocol.json
+I,equal_weight,equal,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,multi_strategy/protocol.json
+I,blend,blend,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,multi_strategy/protocol.json
+I,reversion,reversion,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,multi_strategy/protocol.json
+I,pairs,pairs,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,multi_strategy/protocol.json
+I,vol_target,vol,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,multi_strategy/protocol.json
+I,vol_target_15x,vol,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,multi_strategy/protocol.json
+I,spy_reset_1x,fixed,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,multi_strategy/protocol.json
+I,spy_reset_15x,fixed,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,multi_strategy/protocol.json
+I,spy_reset_2x,fixed,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,multi_strategy/protocol.json
+I,drawdown_guard,drawdown,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,multi_strategy/protocol.json
+I,value,hold,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,multi_strategy/protocol.json
+I,growth,hold,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,multi_strategy/protocol.json
+I,style_rotation,momentum,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,multi_strategy/protocol.json
+I,style_spread,style_spread,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,multi_strategy/protocol.json
+II,cash,benchmark,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,spy,benchmark,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,qqq,benchmark,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,tqqq,benchmark,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,equal_1,equal_leverage,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,equal_125,equal_leverage,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,equal_15,equal_leverage,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,equal_2,equal_leverage,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,equal_3,equal_leverage,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,trend_1,trend_leverage,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,trend_125,trend_leverage,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,trend_15,trend_leverage,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,trend_2,trend_leverage,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,trend_3,trend_leverage,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,trend_fast,trend_sensitivity,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,trend_slow,trend_sensitivity,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,equal_four,timing_control,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,equal_alt,alternative_universe,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,trend_alt,alternative_universe,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,equal_vol_42,equal_vol_target,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,equal_vol_63,equal_vol_target,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,equal_vol_126,equal_vol_target,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,trend_vol_42,trend_vol_target,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,trend_vol_63,trend_vol_target,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,trend_vol_126,trend_vol_target,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,regime_150,regime_leverage,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,regime_200,regime_leverage,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,hedged_equal,conditional_hedge,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,nasdaq_126,nasdaq_rotation,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,nasdaq_200,nasdaq_rotation,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,nasdaq_252,nasdaq_rotation,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,nasdaq_no_inverse,nasdaq_attribution,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,nasdaq_unlevered,nasdaq_attribution,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,asset_inverse_vol,asset_risk_budget,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,asset_erc,asset_risk_budget,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,equity_etf_mom,regional_equity_momentum,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,equity_etf_equal,regional_equity_control,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,combo2_fixed,combination_2,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,combo2_inverse_vol,combination_2,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,combo2_erc,combination_2,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,combo3_fixed,combination_3,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,combo3_inverse_vol,combination_3,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+II,combo3_erc,combination_3,inconclusive,Historical grid or passive comparator; no independently established alpha at this specification.,phase_ii/grid.json
+III family,stock_momentum,Dow selection,inconclusive,retrospective funded simulation. See Phase IV synthesis for evidence gained since the original study.,phase_iii/stocks/protocol.json
+III family,stock_sector_relative,Dow selection,inconclusive,retrospective funded simulation. See Phase IV synthesis for evidence gained since the original study.,phase_iii/stocks/protocol.json
+III family,stock_vol_momentum,Dow selection,inconclusive,retrospective funded simulation. See Phase IV synthesis for evidence gained since the original study.,phase_iii/stocks/protocol.json
+III family,stock_residual,Dow selection,inconclusive,retrospective funded simulation. See Phase IV synthesis for evidence gained since the original study.,phase_iii/stocks/protocol.json
+III family,stock_residual_score,Dow selection,inconclusive,retrospective funded simulation. See Phase IV synthesis for evidence gained since the original study.,phase_iii/stocks/protocol.json
+III family,stock_residual_invvol,Dow selection,inconclusive,retrospective funded simulation. See Phase IV synthesis for evidence gained since the original study.,phase_iii/stocks/protocol.json
+III family,stock_quality,Dow selection,inconclusive,retrospective funded simulation. See Phase IV synthesis for evidence gained since the original study.,phase_iii/stocks/protocol.json
+III family,stock_improvement,Dow selection,inconclusive,retrospective funded simulation. See Phase IV synthesis for evidence gained since the original study.,phase_iii/stocks/protocol.json
+III family,stock_distribution_yield,Dow selection,promising,retrospective funded simulation. See Phase IV synthesis for evidence gained since the original study.,phase_iii/stocks/protocol.json
+III family,stock_hybrid,Dow selection,inconclusive,retrospective funded simulation. See Phase IV synthesis for evidence gained since the original study.,phase_iii/stocks/protocol.json
+III family,stock_sector_spread,Dow selection,inconclusive,retrospective funded simulation. See Phase IV synthesis for evidence gained since the original study.,phase_iii/stocks/protocol.json
+III family,stock_neutral,Dow selection,inconclusive,retrospective funded simulation. See Phase IV synthesis for evidence gained since the original study.,phase_iii/stocks/protocol.json
+III family,stock_deterioration_spread,Dow selection,rejected,retrospective funded simulation. See Phase IV synthesis for evidence gained since the original study.,phase_iii/stocks/protocol.json
+III family,stock_nested,Dow selection,inconclusive,retrospective funded simulation. See Phase IV synthesis for evidence gained since the original study.,phase_iii/stocks/protocol.json
+III family,stock_controls,Dow selection,inconclusive,retrospective funded simulation. See Phase IV synthesis for evidence gained since the original study.,phase_iii/stocks/protocol.json
+III family,nasdaq_lookback,Nasdaq rotation,inconclusive,retrospective funded simulation. See Phase IV synthesis for evidence gained since the original study.,phase_iii/protocol.json
+III family,nasdaq_tail,Nasdaq rotation,inconclusive,retrospective funded simulation. See Phase IV synthesis for evidence gained since the original study.,phase_iii/protocol.json
+III family,nasdaq_instrument,Nasdaq rotation,inconclusive,retrospective funded simulation. See Phase IV synthesis for evidence gained since the original study.,phase_iii/protocol.json
+III family,nasdaq_selection,Nasdaq rotation,inconclusive,retrospective funded simulation. See Phase IV synthesis for evidence gained since the original study.,phase_iii/protocol.json
+III family,nasdaq_shadow,Nasdaq rotation,promising,prospective registration. See Phase IV synthesis for evidence gained since the original study.,phase_iii/forward/specification.json
+III family,bank_pairs,Statistical arbitrage,rejected,retrospective funded simulation. See Phase IV synthesis for evidence gained since the original study.,phase_iii/protocol.json
+III family,event_long,SEC filing reactions,inconclusive,retrospective funded simulation. See Phase IV synthesis for evidence gained since the original study.,phase_iii/events/protocol.json
+III family,event_spread,SEC filing reactions,rejected,retrospective funded simulation. See Phase IV synthesis for evidence gained since the original study.,phase_iii/events/protocol.json
+III family,analyst_revisions,Analyst earnings changes,inconclusive,unexecuted: missing fit-for-purpose input. See Phase IV synthesis for evidence gained since the original study.,phase_iii/LITERATURE.md
+III family,earnings_surprise,Post-earnings-announcement drift,inconclusive,unexecuted: missing fit-for-purpose input. See Phase IV synthesis for evidence gained since the original study.,phase_iii/LITERATURE.md
+III family,broker_downgrade,Recommendation events,inconclusive,unexecuted: missing fit-for-purpose input. See Phase IV synthesis for evidence gained since the original study.,phase_iii/LITERATURE.md
+III family,management_guidance,Issuer guidance,inconclusive,unexecuted: missing fit-for-purpose input. See Phase IV synthesis for evidence gained since the original study.,phase_iii/LITERATURE.md
+III family,book_to_market,Valuation multiples,inconclusive,unexecuted: missing fit-for-purpose input. See Phase IV synthesis for evidence gained since the original study.,phase_iii/LITERATURE.md
+III family,put_index_filter,Volatility risk premium,inconclusive,historical index-unit simulation. See Phase IV synthesis for evidence gained since the original study.,phase_iii/derivatives/protocol.json
+III family,defined_risk_vertical,Option implementation,inconclusive,theoretical scenario. See Phase IV synthesis for evidence gained since the original study.,phase_iii/derivatives/protocol.json
+III family,exec_options_vrp,Executable option strategies,inconclusive,unexecuted: missing fit-for-purpose input. See Phase IV synthesis for evidence gained since the original study.,phase_iii/LITERATURE.md
+III family,gld_loss,Concentration forensic,inconclusive,retrospective attribution. See Phase IV synthesis for evidence gained since the original study.,phase_iii/concentration/event_audit.py
+III family,diversification_rules,Defensive risk allocation,inconclusive,retrospective funded simulation. See Phase IV synthesis for evidence gained since the original study.,phase_iii/concentration/alternatives.py
+III family,account_process,Equity reconciliation,inconclusive,observational forensic. See Phase IV synthesis for evidence gained since the original study.,phase_iii/account/reconstruct.py
+III family,process_replay,Equity methodology,inconclusive,conditional on archives. See Phase IV synthesis for evidence gained since the original study.,phase_iii/account/reconstruct.py
+III family,prior_menu,Prior testing,inconclusive,previously examined. See Phase IV synthesis for evidence gained since the original study.,phase_iii/../phase_ii/grid.json
+III family,stock_filing_long,Dow original quarterly filings,rejected,post-primary retrospective funded simulation. See Phase IV synthesis for evidence gained since the original study.,phase_iii/stocks/filing_events_protocol.json
+III family,stock_filing_spread,Dow original quarterly filings,rejected,post-primary retrospective funded simulation. See Phase IV synthesis for evidence gained since the original study.,phase_iii/stocks/filing_events_protocol.json
+III family,stock_earnings_yield,Dow historical valuation,inconclusive,post-primary retrospective funded simulation. See Phase IV synthesis for evidence gained since the original study.,phase_iii/stocks/earnings_yield_protocol.json
+III family,stock_yield_implementation,Post-hoc implementation,inconclusive,post-primary retrospective funded simulation. See Phase IV synthesis for evidence gained since the original study.,phase_iii/implementation/design.json
+III family,common_session_carry_in,Opening-state sensitivity,inconclusive,post-primary retrospective funded simulation. See Phase IV synthesis for evidence gained since the original study.,phase_iii/rotation/continuity.py
+III common-date account,cash,market exposure,inconclusive,Retain as benchmark (Phase III). Benchmark role retained.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,control_full,market exposure,inconclusive,Retain as benchmark (Phase III). Benchmark role retained.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,control_scaled,market exposure,inconclusive,Retain as benchmark (Phase III). Benchmark role retained.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,equal_weight,defensive,inconclusive,Retain as benchmark (Phase III). Benchmark role retained.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,erc,defensive,inconclusive,Retain as benchmark (Phase III). Benchmark role retained.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,event_long,potential independent alpha,inconclusive,Requires additional research (Phase III). Observed history.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,event_spread,potential independent alpha,rejected,Rejected based on evidence (Phase III). Observed history.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,inverse_vol,defensive,inconclusive,Retain as benchmark (Phase III). Benchmark role retained.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,min_variance,defensive,inconclusive,Requires additional research (Phase III). Observed history.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,n126_full,market exposure,inconclusive,Requires additional research (Phase III). Observed history.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,n126_scaled,market exposure,promising,Eligible for prospective testing (Phase III). Observed history.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,n200_full,market exposure,inconclusive,Requires additional research (Phase III). Observed history.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,n200_scaled,market exposure,inconclusive,Requires additional research (Phase III). Observed history.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,n252_full,market exposure,inconclusive,Requires additional research (Phase III). Observed history.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,n252_scaled,market exposure,inconclusive,Requires additional research (Phase III). Observed history.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,pairs_z15,potential independent alpha,rejected,Rejected based on evidence (Phase III). Observed history.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,pairs_z20,potential independent alpha,rejected,Rejected based on evidence (Phase III). Observed history.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,pairs_z25,potential independent alpha,rejected,Rejected based on evidence (Phase III). Observed history.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,qqq,market exposure,inconclusive,Retain as benchmark (Phase III). Benchmark role retained.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,risk_cap,defensive,inconclusive,Requires additional research (Phase III). Observed history.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,spy,market exposure,inconclusive,Retain as benchmark (Phase III). Benchmark role retained.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,stock_deterioration_spread,potential independent alpha,rejected,Rejected based on evidence (Phase III). Observed history.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,stock_distribution_yield,potential independent alpha,promising,Requires additional research (Phase III). Observed history.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,stock_earnings_yield,potential independent alpha,inconclusive,Requires additional research (Phase III). Observed history.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,stock_equal,market exposure,inconclusive,Retain as benchmark (Phase III). Benchmark role retained.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,stock_filing_long,potential independent alpha,rejected,Rejected based on evidence (Phase III). Observed history.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,stock_filing_spread,potential independent alpha,rejected,Rejected based on evidence (Phase III). Observed history.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,stock_hybrid,potential independent alpha,inconclusive,Requires additional research (Phase III). Observed history.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,stock_improvement,potential independent alpha,inconclusive,Requires additional research (Phase III). Observed history.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,stock_momentum,potential independent alpha,inconclusive,Requires additional research (Phase III). Observed history.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,stock_neutral,potential independent alpha,inconclusive,Requires additional research (Phase III). Observed history.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,stock_quality,potential independent alpha,inconclusive,Requires additional research (Phase III). Observed history.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,stock_residual,potential independent alpha,inconclusive,Requires additional research (Phase III). Observed history.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,stock_residual_invvol,potential independent alpha,inconclusive,Requires additional research (Phase III). Observed history.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,stock_residual_score,potential independent alpha,inconclusive,Requires additional research (Phase III). Observed history.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,stock_sector_relative,potential independent alpha,inconclusive,Requires additional research (Phase III). Observed history.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,stock_sector_spread,potential independent alpha,inconclusive,Requires additional research (Phase III). Observed history.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,stock_vol_momentum,potential independent alpha,inconclusive,Requires additional research (Phase III). Observed history.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,tqqq,market exposure,inconclusive,Retain as benchmark (Phase III). Benchmark role retained.,phase_iii/results/observed_2026/leaderboard.csv
+III common-date account,trend_1,defensive,inconclusive,Retain as benchmark (Phase III). Benchmark role retained.,phase_iii/results/observed_2026/leaderboard.csv

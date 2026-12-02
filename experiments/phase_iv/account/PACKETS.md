@@ -1,0 +1,14 @@
+# Private offline evidence packets
+
+A packet is a normalized description of existing local broker evidence. Place its JSON file under the private state directory's `inbox/`, with a name ending in `.packet.json`. Place the original supporting file in a subdirectory such as `inbox/evidence/`. Set `source.file` to that file's relative path and `source.sha256` to its SHA-256. An incomplete export can supply standalone account balances. Only a complete all-flow register can establish return coverage. This is a local, manual import interface.
+
+The packet root has `schema` equal to `performance-evidence-v1`, `currency` equal to `USD`, and the `source` object. Optional arrays have these fields.
+
+| Array | Required fields | Additional evidence |
+|---|---|---|
+| `snapshots` | `account` (`primary` or `secondary`), timezone-aware `at`, `complete: true`, `quality` (`intraday` or `after_close`), `nav`, `cash`, and `positions` | Each position supplies `symbol`, `units`, signed `value`, and optional signed `basis`. If supplied, a cumulative `realized` value requires a stable `basis_id` identifying the same reporting period, currency and basis convention. A closed account with no instruments uses an empty positions array. |
+| `windows` | `account`, aware `start` and `end`, `all_external_and_interaccount_flows: true`, and the complete array of `flow_ids` | IDs cover flows after the start through the end. An empty array certifies zero flows only when the underlying complete activity supports that assertion. |
+| `flows` | `account`, stable source transaction `id`, aware `at`, signed USD `amount`, and `kind` (`external` or `interaccount`) | `date_only: true` records an unknown intraday time. A household transfer requires a shared `transfer_id` on both legs. Supply observed `pre_nav` or `household_pre_nav` only when confirmed immediately before that flow. For equal-time multiple flows, consolidate consistently documented cash movements before computing exact TWR. |
+| `benchmarks` | `series: "SPY total return"`, `date`, `level`, `previous_date`, `previous_level` | Explicitly rebase to the previous verified adjusted-close total-return series. The preceding level is checked. Include each intervening exchange session for regular benchmark comparisons. |
+
+Use a new source filename to preserve the original evidence. Repeated identical input bytes have no financial effect. Sources that disagree on an observed balance, declare a flow list inconsistent with the registered facts, or carry an invalid supporting digest stay in the private database's `pending_inputs` table. A corrected original and packet are rechecked on the next run. After a correction, review the private dated reconciliation before using the interval. The synthetic tests exercise deposits, inter-account transfers, date-only ambiguity, missing accounts, changed source bytes and repeated capture. [Implementation examples in synthetic tests](test_account_iv.py)
