@@ -68,6 +68,16 @@ def cases(packet):
     }
     seen = set()
     for row in packet["research"].get("opportunities", []):
+        cutoff = row.get("source_cutoff")
+        if not cutoff or stamp(cutoff) > stamp(packet["sealed_at"]):
+            raise ValueError("decision source cutoff missing or later than the seal")
+        if any(
+            c.get("available_at")
+            and stamp(c["available_at"]) > stamp(packet["sealed_at"])
+            for c in row.get("citations", [])
+            if isinstance(c, dict)
+        ):
+            raise ValueError("decision citation later than the seal")
         identity = row["decision_key"]
         symbol = row["symbol"]
         horizon = row["horizon"]

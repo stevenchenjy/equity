@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 import json
 import re
+import posixpath
 
 from experiments.operational_integration.operations import worker
 from experiments.phase_vi_hardening.reporting import custody
@@ -55,13 +56,27 @@ def collect(start, view):
     # Only closes published and actually retrieved before their separate analysis cutoff are eligible.
     # Research cases retain their earlier source cutoffs even if new market data arrives.
     try:
-        live.stage_public_closes(symbols=targets)
+        close_names = list(
+            dict.fromkeys(
+                [
+                    *targets,
+                    "SPY",
+                    "XLK",
+                    "XLI",
+                    *(r["symbol"] for r in research["opportunities"]),
+                ]
+            )
+        )[:24]
+        research["public_close_refresh"] = live.stage_public_closes(symbols=close_names)
         checked = datetime.now(UTC)
-        updated = live.load_public_closes(checked, targets)
+        updated = live.load_public_closes(checked, close_names)
+        for row in research["opportunities"]:
+            row["latest_independent_close"] = updated.get(row["symbol"])
         research["public_reference_prices"] = {
             **research.get("public_reference_prices", {}),
             **updated,
         }
+        research["market"] = live.refresh_market(research["market"], checked, updated)
         research["public_close_checked_at"] = checked.isoformat()
     except (OSError, ValueError, RuntimeError, TimeoutError) as exc:
         research["public_close_refresh_error"] = type(exc).__name__
@@ -134,13 +149,19 @@ def publish_details(dest, packet, verify=False):
 
 def current(db, home, status):
     row = db.execute(
-        "SELECT slot,asof FROM bundles WHERE slot LIKE 'intelligence/%' AND published=1 "
+        "SELECT slot,asof,body FROM bundles WHERE slot LIKE 'intelligence/%' AND published=1 "
         "ORDER BY rowid DESC LIMIT 1"
     ).fetchone()
     if row is None:
         return {"status": status, "latest": None}
-    slot, asof = row
+    slot, asof, body = row
+    observed = json.loads(body)["instruments"]
+    broker_status = observed.get("auth_status")
+    unavailable = observed.get(
+        "scope"
+    ) == "broker_read_unavailable" or broker_status not in (None, "authenticated")
     return {
+        "market_read_unavailable": unavailable,
         "status": status,
         "latest": slot,
         "observed": asof,
@@ -186,6 +207,21 @@ def scheduled(
             return current(db, home, "already_published")
         packet["observations"] = journal.record(db, packet, end)
         packet["period_quality"] = journal.periods(db, end)
+        for period, row in packet["period_quality"].items():
+            prefix = (
+                "weekly/" + row["from"]
+                if period == "week"
+                else "monthly/" + row["from"][:7]
+            ) + "/"
+            legacy = db.execute(
+                "SELECT slot FROM bundles WHERE slot LIKE ? AND published=1 AND asof<=? "
+                "ORDER BY rowid DESC LIMIT 1",
+                (prefix + "%", end.isoformat()),
+            ).fetchone()
+            if legacy:
+                row["existing_performance_report"] = posixpath.relpath(
+                    legacy[0] + "/report.md", slot
+                )
         body = worker.encoded(packet)
         md = markdown(packet).encode()
         db.execute(

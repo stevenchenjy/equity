@@ -94,7 +94,7 @@ def markdown(p):
         "",
         "## Research opportunities",
         "",
-        "| Priority | Subject | Research horizon | Latest independent price | Status |",
+        "| Priority | Subject | Research horizon | Latest independent mark (USD) | Status |",
         "|---:|---|---|---|---|",
     ]
     cases = research.get("opportunities", [])
@@ -106,7 +106,9 @@ def markdown(p):
         if not isinstance(mark, dict):
             mark = {}
         price = mark.get("price", mark.get("value"))
-        when = mark.get("as_of", mark.get("market_time", mark.get("timestamp")))
+        when = mark.get(
+            "as_of", mark.get("market_time", mark.get("timestamp", mark.get("at")))
+        )
         display = (
             f"{usd(price)} · {clock(when)}" if price is not None else "Unavailable"
         )
@@ -116,7 +118,24 @@ def markdown(p):
     if not cases:
         lines.append("| — | No supported opportunity | — | — | No action |")
     for row in cases[:3]:
-        lines += ["", f"**{row['symbol']}.** {phrase(row.get('thesis'))}"]
+        text = f"**{row['symbol']}.** {phrase(row.get('thesis'))}"
+        if row.get("issuer_update"):
+            text += " " + phrase(row["issuer_update"])
+        if row.get("price_precedes_event"):
+            text += " The regular close preceded this earnings release."
+        links = [
+            c
+            for c in row.get("citations", [])
+            if isinstance(c, dict)
+            and str(c.get("url", "")).startswith("https://")
+            and (
+                "exhibit" in str(c.get("url", "")).lower()
+                or "eaton-reports-" in str(c.get("url", ""))
+            )
+        ]
+        if links:
+            text += f" [Issuer evidence]({links[-1]['url']})"
+        lines += ["", text]
     lines += [
         "",
         "[Company evidence, catalysts, scenarios and invalidation conditions](company-research.md).",
@@ -173,6 +192,28 @@ def markdown(p):
         "## Prospective evidence",
         "",
     ]
+    # Show portfolio-level dollar exposure without treating asynchronous accounts as one live NAV.
+    risk_lines = []
+    for name, book in (
+        allocation.get("risk", {}).get("dated_account_scenarios", {}).items()
+    ):
+        loss = (
+            book.get("scenarios", {})
+            .get("overnight_gap_down_20pct", {})
+            .get("conditional_pnl_usd")
+        )
+        if isinstance(loss, (int, float)):
+            risk_lines.append(
+                f"{name.title()} {usd(loss)} on the {clock(book['as_of'])} positions"
+            )
+    if risk_lines:
+        idx = lines.index("## Prospective evidence")
+        lines[idx:idx] = [
+            "A simultaneous 20% decline in each instrument mark produces "
+            + " and ".join(risk_lines)
+            + ".",
+            "",
+        ]
     new = Counter(o["observation"] for o in p["observations"])
     lines += [
         f"This observation registered {new['initial']} initial decisions, {new['revision']} revisions and {new['monitor']} monitoring repeats. "
@@ -184,4 +225,21 @@ def markdown(p):
         "[Registry audit and eligibility](company-research.md) · [Complete dated inputs, decisions, weekly and monthly counts](report.json).",
         "",
     ]
+    for period, row in p["period_quality"].items():
+        states = (
+            ", ".join(
+                f"{count} {phrase(state)}"
+                for state, count in sorted(row["decision_states"].items())
+            )
+            or "none"
+        )
+        kind = (
+            "Weekly recommendation quality"
+            if period == "week"
+            else "Monthly strategy comparison"
+        )
+        text = f"**{kind}, since {row['from']}.** Distinct research dispositions: {states}. Monitoring repeats: {row['counts'].get('monitor', 0)}."
+        if row.get("existing_performance_report"):
+            text += f" [Frozen portfolio and benchmark results]({row['existing_performance_report']})."
+        lines.extend([text, ""])
     return "\n".join(lines)

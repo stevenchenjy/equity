@@ -142,6 +142,39 @@ class Publishing(unittest.TestCase):
             0,
         )
 
+    def test_future_source_clock_cannot_register_an_observation(self):
+        def future(start, view):
+            p = fixture(start, view)
+            p["research"]["opportunities"][0]["source_cutoff"] = (
+                start + timedelta(days=1)
+            ).isoformat()
+            return p
+
+        with self.assertRaisesRegex(ValueError, "source cutoff"):
+            publisher.scheduled(
+                self.db, self.home, self.at, {}, collector=future, clock=lambda: self.at
+            )
+        self.assertEqual(
+            self.db.execute("SELECT COUNT(*) FROM bundles").fetchone()[0], 0
+        )
+
+    def test_market_failure_keeps_available_research_with_visible_issue(self):
+        def unavailable(start, view):
+            p = fixture(start, view)
+            p["instruments"] = {"scope": "broker_read_unavailable", "symbols": []}
+            return p
+
+        r = publisher.scheduled(
+            self.db,
+            self.home,
+            self.at,
+            {},
+            collector=unavailable,
+            clock=lambda: self.at,
+        )
+        self.assertTrue(r["market_read_unavailable"])
+        self.assertTrue(Path(r["private_report"]).is_file())
+
     def test_rank_limits_quoted_sources(self):
         self.assertEqual(
             publisher.selected_symbols(

@@ -476,6 +476,8 @@ def run(
                 "host_timezone_changed",
             ):
                 view["issues"].append(observation["status"])
+            if analysis.get("market_read_unavailable"):
+                view["issues"].append("investment_market_read_unavailable")
             if actual_account.get("previous_session_missing"):
                 view["issues"].append("previous_after_close_account_report_missing")
             if actual_account["status"] in (
