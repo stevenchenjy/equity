@@ -7,7 +7,7 @@
     "phase_v": "6f7c63d11167ecf95682baa31ffe6f42c5d1efaf",
     "phase_vi": "ef152944362b964a04dab113f0038a273fbe08c1"
   },
-  "as_of_utc": "2026-12-02T20:52:17.711316+00:00",
+  "as_of_utc": "2026-12-02T20:54:12.675055+00:00",
   "frozen_base": "0b63379f3a26bc18a57a78ac2b30334ec5d53364",
   "initial_phase_vi_head_on_current_chain": true,
   "initial_phase_vi_registration_identical": true,
@@ -17,7 +17,7 @@
     "prior_phase_v_verified_prefix_present": true
   },
   "production": {
-    "after_utc": "2026-12-02T20:52:17.640660+00:00",
+    "after_utc": "2026-12-02T20:54:12.619815+00:00",
     "before_utc": "2026-12-02T20:25:28.660379+00:00",
     "crontab_unchanged": true,
     "existing_job_count": 9,

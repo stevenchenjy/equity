@@ -1,0 +1,224 @@
+{
+  "documents": {
+    "all_local_link_targets_resolved": true,
+    "empty_fixture_unavailable_values_rendered_as_dashes": true,
+    "five_book_fixture_nav_and_costs_match_json": true,
+    "markdown_files_rendered": 12,
+    "rendered_tables": 30
+  },
+  "excluded_from_public_artifacts": "Broker credentials, account IDs, statements, private account observations, holdings, private opportunity bodies and private fills.",
+  "existing_regression_suite": {
+    "failures": 0,
+    "passed": 2254,
+    "run": 2255,
+    "skip_reason": "test_replay_scratch requires a separately mounted writable /dev/shm for its real EXDEV case",
+    "skipped": 1
+  },
+  "hardening_replay": {
+    "byte_identical_independent_period_artifacts": 4,
+    "byte_identical_public_artifacts": 7,
+    "files_sha256": {
+      "broker/fixture_results.json": "9de6e014010c07ff81b6bacda9ee44d80870f7c8970fd47bd04744894ac13a93",
+      "controls/results/synthetic.json": "1ed53551b5645cc8b142ddb02b7e541e8f4b23104ccf4885283e47283de096d3",
+      "reporting/evidence/original_demo.json": "cbf54ac519ac4ac968e03cd18bfc1c822169ed51b2c9d8c7d9194aa02e58642a",
+      "reporting/examples/empty/report.json": "6a92ad2413db7522cb77abcb8dfa15a9d5f9f32d44b6e3e9e6c77b5e3e7bc17b",
+      "reporting/examples/empty/report.md": "a5ec5ac8827df7a8bda09c5ee19d5a89f3020f1f3c011f456a3c0d8112f41f12",
+      "reporting/examples/normal/report.json": "fcc9b0d02bce4675a51b2cc66c1a5987dcd96b58632d6defdb010811f64985cf",
+      "reporting/examples/normal/report.md": "e26241e43bc29e3b045256662a0aa76a4e369090b311f2044083a7a8282e08fb"
+    },
+    "hardening_tests": 52,
+    "independent_period_reports": {
+      "checkpoint": {
+        "effective_cutoff": "2026-12-31T23:05:00+00:00",
+        "files_sha256": {
+          "report.json": "f0b96c9edfd45cad14db0ba264335d75b1cc68853eb159d3d6ef7092992e76f3",
+          "report.md": "b8980a404f727698f31b6767b5c39cac07d6e05994fabac5e7e49108872c8adf"
+        },
+        "independent_runs": 2,
+        "resolved_fills": 16,
+        "sessions": 20,
+        "verified_decision_source_references": 17
+      },
+      "monthly": {
+        "effective_cutoff": "2027-01-01T04:59:59.999999+00:00",
+        "files_sha256": {
+          "report.json": "e0db7b4cd1af76021d075de2833109151dab8338fc97f6e67101fa2849f932b5",
+          "report.md": "2b182bb648d5c7b93723a88ebd7407333fd307ed233245117ca527b0f10a7937"
+        },
+        "independent_runs": 2,
+        "resolved_fills": 16,
+        "sessions": 20,
+        "verified_decision_source_references": 17
+      }
+    },
+    "skips": 0
+  },
+  "independent_checkout": {
+    "detached": true,
+    "hardening_outputs_identical_to_authoring_worktree": true,
+    "phase_vi_artifacts_byte_identical": 26,
+    "phase_vi_manifest_sha256": "3ca914ee81863f68c2b4e7ad20f0eae0ab6895f11570b758500147425c1a0897",
+    "status_after_replay": "clean"
+  },
+  "installed_phase_vi_source_commit": "59e5a4e0b06e70e0c2683b95a0db1d4f13e86b40",
+  "predecessor": "0b63379f3a26bc18a57a78ac2b30334ec5d53364",
+  "prior_phase_tests": {
+    "I_through_V": {
+      "by_suite": [
+        {
+          "path": "experiments/multi_strategy",
+          "ran": 24,
+          "skipped": 0
+        },
+        {
+          "path": "experiments/multi_strategy/options_model",
+          "ran": 2,
+          "skipped": 0
+        },
+        {
+          "path": "experiments/multi_strategy/supplement",
+          "ran": 5,
+          "skipped": 0
+        },
+        {
+          "path": "experiments/phase_ii",
+          "ran": 18,
+          "skipped": 0
+        },
+        {
+          "path": "experiments/phase_ii/equities",
+          "ran": 4,
+          "skipped": 0
+        },
+        {
+          "path": "experiments/phase_ii/equities/reserved",
+          "ran": 3,
+          "skipped": 0
+        },
+        {
+          "path": "experiments/phase_ii/timing",
+          "ran": 3,
+          "skipped": 0
+        },
+        {
+          "path": "experiments/phase_iii",
+          "ran": 11,
+          "skipped": 0
+        },
+        {
+          "path": "experiments/phase_iii/account",
+          "ran": 5,
+          "skipped": 0
+        },
+        {
+          "path": "experiments/phase_iii/concentration",
+          "ran": 4,
+          "skipped": 0
+        },
+        {
+          "path": "experiments/phase_iii/forward",
+          "ran": 6,
+          "skipped": 0
+        },
+        {
+          "path": "experiments/phase_iii/stocks",
+          "ran": 8,
+          "skipped": 0
+        },
+        {
+          "path": "experiments/phase_iv",
+          "ran": 5,
+          "skipped": 0
+        },
+        {
+          "path": "experiments/phase_iv/account",
+          "ran": 8,
+          "skipped": 0
+        },
+        {
+          "path": "experiments/phase_iv/execution",
+          "ran": 8,
+          "skipped": 0
+        },
+        {
+          "path": "experiments/phase_iv/forward",
+          "ran": 6,
+          "skipped": 0
+        },
+        {
+          "path": "experiments/phase_iv/rotation",
+          "ran": 5,
+          "skipped": 0
+        },
+        {
+          "path": "experiments/phase_iv/yield_study",
+          "ran": 5,
+          "skipped": 0
+        },
+        {
+          "path": "experiments/phase_v",
+          "ran": 4,
+          "skipped": 0
+        },
+        {
+          "path": "experiments/phase_v/account",
+          "ran": 4,
+          "skipped": 0
+        },
+        {
+          "path": "experiments/phase_v/construction",
+          "ran": 9,
+          "skipped": 0
+        },
+        {
+          "path": "experiments/phase_v/history",
+          "ran": 6,
+          "skipped": 0
+        },
+        {
+          "path": "experiments/phase_v/hybrid",
+          "ran": 11,
+          "skipped": 0
+        },
+        {
+          "path": "experiments/phase_v/registry",
+          "ran": 11,
+          "skipped": 0
+        }
+      ],
+      "count": 175,
+      "failures": 0,
+      "skips": 0
+    },
+    "VI": {
+      "passed": 63,
+      "run": 63,
+      "skipped": 0
+    }
+  },
+  "production_commit": "0b68725d34e807b675cc9238f5659153eb0aed22",
+  "reporting": {
+    "independent_recalculations": {
+      "cash_financing_and_prior_beta_checked": true,
+      "compounded_benchmark_comparisons": 90,
+      "original_full_intervals": 24,
+      "original_funded_books": 5,
+      "portfolio_period_comparisons": 15
+    },
+    "original_synthetic_fill_digests": "../reporting/evidence/original_demo.json",
+    "real_as_of": "2026-12-02T20:38:00+00:00",
+    "real_weekly_monthly_checkpoint_files_owner_only": true
+  },
+  "research_source_commit": "c966e71f2b16760800f172ec0b979e6ddcb8c492",
+  "verification_commands": [
+    "python3.13 -B -m experiments.phase_vi_hardening.verify",
+    "python3.13 -B experiments/phase_vi/replay.py",
+    "python3.13 -B experiments/phase_vi/replay.py --tests",
+    "python3.13 -B -m unittest discover -s 09_scripts/equity_research/tests",
+    "python3.13 -B -m experiments.phase_vi_hardening.operations.audit",
+    "python3.13 -B -m experiments.phase_vi_hardening.operations.restore_check",
+    "python3.13 -B -m experiments.phase_vi_hardening.calendar.calendar_review audit",
+    "python3.13 -B -m experiments.phase_vi_hardening.calendar.settlement_review audit"
+  ],
+  "verified_utc": "2026-12-02T20:53:59.034052+00:00"
+}
