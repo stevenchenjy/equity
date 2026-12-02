@@ -1,0 +1,7 @@
+{
+  "status":"secondary extension motivated by the 2011–25 finding that only cash met the 10% historical band in the registered ETF grid; declared before testing these additional allocations and before examining 2026 outcomes",
+  "sleeves":["spy","equal_1","trend_1"],
+  "capital_fractions":[0.25,0.5,0.75],
+  "clock":"first session of month decision, next close execution, remaining capital in modeled cash",
+  "selection":"combine nine additional accounts with the original 43. Choose maximum historical CAGR among candidates within each specified historical maximum drawdown band, freeze through 2025 and show observed 2026 performance and breaches. Report original grid results alongside extended grid. Additional candidates are descriptive."
+}
