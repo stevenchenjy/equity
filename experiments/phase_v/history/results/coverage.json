@@ -1,0 +1,100 @@
+{
+  "all_rows": 24218,
+  "annualized_performance_tests": 0,
+  "archived_publication_manifests": 25,
+  "archived_report_content_review": {
+    "dated_symbol_action_without_publication_digest": 254,
+    "dated_symbol_and_action_or_thesis_field": 254,
+    "inspected_candidates": 2060,
+    "published_digest_matches": 41,
+    "text_with_date_and_action_vocabulary": 42,
+    "unique_array_or_scalar": 8,
+    "unique_bytes": 1330,
+    "unique_json_object": 1218,
+    "unique_standalone_text": 104
+  },
+  "artifacts_in_inventory": {
+    "analyst_artifacts": 9010,
+    "owner_review_artifacts": 56282,
+    "published_reports": 27,
+    "sent_html_reports": 109,
+    "sent_text_reports": 109,
+    "shadow_experiment_ledgers": 5
+  },
+  "as_recorded_rows": {
+    "actual_fill": 43,
+    "admitted_valuation_case": 57,
+    "authored_thesis": 109,
+    "capital_publication": 3155,
+    "company_valuation": 363,
+    "delivered_instruction": 1517,
+    "recommendation": 7310,
+    "research_assessment": 177,
+    "research_workflow": 11321,
+    "versioned_plan": 166
+  },
+  "bulk_market_sessions": 70,
+  "catalyst_assessments_by_state": {
+    "due_unconfirmed": 13,
+    "due_with_results_filing": 37
+  },
+  "catalyst_distinct_events_by_state": {
+    "due_unconfirmed": 10,
+    "due_with_results_filing": 14
+  },
+  "company_admission_snapshots": 42,
+  "dated_reports_against_canonical_versioned_records": {
+    "identical_canonical_research_assessment": 54,
+    "identical_canonical_thesis_payload": 124,
+    "matching_review_version_but_different_content": 26,
+    "unmatched_dated_research_or_draft": 50
+  },
+  "delivery": {
+    "missing_archived_decision": 28,
+    "recovered_extra_unique_envelopes": 8,
+    "sent_receipts": 135,
+    "with_archived_decision": 107
+  },
+  "existing_research_hypothetical_outcome_rows": 228,
+  "explicit_business_retrospectives": {
+    "not_yet_observable": 20
+  },
+  "first_grouped_date": "2026-08-21",
+  "first_recorded_local": "2026-07-06T23:59:59-04:00",
+  "first_sealed_score_at": "2026-11-30T20:55:17-05:00",
+  "independent_market_price_comparison": {
+    "distinct_matched_symbols": 430,
+    "median_absolute_gap_bps": 0.000248936209423789,
+    "over_100_bps": 5,
+    "over_500_bps": 0,
+    "p99_absolute_gap_bps": 5.560195676311275,
+    "paired_split_price_daily_returns": 29576
+  },
+  "last_grouped_date": "2026-11-30",
+  "last_recorded_local": "2026-12-01T23:59:59-05:00",
+  "last_sealed_score_at": "2026-12-01T15:22:31-05:00",
+  "market_calendar_first": "2026-07-01",
+  "market_calendar_last": "2026-12-01",
+  "median_calendar_days_assessment_to_results_filing": 1.0,
+  "production_evaluation_rows": 10568,
+  "public_symbols_available": 430,
+  "public_symbols_requested": 432,
+  "publication_manifests_without_dated_capital_decision": 2,
+  "research_journal_events": {
+    "detected": 4212,
+    "observed": 60365,
+    "transition": 7109
+  },
+  "sealed_score_snapshots_with_mature_one_session": 0,
+  "snapshots_with_sealed_prospective_scores": 260,
+  "thesis_versions_with_invalidation": 109,
+  "unique_six_horizon_cases": 15116,
+  "valuation_case_inventory": {
+    "distinct_forecast_horizon_texts": 6,
+    "historical_store_record_appearances": 1310,
+    "unique_case_versions": 59,
+    "with_unambiguous_observation_clock": 57
+  },
+  "valuation_input_bundles": 472,
+  "valuation_input_record_appearances": 1777
+}

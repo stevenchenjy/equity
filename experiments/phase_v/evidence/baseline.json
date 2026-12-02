@@ -1,0 +1,12 @@
+{
+  "start_commit": "3a4395f67d6cf9e9802c8eca913887800e5726b0",
+  "git_tree_manifest_sha256": "feda86ce88ba9c15e2f3c831028a2fb7aa17b242abff1eb76ec422a1a475038a",
+  "files_per_phase": {
+    "multi_strategy": 98,
+    "phase_ii": 263,
+    "phase_iii": 207,
+    "phase_iv": 104
+  },
+  "total_files": 672,
+  "historical_status": "all previously seen data are observed"
+}

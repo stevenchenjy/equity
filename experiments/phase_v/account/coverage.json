@@ -1,0 +1,34 @@
+{
+  "coverage": {
+    "additional_after_close_checks_against_original_marks": 2,
+    "additional_broker_observations": 6,
+    "adjacent_observation_intervals": 13,
+    "benchmark_comparable_intervals": 3,
+    "combined_account_measured_intervals": 0,
+    "combined_synchronized_valuations": 0,
+    "exact_twr_intervals": 7,
+    "flow_accounted_intervals": 9,
+    "inputs_pending_local_review": 0,
+    "matching_additional_share_cash_and_nav_checks": 2,
+    "money_weighted_intervals": 9,
+    "phase_iii_broker_observations_preserved": 8,
+    "phase_iii_daily_marks_preserved": 42,
+    "phase_iii_full_outputs_preserved": 13,
+    "separate_accounts_with_reconciled_nav": 1,
+    "unique_broker_observations": 14,
+    "unverified_flow_intervals": 4
+  },
+  "delivery_envelope_only_links": 1,
+  "exact_versioned_plan_links": 2,
+  "feedback_fill_ids_with_source_links": 3,
+  "historical_confirmed_fills": 43,
+  "link_chronology": {
+    "delivery_envelope_same_date_unknown": 1,
+    "versioned_plan_after_fill": 1,
+    "versioned_plan_same_date_unknown": 1
+  },
+  "new_broker_observations": 0,
+  "phase_iv_source_rows_preserved": true,
+  "prior_interval_rows_reproduced": 13,
+  "unlinked_confirmed_fills": 40
+}

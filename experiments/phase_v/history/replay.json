@@ -1,0 +1,13 @@
+{
+  "account_coverage_identical": true,
+  "aggregate_artifacts_sha256": {
+    "confidence.csv": "51d0f8470b32365378ce4a89d894f822467d3e0ea635cd3ae9bebbfe272fc917",
+    "coverage.json": "bc1bd4d9e8cbf810bd090995d8121055cd0c651006eb7b337269e16ad275437b",
+    "inventory.csv": "3bd3d751105330033c4c7b2bff7153ee865c0358449fe761e263568330a3d4c9",
+    "matched_dispositions.csv": "da10866e4e9650d313e115b0e415b84964f005adcbcba7557bbbb7c515b6a361",
+    "quality.csv": "7744124878b7686a64ad60ae6be2fbbb8b4ed1200100466b93cfc9227f8fa932",
+    "scenarios.csv": "7db812e1b29406b07c5ee074ef8ab8dbc8991cac03035f60fd172910bf790bae"
+  },
+  "market_sessions_checked": 107,
+  "offline_replay": true
+}

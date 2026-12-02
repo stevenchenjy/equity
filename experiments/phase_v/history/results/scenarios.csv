@@ -1,0 +1,14 @@
+source,horizon,calibrated_cases,median_absolute_price_error,fraction_touching_scenario,median_first_touch_sessions
+admitted_valuation_case,1,36,0.1268471297,0.05555555556,0.5
+admitted_valuation_case,5,36,0.1441482322,0.1666666667,2.5
+admitted_valuation_case,10,36,0.1761112328,0.1666666667,2.5
+admitted_valuation_case,20,35,0.2328486122,0.1714285714,2.5
+company_valuation,1,45,0.1335143409,0.04444444444,0.5
+company_valuation,5,45,0.1465475435,0.1333333333,2.5
+company_valuation,10,45,0.2012245124,0.1333333333,2.5
+company_valuation,20,44,0.238301503,0.1363636364,2.5
+recommendation,1,125,0.3351156538,0.016,0.5
+recommendation,5,125,0.3813616771,0.064,2.5
+recommendation,10,125,0.4273710735,0.088,4
+recommendation,20,120,0.4355923917,0.125,5
+recommendation,60,25,0.4512122095,0.24,25.5
