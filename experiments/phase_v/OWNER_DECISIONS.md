@@ -1,0 +1,15 @@
+# Decisions for the owner
+
+The research has reached a decision about evidence: none of the active strategies has demonstrated reliable independent excess return. The next strategy choice depends on what the portfolio is meant to accomplish. The existing research collectors can keep gathering evidence while these questions are open. [Consolidated findings](REPORT.md)
+
+| Decision to make together | Choices and consequences |
+|---|---|
+| **1. What result defines success?** | Specify the investing capital and account scope, return objective, benchmark and horizon. Beating SPY, preserving purchasing power and limiting drawdown are different mandates. Choose whether to judge after taxes/fees, over what period, and which cash return counts for uninvested funds. |
+| **2. What loss and liquidity demands can the portfolio bear?** | Set the dollar loss and time under water you could tolerate, cash needed outside the portfolio, funding/withdrawal horizon, acceptable concentration and benchmark tracking error. A smaller drawdown often cost return in the historical comparisons. |
+| **3. What role should active research have?** | Choose whether company research advises a passive core, runs a bounded sleeve, or remains observation-only. Decide whether core, medium-term company and tactical ideas compete for the same capital, and who can approve a sizing or mandate change. No evidence here determines the sleeve weights. [Architecture alternatives](ARCHITECTURES.md) |
+| **4. Which instruments are acceptable and for what purpose?** | Decide separately on fractional shares, geared or inverse funds, borrowing, direct shorts, long options, spreads and hedges. A hedge-only authorization, for example, would require a defined loss to insure and a premium budget. An instrument may be infeasible at the actual capital or unavailable at the broker. |
+| **5. Which private account records can be supplied?** | For each brokerage, continuous dated statements and full activity establish balances and flows. For transfers, supply both legs, amounts and dates. Values immediately before external flows support exact time weighting. Time-stamped order/fill identifiers tied to a recommendation version support attribution. These records go to the existing protected local inbox. [Exact records and coverage](account/README.md) |
+| **6. What evidence would authorize a later production change?** | Choose a useful minimum net improvement, tolerable loss, comparison benchmark and independent review period before seeing future results. Decide which calibration or implementation failures should stop a candidate. The frozen Nasdaq primary review is June 3, 2027. That review is an evidence checkpoint, not an adoption date. |
+
+**What already runs.** The recommendation collector records all supported source dispositions and separates missing evidence, counterevidence and actual performance. The original Nasdaq collector and its recovery witness continue separately. Neither task requires an investment choice today. [Decision collection](registry/README.md) · [Nasdaq record](evidence/nasdaq_status.json)
+

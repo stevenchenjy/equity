@@ -1,0 +1,62 @@
+{
+  "anchor_envelope_sha256": "eb1d1943f14deafe886ef54a5ff8b5a265a5fb57d964b0838915abd87201ad39",
+  "calendar": {
+    "126": "2027-06-03",
+    "20": "2026-12-30",
+    "60": "2027-03-01"
+  },
+  "checked_utc": "2026-12-02T06:03:57.577301+00:00",
+  "cron_domain": "system",
+  "cron_state": "running",
+  "current_witness_version_seen_in_scheduled_run": true,
+  "earliest_source_utc": "2026-12-02T03:39:51.387371+00:00",
+  "frozen_specification_sha256": "31993efdb1a4a5374bd0032f279222d0af2e2ad4ebdfed0feb0efe200e47b4a2",
+  "last_record_seal_utc": "2026-12-02T03:39:52.125434+00:00",
+  "main_job_label": "org.equity.research.nasdaq-shadow-v1",
+  "mirror_identical": true,
+  "next_planned": "2026-12-02",
+  "one_witness_entry_for_this_release": true,
+  "original_collector_sha256": "c8cb123dbbc3740fe45f8ef678828cae835d8ced19135dd161d412aba8c389ad",
+  "original_job_last_exit": "0",
+  "original_job_runs": 10,
+  "original_plist_matches_activation": true,
+  "personal_account_or_broker_data": false,
+  "physical_logout_tested": false,
+  "primary_horizon_sessions": 126,
+  "primary_ledger": {
+    "account_count": 6,
+    "fills": {
+      "cash": 0,
+      "nasdaq_126": 0,
+      "qqq": 0,
+      "spy": 0,
+      "static_scaled_qqq": 0,
+      "tqqq": 0
+    },
+    "head": "eb1d1943f14deafe886ef54a5ff8b5a265a5fb57d964b0838915abd87201ad39",
+    "late_dates_including_anchor": [],
+    "sessions_after_anchor": 0
+  },
+  "registered_commit": "bec14263ad312e4f836ae96f5ac3c597c7b09ae3",
+  "sealed_public_sources": 5,
+  "system_scheduler_receipt": {
+    "account_count": 6,
+    "checked_utc": "2026-12-02T06:02:01.898695+00:00",
+    "fills": {
+      "cash": 0,
+      "nasdaq_126": 0,
+      "qqq": 0,
+      "spy": 0,
+      "static_scaled_qqq": 0,
+      "tqqq": 0
+    },
+    "gui_job_loaded": true,
+    "head": "eb1d1943f14deafe886ef54a5ff8b5a265a5fb57d964b0838915abd87201ad39",
+    "late_dates_including_anchor": [],
+    "mode": "scheduled",
+    "parent_process": 39906,
+    "sessions_after_anchor": 0,
+    "used_frozen_collector": false,
+    "witness_sha256": "21c43f5af901893b249db844cbad38323bc7d94feef1932c92f16f28d3e81062"
+  }
+}

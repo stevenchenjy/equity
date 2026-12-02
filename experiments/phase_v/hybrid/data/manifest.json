@@ -1,0 +1,550 @@
+{
+  "cutoff": "2026-11-30",
+  "files": {
+    "annual_fields.csv.gz": "239195a198c712579efef3621a6bb9172852c034cc4d66cce0f9aa3a200af404",
+    "session_marks.csv.gz": "5bb7315fcd70ed3a64499e36c5e5e87a76d37045da527adde912d61a14972085"
+  },
+  "sources": [
+    {
+      "source": "sec",
+      "symbol": "AAPL",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json",
+      "sha256": "f085735b4d08fb116ade18d24247ffabe11df8eb52eae6556b165831f15ef1ad",
+      "bytes": 3859564
+    },
+    {
+      "source": "sec",
+      "symbol": "AMGN",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000318154.json",
+      "sha256": "fc0346d9b99fb7e42d6d7a4c1f2c674c89a41002ee7c7bc3656e980b3d8d0c75",
+      "bytes": 3735515
+    },
+    {
+      "source": "sec",
+      "symbol": "AMZN",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001018724.json",
+      "sha256": "acddb7c0a6973a1fd08372de3b292298a34eae7f42a7eedc4bdebd3ac659c8fd",
+      "bytes": 4554378
+    },
+    {
+      "source": "sec",
+      "symbol": "AXP",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000004962.json",
+      "sha256": "e0f88341930d943f34039276fcd1ff8650219870001b035dc6e107e7f74d87a9",
+      "bytes": 4834968
+    },
+    {
+      "source": "sec",
+      "symbol": "BA",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000012927.json",
+      "sha256": "794d5fb4c83e163b258afbc6828a6d9ce6657f3dae28d5fce0c29623619a957d",
+      "bytes": 5248494
+    },
+    {
+      "source": "sec",
+      "symbol": "CAT",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000018230.json",
+      "sha256": "0fe50d57bf90ee91f2997ca309353b4b86c2adc192ba9c469623ea7c2f52cfb7",
+      "bytes": 5937122
+    },
+    {
+      "source": "sec",
+      "symbol": "CRM",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001108524.json",
+      "sha256": "a89be8715e056f1cadffdcd9616676ec1949107233b11f430a8183f88ca4ae15",
+      "bytes": 4730156
+    },
+    {
+      "source": "sec",
+      "symbol": "CSCO",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000858877.json",
+      "sha256": "b3d819b7b4a3677b36c3e3ee385d868aac6730501150dba541c542de17af7250",
+      "bytes": 6243408
+    },
+    {
+      "source": "sec",
+      "symbol": "CVX",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000093410.json",
+      "sha256": "43eaec6a9fa044700a81b6c2283acf92d0e29e710c1c33150429ef5e68e70336",
+      "bytes": 4868252
+    },
+    {
+      "source": "sec",
+      "symbol": "DIS",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001744489.json",
+      "sha256": "e1ec77cdb22f421ebc1d9c03c4a46526ad642a668682e50a9e8cdf262c81b210",
+      "bytes": 2628116
+    },
+    {
+      "source": "sec",
+      "symbol": "DOW",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001751788.json",
+      "sha256": "1c64351d4eafc2c9595fbef8317df11583f0fb0271763186cf6eb1f2ce92195f",
+      "bytes": 2673465
+    },
+    {
+      "source": "sec",
+      "symbol": "GOOGL",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001652044.json",
+      "sha256": "e4b7685f57b8d6fc9be74c23dc891dfd81de5716d0551338914385fa11bf43a6",
+      "bytes": 3251685
+    },
+    {
+      "source": "sec",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000886982.json",
+      "sha256": "a7b631de854d124fef32de0ae9e212f11f083c049c0880194236431d96967758",
+      "bytes": 6163147
+    },
+    {
+      "source": "sec",
+      "symbol": "HD",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000354950.json",
+      "sha256": "0aa535de219a99716dc9bdcf2d26a28598ef883137f770741042ded520bd546c",
+      "bytes": 3258409
+    },
+    {
+      "source": "sec",
+      "symbol": "HON",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000773840.json",
+      "sha256": "ef98dc309c39aebcf0b47b11a618b20d812b226b0c709bc4ef7f838e803aab68",
+      "bytes": 4625988
+    },
+    {
+      "source": "sec",
+      "symbol": "IBM",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000051143.json",
+      "sha256": "1bfd701ddbd3a171d7e1279a78f8ba305d85784ff0335a3c736ffec460750ab2",
+      "bytes": 5720236
+    },
+    {
+      "source": "sec",
+      "symbol": "INTC",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000050863.json",
+      "sha256": "9c568557a91cfbc234c999183d6434f8bbf7b8ebf2f29577f28d761a9becb59d",
+      "bytes": 4363467
+    },
+    {
+      "source": "sec",
+      "symbol": "JNJ",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000200406.json",
+      "sha256": "9ce98e50414e9a6704eaf485e1868c2298c6ae36acc85a82c0a3737485303be7",
+      "bytes": 4218885
+    },
+    {
+      "source": "sec",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000019617.json",
+      "sha256": "55f400c5927b35b240dd5d8e138420d841598640d2fb4804e343850500cd9952",
+      "bytes": 8170286
+    },
+    {
+      "source": "sec",
+      "symbol": "KO",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000021344.json",
+      "sha256": "87a4173fcd3d662d18d19e0e885095aa5e3812b74c54d1ee55808ff1540a8081",
+      "bytes": 5206922
+    },
+    {
+      "source": "sec",
+      "symbol": "MCD",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000063908.json",
+      "sha256": "426688e51562a0bf08a4ede782fbaa7ff97eed5c18477bcffab165b3d5743359",
+      "bytes": 3634145
+    },
+    {
+      "source": "sec",
+      "symbol": "MMM",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000066740.json",
+      "sha256": "f386e2155c94359b4e3f3a688c4b1d008d8082be0f87279cea40c15d6a04d209",
+      "bytes": 5302901
+    },
+    {
+      "source": "sec",
+      "symbol": "MRK",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000310158.json",
+      "sha256": "b8c8442de6a33be22bd258e1649763fc3cd7f0dd9ed678e77f0f0ce982706358",
+      "bytes": 4539363
+    },
+    {
+      "source": "sec",
+      "symbol": "MSFT",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json",
+      "sha256": "8c1903c041f5c27e86ed15f37debb1f41882b7904bba129ef9edc76478b1e8ea",
+      "bytes": 4938072
+    },
+    {
+      "source": "sec",
+      "symbol": "NKE",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320187.json",
+      "sha256": "d7aeceae21e6649e163d195729849349b27d909ab1a6eb4630a7c0c227acd890",
+      "bytes": 3051424
+    },
+    {
+      "source": "sec",
+      "symbol": "NVDA",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json",
+      "sha256": "19ef503a5770f5660964b3c3aea6937579d9b359da344afe6a9adf59c63d26ff",
+      "bytes": 4092966
+    },
+    {
+      "source": "sec",
+      "symbol": "PG",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000080424.json",
+      "sha256": "c6ae61e012a2b4aadeaa49400847842dd637a4a4a03cbdf4dfff27dffd78f8d1",
+      "bytes": 3952646
+    },
+    {
+      "source": "sec",
+      "symbol": "SHW",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000089800.json",
+      "sha256": "736f5bac1390cbeee698eeb7d7dd6bd7037470e5e8ce88a9c70cb0370bf04e5a",
+      "bytes": 4540980
+    },
+    {
+      "source": "sec",
+      "symbol": "TRV",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000086312.json",
+      "sha256": "590033535bac24bbe16b0f90a3e3fb051e6c8d800643ee9cb654acb6a4a69b61",
+      "bytes": 4393196
+    },
+    {
+      "source": "sec",
+      "symbol": "UNH",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000731766.json",
+      "sha256": "d75b31039d2282ac4c9725f96571a0acab3742ca8a34c034f625adaabdebe63b",
+      "bytes": 4443979
+    },
+    {
+      "source": "sec",
+      "symbol": "V",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001403161.json",
+      "sha256": "ac85fe9b07ad93c9794908d5537c5ebe2f3551af882c3b84fba87bd1b0d76023",
+      "bytes": 3693161
+    },
+    {
+      "source": "sec",
+      "symbol": "VZ",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000732712.json",
+      "sha256": "2c96d7090f7f3461177ad2d2dc84806d057380b1efe87a3129e1de9a845b6422",
+      "bytes": 4406080
+    },
+    {
+      "source": "sec",
+      "symbol": "WBA",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001618921.json",
+      "sha256": "cfe716ce77152f384dfac58ab96570c4dbea875bb25d3a44d9222497ee23868a",
+      "bytes": 2799693
+    },
+    {
+      "source": "sec",
+      "symbol": "WMT",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000104169.json",
+      "sha256": "05aff527f9a1343daa31292b3747885b9dc4dade59223c65e2e142698f9fe93b",
+      "bytes": 3818425
+    },
+    {
+      "source": "quotes",
+      "symbol": "AAPL",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/AAPL?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "b828b133e246028f0ea276880b2d61a9a2f0a29106d00b45748e2530fb1bb15e",
+      "bytes": 175242
+    },
+    {
+      "source": "quotes",
+      "symbol": "AMGN",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/AMGN?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "9bd4e008fb32bdf4b8018185a7b7be6535ff898b75bf36fbf7e64da4f1ad65b9",
+      "bytes": 170255
+    },
+    {
+      "source": "quotes",
+      "symbol": "AMZN",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/AMZN?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "b55603589b4beaf2c06f7dc76fcff6d0fcae761ba74a4b904f90f306f94cad08",
+      "bytes": 172688
+    },
+    {
+      "source": "quotes",
+      "symbol": "AXP",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/AXP?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "8224f324b08ea554fe86c23beb9436433ec37dc25b0a99638ff67f2d092bc734",
+      "bytes": 170565
+    },
+    {
+      "source": "quotes",
+      "symbol": "BA",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/BA?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "e6de42b552bc1970c414c3165fd074f815afd5c923d45f8a43724b83e6915e8c",
+      "bytes": 168751
+    },
+    {
+      "source": "quotes",
+      "symbol": "CAT",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/CAT?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "fe7f31df9e00e70c60ff44d9612f62cccf7e4562e35f0bef6822bd6fab7a53d6",
+      "bytes": 167902
+    },
+    {
+      "source": "quotes",
+      "symbol": "CRM",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/CRM?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "8e57d93a674a04041766b3a4899de704584bc1061dd3496816fe2f351482fc2d",
+      "bytes": 169439
+    },
+    {
+      "source": "quotes",
+      "symbol": "CSCO",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/CSCO?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "b217efa40e231d144bb08a202db9d2754e2343286c48fb7d7770c62fa02dea55",
+      "bytes": 173539
+    },
+    {
+      "source": "quotes",
+      "symbol": "CVX",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/CVX?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "8197347ceb00750c4b6cc68a2cb2081d7842a9f4db59e43f3c43bfc904c6aa1c",
+      "bytes": 174006
+    },
+    {
+      "source": "quotes",
+      "symbol": "DIS",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/DIS?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "cbcf901dac01ffdb3bfad222591d854b42bd781dbc86a647e2a4e40a316df38b",
+      "bytes": 172495
+    },
+    {
+      "source": "quotes",
+      "symbol": "DOW",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/DOW?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "7215bcb076cb6128206a133c8ff973646250e14b9fb3ceca222359b57a46db54",
+      "bytes": 171849
+    },
+    {
+      "source": "quotes",
+      "symbol": "GOOGL",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/GOOGL?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "1a560cd057e62d82e870b460e3d129c74381b920c3356fbf881dd6832fa96e60",
+      "bytes": 173816
+    },
+    {
+      "source": "quotes",
+      "symbol": "GS",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/GS?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "f9041425ddaeffbde6f4db2e07b400c3c6a03e68b11da6f3a240b267f4abb7b2",
+      "bytes": 164590
+    },
+    {
+      "source": "quotes",
+      "symbol": "HD",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/HD?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "5ab37670ffe2f453c16fe06f7332fb951dfa20ad74eb6e9a947f2ed1170c3bf2",
+      "bytes": 167764
+    },
+    {
+      "source": "quotes",
+      "symbol": "HON",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/HON?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "cf1ef1f6891625627924cecada13b7dad2ed732cc1baa0c1aac0df316b7651a7",
+      "bytes": 177658
+    },
+    {
+      "source": "quotes",
+      "symbol": "IBM",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/IBM?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "ceb54002c46ad514e97b8c5bcb191e563b452c93828810877a81ecacdea65620",
+      "bytes": 172813
+    },
+    {
+      "source": "quotes",
+      "symbol": "INTC",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/INTC?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "048d08c310c58196d7f81c47b4d43ba64b187c43fc1ec99867b2e3acfcec34be",
+      "bytes": 173508
+    },
+    {
+      "source": "quotes",
+      "symbol": "JNJ",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/JNJ?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "b06c8f71387f3a40b981eb9e3a6890e657641116c0aca3b26e187710de8f72fa",
+      "bytes": 172300
+    },
+    {
+      "source": "quotes",
+      "symbol": "JPM",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/JPM?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "8262bb8ebac2faf187c5bc99acb784a0fd93b9039d4f02d9569e34b847dabdc8",
+      "bytes": 172736
+    },
+    {
+      "source": "quotes",
+      "symbol": "KO",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/KO?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "c916187a348fd18bc4450d9ec4f91c0747b711d79aebd54fb366d1d961737aec",
+      "bytes": 172000
+    },
+    {
+      "source": "quotes",
+      "symbol": "MCD",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/MCD?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "8b2a2fc472a868f0880658c18dd466fc89761b67fb34673efedd4946eba3bcd2",
+      "bytes": 169812
+    },
+    {
+      "source": "quotes",
+      "symbol": "MMM",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/MMM?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "8761782d777f9983ced50263871606adb8ec677e21177037af460fa0da8b4cc7",
+      "bytes": 174287
+    },
+    {
+      "source": "quotes",
+      "symbol": "MRK",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/MRK?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "a5308cfad1185ee0366ee677c6692edb7eba31272abe317eba78ce6d022d103c",
+      "bytes": 172477
+    },
+    {
+      "source": "quotes",
+      "symbol": "MSFT",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/MSFT?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "1ac5ea76a54259cc747d7369fe5a8bb9f8afaffbabbfea7e1662b9ab3dfba9e2",
+      "bytes": 172001
+    },
+    {
+      "source": "quotes",
+      "symbol": "NKE",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/NKE?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "b0a61e754e6b1de049b31f56e85d7291e5fa917133337601e3b75923bbb24ba9",
+      "bytes": 171560
+    },
+    {
+      "source": "quotes",
+      "symbol": "NVDA",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/NVDA?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "7b4b7078b0ca93fa9cc606e8b49154bf807a26068c1f25486d28418e7a0c1fe1",
+      "bytes": 178399
+    },
+    {
+      "source": "quotes",
+      "symbol": "PG",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/PG?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "d386fd46b6ce1b871946d6505395013e03f825719143c192b24c606494f5706c",
+      "bytes": 175173
+    },
+    {
+      "source": "quotes",
+      "symbol": "SHW",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/SHW?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "fe4c81a3647716c57d45bff99256d73891df0aab331aac1b5b8fb4c3a79fdd38",
+      "bytes": 170358
+    },
+    {
+      "source": "quotes",
+      "symbol": "TRV",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/TRV?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "3408f02c56ea0bf82b4b95c7f725a50110dffe3e0b28d393e73b7a6c66eb1cc5",
+      "bytes": 172444
+    },
+    {
+      "source": "quotes",
+      "symbol": "UNH",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/UNH?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "83221973cfb6918f283bd71fc34781bdde17b5330a0dcb726e84357b1afd86d1",
+      "bytes": 166141
+    },
+    {
+      "source": "quotes",
+      "symbol": "V",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/V?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "80bae4ce93fc25a1a538beee81c794ce0823be00980b5f4c77c8dba4feff1df5",
+      "bytes": 169726
+    },
+    {
+      "source": "quotes",
+      "symbol": "VZ",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/VZ?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "c03b3d292d36aba73bda33f497ff5906a05c0fdddab23ec1b1c094c540d20dfe",
+      "bytes": 173614
+    },
+    {
+      "source": "quotes",
+      "symbol": "WBA",
+      "url": "https://api.stockanalysis.com/api/symbol/s/WBA/history?range=10Y&period=Daily",
+      "sha256": "2ede1830f1e982bc169317f8666cafee74d6ae272eec325a5a587540d4d8b431",
+      "bytes": 116179
+    },
+    {
+      "source": "quotes",
+      "symbol": "WMT",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/WMT?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "92f81f3311dc0db8b3c06314a8bf82732b233073a20cc639643fc730a0749ec3",
+      "bytes": 174832
+    },
+    {
+      "source": "quotes",
+      "symbol": "XLB",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/XLB?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "c9c531435dc2c12600c5dc10a446b0d0a58c33819a3b8cd14acb36893fd19a06",
+      "bytes": 174208
+    },
+    {
+      "source": "quotes",
+      "symbol": "XLC",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/XLC?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "b1acbf619c42fead497720af5d316aeea65aaa7dadb987b879cc90ce8db9fe59",
+      "bytes": 172476
+    },
+    {
+      "source": "quotes",
+      "symbol": "XLE",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/XLE?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "d39c6273290688305aec6ed4b658bfaa71193401a1eee22c042d787578113342",
+      "bytes": 174529
+    },
+    {
+      "source": "quotes",
+      "symbol": "XLF",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/XLF?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "9aac3532c0a6c598283d2c2a055f5b528370a2480e40f32ba4fd281ea0604e33",
+      "bytes": 174553
+    },
+    {
+      "source": "quotes",
+      "symbol": "XLI",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/XLI?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "09217857a39cd2ad63829b28a581a4bd17934a9e00ce397be8f064c332693154",
+      "bytes": 174647
+    },
+    {
+      "source": "quotes",
+      "symbol": "XLK",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/XLK?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "c30bf3e2aa9bff09890b88e1108cb4a93319b7a86837e4943e5557c0fe7e1db5",
+      "bytes": 173682
+    },
+    {
+      "source": "quotes",
+      "symbol": "XLP",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/XLP?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "8a3311ac79f4db37f808edca0e76ba4f039b1f32ad90f6dc32ac691074718ae1",
+      "bytes": 170063
+    },
+    {
+      "source": "quotes",
+      "symbol": "XLV",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/XLV?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "ada543dbf5face24f9584920d6fe291365729a289f714e47be0e269bff87646b",
+      "bytes": 176457
+    },
+    {
+      "source": "quotes",
+      "symbol": "XLY",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/XLY?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains",
+      "sha256": "cc6cfd87a65b418c032ea2c20e7cc9ee50ba6d64782a1bb60b5e6827472ae53e",
+      "bytes": 172499
+    }
+  ],
+  "market_rows_verified_against_phase_iii": 66908,
+  "maximum_relative_close_discrepancy": 4.956479671136549e-12
+}

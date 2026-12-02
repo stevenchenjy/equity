@@ -1,0 +1,15 @@
+horizon,target,fully_observed_windows,forms_within,signed_labels_within,distinct_usable_accessions,missing_tag_within
+1,quarter,1050,0,0,0,0
+1,annual,1050,0,0,0,0
+5,quarter,1050,80,73,73,7
+5,annual,1050,18,18,18,0
+10,quarter,1050,88,81,81,7
+10,annual,1050,40,38,38,2
+20,quarter,1020,210,204,204,6
+20,annual,1020,79,76,76,3
+60,quarter,990,680,657,261,23
+60,annual,990,230,221,85,9
+126,quarter,900,897,868,243,29
+126,annual,900,424,406,86,18
+252,quarter,690,690,667,197,23
+252,annual,690,689,656,85,33

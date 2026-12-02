@@ -1,0 +1,11 @@
+{
+  "data/quote.csv.gz": "da1de618337f1157f84ae7cb45ffa8bfc8ab972b8d2f8cb476c12e80cc31a8cf",
+  "data/quarterly.csv.gz": "2395fc6e0cda344b9238fafde2ff28c5ed536d54315e47b1d3fb192149822135",
+  "data/changes.csv": "1a1c3806da6c9b41cf90ee0d31dcfa4289d093d5c69f961b5749355108804a62",
+  "data/initial.csv": "3c6e9aa3f818588b51380326edf57d2c7ee61b420644651aea2a8711da815bf4",
+  "results/signals.csv.gz": "cbbbaf185d179edd4f01a9cc9f213930e726c733c40c106cbddd926ab46a041b",
+  "results/valuation_signals.csv.gz": "ea1f35769736344b74dc60c305e31c1b201d0546c6534d43765a5a78ee1d8f82",
+  "results/returns.csv.gz": "05c90fd320f3a7d51dafbe9832cb310d4537a8ee479e5df6387b1d00880901e1",
+  "quarterly_calendar.csv.gz": "e1512260501628aa99e54c40ac38804d8b8ad222b404aabc2384d8a4eec37b47",
+  "session_outcomes.csv.gz": "6334a4a91ea6bbd06c3223223f8d99a0acacf74d0e2dfd740777152383a8c2f2"
+}

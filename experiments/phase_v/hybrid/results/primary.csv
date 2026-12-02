@@ -1,0 +1,3 @@
+hypothesis,n,estimate,lo,hi,p,holm_p
+60_session_top6_net_gain_vs_base,33,-0.00416845309284,-0.0146237467354,0.00667244518648,0.77125,1
+next_10q_mse_reduction_vs_base,263,-7.91223788209e-06,-2.71115704283e-05,1.36687847877e-05,0.758,1

@@ -1,0 +1,6 @@
+{
+  "broad_discovery_outcomes": "The retained daily grouped price feed covers thousands of capacity-deferred tickers. Measure all available complete close paths separately, labeled price return versus same-feed SPY. Use public adjusted/nominal histories for all explicit recommendations, published decisions, plans, theses, and assessed positive/negative cases regardless of outcome. Do not send owner data to any source. Daily grouped feed uses actual raw quote changes and can contain split discontinuities; flag unusually large jumps and report sensitivity, do not assert total returns for the broad discovery cohort.",
+  "registered_at_utc": "2026-12-02T05:54:58.129295+00:00",
+  "chronology": "Descriptive supplemental entered after the root registry commit and after the source schema inspection, before fetching or computing any outcome. Filesystem modification timestamp of the original supplementary entry.",
+  "grouped_price_basis": "Source identifies split-adjusted prices without cash distributions; each archived daily cross section has its own vintage."
+}
