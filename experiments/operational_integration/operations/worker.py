@@ -213,6 +213,15 @@ def render(r):
                 )
             ],
         ]
+    intelligence = r.get("investment_intelligence") or r.get(
+        "publication_health", {}
+    ).get("investment_intelligence", {})
+    if intelligence.get("private_report"):
+        link = f"[Open the investment intelligence report](<{intelligence['private_report']}>). Research sealed {intelligence['observed']}."
+        if r.get("investment_intelligence"):
+            text[4:4] = [link, ""]
+        else:
+            text += ["", link]
     pointer = r.get("actual_account_report", {}).get("private_report")
     if pointer:
         text += ["", f"[Open the private actual-account reconciliation](<{pointer}>)"]
@@ -257,6 +266,10 @@ def publish_pending(db, home, fail):
         custody.publish(dest / "report.json", body, private=True)
         fail("between_formats")
         custody.publish(dest / "report.md", md, private=True)
+        if slot.startswith("intelligence/"):
+            from experiments.investment_intelligence.publisher import publish_details
+
+            publish_details(dest, json.loads(body))
         custody.publish(
             dest / "receipt.json",
             encoded(dict(slot=slot, json_sha256=sha, markdown_sha256=mdsha)),
@@ -400,6 +413,7 @@ def run(
     refresh=broker_cycle,
     observe=quote_observation,
     close_report=refresh_account_close,
+    intelligence=None,
     fail=lambda stage: None,
 ):
     os.umask(0o077)
@@ -442,7 +456,21 @@ def run(
             view["broker_poll"] = broker
             view["quote_cost_diagnostic"] = observation
             view["actual_account_report"] = actual_account
+            if intelligence is None:
+                from experiments.investment_intelligence.publisher import scheduled
+
+                intelligence = scheduled
+            try:
+                analysis = intelligence(db, home, now, view, clock=clock, fail=fail)
+            except Exception as exc:
+                from experiments.investment_intelligence.publisher import current
+
+                analysis = current(db, home, "research_cycle_unavailable")
+                analysis["error_class"] = type(exc).__name__
+            view["investment_intelligence"] = analysis
             view["issues"] = issues(view, now)
+            if analysis["status"] == "research_cycle_unavailable":
+                view["issues"].append(analysis["status"])
             if observation["status"] in (
                 "diagnostic_callback_failed",
                 "host_timezone_changed",
@@ -491,6 +519,7 @@ def run(
                     loaded=view["loaded"],
                     quote_cost_diagnostic=observation,
                     actual_account_report=actual_account,
+                    investment_intelligence=analysis,
                     calendar=view["calendar"],
                 )
                 packet["created_at"] = now.isoformat()
@@ -514,7 +543,7 @@ def run(
             written(home / "current.md", render(view))
             result = dict(
                 status="ok",
-                finished_at=now.isoformat(),
+                finished_at=clock().isoformat(),
                 reports=len(view["delivered_slots"]),
                 issues=view["issues"],
                 source_events=view["shadow_events"],
@@ -583,7 +612,12 @@ def audit(home=HOME):
                     != last[f"current_{ext}_sha256"]
                 ):
                     raise ValueError("current report and receipt differ")
+            from experiments.investment_intelligence.publisher import (
+                audit as audit_intelligence,
+            )
+
             returns = {
+                "intelligence": audit_intelligence(db, home),
                 "reports_verified": sum(counts.values()),
                 "frequency_counts": dict(counts),
                 "last_delivery": last["finished_at"],

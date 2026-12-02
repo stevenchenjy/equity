@@ -84,6 +84,24 @@ def files():
     }
     for folder, nameset in dirs.items():
         names.update(folder + "/" + x + ".py" for x in nameset.split())
+    intelligence = REPO / "experiments/investment_intelligence"
+    for folder in ("", "instruments", "portfolio", "research"):
+        for member in (intelligence / folder).glob("*"):
+            if (
+                member.is_file()
+                and member.suffix in (".py", ".json")
+                and not member.name.startswith("test_")
+                and member.name != "verify.py"
+            ):
+                names.add(member.relative_to(REPO).as_posix())
+    names.update(
+        (
+            "experiments/operational_integration/strategy/results/risk.json",
+            "experiments/phase_vi/risk/results/profile_replay.csv",
+            "experiments/phase_ii/data/prices.csv.gz",
+            "experiments/phase_ii/equities/data/prices.csv.gz",
+        )
+    )
     return sorted(names)
 
 
@@ -321,6 +339,11 @@ def main():
                 scheduled_status,
             )
 
+            from experiments.investment_intelligence.publisher import deps
+            from experiments.investment_intelligence.journal import protocol
+
+            deps()
+            protocol()
             if not all(
                 map(
                     callable, [broker_main, run, scheduled_status, reconcile, mark_main]
