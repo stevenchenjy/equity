@@ -1,0 +1,29 @@
+{
+  "original_reference_commit": "4cd61721",
+  "reference_python": "3.12.6",
+  "canonical_python": "3.13.2",
+  "same_files": 16,
+  "comparison": "Data shapes, column names, nonnumeric fields and missingness identical across both interpreters. All primary outputs and drawing identical.",
+  "differing_files": {
+    "partial_ic_by_date.csv.gz": {
+      "max_absolute_numeric_difference": 9.999986949615902e-14,
+      "rows": 6700,
+      "columns": 4
+    },
+    "acceptance_labels.csv.gz": {
+      "max_absolute_numeric_difference": 1.0000680839006293e-14,
+      "rows": 6750,
+      "columns": 12
+    },
+    "company_horizons.csv": {
+      "max_absolute_numeric_difference": 9.999640004920707e-14,
+      "rows": 72,
+      "columns": 17
+    },
+    "forecasts.csv.gz": {
+      "max_absolute_numeric_difference": 9.999917560676863e-13,
+      "rows": 9544,
+      "columns": 15
+    }
+  }
+}
