@@ -1,0 +1,107 @@
+{
+  "boundaries": {
+    "token_expiry": "Fixture injection only. The live grant successfully performed both business reads. No token was inspected or forcibly expired; natural refresh was not observed.",
+    "unsupported_by_this_adapter": [
+      "order placement, replacement or cancellation",
+      "trading unlock",
+      "subscriptions/purchases and watchlist writes"
+    ],
+    "unverified": [
+      "archival and redistribution rights for raw market data",
+      "consolidated NBBO, atomic complex-book order and executable price",
+      "personal financing APR, dated tiers and convention",
+      "committed locate, recall and buy-in terms",
+      "symbol/account fractional eligibility and option strategy approval",
+      "account-supplied historical daily NAV and source-side clock for current positions/funds",
+      "authorization for a second institution"
+    ],
+    "value_handling": "No private account identifiers, account holdings, balances, quantities, prices, credentials or private vintage digests in this report.",
+    "verified_account_history_means": "Complete flags for requested US dates and returned pages; no guarantee of earlier lifetime events, additional institutions, or broker daily NAV."
+  },
+  "effective_read_tools": [
+    "account_authorized_trd_accs",
+    "account_cash_logs",
+    "account_fills_history",
+    "account_funds",
+    "account_order_fees",
+    "account_orders_history",
+    "account_positions",
+    "account_trading_info",
+    "quote_combo_option_quote",
+    "quote_corporate_actions_dividends",
+    "quote_corporate_actions_rehab",
+    "quote_corporate_actions_stock_splits",
+    "quote_history_kline",
+    "quote_market_snapshot",
+    "quote_option_chain",
+    "quote_option_expiration_date",
+    "quote_order_book",
+    "quote_stock_basicinfo",
+    "trading_margin_ratio"
+  ],
+  "observations": [
+    {
+      "account_list": "verified_read",
+      "cash_logs": "verified_read_all_requested_pages",
+      "current_positions": "verified_read",
+      "fee_detail": "verified_for_every_distinct_filled_order_in_private_request",
+      "normalized_extract": "private_only",
+      "source": "owner-authorized hosted Moomoo MCP via no-turn Codex App Server",
+      "us_fills": "verified_read_all_requested_pages",
+      "us_order_history": "verified_read_all_requested_pages",
+      "usd_funds": "verified_read",
+      "utc": "2026-12-02T21:12:01Z"
+    },
+    {
+      "account_linked_buying_limits": "verified_read",
+      "equity_two_sided_venue_books": "NASDAQ_and_ARCA_observed_on_QQQ",
+      "historical_daily_bars": "verified_read",
+      "long_short_margin_ratio_fields": "verified_read",
+      "option_expiries_and_chain": "verified_read",
+      "option_iv_and_reported_greeks": "present",
+      "option_leg_snapshots": "observed_within_60s",
+      "option_leg_venue_books": "two_legs_returned_usable_books_within_60s",
+      "source": "authenticated live public-symbol probes, outside ordinary US equity session",
+      "underlying_snapshot": "observed_within_60s",
+      "underlying_spread_diagnostic": "QQQ_TQQQ_SQQQ_SH_SPY_computed_in_memory_no_numeric_observations_retained",
+      "utc": "2026-12-02T21:12:19Z"
+    },
+    {
+      "combo_business_response": "accepted_two_expected_standard_call_legs",
+      "conditional_expiry_maximum_loss_and_profit_calculated": true,
+      "firm_atomic_execution_verified": false,
+      "matched_multiplier_and_strikes": true,
+      "option_books_and_marks_at_repeat": "stale_for_60s_rule",
+      "raw_market_archive": false,
+      "reported_per_share_net_delta_calculated": true,
+      "source": "authenticated live public-symbol repeat",
+      "utc": "2026-12-02T21:18:12Z"
+    },
+    {
+      "effective_quote_read": true,
+      "effective_trade_read": true,
+      "model_turns": 0,
+      "protocol": "documented_mcpServerStatus/list_and_mcpServer/tool/call",
+      "source": "authenticated live health",
+      "utc": "2026-12-02T21:20:15Z"
+    },
+    {
+      "actions": "split_dividend_and_adjustment_records_queried",
+      "benchmark": "nominal_SPY_closes_plus_USD_cash_distributions_on_ex_date",
+      "derived_private_results": "observed_postclose_daily_finality_unflagged",
+      "ordinary_us_stock_or_etf_bars": "unadjusted_daily_RTH",
+      "raw_market_archive": false,
+      "source": "authenticated private holdings reconstruction, three corporate action reads",
+      "utc_date": "2026-12-02"
+    }
+  ],
+  "official_sources": {
+    "client": "https://developers.openai.com/codex/app-server",
+    "client_scopes": "https://developers.openai.com/codex/mcp",
+    "market_rights": "https://open.moomoo.com/api/overview/api-authority",
+    "official_cli": "https://open.moomoo.com/cli/install",
+    "provider_oauth": "https://open.moomoo.com/mcp-docs/authentication",
+    "tool_catalog": "https://open.moomoo.com/api/biz/mcp/tools",
+    "webapi": "https://open.moomoo.com/api/overview/api-reference"
+  }
+}
