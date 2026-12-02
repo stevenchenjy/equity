@@ -1,0 +1,21 @@
+{
+  "parent": "60fa457c",
+  "status": "Retrospective design; all observations through November 2026 have been seen.",
+  "rotation": {
+    "prior_choice": "phase_ii/results/locked.json:nested_choices.2026.nasdaq_window",
+    "windows": [126,200,252],
+    "nearby_windows": [116,136,190,210,242,262],
+    "allocations": ["phase_ii_exact_selected_scale",1.0],
+    "periods": {"history":["2011-01-01","2025-12-31"],"recent":["2026-01-01","2026-11-30"]},
+    "extra_delays":[0,1,2],
+    "costs":["base","phase_ii_adverse"],
+    "starts":["2014-01-01","2017-01-01","2020-01-01","2023-01-01","2026-02-01","2026-04-01","2026-07-01"],
+    "events":{"sideways_2015":["2015-01-01","2015-12-31"],"sideways_2018":["2018-01-01","2018-12-31"],"covid_crash":["2020-02-20","2020-03-23"],"bear_2022":["2022-01-01","2022-12-31"]},
+    "best_days":[1,3,5,10],
+    "neutralized_market_date":"2026-10-30",
+    "implementations":["actual_funds","directional_qqq","matched_weekly_direct","matched_daily_reset_direct","inverse_disabled","no_locates"],
+    "bootstrap_blocks":[5,20,60], "bootstrap_draws":3000
+  },
+  "pairs":{"universe":"All eight banks named by the Federal Reserve in 2015; all 28 distinct pairs form the search pool.","formation_sessions":252,"max_disjoint_pairs":2,"entry_z":[1.5,2.0,2.5],"exit":"cross zero or finish trading year","formation":"Before each calendar year normalize each stock's total return price by its opening formation price. Freeze the two disjoint pairs with the least mean squared distance and their formation spread mean and standard deviation. Threshold trading starts after the first close signal.","execution":"Monthly pair calibration is prohibited. Daily next close fixed 50/50 long/short per pair, rebalance only on change of active legs or year change. Equal risk-capital shares across both pairs. Block both legs if short unavailable.","years":[2017,2018,2019,2020,2021,2022,2023,2024,2025,2026],"fee_per_side_bps":5,"borrow_bps":150,"stress_fee_bps":20,"stress_borrow_bps":500},
+  "selection_standards":{"rotation_family":"Three main + six lookback perturbations at fixed selected scale, benchmark QQQ weekly at same capital fraction; expanded historical discovery count sensitivity.","pairs_family":"Three entry thresholds; cash-relative; annual recursive prior-year selection with independent, cold-start validation intervals, outer years from 2020.","DSR":"Daily excess Sharpe compared with expected maximum Sharpe given raw candidate count, cross-sectional Sharpe dispersion, sample skew and Pearson kurtosis; serial dependence handled separately by circular blocks.","PBO":"Eight contiguous blocks, all 70 four-block training combinations versus complement; tied ranks get their mean.","alpha":"OLS excess daily returns on market,size,value,profitability,investment,momentum with Newey-West covariance; source vintage and overlap disclosed."}
+}
