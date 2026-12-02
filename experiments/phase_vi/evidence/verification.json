@@ -1,0 +1,72 @@
+{
+  "byte_identical_to_committed_manifest": true,
+  "checked_utc": "2026-12-02T18:32:23.132784+00:00",
+  "clean_worktree_before_and_after": true,
+  "commands": [
+    "python3.13 experiments/phase_vi/replay.py",
+    "python3.13 experiments/phase_vi/replay.py --tests",
+    "python3.13 -m experiments.phase_vi.evidence.baseline test-phases",
+    "python3.13 -m unittest discover -s 09_scripts/equity_research/tests"
+  ],
+  "detached_source_commit": "59e5a4e0b06e70e0c2683b95a0db1d4f13e86b40",
+  "inherited_and_production_regression": {
+    "predecessors": {
+      "by_phase": {
+        "multi_strategy": 31,
+        "phase_ii": 28,
+        "phase_iii": 34,
+        "phase_iv": 37,
+        "phase_v": 45
+      },
+      "errors": 0,
+      "failures": 0,
+      "finished_utc": "2026-12-02T18:24:48.225162+00:00",
+      "ran": 175,
+      "skipped": 0,
+      "started_utc": "2026-12-02T18:24:44.725338+00:00"
+    },
+    "production_regression_in_research_checkout": {
+      "errors": 0,
+      "failures": 0,
+      "full_log_sha256": "e6a2c9581bcb3965f5122223b3bc83cd910556da8d1eb733847aa8f4a70f0a7e",
+      "passed": 2254,
+      "ran": 2255,
+      "skipped": 1,
+      "verbose_scratch_subset": {
+        "log_sha256": "5df14d76675216821970c277cc806f5474be507f6c3cc00d210d93e384181727",
+        "passed": 3,
+        "ran": 4,
+        "reason": "a separate writable test volume is required for a real EXDEV",
+        "skipped": 1,
+        "skipped_test": "test_replay_scratch.ReplayScratchTests.test_real_cross_device_link_and_configured_child_when_two_test_volumes_are_available"
+      }
+    },
+    "python": "3.13.2"
+  },
+  "output_count": 26,
+  "phase_vi_tests": {
+    "passed": 63,
+    "run": 63,
+    "skipped": 0
+  },
+  "real_repeated_service_activation": "second idempotent activate plus launchctl kickstart of both new labels; same registration, zero inputs or fills before anchor",
+  "report_checks": {
+    "broken_local_links": 0,
+    "graph_communities": 594,
+    "graph_edges": 24535,
+    "graph_nodes": 9962,
+    "graph_rebuilt": true,
+    "graph_scope": "AST navigation. The generator reported 249 zero-node files and skipped optional HTML above its size limit; the research evidence and inputs were checked directly.",
+    "local_markdown_links": 196,
+    "production_and_source_display_names": "PASS",
+    "rendered_acceptance_rows": 7,
+    "rendered_deliverable_rows": 19,
+    "rendered_portfolio_rows": 5
+  },
+  "synthetic_journal": {
+    "head": "368b51ad89a314bf571946b67dd7bbcab5a5eb2239cec77bdef19c06c01db30d",
+    "replayed_packets": 26,
+    "replayed_state_digest": "97009dfc0ddd133b3c76a30aaf92d45eaf7cbdca3b788949cae6b867a3db8c9c",
+    "verified_events": 1514
+  }
+}

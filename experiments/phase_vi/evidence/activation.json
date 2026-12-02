@@ -1,0 +1,93 @@
+{
+  "audited_at": "2026-12-02T18:32:22.964370+00:00",
+  "classification": "operational observation of the private simulation",
+  "health": {
+    "checked_at": "2026-12-02T18:32:22.933158+00:00",
+    "due_through": "2026-12-01",
+    "head": "08f96a8ee461c0e7b2dc0a24f90576735715c429e0d91ec3a7d68413d3a79a98",
+    "issues": [],
+    "last_collector_attempt": "ok",
+    "last_market_session": null,
+    "last_success": "2026-12-02T18:31:41.346935+00:00",
+    "late_reconstructed_closes": 0,
+    "missed_sessions": [],
+    "next_required_close": "2026-12-02",
+    "pending_sessions": [],
+    "recorded_closes": 0,
+    "registered_at": "2026-12-02T18:31:04.727699+00:00",
+    "replay": {
+      "checked_at": "2026-12-02T18:32:22.933158+00:00",
+      "head": "08f96a8ee461c0e7b2dc0a24f90576735715c429e0d91ec3a7d68413d3a79a98",
+      "market_receipt_references_verified": 0,
+      "replayed_packets": 0,
+      "replayed_state_digest": "1ce17c95733ffd477c4a25b62f309d8e1b9686b934c274e42610a6bd1ac055d3",
+      "verified_events": 1
+    },
+    "replay_mode": "fresh",
+    "sessions": 0,
+    "simulated_fills": 0,
+    "status": "ok",
+    "success_age_seconds": 42,
+    "verified_events": 1
+  },
+  "jobs": {
+    "collector": {
+      "interval_seconds": 900,
+      "label": "org.equity.research.phase-vi-collector-v1",
+      "last_exit_code": 0,
+      "loaded": true,
+      "runs_in_load": 2
+    },
+    "health": {
+      "interval_seconds": 1800,
+      "label": "org.equity.research.phase-vi-health-v1",
+      "last_exit_code": 0,
+      "loaded": true,
+      "runs_in_load": 2
+    }
+  },
+  "latest_source_read": "ok",
+  "portfolios": {
+    "A": {
+      "sessions": 0,
+      "simulated_fills": 0
+    },
+    "B": {
+      "sessions": 0,
+      "simulated_fills": 0
+    },
+    "C": {
+      "sessions": 0,
+      "simulated_fills": 0
+    },
+    "D": {
+      "sessions": 0,
+      "simulated_fills": 0
+    },
+    "E": {
+      "sessions": 0,
+      "simulated_fills": 0
+    }
+  },
+  "registration": {
+    "configuration": {
+      "configs/shadow.json": "53cee36ef7773d5d5a125e43b4dfbc605e65f5e1c19a743148599c77d2854d16",
+      "engines/protocol.json": "898d7e0b582ddbee4659ee3bd2f0c9866f700ff8002c8db69b4407e86620fe52",
+      "execution/config.json": "216daf06d7d48b3a288e486b0e3edb066a2e98dcad63752cb80d3e39b1c75e31",
+      "risk/protocol.json": "e644137b7958b08c453c78c7479bc0bfc6b4520eabf77abffba6de2dbb9c1606"
+    },
+    "mode": "prospective",
+    "portfolios": {
+      "A": "vi-A-passive-growth-1",
+      "B": "vi-B-equity-control-1",
+      "C": "vi-C-multihorizon-cash-1",
+      "D": "vi-D-multihorizon-instruments-1",
+      "E": "vi-E-tactical-protection-1"
+    },
+    "registered_at": "2026-12-02T18:31:04.727699+00:00",
+    "spec_commit": "04d84957"
+  },
+  "release_id": "6fecd5aa06c238112a546b6876496c68df22d02359c190fee3341cb645574204",
+  "source_commit": "59e5a4e0b06e70e0c2683b95a0db1d4f13e86b40",
+  "verified_runtime_files": 30
+}

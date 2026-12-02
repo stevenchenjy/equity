@@ -1,0 +1,13 @@
+{
+  "before_utc": "2026-12-02T18:19:48.229939+00:00",
+  "after_utc": "2026-12-02T18:32:23.028054+00:00",
+  "production_head": "0b68725d34e807b675cc9238f5659153eb0aed22",
+  "production_head_unchanged": true,
+  "production_clean": true,
+  "existing_job_count": 9,
+  "existing_job_files_unchanged": true,
+  "existing_jobs_loaded_unchanged": true,
+  "crontab_unchanged": true,
+  "protected_file_count": 4,
+  "recorded_positions_and_execution_inputs_unchanged": true
+}

@@ -1,0 +1,285 @@
+{
+  "continuity_after_activation": {
+    "account_scheduler_plist_unchanged": true,
+    "inherited_trees_and_frozen_release_rechecked_identical_utc": "2026-12-02T18:31:30.102485+00:00",
+    "prior_nasdaq_verified_prefix_present": true,
+    "prior_phase_v_verified_prefix_present": true
+  },
+  "observed_new_service_registration_utc": "2026-12-02T18:31:04.727699+00:00",
+  "predecessor_Git_evidence": {
+    "Nasdaq_bundle_members_sha256": {
+      "multi_strategy/engine.py": "3217bb3002720e5106614788eb21e2b877fb9633dfa04be213b818a79940ab58",
+      "multi_strategy/strategies.py": "6be52a090fc8540bf8db85515426605c6483333c24e7528140cb74c9b1609377",
+      "phase_ii/data/prices.csv.gz": "ae75847252f21a8c12213c76acdd6dc4db6020704184625b3aed9f629e79b9de",
+      "phase_ii/data/rates.csv.gz": "269dc063ffe563c91611b160873ea6caa4f96628fc62cb98ecc8618b7051be5e",
+      "phase_ii/grid.json": "8518bb8a37b74a6f7999dab68b766214c522cad08872b7a37809743b3e6a441e",
+      "phase_ii/protocol.json": "904c6e39982a44a84ea80b082232f924449b099b484000636dd9a1e1eddec240",
+      "phase_ii/results/locked.json": "eed6c4f3de09825166b66adaa4716e36ffb372026a273a631b7a20db193dab32",
+      "phase_ii/signals_ii.py": "bd358d7b0a8ef618ab18706d97809288a112679dee242df7e1813d7cb9e89b74",
+      "phase_iii/forward/shadow.py": "c8cb123dbbc3740fe45f8ef678828cae835d8ced19135dd161d412aba8c389ad",
+      "phase_iii/forward/specification.json": "31993efdb1a4a5374bd0032f279222d0af2e2ad4ebdfed0feb0efe200e47b4a2"
+    },
+    "Nasdaq_registration_commit": "bec14263ad312e4f836ae96f5ac3c597c7b09ae3",
+    "Nasdaq_release_sha256": "b37d8ec69e13b9a1e26b406c029141d95093c3303eec03d87d9dc5196d88ac2f",
+    "base_commit": "fb12ff5e7f8eb85bd0df6f1515ed49eee5f5efc5",
+    "checked_utc": "2026-12-02T18:25:42.449585+00:00",
+    "phases": {
+      "multi_strategy": {
+        "path_mode_content_sha256": "0d1c2c77f6c01aa20b9f74847fcaea2d09659e9f54dc52d4bce4224ea0e2d5af",
+        "tracked_blobs": 98,
+        "tree": "e8d855d6018630337a0b392377ff141c3cec304d"
+      },
+      "phase_ii": {
+        "path_mode_content_sha256": "37ebe160463b84527335f47f378c8de00ba41ee96bfb1ac30f9311651501d5ff",
+        "tracked_blobs": 263,
+        "tree": "3c1d433b8425361aaa3eb4b9a56881c6f6503434"
+      },
+      "phase_iii": {
+        "path_mode_content_sha256": "a3f83853272cbe77580db531014a0d858bee2d2c933029cb5e3ea08f95606a2f",
+        "tracked_blobs": 207,
+        "tree": "8c7e2eb072efa67ac54a85b5d725106164376650"
+      },
+      "phase_iv": {
+        "path_mode_content_sha256": "fd539ce54af5d4db83773b404e6e5272a0987c1f422c93926699d7d334339dac",
+        "tracked_blobs": 104,
+        "tree": "fe82d74d8e501bf50552866ebc7d50bb5238d245"
+      },
+      "phase_v": {
+        "path_mode_content_sha256": "05db1d0797b46b406fdd78610e92101350836df73fa4f8af128035618edba942",
+        "tracked_blobs": 122,
+        "tree": "6f7c63d11167ecf95682baa31ffe6f42c5d1efaf"
+      }
+    }
+  },
+  "public_six_instrument_smoke": {
+    "observations": {
+      "GLD": {
+        "available_at": "2026-12-02T18:24:29.829822+00:00",
+        "daily_return": -0.004606348961047058,
+        "mark": 330.6199951171875,
+        "mark_asof": "2026-12-01T16:00:00-05:00",
+        "session": "2026-12-01",
+        "sha256": "80bb5db4fa9bac598e37f5af611677831ed8fe1dd137749911c6c7f7544eb915",
+        "volume": 9387500
+      },
+      "IEF": {
+        "available_at": "2026-12-02T18:24:29.950546+00:00",
+        "daily_return": -0.01211394350784134,
+        "mark": 90.5199966430664,
+        "mark_asof": "2026-12-01T16:00:00-05:00",
+        "session": "2026-12-01",
+        "sha256": "9c68a95fad8af5044a93e9e9ff2c505be68fa942558f008b861774c2fc5495a6",
+        "volume": 10927700
+      },
+      "QQQ": {
+        "available_at": "2026-12-02T18:24:29.953796+00:00",
+        "daily_return": 0.018020185233786457,
+        "mark": 670.010009765625,
+        "mark_asof": "2026-12-01T16:00:00-05:00",
+        "session": "2026-12-01",
+        "sha256": "77e81030744f2dc104c7193705796bc400f4e6a27849185f7855d2879584023a",
+        "volume": 49751600
+      },
+      "SH": {
+        "available_at": "2026-12-02T18:24:29.970387+00:00",
+        "daily_return": -0.009157978510124565,
+        "mark": 33.540000915527344,
+        "mark_asof": "2026-12-01T16:00:00-05:00",
+        "session": "2026-12-01",
+        "sha256": "8f2fdf9a0eb9166743ca00c600b09de80fbab29bfbcf1d3b3e5f99482a047ba5",
+        "volume": 7654800
+      },
+      "SPY": {
+        "available_at": "2026-12-02T18:24:30.234604+00:00",
+        "daily_return": 0.008363811910916175,
+        "mark": 739.0499877929688,
+        "mark_asof": "2026-12-01T16:00:00-05:00",
+        "session": "2026-12-01",
+        "sha256": "7c83be18314e58bde0aa1006451b3bf8b6ddaf905d31bfd21210c12b4ae9bd38",
+        "volume": 42045500
+      },
+      "TQQQ": {
+        "available_at": "2026-12-02T18:24:30.115492+00:00",
+        "daily_return": 0.05479456412065464,
+        "mark": 53.130001068115234,
+        "mark_asof": "2026-12-01T16:00:00-05:00",
+        "session": "2026-12-01",
+        "sha256": "5ca81424bd26d00c15f1a8e9275ef6f5295e960cdeb9aa8b7241f1322eed28e4",
+        "volume": 95399500
+      }
+    },
+    "purpose": "Retrospective source and parser check: December 1 regular close as observed December 2, before the prospective December 2 anchor closed.",
+    "raw_retention": "Six content-addressed compressed public responses retained outside Git. Reparse the archived originals for exact reproduction. A new fetch creates a separately dated source vintage.",
+    "read_finished_utc": "2026-12-02T18:24:30.240408+00:00",
+    "read_started_utc": "2026-12-02T18:24:29.665634+00:00",
+    "reparsed_six_at_utc": "2026-12-02T18:25:42.498032+00:00",
+    "session": "2026-12-01",
+    "source_endpoint": "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
+  },
+  "purpose": "Read-only preservation checks following the Phase V closing commit. Research experiments and their historical inputs, source code, and the active frozen Nasdaq release are checked separately from scheduler state and actual dated observations.",
+  "reproduction": {
+    "collect_new_vintage": "python3 -B -m experiments.phase_vi.evidence.baseline quotes --day 2026-12-01 --cache /path/to/private/market/cache",
+    "compare_two_service_snapshots": "python3 -B -m experiments.phase_vi.evidence.baseline continuity /path/to/before.json /path/to/after.json",
+    "predecessor_tests": "python3 -B -m experiments.phase_vi.evidence.baseline test-phases",
+    "production_source_tests": "python3 -B -m unittest discover -s 09_scripts/equity_research/tests",
+    "read_only_service_status": "python3 -B -m experiments.phase_vi.evidence.baseline services",
+    "read_only_source": "python3 -B -m experiments.phase_vi.evidence.baseline trees",
+    "replay_archived_public": "python3 -B -m experiments.phase_vi.evidence.baseline verify-quotes experiments/phase_vi/evidence/baseline.json --cache \"$HOME/Documents/equity/.research-data-private/phase-vi-public-smoke-20261202\"",
+    "verbose_regression_skip": "python3 -B -m unittest discover -s 09_scripts/equity_research/tests -p 'test_replay_scratch.py' -v",
+    "working_directory": "repository root"
+  },
+  "services_after_new_service_activation": {
+    "account_scheduler": {
+      "daily_local": {
+        "Hour": 21,
+        "Minute": 25
+      },
+      "label": "org.equity.research.local-account-evidence-v1",
+      "last_exit": "0",
+      "loaded": true,
+      "plist_sha256": "74fbb0eb3422365ca89e9539ab6c832d21e356d468330dd91ca31fb702b7e395",
+      "run_at_load": true
+    },
+    "nasdaq": {
+      "anchor_envelope_sha256": "eb1d1943f14deafe886ef54a5ff8b5a265a5fb57d964b0838915abd87201ad39",
+      "calendar": {
+        "126": "2027-06-03",
+        "20": "2026-12-30",
+        "60": "2027-03-01"
+      },
+      "checked_utc": "2026-12-02T18:31:13.422595+00:00",
+      "current_witness_version_seen_in_scheduled_run": true,
+      "frozen_specification_sha256": "31993efdb1a4a5374bd0032f279222d0af2e2ad4ebdfed0feb0efe200e47b4a2",
+      "last_record_seal_utc": "2026-12-02T03:39:52.125434+00:00",
+      "mirror_identical": true,
+      "next_planned": "2026-12-02",
+      "original_collector_sha256": "c8cb123dbbc3740fe45f8ef678828cae835d8ced19135dd161d412aba8c389ad",
+      "original_plist_matches_activation": true,
+      "primary_horizon_sessions": 126,
+      "primary_ledger": {
+        "account_count": 6,
+        "fills": {
+          "cash": 0,
+          "nasdaq_126": 0,
+          "qqq": 0,
+          "spy": 0,
+          "static_scaled_qqq": 0,
+          "tqqq": 0
+        },
+        "head": "eb1d1943f14deafe886ef54a5ff8b5a265a5fb57d964b0838915abd87201ad39",
+        "late_dates_including_anchor": [],
+        "sessions_after_anchor": 0
+      },
+      "registered_commit": "bec14263ad312e4f836ae96f5ac3c597c7b09ae3",
+      "sealed_public_sources": 5
+    },
+    "read_finished_utc": "2026-12-02T18:31:13.535529+00:00",
+    "registry": {
+      "checkpoint_outcomes": 0,
+      "decisions": 402,
+      "frozen_market_marks": 0,
+      "inception_utc": "2026-12-02T05:59:26.368559+00:00",
+      "latest_attempt": {
+        "finished_utc": "2026-12-02T18:17:02.118664+00:00",
+        "input_and_price_errors": 0,
+        "status": "ok"
+      },
+      "verified_head": "4c51236a24c0497364c894ba32ae5eb975c7add8f54e708b34b6982f411e895c",
+      "verified_rows": 403
+    }
+  },
+  "services_before_new_service_activation": {
+    "account_scheduler": {
+      "daily_local": {
+        "Hour": 21,
+        "Minute": 25
+      },
+      "label": "org.equity.research.local-account-evidence-v1",
+      "last_exit": "0",
+      "loaded": true,
+      "plist_sha256": "74fbb0eb3422365ca89e9539ab6c832d21e356d468330dd91ca31fb702b7e395",
+      "run_at_load": true
+    },
+    "nasdaq": {
+      "anchor_envelope_sha256": "eb1d1943f14deafe886ef54a5ff8b5a265a5fb57d964b0838915abd87201ad39",
+      "calendar": {
+        "126": "2027-06-03",
+        "20": "2026-12-30",
+        "60": "2027-03-01"
+      },
+      "checked_utc": "2026-12-02T18:23:56.439434+00:00",
+      "current_witness_version_seen_in_scheduled_run": true,
+      "frozen_specification_sha256": "31993efdb1a4a5374bd0032f279222d0af2e2ad4ebdfed0feb0efe200e47b4a2",
+      "last_record_seal_utc": "2026-12-02T03:39:52.125434+00:00",
+      "mirror_identical": true,
+      "next_planned": "2026-12-02",
+      "original_collector_sha256": "c8cb123dbbc3740fe45f8ef678828cae835d8ced19135dd161d412aba8c389ad",
+      "original_plist_matches_activation": true,
+      "primary_horizon_sessions": 126,
+      "primary_ledger": {
+        "account_count": 6,
+        "fills": {
+          "cash": 0,
+          "nasdaq_126": 0,
+          "qqq": 0,
+          "spy": 0,
+          "static_scaled_qqq": 0,
+          "tqqq": 0
+        },
+        "head": "eb1d1943f14deafe886ef54a5ff8b5a265a5fb57d964b0838915abd87201ad39",
+        "late_dates_including_anchor": [],
+        "sessions_after_anchor": 0
+      },
+      "registered_commit": "bec14263ad312e4f836ae96f5ac3c597c7b09ae3",
+      "sealed_public_sources": 5
+    },
+    "read_finished_utc": "2026-12-02T18:23:56.603292+00:00",
+    "registry": {
+      "checkpoint_outcomes": 0,
+      "decisions": 402,
+      "frozen_market_marks": 0,
+      "inception_utc": "2026-12-02T05:59:26.368559+00:00",
+      "latest_attempt": {
+        "finished_utc": "2026-12-02T18:17:02.118664+00:00",
+        "input_and_price_errors": 0,
+        "status": "ok"
+      },
+      "verified_head": "4c51236a24c0497364c894ba32ae5eb975c7add8f54e708b34b6982f411e895c",
+      "verified_rows": 403
+    }
+  },
+  "tests": {
+    "predecessors": {
+      "by_phase": {
+        "multi_strategy": 31,
+        "phase_ii": 28,
+        "phase_iii": 34,
+        "phase_iv": 37,
+        "phase_v": 45
+      },
+      "errors": 0,
+      "failures": 0,
+      "finished_utc": "2026-12-02T18:24:48.225162+00:00",
+      "ran": 175,
+      "skipped": 0,
+      "started_utc": "2026-12-02T18:24:44.725338+00:00"
+    },
+    "production_regression_in_research_checkout": {
+      "errors": 0,
+      "failures": 0,
+      "full_log_sha256": "e6a2c9581bcb3965f5122223b3bc83cd910556da8d1eb733847aa8f4a70f0a7e",
+      "passed": 2254,
+      "ran": 2255,
+      "skipped": 1,
+      "verbose_scratch_subset": {
+        "log_sha256": "5df14d76675216821970c277cc806f5474be507f6c3cc00d210d93e384181727",
+        "passed": 3,
+        "ran": 4,
+        "reason": "a separate writable test volume is required for a real EXDEV",
+        "skipped": 1,
+        "skipped_test": "test_replay_scratch.ReplayScratchTests.test_real_cross_device_link_and_configured_child_when_two_test_volumes_are_available"
+      }
+    },
+    "python": "3.13.2"
+  }
+}
