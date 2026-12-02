@@ -93,6 +93,25 @@
       "raw_market_archive": false,
       "source": "authenticated private holdings reconstruction, three corporate action reads",
       "utc_date": "2026-12-02"
+    },
+    {
+      "actual_business_read_checks": {
+        "account_authorized_trd_accs": "verified_read",
+        "account_trading_info": "verified_read",
+        "quote_market_snapshot": "verified_read"
+      },
+      "auth_status": "authenticated",
+      "broker_poll": {
+        "account_sync": "completed",
+        "discovery": "completed",
+        "read_probe": "completed"
+      },
+      "code_release": "5eee3f916d298c668e01e49ce09e0410b509bdf5f5f69e90c0078eaf278c0dfe",
+      "job_label": "org.equity.research.integration-reports-v1",
+      "last_exit_code": 0,
+      "source": "installed reporting LaunchAgent current.json and last_attempt.json; launchctl in user GUI domain",
+      "utc": "2026-12-02T21:26:29Z",
+      "verified_transport_modules_match_git": "b9c61bbe"
     }
   ],
   "official_sources": {
