@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:equity:research:opportunity:1.0.0",
+  "title": "Research-only versioned investment opportunity",
+  "type": "object",
+  "required": ["schema_version","rule_sha256","engine","engine_name","opportunity_id","version_id","session","phase","created_at","information_cutoff","status","reason","underlying","direction","directional_thesis","sources","observed_facts","model_estimates","subjective_assumptions","missing_information","evidence_classification","holding_period","return_scenarios","estimated_downside","forecast_uncertainty","catalyst_schedule","invalidation","liquidity_execution_constraints","available_instruments","portfolio_implications","implementation","source_action","source_link","related_research"],
+  "$defs": {
+    "sha": {"type":"string","pattern":"^[0-9a-f]{64}$"},
+    "timestamp": {"type":"string","format":"date-time"},
+    "receipt": {"type":"object","required":["role","sha256","available_at"],"properties":{"role":{"type":"string"},"sha256":{"$ref":"#/$defs/sha"},"available_at":{"$ref":"#/$defs/timestamp"}}}
+  },
+  "properties": {
+    "schema_version":{"const":"1.0.0"},"rule_sha256":{"$ref":"#/$defs/sha"},"opportunity_id":{"$ref":"#/$defs/sha"},"version_id":{"$ref":"#/$defs/sha"},
+    "engine":{"enum":["A","B","C","D"]},"engine_name":{"type":"string"},"session":{"type":"string","format":"date"},"phase":{"enum":["close","intraday"]},
+    "created_at":{"$ref":"#/$defs/timestamp"},"information_cutoff":{"$ref":"#/$defs/timestamp"},"status":{"enum":["PROPOSED","NO_ACTION","DEFERRED","REJECTED"]},"reason":{"type":"string"},"underlying":{"type":["string","null"]},
+    "direction":{"enum":["bullish","neutral","reduce_long","bearish_hedge"]},"sources":{"type":"array","items":{"$ref":"#/$defs/receipt"}},
+    "observed_facts":{"type":"object"},"model_estimates":{"type":"object"},"subjective_assumptions":{"type":"object"},"missing_information":{"type":"array"},
+    "evidence_classification":{"type":"object","required":["observations","decision_basis","predictive_alpha","execution_evidence"]},
+    "holding_period":{"type":"object","required":["expected_sessions","checkpoints","expires_at"]},"available_instruments":{"type":"array"},
+    "source_link":{"type":["null","object"]},"related_research":{"type":"array"},"implementation":{"type":["null","object"]}
+  },
+  "allOf":[{"if":{"properties":{"status":{"const":"PROPOSED"}}},"then":{"properties":{"sources":{"minItems":1},"implementation":{"type":"object","required":["side","symbol","order_type","expires_at"],"properties":{"side":{"enum":["buy","sell"]}}}}},"else":{"properties":{"implementation":{"type":"null"}}}}]
+}

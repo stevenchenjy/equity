@@ -1,0 +1,14 @@
+{
+  "classification": "retrospective observed ETF verification and synthetic deterministic comparisons",
+  "inputs": {
+    "phase_ii/data/prices.csv.gz": "ae75847252f21a8c12213c76acdd6dc4db6020704184625b3aed9f629e79b9de"
+  },
+  "outputs": {
+    "instrument_comparisons.csv": "5ee1c251b9dd15662309af24c4433656879dd1fd1366d6196218327b17bb84b4",
+    "mixed_book.csv": "5b8ea34bdc1df42df8178ea75b28294bc9db97139a29d7724fde2f74423df8a2",
+    "mixed_book_trace.json": "6643b42825aa3ca298230ef3efe330c30b8620cfb27f787b5c5a38d7374a1782",
+    "observed_products.csv": "04a6792d1d4164dcd4102548eb97ec346bc235701acf3fd0522d04be6e1bc4d2",
+    "scenario_payoffs.csv": "82dbfdea2091fc03a646e9b9be8e9ce087e0d2e9febb6896250c263b229a56c6"
+  },
+  "registry_sha256": "216daf06d7d48b3a288e486b0e3edb066a2e98dcad63752cb80d3e39b1c75e31"
+}

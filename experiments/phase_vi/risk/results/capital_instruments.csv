@@ -1,0 +1,64 @@
+capital,implementation,budget,account_cash_reserve,unit_step,funded_units,minimum_one_unit_budget,margin_equity_floor_blocked,opening_cost,cash_or_initial_collateral,effective_signed_delta_nav,opening_cost_nav,external_requirements
+1000,ordinary_whole,200,50,1,1,100.06,False,0.06,100.06,0.1,6e-05,product access and quoted depth
+1000,ordinary_thousandth,200,50,0.001,1.998,0.11005,False,0.11988,199.91988,0.1998,0.00011988,fractional entitlement
+1000,leveraged_etf_3x,200,50,1,1,100.06,False,0.06,100.06,0.3,6e-05,product access and quoted depth
+1000,inverse_etf_1x,200,50,1,1,100.06,False,0.06,100.06,-0.1,6e-05,product access and quoted depth
+1000,financed_stock,200,50,1,0,50.06,True,0,0,0,0,margin terms
+1000,direct_short,200,50,1,0,50.06,True,0,0,-0,0,margin and dated locate/loan
+1000,long_put,200,50,1,0,506,False,0,0,-0,0,chain/depth and permission
+1000,debit_vertical,200,50,1,0,212,False,0,0,-0,0,chain/depth and permission
+1000,protective_package,200,50,1,0,10512,False,0,0,0,0,chain/depth and permission
+2500,ordinary_whole,500,125,1,4,100.06,False,0.24,400.24,0.16,9.6e-05,product access and quoted depth
+2500,ordinary_thousandth,500,125,0.001,4.997,0.11005,False,0.29982,499.99982,0.19988,0.000119928,fractional entitlement
+2500,leveraged_etf_3x,500,125,1,4,100.06,False,0.24,400.24,0.48,9.6e-05,product access and quoted depth
+2500,inverse_etf_1x,500,125,1,4,100.06,False,0.24,400.24,-0.16,9.6e-05,product access and quoted depth
+2500,financed_stock,500,125,1,9,50.06,False,0.54,450.54,0.36,0.000216,margin terms
+2500,direct_short,500,125,1,9,50.06,False,0.54,450.54,-0.36,0.000216,margin and dated locate/loan
+2500,long_put,500,125,1,0,506,False,0,0,-0,0,chain/depth and permission
+2500,debit_vertical,500,125,1,2,212,False,24,424,-1.6,0.0096,chain/depth and permission
+2500,protective_package,500,125,1,0,10512,False,0,0,0,0,chain/depth and permission
+5000,ordinary_whole,1000,250,1,9,100.06,False,0.54,900.54,0.18,0.000108,product access and quoted depth
+5000,ordinary_thousandth,1000,250,0.001,9.994,0.11005,False,0.59964,999.99964,0.19988,0.000119928,fractional entitlement
+5000,leveraged_etf_3x,1000,250,1,9,100.06,False,0.54,900.54,0.54,0.000108,product access and quoted depth
+5000,inverse_etf_1x,1000,250,1,9,100.06,False,0.54,900.54,-0.18,0.000108,product access and quoted depth
+5000,financed_stock,1000,250,1,19,50.06,False,1.14,951.14,0.38,0.000228,margin terms
+5000,direct_short,1000,250,1,19,50.06,False,1.14,951.14,-0.38,0.000228,margin and dated locate/loan
+5000,long_put,1000,250,1,1,506,False,6,506,-1,0.0012,chain/depth and permission
+5000,debit_vertical,1000,250,1,4,212,False,48,848,-1.6,0.0096,chain/depth and permission
+5000,protective_package,1000,250,1,0,10512,False,0,0,0,0,chain/depth and permission
+10000,ordinary_whole,2000,500,1,19,100.06,False,1.14,1901.14,0.19,0.000114,product access and quoted depth
+10000,ordinary_thousandth,2000,500,0.001,19.988,0.11005,False,1.19928,1999.99928,0.19988,0.000119928,fractional entitlement
+10000,leveraged_etf_3x,2000,500,1,19,100.06,False,1.14,1901.14,0.57,0.000114,product access and quoted depth
+10000,inverse_etf_1x,2000,500,1,19,100.06,False,1.14,1901.14,-0.19,0.000114,product access and quoted depth
+10000,financed_stock,2000,500,1,39,50.06,False,2.34,1952.34,0.39,0.000234,margin terms
+10000,direct_short,2000,500,1,39,50.06,False,2.34,1952.34,-0.39,0.000234,margin and dated locate/loan
+10000,long_put,2000,500,1,3,506,False,18,1518,-1.5,0.0018,chain/depth and permission
+10000,debit_vertical,2000,500,1,9,212,False,108,1908,-1.8,0.0108,chain/depth and permission
+10000,protective_package,2000,500,1,0,10512,False,0,0,0,0,chain/depth and permission
+25000,ordinary_whole,5000,1250,1,49,100.06,False,2.94,4902.94,0.196,0.0001176,product access and quoted depth
+25000,ordinary_thousandth,5000,1250,0.001,49.97,0.11005,False,2.9982,4999.9982,0.19988,0.000119928,fractional entitlement
+25000,leveraged_etf_3x,5000,1250,1,49,100.06,False,2.94,4902.94,0.588,0.0001176,product access and quoted depth
+25000,inverse_etf_1x,5000,1250,1,49,100.06,False,2.94,4902.94,-0.196,0.0001176,product access and quoted depth
+25000,financed_stock,5000,1250,1,99,50.06,False,5.94,4955.94,0.396,0.0002376,margin terms
+25000,direct_short,5000,1250,1,99,50.06,False,5.94,4955.94,-0.396,0.0002376,margin and dated locate/loan
+25000,long_put,5000,1250,1,9,506,False,54,4554,-1.8,0.00216,chain/depth and permission
+25000,debit_vertical,5000,1250,1,23,212,False,276,4876,-1.84,0.01104,chain/depth and permission
+25000,protective_package,5000,1250,1,0,10512,False,0,0,0,0,chain/depth and permission
+50000,ordinary_whole,10000,2500,1,99,100.06,False,5.94,9905.94,0.198,0.0001188,product access and quoted depth
+50000,ordinary_thousandth,10000,2500,0.001,99.94,0.11005,False,5.9964,9999.9964,0.19988,0.000119928,fractional entitlement
+50000,leveraged_etf_3x,10000,2500,1,99,100.06,False,5.94,9905.94,0.594,0.0001188,product access and quoted depth
+50000,inverse_etf_1x,10000,2500,1,99,100.06,False,5.94,9905.94,-0.198,0.0001188,product access and quoted depth
+50000,financed_stock,10000,2500,1,199,50.06,False,11.94,9961.94,0.398,0.0002388,margin terms
+50000,direct_short,10000,2500,1,199,50.06,False,11.94,9961.94,-0.398,0.0002388,margin and dated locate/loan
+50000,long_put,10000,2500,1,19,506,False,114,9614,-1.9,0.00228,chain/depth and permission
+50000,debit_vertical,10000,2500,1,47,212,False,564,9964,-1.88,0.01128,chain/depth and permission
+50000,protective_package,10000,2500,1,0,10512,False,0,0,0,0,chain/depth and permission
+100000,ordinary_whole,20000,5000,1,199,100.06,False,11.94,19911.94,0.199,0.0001194,product access and quoted depth
+100000,ordinary_thousandth,20000,5000,0.001,199.88,0.11005,False,11.9928,19999.9928,0.19988,0.000119928,fractional entitlement
+100000,leveraged_etf_3x,20000,5000,1,199,100.06,False,11.94,19911.94,0.597,0.0001194,product access and quoted depth
+100000,inverse_etf_1x,20000,5000,1,199,100.06,False,11.94,19911.94,-0.199,0.0001194,product access and quoted depth
+100000,financed_stock,20000,5000,1,399,50.06,False,23.94,19973.94,0.399,0.0002394,margin terms
+100000,direct_short,20000,5000,1,399,50.06,False,23.94,19973.94,-0.399,0.0002394,margin and dated locate/loan
+100000,long_put,20000,5000,1,39,506,False,234,19734,-1.95,0.00234,chain/depth and permission
+100000,debit_vertical,20000,5000,1,94,212,False,1128,19928,-1.88,0.01128,chain/depth and permission
+100000,protective_package,20000,5000,1,1,10512,False,12,10512,0.05,0.00012,chain/depth and permission

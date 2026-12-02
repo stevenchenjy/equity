@@ -1,0 +1,97 @@
+{
+  "checkpoint": {
+    "comparisons": [
+      {
+        "comparison": "B vs A",
+        "holm_p": null,
+        "interval": null,
+        "mean_daily_log_difference": -0.0009404778782807992,
+        "p": null,
+        "status": "descriptive"
+      },
+      {
+        "comparison": "C vs A",
+        "holm_p": null,
+        "interval": null,
+        "mean_daily_log_difference": -0.003956556343209524,
+        "p": null,
+        "status": "descriptive"
+      },
+      {
+        "comparison": "D vs C",
+        "holm_p": null,
+        "interval": null,
+        "mean_daily_log_difference": 0.00031032410332193386,
+        "p": null,
+        "status": "descriptive"
+      },
+      {
+        "comparison": "E vs QQQ",
+        "holm_p": null,
+        "interval": null,
+        "mean_daily_log_difference": -0.006789447562809178,
+        "p": null,
+        "status": "descriptive"
+      }
+    ],
+    "late_sessions": 0,
+    "sessions": 20
+  },
+  "counts": {
+    "allocation": 201,
+    "assessment": 507,
+    "checkpoint": 1,
+    "comparison": 201,
+    "fill": 16,
+    "input": 26,
+    "opportunity": 153,
+    "opportunity_outcome": 200,
+    "order": 16,
+    "order_outcome": 16,
+    "position": 125,
+    "registration": 1,
+    "state": 26,
+    "valuation": 25
+  },
+  "final_nav": {
+    "A": 25675.23153766444,
+    "B": 25075.51438904073,
+    "C": 23638.0191065621,
+    "D": 23774.894917707414,
+    "E": 22658.611399219477
+  },
+  "last_market_session": "2027-01-07",
+  "mode": "synthetic",
+  "portfolios": {
+    "A": {
+      "sessions": 24,
+      "simulated_fills": 1
+    },
+    "B": {
+      "sessions": 24,
+      "simulated_fills": 1
+    },
+    "C": {
+      "sessions": 24,
+      "simulated_fills": 6
+    },
+    "D": {
+      "sessions": 24,
+      "simulated_fills": 5
+    },
+    "E": {
+      "sessions": 24,
+      "simulated_fills": 3
+    }
+  },
+  "registered_at": "2026-12-02T12:00:00-05:00",
+  "replay": {
+    "head": "368b51ad89a314bf571946b67dd7bbcab5a5eb2239cec77bdef19c06c01db30d",
+    "replayed_packets": 26,
+    "replayed_state_digest": "97009dfc0ddd133b3c76a30aaf92d45eaf7cbdca3b788949cae6b867a3db8c9c",
+    "verified_events": 1514
+  },
+  "sessions": 24,
+  "simulated_fills": 16,
+  "type": "synthetic accounting and timing validation"
+}

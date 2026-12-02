@@ -1,0 +1,173 @@
+{
+  "events": [
+    {
+      "at": "2026-12-01T16:00:00-05:00",
+      "decision_id": "decision-mixed",
+      "kind": "accepted",
+      "order_id": "mixed",
+      "reason": ""
+    },
+    {
+      "at": "2026-12-02T21:00:00+00:00",
+      "decision_id": "decision-mixed",
+      "kind": "filled",
+      "order_id": "mixed"
+    },
+    {
+      "at": "2026-12-03T21:00:00+00:00",
+      "cash": 11000.0,
+      "contracts": -1.0,
+      "delivered_quantity": -100.0,
+      "intrinsic": 10,
+      "kind": "contract_assignment",
+      "settlement": "physical",
+      "symbol": "C110"
+    },
+    {
+      "amount": -75.0,
+      "at": "2026-12-04T21:00:00+00:00",
+      "kind": "dividend_entitlement",
+      "pay_date": "2026-12-07",
+      "quantity": -75.0,
+      "symbol": "EQ"
+    },
+    {
+      "at": "2026-12-04T21:00:00+00:00",
+      "cash": 0.0,
+      "contracts": 1.0,
+      "delivered_quantity": 0.0,
+      "intrinsic": 0.0,
+      "kind": "contract_expiry",
+      "settlement": "physical",
+      "symbol": "C100"
+    },
+    {
+      "at": "2026-12-04T21:00:00+00:00",
+      "cash": 500.0,
+      "contracts": 1.0,
+      "delivered_quantity": 0.0,
+      "intrinsic": 5,
+      "kind": "contract_expiry",
+      "settlement": "cash",
+      "symbol": "P95"
+    }
+  ],
+  "fills": [
+    {
+      "at": "2026-12-02T21:00:00+00:00",
+      "decision_id": "decision-mixed",
+      "execution": "simulation",
+      "fee": 0.25005,
+      "id": "4746c96726c1532eac2a28bd3090e70ba4c6bdfdf8f778fd3ec15e4c142da56c",
+      "mark": 100,
+      "notional": 2500.5,
+      "opportunity_id": "opportunity-mixed",
+      "order_id": "mixed",
+      "price": 100.02,
+      "quantity": 25,
+      "quote_asof": "2026-12-02T16:00:00-05:00",
+      "settlement_date": "2026-12-03",
+      "slippage": 0.4999999999999005,
+      "source": "simulated_fixture",
+      "spread_cost": 0,
+      "symbol": "EQ"
+    },
+    {
+      "at": "2026-12-02T21:00:00+00:00",
+      "decision_id": "decision-mixed",
+      "execution": "simulation",
+      "fee": 1.0,
+      "id": "d761ef23957a24c1aeebc7eb147174c90d0113991d0afcde66a463890e096eb5",
+      "mark": 5,
+      "notional": 500.09999999999997,
+      "opportunity_id": "opportunity-mixed",
+      "order_id": "mixed",
+      "price": 5.0009999999999994,
+      "quantity": 1,
+      "quote_asof": "2026-12-02T16:00:00-05:00",
+      "settlement_date": "2026-12-03",
+      "slippage": 0.09999999999994458,
+      "source": "simulated_fixture",
+      "spread_cost": 0,
+      "symbol": "C100"
+    },
+    {
+      "at": "2026-12-02T21:00:00+00:00",
+      "decision_id": "decision-mixed",
+      "execution": "simulation",
+      "fee": 1.0,
+      "id": "504bb96ede75db30b99eabeeb6226a2dc61c82953c897ceed3be30e742a5d8ce",
+      "mark": 2,
+      "notional": 199.96,
+      "opportunity_id": "opportunity-mixed",
+      "order_id": "mixed",
+      "price": 1.9996,
+      "quantity": -1,
+      "quote_asof": "2026-12-02T16:00:00-05:00",
+      "settlement_date": "2026-12-03",
+      "slippage": 0.039999999999995595,
+      "source": "simulated_fixture",
+      "spread_cost": 0,
+      "symbol": "C110"
+    },
+    {
+      "at": "2026-12-02T21:00:00+00:00",
+      "decision_id": "decision-mixed",
+      "execution": "simulation",
+      "fee": 1.0,
+      "id": "ec5e9c214ac7d21f58a41f07fb2138774d6624286011eff91ca91d86e3194216",
+      "mark": 2,
+      "notional": 200.04,
+      "opportunity_id": "opportunity-mixed",
+      "order_id": "mixed",
+      "price": 2.0004,
+      "quantity": 1,
+      "quote_asof": "2026-12-02T16:00:00-05:00",
+      "settlement_date": "2026-12-03",
+      "slippage": 0.039999999999995595,
+      "source": "simulated_fixture",
+      "spread_cost": 0,
+      "symbol": "P95"
+    }
+  ],
+  "orders": {
+    "mixed": {
+      "reason": "",
+      "remaining": {
+        "C100": 0,
+        "C110": 0,
+        "EQ": 0,
+        "P95": 0
+      },
+      "request": {
+        "created_at": "2026-12-01T16:00:00-05:00",
+        "decision_id": "decision-mixed",
+        "eligible_at": "2026-12-02T16:00:00-05:00",
+        "expires_at": "2026-12-02T16:00:00-05:00",
+        "id": "mixed",
+        "legs": [
+          {
+            "quantity": 25,
+            "symbol": "EQ"
+          },
+          {
+            "quantity": 1,
+            "symbol": "C100"
+          },
+          {
+            "quantity": -1,
+            "symbol": "C110"
+          },
+          {
+            "quantity": 1,
+            "symbol": "P95"
+          }
+        ],
+        "opportunity_id": "opportunity-mixed",
+        "tif": "DAY",
+        "type": "market"
+      },
+      "status": "filled"
+    }
+  }
+}

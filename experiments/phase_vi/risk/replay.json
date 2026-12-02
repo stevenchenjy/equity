@@ -1,0 +1,26 @@
+{
+  "artifacts_checked": 14,
+  "primary_inputs_sha256": {
+    "experiments/phase_ii/data/prices.csv.gz": "ae75847252f21a8c12213c76acdd6dc4db6020704184625b3aed9f629e79b9de",
+    "experiments/phase_ii/data/rates.csv.gz": "269dc063ffe563c91611b160873ea6caa4f96628fc62cb98ecc8618b7051be5e",
+    "experiments/phase_v/construction/data/manifest.json": "e26c60e8a6d2fc76319cac281dd86cf60e68df672dda4d999dd31345b9cc8899",
+    "experiments/phase_v/construction/results/allocation_summary.csv": "3267fbb1ca77c21fb144ad215f2dcca080c510cd698caa7c8823e984ecb06f75"
+  },
+  "profile_protocol_sha256": "e644137b7958b08c453c78c7479bc0bfc6b4520eabf77abffba6de2dbb9c1606",
+  "sha256": {
+    "capital_funded.csv": "9cdb8ddc80b50e617c7216440f0c218af474a17dac1d34d46026aca6101a4b7e",
+    "capital_instruments.csv": "f587a9accf336ea6a35769db978803aa505e9df30eb198c23f749e59442e4525",
+    "conditional_impairment.csv": "4bdd8b5ef00e0b3dad4539263cfffc5655ef5f3c5f2e17fbc72a0c9923a6ada9",
+    "correlation_stress.csv": "011a559c237f6357b072f85e1e9ed69d60bfdb772102c044355554321159ad62",
+    "inherited_sizing_controls.csv": "03af6707618b2aa02f82d6fc2be5ab539728070e78a5960845834aae5caa631d",
+    "profile_daily.csv.gz": "53c24bd29ff51c49510772cb950db07e34e29029093013f644438de8373dfa73",
+    "profile_replay.csv": "d062377c48d0f328f79b54b53880f650d0b1c237b1139148ae968e2b3b693ef7",
+    "replacement_fixture.csv": "e722153837a84a3180314c4e3bd87ededa79549ba9523474aee32e147c22e3ff",
+    "risk_at_last_close.csv": "4c4c4cd4936175c29f4109d6ae3f6f27de2a66825afdad500a4597ee5f0e0c69",
+    "sizing_fixture.csv": "b9aeeaea847d91a69452a67a204e15b5bf72a292e0b9806d4d46386539c9071b",
+    "stress_book.csv": "f88408eed5331cbed1a2b1234dc0ff0870293a397b96022110ed8ac3bf922a9b",
+    "stress_economic_exposures.csv": "9794124135a73d312e5d8795484f8c1f4c47de6c9b8915b73efea85120413260",
+    "stress_events.csv": "f3a262cd9a2bb39db287849f614452cbdd90fc09c25c170005f75db5e7b65c70",
+    "stress_positions.csv": "7e57fe42f2eed52b5daf1361989a999c54b2f27fb1943d1eaea93a8f74f6a7ab"
+  }
+}

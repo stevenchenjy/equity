@@ -1,0 +1,15 @@
+scenario,event,at,symbol,reason,delivered
+standalone_short_squeeze,reduction_due,2025-03-05T21:00:00+00:00,,,
+standalone_short_squeeze,filled,2025-03-06T21:00:00+00:00,,,
+margin_gap,reduction_due,2025-03-05T21:00:00+00:00,,,
+margin_gap,filled,2025-03-06T21:00:00+00:00,,,
+margin_gap_thin_exit,reduction_due,2025-03-05T21:00:00+00:00,,,
+margin_gap_thin_exit,partially_filled,2025-03-06T21:00:00+00:00,,,
+margin_gap_thin_exit,reduction_due,2025-03-06T21:00:00+00:00,,,
+house_margin_increase,margin_requirement_change,2025-03-05T21:00:00+00:00,BROAD,,
+house_margin_increase,reduction_due,2025-03-05T21:00:00+00:00,,,
+house_margin_increase,filled,2025-03-06T21:00:00+00:00,,,
+contract_expiry_physical,contract_expiry,2025-04-04T20:00:00+00:00,P100,,-100
+contract_expiry_physical,contract_expiry,2025-04-04T20:00:00+00:00,P95,,-100
+contract_expiry_physical,contract_expiry,2025-04-04T20:00:00+00:00,P90,,100
+short_put_early_assignment,contract_assignment,2025-03-05T21:00:00+00:00,P90,,100

@@ -1,0 +1,5 @@
+case,candidate_return,incumbent_return,uncertainty,cost,variance_before,variance_after,liquid,decision,incremental_utility
+base,0.06,0.04,0.01,0.002,0.04,0.035,True,replace,0.0105
+costly,0.06,0.04,0.01,0.02,0.04,0.035,True,retain,-0.0075
+uncertain,0.045,0.04,0.01,0.002,0.04,0.05,True,retain,-0.012
+insufficient_depth,0.06,0.04,0.01,0.002,0.04,0.035,False,defer,

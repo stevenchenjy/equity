@@ -1,0 +1,38 @@
+{
+  "artifact_count": 26,
+  "environment": {
+    "numpy": "1.26.4",
+    "pandas": "2.3.3",
+    "python": "3.13.2",
+    "scipy": "1.17.1"
+  },
+  "procedure": "fresh temporary output; deterministic public research artifacts byte-for-byte; operational timestamps separate",
+  "sha256": {
+    "engines/synthetic_decisions.json": "f15883dacb1c1ff7d1990b96063f3b6d2f4b17e3fc0b264ba6efb8efbf7c5674",
+    "execution/results/instrument_comparisons.csv": "5ee1c251b9dd15662309af24c4433656879dd1fd1366d6196218327b17bb84b4",
+    "execution/results/manifest.json": "fc2989a01a24d26d6b36a2c71f333de13823febbf545e3835c60c9f18b151d40",
+    "execution/results/mixed_book.csv": "5b8ea34bdc1df42df8178ea75b28294bc9db97139a29d7724fde2f74423df8a2",
+    "execution/results/mixed_book_trace.json": "6643b42825aa3ca298230ef3efe330c30b8620cfb27f787b5c5a38d7374a1782",
+    "execution/results/observed_products.csv": "04a6792d1d4164dcd4102548eb97ec346bc235701acf3fd0522d04be6e1bc4d2",
+    "execution/results/scenario_payoffs.csv": "82dbfdea2091fc03a646e9b9be8e9ce087e0d2e9febb6896250c263b229a56c6",
+    "results/shadow_demo.json": "717177954a850133ca511117a0f633a760143921ee08a8f49f6528dea0d725f2",
+    "results/shadow_demo_attribution.csv": "602582b8c7f50a351ffe2dfac2ad179d0b803ba76bf8dfe6e7c8bc2a9d44d25e",
+    "results/shadow_demo_daily.csv": "938a6e2c14d27fa5f7f751b3ef0810445bac7a996665c599ee65a43bf5cdf87b",
+    "results/shadow_demo_sleeves.csv": "3d6dc0f2efb78aadff40e0d4ee85b653aaba3fa041f2a482774800185e1bf3ca",
+    "risk/replay.json": "fc563ebf0f2bc2feb55b710a61b5f12b81f739902239c947ff8e5d9ecd5f7fe8",
+    "risk/results/capital_funded.csv": "9cdb8ddc80b50e617c7216440f0c218af474a17dac1d34d46026aca6101a4b7e",
+    "risk/results/capital_instruments.csv": "f587a9accf336ea6a35769db978803aa505e9df30eb198c23f749e59442e4525",
+    "risk/results/conditional_impairment.csv": "4bdd8b5ef00e0b3dad4539263cfffc5655ef5f3c5f2e17fbc72a0c9923a6ada9",
+    "risk/results/correlation_stress.csv": "011a559c237f6357b072f85e1e9ed69d60bfdb772102c044355554321159ad62",
+    "risk/results/inherited_sizing_controls.csv": "03af6707618b2aa02f82d6fc2be5ab539728070e78a5960845834aae5caa631d",
+    "risk/results/profile_daily.csv.gz": "53c24bd29ff51c49510772cb950db07e34e29029093013f644438de8373dfa73",
+    "risk/results/profile_replay.csv": "d062377c48d0f328f79b54b53880f650d0b1c237b1139148ae968e2b3b693ef7",
+    "risk/results/replacement_fixture.csv": "e722153837a84a3180314c4e3bd87ededa79549ba9523474aee32e147c22e3ff",
+    "risk/results/risk_at_last_close.csv": "4c4c4cd4936175c29f4109d6ae3f6f27de2a66825afdad500a4597ee5f0e0c69",
+    "risk/results/sizing_fixture.csv": "b9aeeaea847d91a69452a67a204e15b5bf72a292e0b9806d4d46386539c9071b",
+    "risk/results/stress_book.csv": "f88408eed5331cbed1a2b1234dc0ff0870293a397b96022110ed8ac3bf922a9b",
+    "risk/results/stress_economic_exposures.csv": "9794124135a73d312e5d8795484f8c1f4c47de6c9b8915b73efea85120413260",
+    "risk/results/stress_events.csv": "f3a262cd9a2bb39db287849f614452cbdd90fc09c25c170005f75db5e7b65c70",
+    "risk/results/stress_positions.csv": "7e57fe42f2eed52b5daf1361989a999c54b2f27fb1943d1eaea93a8f74f6a7ab"
+  }
+}
