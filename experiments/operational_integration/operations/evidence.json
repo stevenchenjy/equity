@@ -1,0 +1,82 @@
+{
+  "first_deployment": {
+    "broker_health": "authenticated",
+    "broker_read_status": {
+      "account_sync": "completed",
+      "discovery": "completed",
+      "read_probe": "completed"
+    },
+    "duplicate_report_slots": 0,
+    "external_messages": 0,
+    "first_completed_utc": "2026-12-02T21:21:41.443976+00:00",
+    "full_year_to_date_and_rolling_preserved": true,
+    "immutable_delivery_sha256": [
+      {
+        "json_sha256": "0d90ae2bb4859f403fb6fd8d54c9e583add9bbd90f2e4cdf8b23a3ec5f5cacca",
+        "markdown_sha256": "0a41b59fc22486895b1196af45523bb04414d856a904c7c99c061b78c233e530",
+        "slot": "daily/2026-12-02/preview"
+      },
+      {
+        "json_sha256": "300ee6f7e3c3193d2861405be6a8b382af5c241715eb41fc4d307fb4663c9159",
+        "markdown_sha256": "7a697b4e3dbb1ae47ec00c52d66c3228d3057fc0441ad3101accc0f13d9b2b4e",
+        "slot": "monthly/2026-12/preview/2026-12-02"
+      },
+      {
+        "json_sha256": "cfd6e954db599465675fcc4924fabbb18a1b793ff55e64b0991fefcb17079ece",
+        "markdown_sha256": "729c6ecabcc8af77d4bd482b00b8404e106f8e23198057daca8547f0fb47e684",
+        "slot": "weekly/2026-11-30/preview/2026-12-02"
+      }
+    ],
+    "last_exit_code": 0,
+    "launchd_runs": 2,
+    "notification_events": 0,
+    "registered_recommendations": 681,
+    "release": "21dfb900cf587cb5114162146ab47be6f24aa204f9c09695c8538bc6bfbee381",
+    "repeated_digests_match": true,
+    "same_release_repeat_completed_utc": "2026-12-02T21:22:44.852056+00:00",
+    "sealed_nasdaq_return_sessions": 0,
+    "sealed_recommendation_outcomes": 0,
+    "sealed_shadow_return_sessions": 0,
+    "simulated_fills": 0,
+    "source_commit": "b9c61bbefeeb1e9f93cce6d5e118d78ec18ab276",
+    "verified_account_vintages": 2
+  },
+  "installed_verification": {
+    "broker_read_status": {
+      "account_sync": "completed",
+      "discovery": "completed",
+      "read_probe": "completed"
+    },
+    "external_messages": 0,
+    "first_completed_utc": "2026-12-02T21:26:29.759044+00:00",
+    "first_release_bundle_digests_match": true,
+    "last_exit_code": 0,
+    "last_verification_limit": "The first prospective diagnostic session opens December 3. A genuine signal, reviewed rights and a fresh venue quote are required for a numeric comparison. No genuine checkpoint was due in this receipt.",
+    "launchd_runs": 2,
+    "loaded": true,
+    "notification_banner_human_delivery_verified": false,
+    "open_issues": [],
+    "operating_alerts": 0,
+    "quote_cost_diagnostic": {
+      "economic_observations": 0,
+      "status": "outside_registered_sessions"
+    },
+    "release": "5eee3f916d298c668e01e49ce09e0410b509bdf5f5f69e90c0078eaf278c0dfe",
+    "repeat_completed_utc": "2026-12-02T21:26:51.020588+00:00",
+    "report_counts": {
+      "daily": 1,
+      "monthly": 1,
+      "weekly": 1
+    },
+    "runtime_files_verified_against_commit": 50,
+    "source_commit": "24bf65dc3a0f27bb13ce765c63ef080cdc1bbb30",
+    "verified_account_vintages": 2,
+    "verified_interval_seconds": 1800,
+    "verified_loaded_wall_clocks": [
+      "12:46",
+      "15:46"
+    ],
+    "verified_macos_system_zone": "America/New_York"
+  },
+  "job_label": "org.equity.research.integration-reports-v1"
+}
