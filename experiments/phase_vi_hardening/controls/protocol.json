@@ -1,0 +1,30 @@
+{
+  "control_version": "VI-HARDEN-CD-ROUTE-1",
+  "registered_utc": "2026-12-02T20:26:49.078830+00:00",
+  "parent": "0b63379f",
+  "frozen_portfolio_spec": "04d84957",
+  "purpose": "Descriptive matched opportunity route comparisons. Compare funded long QQQ with funded long daily-reset TQQQ at one third of the intended cash notional. No changes to the primary family and no alpha or promotion test.",
+  "eligibility": "Only timely sealed closing packets with a regular close strictly after this registration and within the parent study's 756-session window. Require an identical post-registration Engine C PROPOSED positive QQQ opportunity version assessed as PROPOSED in both books C and D at that packet and decision cutoff. Record separate counts of all dates, late/no signal/noncommon/invalid/immature/coverage-gap dates. Selection never conditions on an original fill, realized price or return.",
+  "capital_usd": 25000,
+  "requested_qqq_delta_nav": 0.15,
+  "routes": {
+    "ordinary": {
+      "symbol": "QQQ",
+      "daily_target_multiple": 1
+    },
+    "geared": {
+      "symbol": "TQQQ",
+      "daily_target_multiple": 3
+    }
+  },
+  "controls": {
+    "fine_units": 0.001,
+    "whole_units": 1
+  },
+  "common_units": "Fixed independent cash accounts per eligible signal, no borrowing, no shorting, no hedges or competing opportunities. Both arms start with 25000 USD at signal close and target 3750 USD signed daily QQQ exposure, or 3750 USD QQQ vs 1250 USD TQQQ. Floor units at signal marks to each control precision. Record resulting signal and entry exposures and the mismatch after rounding/gaps. Forecast daily multiple is a model, never an observed tracking guarantee.",
+  "clock": "Use only evidence in the hash-verified sealed Phase VI ledger prefix at a specified report cutoff. Set quantities using observed signal-close marks available by the decision cutoff. Submit at the original signal receipt for the strictly subsequent regular close. Hold the modeled funded position through 1, 5 and 20 regular closes after entry with no rebalancing. For each endpoint submit an exit using held units after the preceding regular close, then mark and sell at the fixed horizon close with predecision evidence only. Compute same initial-capital NAV return from signal close through exit. Timely/no-cutoff marks for both routes required throughout. Maturing after as-of = pending. Missing or late receipt = coverage gap. Do not classify a paired comparison by filled outcomes.",
+  "funding_execution": "Identical Phase VI simulator, 3% ACT/365 cash, 6.5% hypothetical debit rate, no actual borrowing, same 1x gross-delta cap on each standalone model, 5bp half-spread, 2bp adverse slippage, 1bp fee (1 cent minimum), funded settlement, corporate actions and observed per-symbol modeled depth. Allow normal partial fills and rejection; count and mark remaining positions at endpoint when incomplete. Never impute missing returns or fractional brokerage permission. One never compares A/B live positions or shares/cash across controls.",
+  "results": "1-session primary descriptive endpoint; 5/20 sensitivity, overlapping cohorts, no p-values. Output both arms' terminal NAV, returns, cash interest, fees/spreads/slippage, fill units, opening/closing order dispositions, residual holdings and net difference (TQQQ minus QQQ) divided by common starting NAV. Show paired mean net differences per granularity/horizon and coverage. Demonstrate synthetic mechanisms separately from actual prospective observations.",
+  "portfolio_attribution": "For same-date funded C/D NAV paths calculate daily D minus C net return and exact additive differences in lagged engine A/B/C/D, cash+funding and residual from the parent valuation, each divided by that book's prior NAV. Report dollars and available aggregate cumulative contribution through geometric wealth linking. The matched tactical experiment isolates instrument implementation conditional on common signals, not the other books' portfolio cash flows.",
+  "changes": "New definition and code only in separate research namespace. Date eligibility jointly requires this version's sealed prospective registration and the original study registration. An incompatible revision requires a new forward registration."
+}
