@@ -327,11 +327,7 @@ def broker_comparison(root, at, private_out, local_fills):
         joint = combined_values(
             daily, primary_marks(private_out / "phase_iii/daily.csv")
         )
-        benchmark = (
-            marks["benchmark"]["daily_returns"]
-            if marks["benchmark"]["complete"]
-            else {}
-        )
+        benchmark = marks["benchmark"]["daily_returns"]
         for name, series in (("moomoo", daily), ("household", joint)):
             detail[name + "_daily"] = series
             periods = flow_free_periods(series, entries, benchmark)

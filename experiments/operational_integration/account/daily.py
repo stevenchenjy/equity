@@ -13,6 +13,14 @@ from .sync import dec
 NY = ZoneInfo("America/New_York")
 
 
+def exchange_close(day, stamp):
+    at = datetime.fromisoformat(stamp)
+    trade_day, at_close = clock.regular(at)
+    if not at_close or trade_day.isoformat() != day:
+        raise ValueError("expected registered US exchange close")
+    return at.astimezone(NY)
+
+
 def trade_buckets(entries, fills, fees):
     """Group reconciled posted amounts and their exchange execution clocks by day and side."""
     buckets = defaultdict(lambda: {"posted": Decimal(0), "legs": []})
@@ -45,9 +53,9 @@ def daily_values(marks, entries, fills, fees):
     trades = trade_buckets(entries, fills, fees)
     for m in marks:
         d = m["date"]
-        close = datetime.fromisoformat(m["close_at_et"])
-        if close.utcoffset() is None or close.date().isoformat() != d:
-            raise ValueError("invalid close clock")
+        close = exchange_close(d, m["close_at_et"])
+        if rows and rows[-1]["date"] >= d:
+            raise ValueError("duplicate or unordered closing marks")
         cash = Decimal(0)
         ambiguous = []
         for bucket in trades.values():
@@ -158,7 +166,7 @@ def flow_free_periods(rows, entries, benchmark):
             cursor += timedelta(days=1)
         control = (
             prod(1 + float(benchmark[d]) for d in sessions) - 1
-            if all(d in benchmark for d in sessions)
+            if all(benchmark.get(d) is not None for d in sessions)
             else None
         )
         base = a["gross_accrual_nav"]
@@ -172,16 +180,20 @@ def flow_free_periods(rows, entries, benchmark):
                 "gross_accrual_pnl": b["gross_accrual_nav"] - base,
                 "twr": growth,
                 "mwr_period": growth,
-                "cash_basis_return": b["cash_basis_nav"] / a["cash_basis_nav"] - 1,
+                "cash_basis_return": (b["cash_basis_nav"] / a["cash_basis_nav"] - 1)
+                if a["cash_basis_nav"] > 0
+                else None,
                 "spy_total_return": control,
                 "active_return": None if control is None else growth - control,
             }
         )
 
     for r in rows:
-        end = datetime.fromisoformat(r["close"])
+        end = exchange_close(r["date"], r["close"])
         if previous:
             start = datetime.fromisoformat(previous["close"])
+            if end <= start:
+                raise ValueError("duplicate or unordered closing marks")
             cursor = start.date() + timedelta(days=1)
             while cursor < end.date() and not clock.session(cursor):
                 cursor += timedelta(days=1)
@@ -197,7 +209,10 @@ def flow_free_periods(rows, entries, benchmark):
             if not uninterrupted or inflow or r.get("primary_flow", 0):
                 finish()
                 active = []
-        if r["clock_supported"] and r["gross_accrual_nav"] > 0:
+        if r["gross_accrual_nav"] <= 0:
+            finish()
+            active = []
+        elif r["clock_supported"]:
             active.append(r)
         previous = r
     finish()

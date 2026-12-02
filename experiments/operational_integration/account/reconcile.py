@@ -194,7 +194,7 @@ def reconcile(
                     )
             report += [
                 "",
-                "Moomoo posted credits are included. Gross-accrual NAV counts declared distributions due on the opening position. Each displayed return window excludes intervening owner funding. The latest post-close bar has no provider finality flag. Actual statement NAV and these reconstructed closing values have different clocks.",
+                "Moomoo posted credits are included. Moomoo gross-accrual NAV counts declared distributions due on opening units. The household combines that Moomoo value with Chase NAV on its historical cash-posting basis. Each displayed return window excludes intervening owner funding. The latest post-close bar has no provider finality flag. Actual statement NAV and these reconstructed closing values have different clocks.",
                 "",
                 "The private JSON also contains the reported funds, exposures, realized and unrealized P&L, individual cash entries, and review of feedback links. Differences in financial amounts alone cannot establish a recommendation link.",
             ]
