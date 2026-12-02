@@ -14,6 +14,7 @@ from ..research.prices import (
     valid,
 )
 from .case_notes import NOTES, REVIEWED_AT
+from .breadth import apply_trigger
 from .issuers import issuer_case
 
 
@@ -609,5 +610,6 @@ def resolve(research, as_of, *, cache=CACHE):
                 public_facts(case, cutoff),
             ]
         )
+        apply_trigger(r, research.get("qqq_grouped_check"), cutoff)
         rows.append(r)
     return rows

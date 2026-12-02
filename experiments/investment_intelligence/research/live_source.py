@@ -659,6 +659,7 @@ def build(
     as_of, symbols=(), *, runtime=RUNTIME, registry_home=registry.REG, cache=CACHE
 ):
     from ..resolution.cases import extra_candidates, source_inputs
+    from ..resolution.breadth import grouped_view
 
     cutoff = stamp(as_of)
     daily, capital, published = publication(runtime, cutoff)
@@ -827,6 +828,7 @@ def build(
         "instrument_symbols": targets,
         "production_publication_at": published,
         "discovery_inputs": discovery_inputs,
+        "qqq_grouped_check": grouped_view(runtime, cutoff),
         "coverage": {
             "ranked_watch": len(watch),
             "current_material_event_issuers": len(recent),
