@@ -1,0 +1,20 @@
+{
+  "status": "Research implementation comparison defined December 1, 2026 before running the new scenarios. All 2011–November 2026 market history is already observed.",
+  "hypothesis": "For frozen directional Nasdaq signals and the previously studied distribution-yield basket, instrument choice changes feasible initial delta, financing and tail losses after constraints. No selection on return.",
+  "historical": "Reconcile the previously observed Phase III scaled/full 126-session Nasdaq 2026 variants and full-observed-period stock distribution-yield implementation results against their source ledgers. No new confirmatory sample.",
+  "simulator": "Local mock only. USD, fully paid long European cash-settled options, paired defined-risk debit verticals only for short option legs. Fractional ordinary shares/ETFs opt-in, integer option contracts. Session D decisions are submitted for D+1 close. Stock and option premium cash settles on next exchange session; cash accounts cannot reuse unsettled sale credits. Equity includes receivables/payables. Marketable closing limits or market, atomic all-or-none baskets and observed/synthetic quote depth. Trade policy constants are hypothetical.",
+  "sizes": [1000, 5000, 25000, 100000],
+  "spot": 100,
+  "volatility": 0.25,
+  "annual_rate": 0.04,
+  "debit_spread": 0.03,
+  "borrow_rate": 0.02,
+  "scenarios": ["flat","up20","down20","whipsaw","crash50","squeeze100","thin_market","no_locate","iv_jump"],
+  "methods": ["ordinary_long","fund_3x","margin_long","ordinary_short","inverse_3x","long_call","long_put","call_vertical","put_vertical","protective_put","cash","margin_2x_stress","two_asset_basket"],
+  "signal_budget": "Upside delta budget is 3 times the exact frozen sleeve 0.25963168314082946. Bearish budget is minus that sleeve. Protective put has the same bullish net delta target, with portfolio budget constraints disclosed. Two-asset basket and leveraged margin stress are separate demonstrations.",
+  "options": "Synthetic index, 100 multiplier, TTL 30 calendar days, ATM long calls/puts, optional short 110 call/90 put; strike 90 protective put. One USD per option contract per side. Expire cash at intrinsic. No American assignment engine. Include IV and gap paths; no quotes are claimed as observed.",
+  "variation": "Four account sizes by 13 predeclared methods by nine illustrative paths, plus a fixed same-20%-downside-loss comparison where effective exposure remains after sizing. No tuned or ranked winner, multiple testing or inferential alpha statistic for hypothetical paths. Inspect sizing error, initial cash deployed, turnover costs, financing, borrow, margin use, signed delta and drawdown. Unfillable and borrowing-restricted attempts stay in output.",
+  "execution_fees": "Actual Phase III historical costs remain as frozen. Scenario assumptions: ordinary/share fund 5 bps modeled half-spread, one basis-point commission with one-cent minimum, model option half-spread greater of 0.05 points and 1% midpoint, 1 USD per option contract. Volumes and quotes are illustrative. Initial stock margin 50% of absolute notional and maintenance 30%, no interest on short collateral, 4% annual cash benchmark and 7% annual debit. Fund tracking approximates daily resets before modeled expense; stress loss limited to its invested amount.",
+  "rejection": "Reject order groups for unsupported session/type, stale/inverted quote, missing quote or locate, insufficient depth/cash/initial margin, fractional restriction, non-covered short option, outside limit or duplicate key conflict. Enforce maintenance at mark and forced liquidation at next available quotes. No private or broker account calls.",
+  "external_docs": "Primary-source documentation review only. Public capabilities, restrictions and unknown entitlements are recorded independently of numerical scenarios."
+}
