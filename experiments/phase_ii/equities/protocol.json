@@ -1,0 +1,24 @@
+{
+  "phase_i_parent": "a87477a3",
+  "scope": "Historical, exploratory fixed-cohort stock-selection experiment. No 2026 returns. All eight US GSIBs named by the Federal Reserve on July 20, 2015. Every original bank must have complete observed history or the full stock experiment fails.",
+  "roster_source": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20150720a.htm",
+  "ciks": {"BAC":70858,"BK":1390777,"C":831001,"GS":886982,"JPM":19617,"MS":895421,"STT":93751,"WFC":72971},
+  "history_start":"2014-01-02",
+  "periods":{"development":["2016-01-01","2018-12-31"],"examined":["2019-01-01","2025-12-31"]},
+  "rebalance":"first trading close of month computes decision, next trading close executes, existing holdings earn move into execution",
+  "signal":"adjusted close 21 sessions ago divided by close 252 sessions ago minus one (12-1 momentum)",
+  "hybrid_signal":"equal-weight percentile ranks of 12-1 momentum and latest admissible reported annual net income divided by period-end total stockholders equity, using two full sessions of disclosure lag after filing date, max age 500 calendar days from fiscal year end; exclude all hybrid dates without all eight scores",
+  "candidates":{
+    "banks_equal":"8 equal positive weights",
+    "banks_mom":"top two momentum equally long",
+    "banks_spread":"top two +0.25 each, bottom two -0.25 each",
+    "banks_neutral":"demeaned 12-1 rank score projected onto null space of intercept, trailing 252-session US market, size and value betas from excess-return OLS using Phase I French data as risk-model proxies; L1 normalized to 1.0",
+    "banks_hybrid":"top two combined momentum and accounting profit-to-equity scores, equally long",
+    "banks_profit":"two highest accounting profit-to-equity scores, equally long"
+  },
+  "controls":["spy","qqq","tqqq","cash","banks_equal"],
+  "execution_scenarios":{"base":{"commission_bps":1,"half_spread_bps":2,"slippage_bps":2,"short_borrow_bps":150,"financing_spread_bps":150},"adverse":{"commission_bps":2,"half_spread_bps":8,"slippage_bps":10,"short_borrow_bps":500,"financing_spread_bps":350},"delay_extra_sessions":2,"perturb_lookback":210,"no_borrow":"suppress negative targets"},
+  "inference":"20-session paired circular block bootstrap, 2000 draws, seed 712031, familywise comparison of five rules versus bank equal weights, descriptive only",
+  "option_reference":"Cboe CLLZ official published collar index, compare existing PPUT, BXM, SPY, QQQ, TQQQ and cash using matched common closes 2019-2025, pandemic crash and 2022. Actual historical fills unavailable. Pre-launch history excluded.",
+  "risk_attribution":"Six-factor daily ex-post exposures on examined period. Forward-fitted US equity market,size,value neutral construction uses lagged returns of factor portfolios in current French data vintage, never target-day or future return. Report realized factor exposures and estimation risk."
+}

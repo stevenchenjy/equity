@@ -1,0 +1,23 @@
+{
+  "base_commit": "a87477a33d320930e956336c7852f1fd49d4e10a",
+  "history": ["2011-01-01","2025-12-31"],
+  "examined": ["2019-01-01","2025-12-31"],
+  "reserved": ["2026-01-01","2026-11-30"],
+  "outer": [[2016,2018],[2019,2021],[2022,2025],[2026,2026]],
+  "primary": ["equal_15","trend_15"],
+  "primary_comparator": "Last three complete calendar years. Nearest net realized annualized volatility among monthly SPY/cash targets from 0% to 300% in 10% increments, then lower exposure to break ties.",
+  "primary_test": "Positive mean paired daily return above the fitted SPY control in 2026. Synchronized, centered, one-sided block-bootstrap max-t across the two named contrasts; 5% familywise.",
+  "nested": {"inner_years":3,"fit_years":2,"target_vol":0.12,"min_scale":0.25,"max_scale":2.0,"selection":"Average annual log wealth growth minus cash log growth across three prior annual validation accounts, after scaling at each year's prior two-year volatility. Lexical ID breaks ties. Refit scaling on last two years and freeze the winner for the next outer fold. Cap scaled gross targets at 2."},
+  "risk_match": {"fit_years":3,"spy_grid_tenths":[0,30],"dimensions":["volatility","beta_spy","max_drawdown","mean_lookthrough_gross"]},
+  "engine": {"starting_capital":100000,"commission_bps":0.5,"half_spread_bps":1.0,"slippage_bps":1.0,"financing_spread_bps":150,"short_borrow_bps":50,"initial_margin":0.5,"maintenance_margin":0.25,"max_gross":2.0},
+  "three_x": {"initial_margin":0.3333333333333333,"max_gross":3.0},
+  "adverse_cost": {"commission_bps":2,"half_spread_bps":5,"slippage_bps":8,"financing_spread_bps":350,"short_borrow_bps":300},
+  "bootstrap": {"seed":2601201,"draws":3000,"main_block":20,"sensitivity_blocks":[1,5,60]},
+  "bands": [0.10,0.15,0.20,0.25,0.30,0.40,0.50],
+  "shock": {"SPY":-0.20,"QQQ":-0.25,"IWM":-0.25,"EFA":-0.20,"EEM":-0.25,"IEF":-0.08,"TLT":-0.15,"GLD":-0.12,"TQQQ":-0.75,"SQQQ":0.75,"SH":0.20,"IWD":-0.18,"IWF":-0.25},
+  "shock_continuation": 0.40,
+  "correlation_window":126,
+  "stress_day": "SPY return <= -2%",
+  "start_sensitivity_years":[2013,2016,2019,2022],
+  "crisis": ["2007-01-01","2009-12-31"]
+}
