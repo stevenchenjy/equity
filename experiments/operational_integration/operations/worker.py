@@ -71,18 +71,25 @@ def planned(inputs, overview, now):
                 int(num),
             )
     # Deliver initial in-progress snapshots, even before the first complete session.
-    if session(today):
+    if session(today) and "daily/" + str(today) + "/final" not in latest:
         latest.setdefault(
             "daily/" + str(today) + "/preview", ("daily", str(today), now, None)
         )
     for k in ("weekly", "monthly"):
         start, _, _ = window(k, None, None, now)
         period = str(start) if k == "weekly" else str(start)[:7]
-        latest[k + "/" + period + "/preview/" + str(today)] = (k, period, now, None)
+        if session(today) and k + "/" + period + "/final" not in latest:
+            latest[k + "/" + period + "/preview/" + str(today)] = (k, period, now, None)
     return latest
 
 
 def lines_quality(r):
+    if r.get("source_error"):
+        return [
+            "## Recommendation outcomes",
+            "",
+            f"Verified source unavailable ({r['source_error']}).",
+        ]
     q = r["quality"]
     text = [
         "## Recommendation outcomes",
@@ -112,6 +119,12 @@ def lines_quality(r):
 
 
 def nasdaq_lines(n):
+    if n.get("source_error"):
+        return [
+            "## Frozen Nasdaq experiment",
+            "",
+            f"Verified source unavailable ({n['source_error']}).",
+        ]
     text = [
         "## Frozen Nasdaq experiment",
         "",
@@ -344,7 +357,10 @@ def broker_cycle(db, now, call):
             if done
             else once(quote_prefix + hr, ["quotes", "--symbol", "US.QQQ"])
         )
-        result["account_sync"] = capture_accounts(db, now, call)
+        try:
+            result["account_sync"] = capture_accounts(db, now, call)
+        except (OSError, ValueError, KeyError, TypeError, sqlite3.Error) as exc:
+            result["account_sync"] = "unavailable_" + type(exc).__name__
     return result
 
 

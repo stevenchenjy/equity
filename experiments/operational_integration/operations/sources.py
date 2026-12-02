@@ -49,10 +49,24 @@ def older(receipt, asof, *keys):
     return None
 
 
+def read_lock(file, timeout=15):
+    import time
+
+    until = time.monotonic() + timeout
+    while True:
+        try:
+            fcntl.flock(file, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            return
+        except BlockingIOError:
+            if time.monotonic() >= until:
+                raise TimeoutError("research source writer is busy")
+            time.sleep(0.1)
+
+
 def nasdaq(asof):
     home = SUPPORT / "EquityNasdaqShadow" / "state"
     with (home / "collector.lock").open("rb") as lock:
-        fcntl.flock(lock, fcntl.LOCK_SH)
+        read_lock(lock)
         files = sorted((home / "ledger").glob("*.json"))
         witness = source_json(home / "head.json")
         if not witness or witness["count"] != len(files) or not files:
@@ -121,7 +135,7 @@ def decisions(asof, start=None, end=None):
     with tempfile.TemporaryDirectory() as tmp:
         mirror = Path(tmp) / "ledger.sqlite3"
         with (home / "cycle.lock").open("rb") as lock:
-            fcntl.flock(lock, fcntl.LOCK_SH)
+            read_lock(lock)
             for ext in ("", "-wal"):
                 src = home / ("ledger.sqlite3" + ext)
                 if custody.regular(src, missing=bool(ext)):
@@ -267,14 +281,47 @@ def issues(view, now):
     return sorted(set(pending))
 
 
+def nasdaq_view(at):
+    try:
+        return nasdaq(at)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return dict(
+            sessions=None,
+            sealed_records=None,
+            simulated_primary_fills=None,
+            last_session=None,
+            collector_checked_at=None,
+            witness_checked_at=None,
+            source_error=type(exc).__name__,
+            checkpoints={
+                n: dict(scheduled_date=d, status="unverified")
+                for n, d in SPEC["checkpoints"].items()
+            },
+        )
+
+
+def decision_view(at, start=None, end=None):
+    try:
+        return decisions(at, start, end)
+    except (OSError, ValueError, KeyError, TypeError, sqlite3.Error) as exc:
+        return dict(
+            decisions=None,
+            outcomes=None,
+            quality=[],
+            checked_at=None,
+            status="unverified",
+            source_error=type(exc).__name__,
+        )
+
+
 class Inputs:
     def __init__(self, now):
         import os, subprocess
 
         self.now = now
         self.shadow = evidence(SHADOW, now)
-        self.nasdaq = nasdaq(now)
-        self.registry = decisions(now)
+        self.nasdaq = nasdaq_view(now)
+        self.registry = decision_view(now)
         self.live = {
             key: subprocess.run(
                 ["/bin/launchctl", "print", f"gui/{os.getuid()}/{lab}"],
@@ -344,8 +391,10 @@ class Inputs:
             cutoff=ev["cutoff"].isoformat(),
             portfolio=r,
             instrument_pnl=instrument_pnl(ev, r),
-            nasdaq=self.nasdaq if ev["cutoff"] == self.now else nasdaq(ev["cutoff"]),
-            recommendations=decisions(ev["cutoff"], start, end),
+            nasdaq=self.nasdaq
+            if ev["cutoff"] == self.now
+            else nasdaq_view(ev["cutoff"]),
+            recommendations=decision_view(ev["cutoff"], start, end),
         )
 
 
