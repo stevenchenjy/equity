@@ -108,6 +108,14 @@ def collect(start, view):
         if observed.get("scope") != "broker_read_unavailable"
         else "The broker read was unavailable. The next live callback can reassess these routes.\n",
     }
+    titles = {
+        "company-research.md": "Company research",
+        "instruments.md": "Instrument evidence and scenarios",
+        "portfolio.md": "Brokerage holdings and capital comparisons",
+    }
+    for name, content in details.items():
+        if not re.search(r"^# [^#]", content, re.M):
+            details[name] = f"# {titles[name]}\n\n" + content
     return dict(
         portfolio=account,
         research=research,

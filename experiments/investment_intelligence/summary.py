@@ -162,6 +162,19 @@ def markdown(p):
             )
             + ".",
         ]
+    options = [
+        item.get("option_coverage", {}) for item in instruments.get("symbols", [])
+    ]
+    contracts = sum(
+        item.get("standard_listed_contracts_with_terms", 0) for item in options
+    )
+    if contracts:
+        lines += [
+            "",
+            f"The read-only probe returned {contracts} standard contracts across these subjects, "
+            f"with quotes for {sum(bool(item.get('combo_returned')) for item in options)} multi-leg structures. "
+            "The broker’s spread indication does not establish a firm execution price.",
+        ]
     if not instruments.get("symbols"):
         lines += ["", "The broker comparison was unavailable for this observation."]
     lines += [
