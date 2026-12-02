@@ -1,0 +1,175 @@
+{
+  "file_sha256": "2395fc6e0cda344b9238fafde2ff28c5ed536d54315e47b1d3fb192149822135",
+  "sources": {
+    "AAPL": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json",
+      "raw_sha256": "f085735b4d08fb116ade18d24247ffabe11df8eb52eae6556b165831f15ef1ad",
+      "used_quarters": 26
+    },
+    "AMGN": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000318154.json",
+      "raw_sha256": "fc0346d9b99fb7e42d6d7a4c1f2c674c89a41002ee7c7bc3656e980b3d8d0c75",
+      "used_quarters": 27
+    },
+    "AMZN": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001018724.json",
+      "raw_sha256": "acddb7c0a6973a1fd08372de3b292298a34eae7f42a7eedc4bdebd3ac659c8fd",
+      "used_quarters": 27
+    },
+    "AXP": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000004962.json",
+      "raw_sha256": "e0f88341930d943f34039276fcd1ff8650219870001b035dc6e107e7f74d87a9",
+      "used_quarters": 27
+    },
+    "BA": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000012927.json",
+      "raw_sha256": "794d5fb4c83e163b258afbc6828a6d9ce6657f3dae28d5fce0c29623619a957d",
+      "used_quarters": 27
+    },
+    "CAT": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000018230.json",
+      "raw_sha256": "0fe50d57bf90ee91f2997ca309353b4b86c2adc192ba9c469623ea7c2f52cfb7",
+      "used_quarters": 0
+    },
+    "CRM": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001108524.json",
+      "raw_sha256": "a89be8715e056f1cadffdcd9616676ec1949107233b11f430a8183f88ca4ae15",
+      "used_quarters": 26
+    },
+    "CSCO": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000858877.json",
+      "raw_sha256": "b3d819b7b4a3677b36c3e3ee385d868aac6730501150dba541c542de17af7250",
+      "used_quarters": 27
+    },
+    "CVX": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000093410.json",
+      "raw_sha256": "43eaec6a9fa044700a81b6c2283acf92d0e29e710c1c33150429ef5e68e70336",
+      "used_quarters": 27
+    },
+    "DIS": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001744489.json",
+      "raw_sha256": "e1ec77cdb22f421ebc1d9c03c4a46526ad642a668682e50a9e8cdf262c81b210",
+      "used_quarters": 23
+    },
+    "DOW": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001751788.json",
+      "raw_sha256": "1c64351d4eafc2c9595fbef8317df11583f0fb0271763186cf6eb1f2ce92195f",
+      "used_quarters": 23
+    },
+    "GOOGL": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001652044.json",
+      "raw_sha256": "e4b7685f57b8d6fc9be74c23dc891dfd81de5716d0551338914385fa11bf43a6",
+      "used_quarters": 27
+    },
+    "GS": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000886982.json",
+      "raw_sha256": "a7b631de854d124fef32de0ae9e212f11f083c049c0880194236431d96967758",
+      "used_quarters": 27
+    },
+    "HD": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000354950.json",
+      "raw_sha256": "0aa535de219a99716dc9bdcf2d26a28598ef883137f770741042ded520bd546c",
+      "used_quarters": 27
+    },
+    "HON": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000773840.json",
+      "raw_sha256": "ef98dc309c39aebcf0b47b11a618b20d812b226b0c709bc4ef7f838e803aab68",
+      "used_quarters": 27
+    },
+    "IBM": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000051143.json",
+      "raw_sha256": "1bfd701ddbd3a171d7e1279a78f8ba305d85784ff0335a3c736ffec460750ab2",
+      "used_quarters": 27
+    },
+    "INTC": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000050863.json",
+      "raw_sha256": "9c568557a91cfbc234c999183d6434f8bbf7b8ebf2f29577f28d761a9becb59d",
+      "used_quarters": 27
+    },
+    "JNJ": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000200406.json",
+      "raw_sha256": "9ce98e50414e9a6704eaf485e1868c2298c6ae36acc85a82c0a3737485303be7",
+      "used_quarters": 27
+    },
+    "JPM": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000019617.json",
+      "raw_sha256": "55f400c5927b35b240dd5d8e138420d841598640d2fb4804e343850500cd9952",
+      "used_quarters": 27
+    },
+    "KO": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000021344.json",
+      "raw_sha256": "87a4173fcd3d662d18d19e0e885095aa5e3812b74c54d1ee55808ff1540a8081",
+      "used_quarters": 27
+    },
+    "MCD": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000063908.json",
+      "raw_sha256": "426688e51562a0bf08a4ede782fbaa7ff97eed5c18477bcffab165b3d5743359",
+      "used_quarters": 27
+    },
+    "MMM": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000066740.json",
+      "raw_sha256": "f386e2155c94359b4e3f3a688c4b1d008d8082be0f87279cea40c15d6a04d209",
+      "used_quarters": 27
+    },
+    "MRK": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000310158.json",
+      "raw_sha256": "b8c8442de6a33be22bd258e1649763fc3cd7f0dd9ed678e77f0f0ce982706358",
+      "used_quarters": 27
+    },
+    "MSFT": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json",
+      "raw_sha256": "8c1903c041f5c27e86ed15f37debb1f41882b7904bba129ef9edc76478b1e8ea",
+      "used_quarters": 26
+    },
+    "NKE": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320187.json",
+      "raw_sha256": "d7aeceae21e6649e163d195729849349b27d909ab1a6eb4630a7c0c227acd890",
+      "used_quarters": 26
+    },
+    "NVDA": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001045810.json",
+      "raw_sha256": "19ef503a5770f5660964b3c3aea6937579d9b359da344afe6a9adf59c63d26ff",
+      "used_quarters": 26
+    },
+    "PG": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000080424.json",
+      "raw_sha256": "c6ae61e012a2b4aadeaa49400847842dd637a4a4a03cbdf4dfff27dffd78f8d1",
+      "used_quarters": 21
+    },
+    "SHW": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000089800.json",
+      "raw_sha256": "736f5bac1390cbeee698eeb7d7dd6bd7037470e5e8ce88a9c70cb0370bf04e5a",
+      "used_quarters": 27
+    },
+    "TRV": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000086312.json",
+      "raw_sha256": "590033535bac24bbe16b0f90a3e3fb051e6c8d800643ee9cb654acb6a4a69b61",
+      "used_quarters": 27
+    },
+    "UNH": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000731766.json",
+      "raw_sha256": "d75b31039d2282ac4c9725f96571a0acab3742ca8a34c034f625adaabdebe63b",
+      "used_quarters": 27
+    },
+    "V": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001403161.json",
+      "raw_sha256": "ac85fe9b07ad93c9794908d5537c5ebe2f3551af882c3b84fba87bd1b0d76023",
+      "used_quarters": 26
+    },
+    "VZ": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000732712.json",
+      "raw_sha256": "2c96d7090f7f3461177ad2d2dc84806d057380b1efe87a3129e1de9a845b6422",
+      "used_quarters": 27
+    },
+    "WBA": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001618921.json",
+      "raw_sha256": "cfe716ce77152f384dfac58ab96570c4dbea875bb25d3a44d9222497ee23868a",
+      "used_quarters": 23
+    },
+    "WMT": {
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000104169.json",
+      "raw_sha256": "05aff527f9a1343daa31292b3747885b9dc4dade59223c65e2e142698f9fe93b",
+      "used_quarters": 27
+    }
+  }
+}

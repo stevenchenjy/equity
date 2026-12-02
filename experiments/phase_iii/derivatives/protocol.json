@@ -1,0 +1,9 @@
+{
+  "classification":"Historical published strategy-index levels, plus a retrospective timing illustration. None is an executable option-chain backtest.",
+  "clock":"Use common Cboe PUT, BXM, VIX and SPY observations. A variance-spread signal uses the weekly first common close and transacts at the subsequent common close. 21-session trailing SPY close-return variance uses the complete SPY calendar.",
+  "signal":"Hold 100% of the published PUT index when (VIX/100)^2 exceeds the trailing 21-session annualized variance of SPY adjusted close returns. Hold modeled Treasury cash otherwise.",
+  "controls":["PUT index","BXM index","SPY","cash"],
+  "friction_bps_each_way":[2.5,15.0],
+  "samples":{"examined":["2011-01-01","2025-12-31"],"later_observed":["2026-01-01","2026-11-30"]},
+  "defined_risk":"Long 100/110 call spread in the bullish state, long 100/90 put spread in the bearish state, or cash. European cash-settled hypothetical contracts; delta-match the frozen Nasdaq bullish strong and bearish look-through exposures at entry on a hypothetical 100,000 USD account. Integer contracts, illustrative $100 spot index and 100 multiplier; never exceed the target delta magnitude. 30 calendar days, IV 25%, annual rate 3%, zero dividend yield, each leg crosses the larger of 0.05 points or 1% of its model midpoint at entry, 1 USD per opening contract. Evaluate expiry at underlying shocks -30%, -10%, 0%, +10%, +30%. No historical fill claim."
+}

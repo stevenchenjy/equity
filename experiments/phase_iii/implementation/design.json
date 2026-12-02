@@ -1,0 +1,8 @@
+{
+ "status":"Post-hoc implementation comparison prompted by the strongest observed ordinary stock-selection return. Not a new selection test.",
+ "signal":"Phase III stock_distribution_yield, same monthly plus effective-membership-change target observations and same ordinary stocks.",
+ "cases":["ordinary_1x","ordinary_half","margin_1.25x","half_direct_hedge","half_inverse_sh","half_short_unavailable"],
+ "hedge":"At each published decision take 0.5 times the selected-stock sleeve's trailing weighted stock beta, clipped to [0,0.5]. Use a direct SPY short or the same funded purchase of SH at that timestamp. The stock sleeve is one half in all three hedge cases. No using subsequently observed returns for weights.",
+ "fees":"Same 5 bps per side, 150 bps on borrowing and financing spread as the ordinary stock study. 1.25x sensitivity requires initial margin of 50%. Actual SH trading prices include its internal daily reset.",
+ "exclusions":"No leveraged or inverse ETF tracks this changing six-stock cohort. Direct options execution requires point-in-time stock-option chains."
+}

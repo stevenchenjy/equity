@@ -1,0 +1,12 @@
+{
+  "start_nav_2025_12_31": 167679.561777,
+  "end_nav": 228790.860011,
+  "window_return": 0.36445287419866357,
+  "gross_security_pnl": 61470.94389081503,
+  "trading_cost_usd": 364.66748293644,
+  "net_cash_carry": 5.021825154321014,
+  "max_daily_nav_residual_usd": 9.61768819252029e-07,
+  "dates": 229,
+  "rank_mismatches": 0,
+  "max_selected_signal_gap_bps": 0.0029765620382371516
+}

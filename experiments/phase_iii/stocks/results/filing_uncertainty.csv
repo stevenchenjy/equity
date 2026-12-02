@@ -1,0 +1,3 @@
+strategy,annual_mean_difference,ci_low,ci_high,max_t_one_sided_adjusted_p,block_sessions,draws
+stock_filing_long,-0.136595845242,-0.251785063646,-0.0257921177852,0.997,20,1999
+stock_filing_spread,-0.13726756501,-0.212966760155,-0.0619090057794,1,20,1999

@@ -1,0 +1,42 @@
+{
+  "after_close_balance_observations": 5,
+  "after_close_cash_and_share_checks_passed": 5,
+  "balance_observations": 8,
+  "broker_accounts_with_reconstructed_returns": 1,
+  "close_aligned_benchmark_intervals": 3,
+  "dated_mwr_intervals": 6,
+  "delivery_ledger_rows_in_vintage": 278,
+  "flow_free_twr_intervals": 5,
+  "household_return_series_eligible": false,
+  "isolated_canonical_performance_observations": 1,
+  "manual_execution_rows_in_vintage": 44,
+  "max_after_close_public_nav_deviation_bps": 1.334693104179259,
+  "observed_intervals": 6,
+  "private_source_files": 26,
+  "public_quote_series": 20,
+  "public_quote_split_events": 0,
+  "shadow_excluded_correction": 193,
+  "shadow_outcomes_through_nov30": 1246,
+  "timestamped_shadow_observations_through_nov30": 1418,
+  "valuation_currency": "USD",
+  "windows": [
+    {
+      "complete_nav_marks": 16,
+      "end": "2026-09-24",
+      "flat_to_flat_trade_segments": 2,
+      "flow_free_daily_returns": 13,
+      "sessions": 16,
+      "start": "2026-09-02",
+      "window": "september"
+    },
+    {
+      "complete_nav_marks": 26,
+      "end": "2026-11-23",
+      "flat_to_flat_trade_segments": 13,
+      "flow_free_daily_returns": 23,
+      "sessions": 26,
+      "start": "2026-10-19",
+      "window": "october_november"
+    }
+  ]
+}

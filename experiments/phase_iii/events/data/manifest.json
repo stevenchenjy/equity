@@ -1,0 +1,1343 @@
+{
+  "receipts": [
+    {
+      "bytes": 1770822,
+      "captured_utc": "2026-12-02T03:43:40.168411+00:00",
+      "raw_sha256": "3c7873244a55632563f57cef2c00f1168df8e3507aac7894775f7af50fcd215b",
+      "symbol": "BAC",
+      "url": "https://data.sec.gov/submissions/CIK0000070858.json"
+    },
+    {
+      "bytes": 314344,
+      "captured_utc": "2026-12-02T03:43:40.556621+00:00",
+      "raw_sha256": "1aa1392892eb1fafb38b8f1e688af3614ab3ef986d53e4426131a4cdcc681a2e",
+      "symbol": "BAC",
+      "url": "https://data.sec.gov/submissions/CIK0000070858-submissions-001.json"
+    },
+    {
+      "bytes": 314524,
+      "captured_utc": "2026-12-02T03:43:41.042345+00:00",
+      "raw_sha256": "663bff5dcd534c434a2c28ed57994f36840f12606128d828b0f1f74b0074ba7e",
+      "symbol": "BAC",
+      "url": "https://data.sec.gov/submissions/CIK0000070858-submissions-002.json"
+    },
+    {
+      "bytes": 317127,
+      "captured_utc": "2026-12-02T03:43:41.585063+00:00",
+      "raw_sha256": "d2d0923a10f1d0808dd44564bd18f59abf79d0048b37ce3cbff0f0ad34e0f5c4",
+      "symbol": "BAC",
+      "url": "https://data.sec.gov/submissions/CIK0000070858-submissions-003.json"
+    },
+    {
+      "bytes": 320194,
+      "captured_utc": "2026-12-02T03:43:42.023567+00:00",
+      "raw_sha256": "42f10a637581a26cd0c16307bae3175958eef6df4e79ef2c265f77327a2d97c8",
+      "symbol": "BAC",
+      "url": "https://data.sec.gov/submissions/CIK0000070858-submissions-004.json"
+    },
+    {
+      "bytes": 316175,
+      "captured_utc": "2026-12-02T03:43:42.473746+00:00",
+      "raw_sha256": "8562e97894ade0dd379458e7ca1f8ee4a6b756a1bdce65f5407ee905c2a7d998",
+      "symbol": "BAC",
+      "url": "https://data.sec.gov/submissions/CIK0000070858-submissions-005.json"
+    },
+    {
+      "bytes": 317700,
+      "captured_utc": "2026-12-02T03:43:42.857938+00:00",
+      "raw_sha256": "33a3253727657afca9d19257d3908bba92cc67bb6d8c991c20ccbe2d0e5611fd",
+      "symbol": "BAC",
+      "url": "https://data.sec.gov/submissions/CIK0000070858-submissions-006.json"
+    },
+    {
+      "bytes": 314364,
+      "captured_utc": "2026-12-02T03:43:43.249506+00:00",
+      "raw_sha256": "c165ffaf470a9ea15e8598d6bcdcfaeb9cbe5b32b735b4ae71728f8e1262ff58",
+      "symbol": "BAC",
+      "url": "https://data.sec.gov/submissions/CIK0000070858-submissions-007.json"
+    },
+    {
+      "bytes": 314001,
+      "captured_utc": "2026-12-02T03:43:43.616035+00:00",
+      "raw_sha256": "f3d087f6a7c3289aced9b8cb3a410024e3cc8728fa7698ef2f3eac5a76866547",
+      "symbol": "BAC",
+      "url": "https://data.sec.gov/submissions/CIK0000070858-submissions-008.json"
+    },
+    {
+      "bytes": 318404,
+      "captured_utc": "2026-12-02T03:43:44.585947+00:00",
+      "raw_sha256": "d022efdb9636789dff9cfdb51fc04737d514fb9f4303f354227ab111bf6282f3",
+      "symbol": "BAC",
+      "url": "https://data.sec.gov/submissions/CIK0000070858-submissions-009.json"
+    },
+    {
+      "bytes": 312976,
+      "captured_utc": "2026-12-02T03:43:44.947370+00:00",
+      "raw_sha256": "2ec2722c5a105475d839cf628dbf5070c4e2887c8f24caf6f2d04ce9924b53aa",
+      "symbol": "BAC",
+      "url": "https://data.sec.gov/submissions/CIK0000070858-submissions-010.json"
+    },
+    {
+      "bytes": 310125,
+      "captured_utc": "2026-12-02T03:43:45.667225+00:00",
+      "raw_sha256": "b7c5942c627d69e156be745e2d13b52fd5a3d69e01fe07257d0cd152be395229",
+      "symbol": "BAC",
+      "url": "https://data.sec.gov/submissions/CIK0000070858-submissions-011.json"
+    },
+    {
+      "bytes": 315546,
+      "captured_utc": "2026-12-02T03:43:46.155404+00:00",
+      "raw_sha256": "8203c9e50633ba1571e4cf128eb4a8ca070e0a2d903efc053b3ceda6da4448d1",
+      "symbol": "BAC",
+      "url": "https://data.sec.gov/submissions/CIK0000070858-submissions-012.json"
+    },
+    {
+      "bytes": 313937,
+      "captured_utc": "2026-12-02T03:43:46.776761+00:00",
+      "raw_sha256": "ebe58041127a472e6478bdd9a0027cc462cf5a2fb32f487bb095b16996d70dfe",
+      "symbol": "BAC",
+      "url": "https://data.sec.gov/submissions/CIK0000070858-submissions-013.json"
+    },
+    {
+      "bytes": 328956,
+      "captured_utc": "2026-12-02T03:43:47.348758+00:00",
+      "raw_sha256": "f4c83cdd6f35ebd9c3459669d9117ad85ac88dd3cdc228065cd9d37904a5466a",
+      "symbol": "BAC",
+      "url": "https://data.sec.gov/submissions/CIK0000070858-submissions-014.json"
+    },
+    {
+      "bytes": 339540,
+      "captured_utc": "2026-12-02T03:43:47.782263+00:00",
+      "raw_sha256": "9e4a242e47ce8edd40ae0e8cab6021803d4b57cec54f44b914541a5f4567b5f3",
+      "symbol": "BAC",
+      "url": "https://data.sec.gov/submissions/CIK0000070858-submissions-015.json"
+    },
+    {
+      "bytes": 329250,
+      "captured_utc": "2026-12-02T03:43:48.250810+00:00",
+      "raw_sha256": "04fac13c8653d1c73388d7e415ff1dcabb3da586c0bd17133927133113eba3e6",
+      "symbol": "BAC",
+      "url": "https://data.sec.gov/submissions/CIK0000070858-submissions-016.json"
+    },
+    {
+      "bytes": 156833,
+      "captured_utc": "2026-12-02T03:43:48.587090+00:00",
+      "raw_sha256": "cfc0af9be14aac799093fd02d50316f3903226145c36206f12800b23971af0e0",
+      "symbol": "BK",
+      "url": "https://data.sec.gov/submissions/CIK0001390777.json"
+    },
+    {
+      "bytes": 310527,
+      "captured_utc": "2026-12-02T03:43:49.031411+00:00",
+      "raw_sha256": "18fbe15d18d348dd4e94c1d33fc7760c7a5ee011a4323504f3924041272d3e1a",
+      "symbol": "BK",
+      "url": "https://data.sec.gov/submissions/CIK0001390777-submissions-001.json"
+    },
+    {
+      "bytes": 2360497,
+      "captured_utc": "2026-12-02T03:43:49.464641+00:00",
+      "raw_sha256": "e3c8032647e1ebf27cf7ca7fb82d24dc9f6c4a8d5dcb3c1957cfe7e7cb62f00c",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001.json"
+    },
+    {
+      "bytes": 358059,
+      "captured_utc": "2026-12-02T03:43:49.929038+00:00",
+      "raw_sha256": "0172fec038fcc0b4915f4ecb4ce8d9ad27a5c77f2b39c167f54ab20980a4c921",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-001.json"
+    },
+    {
+      "bytes": 366014,
+      "captured_utc": "2026-12-02T03:43:50.667577+00:00",
+      "raw_sha256": "dcb8c02df10913a74665216784380c0ac92c4f83df33b70fa4339d24569765c8",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-002.json"
+    },
+    {
+      "bytes": 360695,
+      "captured_utc": "2026-12-02T03:43:51.063675+00:00",
+      "raw_sha256": "8424ab47006d141499fd8926b8b5f2f77a3c45590caac640ef84232578d6f533",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-003.json"
+    },
+    {
+      "bytes": 358429,
+      "captured_utc": "2026-12-02T03:43:51.497759+00:00",
+      "raw_sha256": "ae4838ac4cc6043942e27d360f2270c20bff70a5d14c2b074e784ca53364e438",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-004.json"
+    },
+    {
+      "bytes": 361871,
+      "captured_utc": "2026-12-02T03:43:52.054623+00:00",
+      "raw_sha256": "b3727e6c188db63b4c735d9220169692234d30eb134ec3ef7a0e13c5265d5836",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-005.json"
+    },
+    {
+      "bytes": 355123,
+      "captured_utc": "2026-12-02T03:43:52.691617+00:00",
+      "raw_sha256": "1e53429f28a1d57a7d448fa5f8dec0ef3a393eded2094795b1863e1ce0905d60",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-006.json"
+    },
+    {
+      "bytes": 362704,
+      "captured_utc": "2026-12-02T03:43:53.054485+00:00",
+      "raw_sha256": "583a43c7b6fe43064621cf21eb912e70495d4ed9747014a6df16c81ad7502bc6",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-007.json"
+    },
+    {
+      "bytes": 371742,
+      "captured_utc": "2026-12-02T03:43:53.493898+00:00",
+      "raw_sha256": "54902d498ea83bfc2476b862812f56026b373cdd70904fe8c74f09a24afe31fe",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-008.json"
+    },
+    {
+      "bytes": 377417,
+      "captured_utc": "2026-12-02T03:43:54.038238+00:00",
+      "raw_sha256": "2bba3bb5e0a2a803806283bcea322e2156eff606e6406000ab1e7844b053c9e6",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-009.json"
+    },
+    {
+      "bytes": 374056,
+      "captured_utc": "2026-12-02T03:43:54.552130+00:00",
+      "raw_sha256": "c4923c3e69ca69c66260b18c2a0269889848d2812b28419ff478b761a85e4a40",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-010.json"
+    },
+    {
+      "bytes": 369257,
+      "captured_utc": "2026-12-02T03:43:55.071032+00:00",
+      "raw_sha256": "db4abcee4a9725bd88b44f5f7762f2e26d51228509097198212ab4cd79400edc",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-011.json"
+    },
+    {
+      "bytes": 372652,
+      "captured_utc": "2026-12-02T03:43:55.591738+00:00",
+      "raw_sha256": "52803613d5f8ffbc25c03b22874eada1994b70220d93cfb72df9fcc744085655",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-012.json"
+    },
+    {
+      "bytes": 375226,
+      "captured_utc": "2026-12-02T03:43:56.115945+00:00",
+      "raw_sha256": "e8450ef3a0b013792494d7c99b5b9eebb0f5a8ce25a879d05bacc897deb5508b",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-013.json"
+    },
+    {
+      "bytes": 374254,
+      "captured_utc": "2026-12-02T03:43:56.638666+00:00",
+      "raw_sha256": "a2605f95167064cc91c9772bec8334a7b2a089449ee39f18f631cb5c90c911a2",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-014.json"
+    },
+    {
+      "bytes": 378896,
+      "captured_utc": "2026-12-02T03:43:57.198203+00:00",
+      "raw_sha256": "c15fc334f7a2bbc798ce38c63cd72bf3165de4a399780554966b35bc7648d3d9",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-015.json"
+    },
+    {
+      "bytes": 375295,
+      "captured_utc": "2026-12-02T03:43:57.711527+00:00",
+      "raw_sha256": "c6ce383e63a83cd8411b57d32c7d59187c72ebdb5d8a27ebc9a5003d5ebd4634",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-016.json"
+    },
+    {
+      "bytes": 386648,
+      "captured_utc": "2026-12-02T03:43:58.214863+00:00",
+      "raw_sha256": "78aa22ce99046102fb2d238c2b74405d28854f9ee8f8dd60c75003e1b7c2eea7",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-017.json"
+    },
+    {
+      "bytes": 389619,
+      "captured_utc": "2026-12-02T03:43:58.750176+00:00",
+      "raw_sha256": "6b562bb852cbab847d609a7a888d2f4ce52c47342fd1b715be236eca0f906dc9",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-018.json"
+    },
+    {
+      "bytes": 380121,
+      "captured_utc": "2026-12-02T03:43:59.255284+00:00",
+      "raw_sha256": "f3daf1910da70856fad1796679b5dac81f6074a1a04f901951072b810abd7d39",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-019.json"
+    },
+    {
+      "bytes": 375007,
+      "captured_utc": "2026-12-02T03:43:59.802132+00:00",
+      "raw_sha256": "b22b44b157df8e878b59cf4177eefc04f019c4ce4d66bc611a96b492e6e62d90",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-020.json"
+    },
+    {
+      "bytes": 375329,
+      "captured_utc": "2026-12-02T03:44:00.311596+00:00",
+      "raw_sha256": "ba20b496c8e77155982ec6f942d1434ebcaa69a310822df03f0cc480cfcd8442",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-021.json"
+    },
+    {
+      "bytes": 376042,
+      "captured_utc": "2026-12-02T03:44:01.111323+00:00",
+      "raw_sha256": "a6ff38de8c39bb77b43c94bc88150058c49d2023f80f1bee74850b16dd82d62b",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-022.json"
+    },
+    {
+      "bytes": 375941,
+      "captured_utc": "2026-12-02T03:44:01.649648+00:00",
+      "raw_sha256": "dced3418af4069b90f50623ec7d74650da31193415b10b497cbfc2083b23a4ba",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-023.json"
+    },
+    {
+      "bytes": 386909,
+      "captured_utc": "2026-12-02T03:44:02.162288+00:00",
+      "raw_sha256": "93db526e70637f43ead8401b68e1a74d4f1788ff37f1b2355c1dd6087cff9949",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-024.json"
+    },
+    {
+      "bytes": 377085,
+      "captured_utc": "2026-12-02T03:44:02.954981+00:00",
+      "raw_sha256": "797ba4c86a33b132e3e09791c16295a88789f295d40fceb06a1f858a7e08019a",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-025.json"
+    },
+    {
+      "bytes": 371525,
+      "captured_utc": "2026-12-02T03:44:03.467501+00:00",
+      "raw_sha256": "a576fa29df1f91cb69972c64ff4ffd7b0073b13f012c4eff39929678a635cbf0",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-026.json"
+    },
+    {
+      "bytes": 371980,
+      "captured_utc": "2026-12-02T03:44:03.991383+00:00",
+      "raw_sha256": "97dc0c7d6d0838b57e9b4574fa1f8ecbece2f3b6fe819ffe29f83de385f49623",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-027.json"
+    },
+    {
+      "bytes": 375199,
+      "captured_utc": "2026-12-02T03:44:04.510300+00:00",
+      "raw_sha256": "9d01de15c9911c4d952f973107743184ed18d299347b274694cd6f36f41ab0cc",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-028.json"
+    },
+    {
+      "bytes": 373030,
+      "captured_utc": "2026-12-02T03:44:05.043745+00:00",
+      "raw_sha256": "cc59b5cbda468dde5f489746dcacdb17abeda9f5bf3ae705fe0850cd35efbde1",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-029.json"
+    },
+    {
+      "bytes": 372729,
+      "captured_utc": "2026-12-02T03:44:05.536695+00:00",
+      "raw_sha256": "bb73ff4c77ce172d6f5e68c82978964d3da98d3fb7570b06b0ebe5c3f6516b1c",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-030.json"
+    },
+    {
+      "bytes": 372036,
+      "captured_utc": "2026-12-02T03:44:06.048650+00:00",
+      "raw_sha256": "45a698f82eb2735f3a7f7d5706f44cef4380336675e2faf4a4499d1277e5d724",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-031.json"
+    },
+    {
+      "bytes": 370433,
+      "captured_utc": "2026-12-02T03:44:06.578504+00:00",
+      "raw_sha256": "4258d34450edfe4edf7c790338be5e1a5b1bb061b964d6f8f6f2c372e93c2167",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-032.json"
+    },
+    {
+      "bytes": 365915,
+      "captured_utc": "2026-12-02T03:44:07.142168+00:00",
+      "raw_sha256": "1fd8beccd0f7d0850a8298c9a46ea8a5647088779752209ed869cebc1e2f3d91",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-033.json"
+    },
+    {
+      "bytes": 361081,
+      "captured_utc": "2026-12-02T03:44:07.648732+00:00",
+      "raw_sha256": "13cab0cfe72962939b1506b75c000ddcb0a72a91556b1601d949f9d4f7d89b90",
+      "symbol": "C",
+      "url": "https://data.sec.gov/submissions/CIK0000831001-submissions-034.json"
+    },
+    {
+      "bytes": 2634585,
+      "captured_utc": "2026-12-02T03:44:08.161047+00:00",
+      "raw_sha256": "a822ea6d8386a617f97f3c742fd4a04db481d54628e2412c9625d084543aa92f",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982.json"
+    },
+    {
+      "bytes": 333268,
+      "captured_utc": "2026-12-02T03:44:08.729580+00:00",
+      "raw_sha256": "3507ff934026612f64e9be52d7549206474abda038eddee2ffe1af6b1b6feade",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-001.json"
+    },
+    {
+      "bytes": 322404,
+      "captured_utc": "2026-12-02T03:44:09.209019+00:00",
+      "raw_sha256": "aee57970c2af2fd9677fa4eafa06e0e2de4ca6c98b1684f082111df25ac6f912",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-002.json"
+    },
+    {
+      "bytes": 321507,
+      "captured_utc": "2026-12-02T03:44:09.714696+00:00",
+      "raw_sha256": "84932e1e27a736dca8e4267afb422674d2ca52c0bd8e841e25f1345892fcbce9",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-003.json"
+    },
+    {
+      "bytes": 319480,
+      "captured_utc": "2026-12-02T03:44:10.078763+00:00",
+      "raw_sha256": "19b5407aa2ee38795f38135cbaeafc1ee6377e98128786cdb2185ac0e450f7ec",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-004.json"
+    },
+    {
+      "bytes": 318463,
+      "captured_utc": "2026-12-02T03:44:10.487355+00:00",
+      "raw_sha256": "747618e6975241d1ac0fc4f97f114a03cb41e08413f4f8781b369c6921c09a28",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-005.json"
+    },
+    {
+      "bytes": 319747,
+      "captured_utc": "2026-12-02T03:44:10.949027+00:00",
+      "raw_sha256": "6e111dc77588eb16c301003f79afc0fbaabad7875127109d0dffb9b846c509af",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-006.json"
+    },
+    {
+      "bytes": 327321,
+      "captured_utc": "2026-12-02T03:44:11.568648+00:00",
+      "raw_sha256": "21360c7984f5ebe2411932752de59854e2455859e653e58b83ecf1d81e41a1b8",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-007.json"
+    },
+    {
+      "bytes": 328420,
+      "captured_utc": "2026-12-02T03:44:12.030347+00:00",
+      "raw_sha256": "09f3862c6fbe07d72e4c91b478fe8716de30844f299aa6d476d8a1c9c47c68e9",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-008.json"
+    },
+    {
+      "bytes": 322044,
+      "captured_utc": "2026-12-02T03:44:12.569488+00:00",
+      "raw_sha256": "c875fa898d215cb0b0f49febca1345cb0a610e664acfc97f5993e027eb070a71",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-009.json"
+    },
+    {
+      "bytes": 328734,
+      "captured_utc": "2026-12-02T03:44:12.966783+00:00",
+      "raw_sha256": "9172ec72e56873bed20e2a4b835c9b076fe49791286170205ca35ed6c6625865",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-010.json"
+    },
+    {
+      "bytes": 332196,
+      "captured_utc": "2026-12-02T03:44:13.455013+00:00",
+      "raw_sha256": "871ec9496a84b6942283429fd60179a60ae298aa56797d0a8a941de9d3dc5c96",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-011.json"
+    },
+    {
+      "bytes": 322662,
+      "captured_utc": "2026-12-02T03:44:13.922673+00:00",
+      "raw_sha256": "b6fcdf21df7de8eec48e0983316a45cb0b65c03f3e20bfa6820445f99d57b4ad",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-012.json"
+    },
+    {
+      "bytes": 320720,
+      "captured_utc": "2026-12-02T03:44:14.463596+00:00",
+      "raw_sha256": "5446e32da012cea2c1bb6784cff359fe197fd2bf7e75838d11f9aca3bd76ee13",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-013.json"
+    },
+    {
+      "bytes": 306518,
+      "captured_utc": "2026-12-02T03:44:14.815838+00:00",
+      "raw_sha256": "9ed51e10ebf7eead3ab8d7bc08edb37af3aa3d2caa4f6e1f5d7e757212d367d9",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-014.json"
+    },
+    {
+      "bytes": 313185,
+      "captured_utc": "2026-12-02T03:44:15.322469+00:00",
+      "raw_sha256": "01d3afa8a46bea99d587983546c18421d814af07d1a148af8068de3266e7854c",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-015.json"
+    },
+    {
+      "bytes": 308417,
+      "captured_utc": "2026-12-02T03:44:15.818157+00:00",
+      "raw_sha256": "29506c6426ff871b39301b5d1db7c37f6840731fd7af607f7cdac66e2b77b96c",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-016.json"
+    },
+    {
+      "bytes": 306951,
+      "captured_utc": "2026-12-02T03:44:16.261817+00:00",
+      "raw_sha256": "564042fb880072d1e506588025f70a83f3bcbf76505dbe0df0c993516498f02a",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-017.json"
+    },
+    {
+      "bytes": 307274,
+      "captured_utc": "2026-12-02T03:44:16.692805+00:00",
+      "raw_sha256": "9324cb4fe77fac41244629d0a7ed6219734d21ec51069dd7d907d3b8bb155b4d",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-018.json"
+    },
+    {
+      "bytes": 309181,
+      "captured_utc": "2026-12-02T03:44:17.197211+00:00",
+      "raw_sha256": "ceb68e3784368bb2c11138618f959daa60b6ff3b95a105cc2fa09e688029e8c6",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-019.json"
+    },
+    {
+      "bytes": 312835,
+      "captured_utc": "2026-12-02T03:44:17.733267+00:00",
+      "raw_sha256": "9efad43243c6221d5fd9e9ab21df349243fa39ac6cc396c8856d717dab28347b",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-020.json"
+    },
+    {
+      "bytes": 309186,
+      "captured_utc": "2026-12-02T03:44:18.254546+00:00",
+      "raw_sha256": "e6ecce9402461ccd9595d9a02d87303747baae74416f47bf557441df9ec7eb43",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-021.json"
+    },
+    {
+      "bytes": 311975,
+      "captured_utc": "2026-12-02T03:44:18.805115+00:00",
+      "raw_sha256": "68a163db5901d3af10eda4eea68c2f73b8dbc74bc02edacb7538bb14011b882d",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-022.json"
+    },
+    {
+      "bytes": 308167,
+      "captured_utc": "2026-12-02T03:44:19.333876+00:00",
+      "raw_sha256": "d43c94ad2347eb1d8d8d52b88baaa92679ea0edd6e078abe8cb567d569d686cf",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-023.json"
+    },
+    {
+      "bytes": 309723,
+      "captured_utc": "2026-12-02T03:44:19.882055+00:00",
+      "raw_sha256": "5a8bd60d2fcd4d79dc3aef3be34fa24b22fe41babbc3c9fd036e1abf5a864d95",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-024.json"
+    },
+    {
+      "bytes": 308980,
+      "captured_utc": "2026-12-02T03:44:20.346322+00:00",
+      "raw_sha256": "dd90fc7165d2a149dee91402ed075578a73d9aa2c3e1a1d45c8b6e35d8d16fcb",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-025.json"
+    },
+    {
+      "bytes": 310608,
+      "captured_utc": "2026-12-02T03:44:20.895480+00:00",
+      "raw_sha256": "f6a36c6daf1b3ee9b4218b8e466c3670784d4d58094bb44537e8e5b404f6a11a",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-026.json"
+    },
+    {
+      "bytes": 324573,
+      "captured_utc": "2026-12-02T03:44:21.402856+00:00",
+      "raw_sha256": "228ff174a74f7528b91a2e74262b56c8481755b46fe76c5e225b161e9b9ab022",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-027.json"
+    },
+    {
+      "bytes": 408022,
+      "captured_utc": "2026-12-02T03:44:22.105344+00:00",
+      "raw_sha256": "a7fd1c69b46ca8bde1036edace24cb51b08cbadc0b6fe65c582a59d1ec087973",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-028.json"
+    },
+    {
+      "bytes": 405448,
+      "captured_utc": "2026-12-02T03:44:22.640326+00:00",
+      "raw_sha256": "c78471478925f3650adbadbb4ced32b0838b9e950041f7d63ba31e247ecc2b81",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-029.json"
+    },
+    {
+      "bytes": 409914,
+      "captured_utc": "2026-12-02T03:44:23.055208+00:00",
+      "raw_sha256": "74c7346bc677b46f4d031cb154fd1097ea580e55d2ecdeab3c65aa2d6bf4f4a3",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-030.json"
+    },
+    {
+      "bytes": 407408,
+      "captured_utc": "2026-12-02T03:44:23.476025+00:00",
+      "raw_sha256": "df1f51f0cbe0e7b9e1de75a59f0ef988e94adbcea22075b6120a91052755ffc4",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-031.json"
+    },
+    {
+      "bytes": 407058,
+      "captured_utc": "2026-12-02T03:44:23.967994+00:00",
+      "raw_sha256": "323aef00f0ed1a7387bcafa19963fc13c9ec1434020e45f6804675b736213e7c",
+      "symbol": "GS",
+      "url": "https://data.sec.gov/submissions/CIK0000886982-submissions-032.json"
+    },
+    {
+      "bytes": 4648354,
+      "captured_utc": "2026-12-02T03:44:24.528957+00:00",
+      "raw_sha256": "bfb925dbca68f77031fbe9691c4bbbd269fa8623331378519f79fd2fcb81b769",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617.json"
+    },
+    {
+      "bytes": 372378,
+      "captured_utc": "2026-12-02T03:44:25.010644+00:00",
+      "raw_sha256": "f9cf750c72121dd893d631a2adb10c24b93ae193b9c3292543508612fde8fe38",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-001.json"
+    },
+    {
+      "bytes": 376801,
+      "captured_utc": "2026-12-02T03:44:25.538289+00:00",
+      "raw_sha256": "29c595fc4224c99a7077557542aed57065400d9e239f17688d3ad4af4a649f60",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-002.json"
+    },
+    {
+      "bytes": 367510,
+      "captured_utc": "2026-12-02T03:44:26.006600+00:00",
+      "raw_sha256": "0441feed16f7f1b564effbacae7eb9cc92cf38ff94e2482fe62bb223212311a2",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-003.json"
+    },
+    {
+      "bytes": 367758,
+      "captured_utc": "2026-12-02T03:44:26.335050+00:00",
+      "raw_sha256": "ddd372e2567306f7767e6c1241d1fbe1805c2d43475c6af238c2f466a3be5eaa",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-004.json"
+    },
+    {
+      "bytes": 362148,
+      "captured_utc": "2026-12-02T03:44:26.727338+00:00",
+      "raw_sha256": "84dc5ca5ff3e927987ab5df54d5213c16ae93a1528aefd7abdf90e53fdda658f",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-005.json"
+    },
+    {
+      "bytes": 379828,
+      "captured_utc": "2026-12-02T03:44:27.114743+00:00",
+      "raw_sha256": "bf53a1abc714bc1c7c9d849b36a662ca6ccca2176ba0cf8713dd270887b01002",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-006.json"
+    },
+    {
+      "bytes": 366275,
+      "captured_utc": "2026-12-02T03:44:27.585924+00:00",
+      "raw_sha256": "d04ecbfa1be66ba84998bafb897428c514dd2bb094fa3d96bbc59e319ac80809",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-007.json"
+    },
+    {
+      "bytes": 399468,
+      "captured_utc": "2026-12-02T03:44:28.039226+00:00",
+      "raw_sha256": "350950788f8748b8cbd6c982849a879f686e5d3f430515f7dad8e2de62201ba2",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-008.json"
+    },
+    {
+      "bytes": 370197,
+      "captured_utc": "2026-12-02T03:44:28.379639+00:00",
+      "raw_sha256": "f7a6be7988dd0000a83b6ec6db34251390392b591e404011625807f63eb9f926",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-009.json"
+    },
+    {
+      "bytes": 366610,
+      "captured_utc": "2026-12-02T03:44:28.753559+00:00",
+      "raw_sha256": "2ee168388a6e750ff388a68296b4edfbc48ffbd10b2c5c8a46aed698a5284c37",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-010.json"
+    },
+    {
+      "bytes": 369910,
+      "captured_utc": "2026-12-02T03:44:29.274895+00:00",
+      "raw_sha256": "a0526a412a8d39dfee47a1785f855ab082a457370f0b63223009286bd734f07b",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-011.json"
+    },
+    {
+      "bytes": 374076,
+      "captured_utc": "2026-12-02T03:44:29.771840+00:00",
+      "raw_sha256": "264f75429e8c6e1786695c335c86009b1d6d75e6f1ce8b52bffb18854ee1d4fa",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-012.json"
+    },
+    {
+      "bytes": 377372,
+      "captured_utc": "2026-12-02T03:44:30.420915+00:00",
+      "raw_sha256": "7c1c2050c50c9f189b2000bc7e102729188ba96b59dff47a32136e5c11a5f08c",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-013.json"
+    },
+    {
+      "bytes": 367029,
+      "captured_utc": "2026-12-02T03:44:30.901523+00:00",
+      "raw_sha256": "af502e5b6782d5c0280f8f5a838f715782095c4ea653bfc68afbd84f8af5dc58",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-014.json"
+    },
+    {
+      "bytes": 363845,
+      "captured_utc": "2026-12-02T03:44:31.322041+00:00",
+      "raw_sha256": "340057c33d155c412492f5bd863b4bb5d4a7e1107cba06ca636978c4f2d03559",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-015.json"
+    },
+    {
+      "bytes": 366771,
+      "captured_utc": "2026-12-02T03:44:31.810572+00:00",
+      "raw_sha256": "7fbf4ef31d78728a141e5c9d4fc4d6c5bc711d2a85ddffdc93c630fdf404b3a0",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-016.json"
+    },
+    {
+      "bytes": 353978,
+      "captured_utc": "2026-12-02T03:44:32.631569+00:00",
+      "raw_sha256": "4d7b338b1d85951d0a86d3d2a75dd1dea17b6702642914f4b3c1345fd46e9ac7",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-017.json"
+    },
+    {
+      "bytes": 377126,
+      "captured_utc": "2026-12-02T03:44:33.112921+00:00",
+      "raw_sha256": "e2e08631b4a1f494112400af6b1ccdea395c00f5048d500c32d113a8b04c03b7",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-018.json"
+    },
+    {
+      "bytes": 356846,
+      "captured_utc": "2026-12-02T03:44:33.589595+00:00",
+      "raw_sha256": "7794b8d67435b338b1a595549b16221b681ed87a73185e3aa7115d38a82cceeb",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-019.json"
+    },
+    {
+      "bytes": 351521,
+      "captured_utc": "2026-12-02T03:44:34.015217+00:00",
+      "raw_sha256": "d27ec49e1c4cc56b18a4a3b6238a34d9e10855bbb73c88faf413ae7ee5794007",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-020.json"
+    },
+    {
+      "bytes": 376702,
+      "captured_utc": "2026-12-02T03:44:34.450570+00:00",
+      "raw_sha256": "6abcd03374ea345dd8e0c4755343321fa4ec352ca5a9ee8dcdd8fc8bbe04e00b",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-021.json"
+    },
+    {
+      "bytes": 363145,
+      "captured_utc": "2026-12-02T03:44:34.902594+00:00",
+      "raw_sha256": "82ef2f686fee43fdde671e5767f7988e2428be9cb50eea17c8fe80a9d71499bc",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-022.json"
+    },
+    {
+      "bytes": 355363,
+      "captured_utc": "2026-12-02T03:44:35.470020+00:00",
+      "raw_sha256": "5f7613ff8b9cdb4b460a8db793f8e051fb73b8040f5bb16bb02d99adc286f7e0",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-023.json"
+    },
+    {
+      "bytes": 368643,
+      "captured_utc": "2026-12-02T03:44:35.967782+00:00",
+      "raw_sha256": "9d0785131a361017919f6aa0c156803e00d9bc5b8d473fc5e78084e1ebc20b46",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-024.json"
+    },
+    {
+      "bytes": 395282,
+      "captured_utc": "2026-12-02T03:44:36.509150+00:00",
+      "raw_sha256": "f6437e449e7aac433a770b815338855b2ba16b01c63b973ac2882f8e81982bea",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-025.json"
+    },
+    {
+      "bytes": 357167,
+      "captured_utc": "2026-12-02T03:44:37.027489+00:00",
+      "raw_sha256": "0c4f9231e15b1dc9c0b79abff04253c7d2121d5adabfd6341d9050f62e17a538",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-026.json"
+    },
+    {
+      "bytes": 356609,
+      "captured_utc": "2026-12-02T03:44:37.513735+00:00",
+      "raw_sha256": "2320e90b3a85593d06a90af0c475b30bc44d924d89ac151bdf6b772a8f858ca3",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-027.json"
+    },
+    {
+      "bytes": 372641,
+      "captured_utc": "2026-12-02T03:44:37.907034+00:00",
+      "raw_sha256": "bb524a1d9b01b288cf24093a4ce2ff33247e5e168c17d1a125946ced0d5927d2",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-028.json"
+    },
+    {
+      "bytes": 359738,
+      "captured_utc": "2026-12-02T03:44:38.548372+00:00",
+      "raw_sha256": "7ab454ecb6b2e19d3f8a279bc0ebf187a7aa53d7d7913facace0eb40c37c61d0",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-029.json"
+    },
+    {
+      "bytes": 364821,
+      "captured_utc": "2026-12-02T03:44:39.100821+00:00",
+      "raw_sha256": "30f29253c3ccbf25925fc60d9548d18af49bac17c0e03a469b896a1a35c06cce",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-030.json"
+    },
+    {
+      "bytes": 355954,
+      "captured_utc": "2026-12-02T03:44:39.704065+00:00",
+      "raw_sha256": "b0bd2e8b9c8840511d11faf2089af3047f1af7e8b2e0296b84d4991b0877da23",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-031.json"
+    },
+    {
+      "bytes": 363932,
+      "captured_utc": "2026-12-02T03:44:40.187220+00:00",
+      "raw_sha256": "65ac7b05099a5e71547521207ca35d34c8fd1817b3c1ee25bf3237ae18a8be16",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-032.json"
+    },
+    {
+      "bytes": 360656,
+      "captured_utc": "2026-12-02T03:44:40.683740+00:00",
+      "raw_sha256": "2f0b97b3308c25c0f2ad3dc60dd7d3d992a46a4ae2e3c9692759231f9830a9cf",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-033.json"
+    },
+    {
+      "bytes": 355843,
+      "captured_utc": "2026-12-02T03:44:41.176576+00:00",
+      "raw_sha256": "51796fe7e843152d0b46baf01742c6a7202265e1c8b28d619ddd77085b9456bf",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-034.json"
+    },
+    {
+      "bytes": 378309,
+      "captured_utc": "2026-12-02T03:44:42.063140+00:00",
+      "raw_sha256": "4824fe6c21e66edc36e493ec0c1b4cd7b58a71998be6bd87f2f9e4e6d16aa1e2",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-035.json"
+    },
+    {
+      "bytes": 347650,
+      "captured_utc": "2026-12-02T03:44:42.529422+00:00",
+      "raw_sha256": "77f7ffeb5a9778a235b1b9b645d57e407eddeb683d3ab1eda2d3e5483b1de8e6",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-036.json"
+    },
+    {
+      "bytes": 346183,
+      "captured_utc": "2026-12-02T03:44:42.924953+00:00",
+      "raw_sha256": "666292ee761d8f79fda90130e875a1d690f80d4d49569410b5ddfe9c93a73922",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-037.json"
+    },
+    {
+      "bytes": 352071,
+      "captured_utc": "2026-12-02T03:44:43.600880+00:00",
+      "raw_sha256": "f3849dbe6387f37c36e8eefca299a33d236315d086121c01519e75ac96b2626c",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-038.json"
+    },
+    {
+      "bytes": 355515,
+      "captured_utc": "2026-12-02T03:44:44.133626+00:00",
+      "raw_sha256": "23e3955e6929ad372bfc6309cb38d7cfe888751ca4395d80e1c7da245676ad01",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-039.json"
+    },
+    {
+      "bytes": 354638,
+      "captured_utc": "2026-12-02T03:44:44.527868+00:00",
+      "raw_sha256": "baed14fe70cc7a50b5f68f1c2da25ee70fa2178853d5824384967be487f526aa",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-040.json"
+    },
+    {
+      "bytes": 354645,
+      "captured_utc": "2026-12-02T03:44:44.996622+00:00",
+      "raw_sha256": "787e74d09f00247df359109230dc4aa78d1d3a7deb5d9311cdc6d8ca9fa45404",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-041.json"
+    },
+    {
+      "bytes": 346084,
+      "captured_utc": "2026-12-02T03:44:45.553945+00:00",
+      "raw_sha256": "663313a7a4645cc1322954a8a5b4befb4e15a5858d9dc90106c1873dc85aa225",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-042.json"
+    },
+    {
+      "bytes": 355873,
+      "captured_utc": "2026-12-02T03:44:46.117094+00:00",
+      "raw_sha256": "d411c3f514007f3253d1317eecd4e43074e014b58b13e3851bff5879f33c51d5",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-043.json"
+    },
+    {
+      "bytes": 360951,
+      "captured_utc": "2026-12-02T03:44:46.545183+00:00",
+      "raw_sha256": "8fd2d5e8ed27d438bf5385248bb4a9c5d560d60cc7866c609d7bb2a42713c442",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-044.json"
+    },
+    {
+      "bytes": 354709,
+      "captured_utc": "2026-12-02T03:44:47.115779+00:00",
+      "raw_sha256": "456146cef353bbe68792b2aaac2e859e4a994c10dac32bb7cf53bdcc80c7875f",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-045.json"
+    },
+    {
+      "bytes": 349790,
+      "captured_utc": "2026-12-02T03:44:47.697436+00:00",
+      "raw_sha256": "b71dfc8f0c4201780cf9af216a7b45fcba88a55b420a564584340f3d824eb66e",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-046.json"
+    },
+    {
+      "bytes": 349476,
+      "captured_utc": "2026-12-02T03:44:48.071761+00:00",
+      "raw_sha256": "1b9331486cd13445a2f93c93dbea8650a5d30b85c3207654293afe9309b65de5",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-047.json"
+    },
+    {
+      "bytes": 350610,
+      "captured_utc": "2026-12-02T03:44:48.568865+00:00",
+      "raw_sha256": "e4fac4be6213408e22ff6a56983f11e1ecff577cc04c8fe7521ffbe1f9eab44f",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-048.json"
+    },
+    {
+      "bytes": 352248,
+      "captured_utc": "2026-12-02T03:44:49.061793+00:00",
+      "raw_sha256": "0f987a45c8ceac4e9185a6df61fc0f3a853f5cd8527ae07c283633c04391c621",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-049.json"
+    },
+    {
+      "bytes": 353793,
+      "captured_utc": "2026-12-02T03:44:49.649800+00:00",
+      "raw_sha256": "2d5f578fd9b0481b31450accd76faddb0e3076bfdf0cff51b285f92bc2049be1",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-050.json"
+    },
+    {
+      "bytes": 349736,
+      "captured_utc": "2026-12-02T03:44:50.117739+00:00",
+      "raw_sha256": "96124121c98b2361ce393afac044fb1117a3d532dd46757b551a05a62ae70b6c",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-051.json"
+    },
+    {
+      "bytes": 354641,
+      "captured_utc": "2026-12-02T03:44:50.652069+00:00",
+      "raw_sha256": "1c94403a604d7ad88c677ebffa356cc3bfbcdd38804a58e63a03d08377cf1874",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-052.json"
+    },
+    {
+      "bytes": 348234,
+      "captured_utc": "2026-12-02T03:44:51.172013+00:00",
+      "raw_sha256": "88150757caaac453bdfb291cf9d4b4e3be557bec2ebe0577e1884fc4bc28ba2c",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-053.json"
+    },
+    {
+      "bytes": 347934,
+      "captured_utc": "2026-12-02T03:44:51.708429+00:00",
+      "raw_sha256": "9bbf806707c925f39390de2d2008f4ea17c6f07e541e51a896aaafb13760b7ad",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-054.json"
+    },
+    {
+      "bytes": 353647,
+      "captured_utc": "2026-12-02T03:44:52.195236+00:00",
+      "raw_sha256": "d4230e3cf5e2128f69a5bf77a2f410093bb0ca3566cf931bfd281b9bd81d6ae0",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-055.json"
+    },
+    {
+      "bytes": 350005,
+      "captured_utc": "2026-12-02T03:44:52.679957+00:00",
+      "raw_sha256": "17444b67585172333befbca7e8b7a129c3bbcff67ff2a4a25de414080988943c",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-056.json"
+    },
+    {
+      "bytes": 348736,
+      "captured_utc": "2026-12-02T03:44:53.288998+00:00",
+      "raw_sha256": "b3f19edda8cf3d459dfa02dbe27d37e492402533853161acef2eade483a58a8e",
+      "symbol": "JPM",
+      "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-057.json"
+    },
+    {
+      "bytes": 3698281,
+      "captured_utc": "2026-12-02T03:44:53.810616+00:00",
+      "raw_sha256": "7f02f6c40bb8979ea282c3e2764517c39fcf9bf820db7b6baaf0cc7208a3058f",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421.json"
+    },
+    {
+      "bytes": 420919,
+      "captured_utc": "2026-12-02T03:44:54.355511+00:00",
+      "raw_sha256": "8fa435cd7f2774ba5e8d30f00acd5cd51fa420b888666ec0abfc544f40c8e48f",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-001.json"
+    },
+    {
+      "bytes": 400998,
+      "captured_utc": "2026-12-02T03:44:54.828993+00:00",
+      "raw_sha256": "61ee5af46be9ef09419f574f6335a361c6350d1d4f3d14f275a97705fc87f8ef",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-002.json"
+    },
+    {
+      "bytes": 404949,
+      "captured_utc": "2026-12-02T03:44:55.356305+00:00",
+      "raw_sha256": "92c8d846b6e92270f53eb7fda2802741484477a6b2253ccc664700c92b643705",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-003.json"
+    },
+    {
+      "bytes": 403451,
+      "captured_utc": "2026-12-02T03:44:55.715096+00:00",
+      "raw_sha256": "6338b01e29b532f5039a5342c3c11d2dad21f7cd6b4ed4cc8d3668d1920c3bb8",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-004.json"
+    },
+    {
+      "bytes": 422773,
+      "captured_utc": "2026-12-02T03:44:56.118214+00:00",
+      "raw_sha256": "04facf593bd402796595331f4c8f2558ae45ac5e1cbb447463697ded3d0cb076",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-005.json"
+    },
+    {
+      "bytes": 405009,
+      "captured_utc": "2026-12-02T03:44:56.537918+00:00",
+      "raw_sha256": "98e16e5f81ae4f55b850c6a20efbab9b77ca89cd05423e6ad8f81ecc282ff30c",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-006.json"
+    },
+    {
+      "bytes": 394886,
+      "captured_utc": "2026-12-02T03:44:56.971604+00:00",
+      "raw_sha256": "63ed505da37a4df7d24ad072374c09ce7bd3fa5dd124def36040b0ac30e47d08",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-007.json"
+    },
+    {
+      "bytes": 402782,
+      "captured_utc": "2026-12-02T03:44:57.430879+00:00",
+      "raw_sha256": "5fcda6911ddac05e143caa7ee65fda61deca26554ce31ec8a759248964aaa03a",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-008.json"
+    },
+    {
+      "bytes": 402110,
+      "captured_utc": "2026-12-02T03:44:57.805382+00:00",
+      "raw_sha256": "e606605150aa1965f087833b5b4205e7e70b52fade1e7ede3c00d81cff4ed925",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-009.json"
+    },
+    {
+      "bytes": 393119,
+      "captured_utc": "2026-12-02T03:44:58.244112+00:00",
+      "raw_sha256": "adbfc6999025c309c3d905ae01571913ae4b6c141a666172f541cb6f7ae86451",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-010.json"
+    },
+    {
+      "bytes": 393946,
+      "captured_utc": "2026-12-02T03:44:58.736640+00:00",
+      "raw_sha256": "538f7121e55f4de19ee7e10b640ffb303e6a4ab87d35a29a1ffbb47380bd6419",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-011.json"
+    },
+    {
+      "bytes": 385399,
+      "captured_utc": "2026-12-02T03:44:59.148127+00:00",
+      "raw_sha256": "a4d397e1c7c3ea11a45f440342e6f741db6289a1ba3be88764f61b88b3ea3610",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-012.json"
+    },
+    {
+      "bytes": 389218,
+      "captured_utc": "2026-12-02T03:44:59.588313+00:00",
+      "raw_sha256": "8619cfaeb716cd4ef40fc718b9ad9f3b4c1738d3c1397fefa7eb19b79fa7d5bc",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-013.json"
+    },
+    {
+      "bytes": 378417,
+      "captured_utc": "2026-12-02T03:45:00.078172+00:00",
+      "raw_sha256": "e656a98d228cef016c9582a4179274924dee1d2bfe536a4dd034446071be3cf1",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-014.json"
+    },
+    {
+      "bytes": 371711,
+      "captured_utc": "2026-12-02T03:45:00.590715+00:00",
+      "raw_sha256": "5a11bb63f98cda87af751c0b72de7bf325b47fc9cf2bd605cdc2880194e1487b",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-015.json"
+    },
+    {
+      "bytes": 381515,
+      "captured_utc": "2026-12-02T03:45:01.076338+00:00",
+      "raw_sha256": "d2b4b278e41dff54b79c33afa548c5181835d9d02e1e4f9d3301b8bd8b5260c8",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-016.json"
+    },
+    {
+      "bytes": 379731,
+      "captured_utc": "2026-12-02T03:45:01.694674+00:00",
+      "raw_sha256": "182c40b078df0c9b79c83729cf21520626a967edf1b32f137c21d0c08adb764b",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-017.json"
+    },
+    {
+      "bytes": 372847,
+      "captured_utc": "2026-12-02T03:45:02.375377+00:00",
+      "raw_sha256": "a964e64f06fffa422517d9f74266b8b0f8388efbf8bb45e6d4ff32c5bb8bf344",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-018.json"
+    },
+    {
+      "bytes": 380416,
+      "captured_utc": "2026-12-02T03:45:02.787035+00:00",
+      "raw_sha256": "6a4ab7dc75a9b4131bc3a27f6eff8019f4d6527461c8eec2d8c7ad3a159ff880",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-019.json"
+    },
+    {
+      "bytes": 378638,
+      "captured_utc": "2026-12-02T03:45:03.282225+00:00",
+      "raw_sha256": "2a05b03a18e48d6f10fff9b199b961936bfcc472cc5d1689e0b8b0ec95960883",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-020.json"
+    },
+    {
+      "bytes": 383458,
+      "captured_utc": "2026-12-02T03:45:03.759967+00:00",
+      "raw_sha256": "d6877e0ddf97fdd8cc0c4d35a3d7b9ee2c9f4e92b92752ee956b87ec5c0b095d",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-021.json"
+    },
+    {
+      "bytes": 370750,
+      "captured_utc": "2026-12-02T03:45:04.259392+00:00",
+      "raw_sha256": "551b01361d44f94142d01c805555feae109f51517b86c407540e5321a28fdadf",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-022.json"
+    },
+    {
+      "bytes": 364385,
+      "captured_utc": "2026-12-02T03:45:04.793330+00:00",
+      "raw_sha256": "9d445e47b7f60092d58bb8a974f9376efaeb9f3bbaaf81f27bdfde20119f74ee",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-023.json"
+    },
+    {
+      "bytes": 371257,
+      "captured_utc": "2026-12-02T03:45:05.276454+00:00",
+      "raw_sha256": "b673a9d2e2baa07abea028048d30723d5e1fe391d7dd25f58e8ac165ac61d2f6",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-024.json"
+    },
+    {
+      "bytes": 373629,
+      "captured_utc": "2026-12-02T03:45:05.822464+00:00",
+      "raw_sha256": "e0860d10ccc43d863bad86a430ea4ef2440dee1abf3c84138cca6bb7c6ee4478",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-025.json"
+    },
+    {
+      "bytes": 371709,
+      "captured_utc": "2026-12-02T03:45:06.194125+00:00",
+      "raw_sha256": "00b1761428a8c1372f8806f162bbce28de71dbbabc110d94faa9554efa336ab6",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-026.json"
+    },
+    {
+      "bytes": 369935,
+      "captured_utc": "2026-12-02T03:45:06.654697+00:00",
+      "raw_sha256": "6610afc476ab7ad665b1c1b5d295d031f4872a445312532493b4ae615640cca3",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-027.json"
+    },
+    {
+      "bytes": 354552,
+      "captured_utc": "2026-12-02T03:45:07.245443+00:00",
+      "raw_sha256": "161a72a490ef1b8bc15ce87f946a3357a8eb67473c7d7eafa52f704e40704808",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-028.json"
+    },
+    {
+      "bytes": 336887,
+      "captured_utc": "2026-12-02T03:45:07.717240+00:00",
+      "raw_sha256": "47d32e6abff4bf6aacf87497411cee99693781fac36ddf79645ba6b514d88fc4",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-029.json"
+    },
+    {
+      "bytes": 335781,
+      "captured_utc": "2026-12-02T03:45:08.152931+00:00",
+      "raw_sha256": "45eece2f659d2d345167b06a97408b032ced27355554d93288dd8de0e0ea5e9d",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-030.json"
+    },
+    {
+      "bytes": 331198,
+      "captured_utc": "2026-12-02T03:45:08.554299+00:00",
+      "raw_sha256": "099288d9a4ac612dfd12b2c190363ac9937e84bae72926405a3b1741a7126f5b",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-031.json"
+    },
+    {
+      "bytes": 334902,
+      "captured_utc": "2026-12-02T03:45:09.466864+00:00",
+      "raw_sha256": "97fa6d54972c8a458da4513d5e9e7fedfb622487cade0cff2b3f41980880a95d",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-032.json"
+    },
+    {
+      "bytes": 333014,
+      "captured_utc": "2026-12-02T03:45:09.836028+00:00",
+      "raw_sha256": "020c5b5c97cc4c7ad761766ec8daaf90f74fdd946847f226cd1a0af774cba03b",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-033.json"
+    },
+    {
+      "bytes": 330849,
+      "captured_utc": "2026-12-02T03:45:10.272189+00:00",
+      "raw_sha256": "349672e1aeb319e2a994c726daa81b39eafc9d4dc1a1ff6fc71f1ef0d91ba12e",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-034.json"
+    },
+    {
+      "bytes": 327887,
+      "captured_utc": "2026-12-02T03:45:10.743139+00:00",
+      "raw_sha256": "278ea7ee8e9600c2742600bff5234d24c1ea7aeb13988b3d1fc703576d748caf",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-035.json"
+    },
+    {
+      "bytes": 328144,
+      "captured_utc": "2026-12-02T03:45:11.129259+00:00",
+      "raw_sha256": "d811813caca2514117951d006e2915a98d9ef609dd28d9b72d740d7b6e171fbb",
+      "symbol": "MS",
+      "url": "https://data.sec.gov/submissions/CIK0000895421-submissions-036.json"
+    },
+    {
+      "bytes": 162787,
+      "captured_utc": "2026-12-02T03:45:11.572581+00:00",
+      "raw_sha256": "fbd1f3dc63bde6a9906c703bc2967c1a9d41a3cce6d7d4b47a960eace542f96e",
+      "symbol": "STT",
+      "url": "https://data.sec.gov/submissions/CIK0000093751.json"
+    },
+    {
+      "bytes": 297225,
+      "captured_utc": "2026-12-02T03:45:12.157050+00:00",
+      "raw_sha256": "d0a7e3f7cee6474c143387c9563d2fe9adf4725ac6fa660fbbcc3dc770dbc718",
+      "symbol": "STT",
+      "url": "https://data.sec.gov/submissions/CIK0000093751-submissions-001.json"
+    },
+    {
+      "bytes": 315597,
+      "captured_utc": "2026-12-02T03:45:12.715429+00:00",
+      "raw_sha256": "511523c815d0d8229b628facb8a5d31d77223ad4ddf7f4bd3ad09469ccdcddfc",
+      "symbol": "STT",
+      "url": "https://data.sec.gov/submissions/CIK0000093751-submissions-002.json"
+    },
+    {
+      "bytes": 295483,
+      "captured_utc": "2026-12-02T03:45:13.186157+00:00",
+      "raw_sha256": "7ca7c82aecea2e90ddceb8560378b54f9131cf8bec40787b60c5da37abc75452",
+      "symbol": "STT",
+      "url": "https://data.sec.gov/submissions/CIK0000093751-submissions-003.json"
+    },
+    {
+      "bytes": 295322,
+      "captured_utc": "2026-12-02T03:45:13.725658+00:00",
+      "raw_sha256": "2e42326225ac711847acb43ffcedbf6d97df2a0b537cce5a0bc3313448b154d2",
+      "symbol": "WFC",
+      "url": "https://data.sec.gov/submissions/CIK0000072971.json"
+    },
+    {
+      "bytes": 342897,
+      "captured_utc": "2026-12-02T03:45:14.212665+00:00",
+      "raw_sha256": "f7ac2e5b976368c42f49c8f6ec40759d3f5e821f455dfffe2fd8f8ae914231a8",
+      "symbol": "WFC",
+      "url": "https://data.sec.gov/submissions/CIK0000072971-submissions-001.json"
+    },
+    {
+      "bytes": 373534,
+      "captured_utc": "2026-12-02T03:45:14.592957+00:00",
+      "raw_sha256": "908bdf7ab18513fde1cdf2593eacd03401caf978b7af6007f23d8335d7e00518",
+      "symbol": "WFC",
+      "url": "https://data.sec.gov/submissions/CIK0000072971-submissions-002.json"
+    },
+    {
+      "bytes": 361550,
+      "captured_utc": "2026-12-02T03:45:15.032649+00:00",
+      "raw_sha256": "c3ad90eec2c4c4977e78198a9617a3cb0834da48566ebb02de61bca896d7bb90",
+      "symbol": "WFC",
+      "url": "https://data.sec.gov/submissions/CIK0000072971-submissions-003.json"
+    },
+    {
+      "bytes": 342603,
+      "captured_utc": "2026-12-02T03:45:15.524108+00:00",
+      "raw_sha256": "601deb7a62ee574915efb92486c9437e420d94e634298ac3f7ce171b7c880f67",
+      "symbol": "WFC",
+      "url": "https://data.sec.gov/submissions/CIK0000072971-submissions-004.json"
+    }
+  ],
+  "rows": 338,
+  "sha256": "d99510d627e3725e595200087f06b3ed338a4763a79613f1c77f7e9a8a6bf43c"
+}

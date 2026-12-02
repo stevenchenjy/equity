@@ -1,0 +1,10 @@
+model,status,count,mean_net_return_25bp
+breakout_only,expired_unfilled_or_gap_skipped,34,
+breakout_only,modeled,15,-0.04369343067
+breakout_only,not_selected,1004,
+breakout_with_volume,expired_unfilled_or_gap_skipped,1,
+breakout_with_volume,modeled,3,-0.06424933
+breakout_with_volume,not_selected,1049,
+existing_canonical,not_selected,1051,
+existing_canonical,unmodeled_strategy_entry_required,2,
+existing_tactical,not_selected,1053,

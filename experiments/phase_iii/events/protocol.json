@@ -1,0 +1,11 @@
+{
+  "cohort":"All eight U.S. G-SIBs publicly named in July 2015, including BK/BNY continuity",
+  "events":"Original issuer 8-K filings reporting item 2.02, deduplicated by accession. Use SEC acceptance date in New York when provided, otherwise filing date; take first full regular session strictly after the later date. No claim that disclosure first reached the market at filing.",
+  "reaction":"Two-close-interval compounded bank return minus average of the seven peer banks from the session preceding filing date through the decision close (uses previous available session for weekends). Positive above +1%, negative below -1%.",
+  "rules":["event_long","event_spread"],
+  "holding":"20 sessions from signal, a new issuer filing replaces its previous state. Each eligible bank has a fixed 1/8 sleeve, long-only suppresses negative signals. Directional spread holds signed sleeves, no automatic net-market neutralization.",
+  "clock":"Decide at the close of the first session strictly after public filing day. Execute at the following close. Submit a rebalance only on membership or sign changes; close on expiration.",
+  "sample":["2017-01-01","2026-11-30"],
+  "base":{"transaction_bps":5,"borrow_bps":150},"adverse":{"transaction_bps":20,"borrow_bps":500},
+  "comparison":"Cash, equal bank cohort, six-factor alpha and 20-session synchronized family bootstrap. All tests retrospective."
+}

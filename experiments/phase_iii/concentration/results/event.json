@@ -1,0 +1,38 @@
+{
+  "corporate_actions": {
+    "GLD": {
+      "events": {},
+      "max_daily_adjusted_return_difference": 0.0
+    },
+    "IEF": {
+      "events": {
+        "dividends": 10
+      },
+      "max_daily_adjusted_return_difference": 1.9128077188845793e-07
+    },
+    "SPY": {
+      "events": {
+        "dividends": 3
+      },
+      "max_daily_adjusted_return_difference": 1.4303206252730405e-07
+    }
+  },
+  "daily_intervals": 205,
+  "end": "2026-11-20",
+  "fills": 30,
+  "gold_max_open_weight": 0.38191233437452077,
+  "gold_mean_open_weight": 0.33257802597656244,
+  "gold_min_open_weight": 0.29890261002339047,
+  "gold_peak_weight": 0.38191233437452077,
+  "max_daily_reconciliation_error_usd": 8.863361244948464e-07,
+  "pnl": {
+    "GLD": -14435.629580270896,
+    "IEF": -449.97833900703546,
+    "SPY": 438.9534499501083,
+    "cash_interest": 0.3904732654236946,
+    "nav_change": -14454.7863564,
+    "trading_cost": -8.522360364169629
+  },
+  "rebalance_closes": 10,
+  "start": "2026-01-29"
+}

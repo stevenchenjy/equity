@@ -1,0 +1,48 @@
+{
+  "activated_at": "2026-12-02T03:40:54.564467+00:00",
+  "label": "org.equity.research.nasdaq-shadow-v1",
+  "registration": "bec14263ad312e4f836ae96f5ac3c597c7b09ae3",
+  "spec_sha256": "31993efdb1a4a5374bd0032f279222d0af2e2ad4ebdfed0feb0efe200e47b4a2",
+  "bundle_sha256": "b37d8ec69e13b9a1e26b406c029141d95093c3303eec03d87d9dc5196d88ac2f",
+  "program": [
+    "/Library/Frameworks/Python.framework/Versions/3.13/bin/python3",
+    "/Users/messssi/Library/Application Support/EquityNasdaqShadow/releases/b37d8ec69e13b9a1e26b406c029141d95093c3303eec03d87d9dc5196d88ac2f/experiments/phase_iii/forward/shadow.py",
+    "collect",
+    "--state",
+    "/Users/messssi/Library/Application Support/EquityNasdaqShadow/state"
+  ],
+  "state": "/Users/messssi/Library/Application Support/EquityNasdaqShadow/state",
+  "schedule_interval_seconds": 900,
+  "plist_path": "/Users/messssi/Library/LaunchAgents/org.equity.research.nasdaq-shadow-v1.plist",
+  "plist_sha256": "8ee66ea14e3dd0694aaac9938de2370292a88c1b76ec562a385f41a37800da67",
+  "launchctl_query": "launchctl print gui/501/org.equity.research.nasdaq-shadow-v1",
+  "loaded_and_first_invocation_exit_zero": true,
+  "scheduler_summary": [
+    "state = not running",
+    "program = /Library/Frameworks/Python.framework/Versions/3.13/bin/python3",
+    "runs = 1",
+    "last exit code = 0",
+    "state = active",
+    "state = active",
+    "run interval = 900 seconds"
+  ],
+  "initial_status": {
+    "as_of": "2026-12-02T03:40:54.339988+00:00",
+    "checkpoint_dates": {
+      "126": "2027-06-03",
+      "20": "2026-12-30",
+      "60": "2027-03-01"
+    },
+    "completed_sessions": 0,
+    "earliest_collect": "2026-12-02T17:00:00-05:00",
+    "first_eligible": "2026-12-02",
+    "first_eligible_open": "2026-12-02T09:30:00-05:00",
+    "last_record": "eb1d1943f14deafe886ef54a5ff8b5a265a5fb57d964b0838915abd87201ad39",
+    "next_record": "2026-12-02",
+    "record_count": 1,
+    "registered_at": "2026-12-01T22:37:06-05:00",
+    "registration_commit": "bec14263ad312e4f836ae96f5ac3c597c7b09ae3",
+    "spec_sha256": "31993efdb1a4a5374bd0032f279222d0af2e2ad4ebdfed0feb0efe200e47b4a2",
+    "timely_sessions": 0
+  }
+}

@@ -1,0 +1,2 @@
+strategy,sessions,total_return,cagr,volatility,sharpe,sortino,max_drawdown,calmar,cvar95_loss,annual_excess_cash,annual_turnover,transaction_cost,avg_gross,max_concentration
+stock_earnings_yield,1274,0.682190868218,0.107834540837,0.171652886857,0.451712015788,0.660643265986,0.311299777334,0.346400957176,0.0232266657828,0.0775415983067,2.63816818032,736.705056632,0.999352291097,0.200546359385

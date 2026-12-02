@@ -1,0 +1,170 @@
+{
+  "sha256": "b19c052b9016c1399caed591e2c059cdce565b318cda5def3dd73853321464ca",
+  "receipts": {
+    "AAPL": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/AAPL/history?range=10Y&period=Daily",
+      "sha256": "d37c3ee902f1765d162cacb244a33387f15086c514592ffb7f03d2b9aae37502",
+      "rows": 1254
+    },
+    "AMGN": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/AMGN/history?range=10Y&period=Daily",
+      "sha256": "083fe345de438e48b2b101803e65a35e6db56ceeb6f39b68a5598f8b1f12e076",
+      "rows": 1254
+    },
+    "AMZN": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/AMZN/history?range=10Y&period=Daily",
+      "sha256": "e8c4ba1608bcc092e32283adb479c1e5067a00e32edc02f8ca93b7f4f760e4bc",
+      "rows": 1254
+    },
+    "AXP": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/AXP/history?range=10Y&period=Daily",
+      "sha256": "b937c874a0e117d3f428557acfca04af347538891a2d5e9a0a6e10bb46e5dc0d",
+      "rows": 1254
+    },
+    "BA": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/BA/history?range=10Y&period=Daily",
+      "sha256": "148e28b070070bbc44f73a66ea6a459cfba966c6b7b30ea46f438461a5f822c5",
+      "rows": 1254
+    },
+    "CAT": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/CAT/history?range=10Y&period=Daily",
+      "sha256": "f77529c8b83ec0d9469bdc793a4f2007c0ab3fcef46d5c488d66ab89336ff2c7",
+      "rows": 1254
+    },
+    "CRM": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/CRM/history?range=10Y&period=Daily",
+      "sha256": "3bd3bbeb05687e8156a371649f361170866b035db99e769a88b222ee81cb499e",
+      "rows": 1254
+    },
+    "CSCO": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/CSCO/history?range=10Y&period=Daily",
+      "sha256": "16f71ccec472ebbcfa379003688c65dfb13f2eddca127605163a64c969c35290",
+      "rows": 1254
+    },
+    "CVX": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/CVX/history?range=10Y&period=Daily",
+      "sha256": "35c9beff798f2e0f59a126627e27ef5c9b442f285f46d1d440126068dafccb0f",
+      "rows": 1254
+    },
+    "DIS": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/DIS/history?range=10Y&period=Daily",
+      "sha256": "d767555a29d66734c6c78f5a3363e8e443825c529ab2939fb0b551cb7bab4748",
+      "rows": 1254
+    },
+    "DOW": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/DOW/history?range=10Y&period=Daily",
+      "sha256": "2d5b765d2c969f3744317b4a97a033a14556f3cf4c848b6fe45aa8520857dd95",
+      "rows": 1254
+    },
+    "GOOGL": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/GOOGL/history?range=10Y&period=Daily",
+      "sha256": "fa465fe6d0d06115d6681e6702181c1a89457fc92de1ed5c635443381ebdc417",
+      "rows": 1254
+    },
+    "GS": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/GS/history?range=10Y&period=Daily",
+      "sha256": "bdd25498773dd633c01c0f700c48e61564a7fc056f937c498208bc7b35d1509f",
+      "rows": 1254
+    },
+    "HD": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/HD/history?range=10Y&period=Daily",
+      "sha256": "38afd439b40d5a69067c9d45e239d232022a7c41335263ef8eeeeea7b04aa36f",
+      "rows": 1254
+    },
+    "HON": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/HON/history?range=10Y&period=Daily",
+      "sha256": "2f1be9c756b6b8307150ed104719837a430579b8e253c9f38d08276801ad73c6",
+      "rows": 1254
+    },
+    "IBM": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/IBM/history?range=10Y&period=Daily",
+      "sha256": "2671d578a2bce03ca728a62cb387b87eba07213262d1450d024a5531c4e7c5c8",
+      "rows": 1254
+    },
+    "INTC": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/INTC/history?range=10Y&period=Daily",
+      "sha256": "e7e255c2575e844e1b42bde58e46c4abc589ed86eae150591b668de613ef534d",
+      "rows": 1254
+    },
+    "JNJ": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/JNJ/history?range=10Y&period=Daily",
+      "sha256": "22d7fabc32edadbda5921708b069e42285b0d2bef0f5a4536b3a62dcb3ff0ab6",
+      "rows": 1254
+    },
+    "JPM": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/JPM/history?range=10Y&period=Daily",
+      "sha256": "bcd600fb6136bb1ea4ee732393ace14695d15b2d31fb39f523dd90452a5a3b4e",
+      "rows": 1254
+    },
+    "KO": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/KO/history?range=10Y&period=Daily",
+      "sha256": "138e66b7eba9c93a9a59c977de89310b187892fea490274e73eacef6fbaa50c9",
+      "rows": 1254
+    },
+    "MCD": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/MCD/history?range=10Y&period=Daily",
+      "sha256": "a0e339bf78e8c0ebfbbe266f0ac79223d5cc17c1af44e2bb327b5ec8922b81bf",
+      "rows": 1254
+    },
+    "MMM": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/MMM/history?range=10Y&period=Daily",
+      "sha256": "d3069c205ba7005f85d4a8debcf5994eff4d59d0987e35a311a480c664859b00",
+      "rows": 1254
+    },
+    "MRK": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/MRK/history?range=10Y&period=Daily",
+      "sha256": "06073567aaade888dd10797920fb8f3a9b08b6344bbb4b4e321e87b400a80fbe",
+      "rows": 1254
+    },
+    "MSFT": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/MSFT/history?range=10Y&period=Daily",
+      "sha256": "945dcbb31c975bd10979e159a4ea6675e713789d71c2ab62e01b584a43a5707e",
+      "rows": 1254
+    },
+    "NKE": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/NKE/history?range=10Y&period=Daily",
+      "sha256": "43d9fbd364e76a45c1d8e735df2dcfaf8bb5d7f6201481d137af252781a99326",
+      "rows": 1254
+    },
+    "NVDA": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/NVDA/history?range=10Y&period=Daily",
+      "sha256": "993f85c7df5eb1550263b9e85181e33bc6dda3b7d1637331d51132f37409a974",
+      "rows": 1254
+    },
+    "PG": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/PG/history?range=10Y&period=Daily",
+      "sha256": "c86f720dc726532eedddc65b29167580aa0f7ae16a7df1c1e9002bf3d602b96c",
+      "rows": 1254
+    },
+    "SHW": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/SHW/history?range=10Y&period=Daily",
+      "sha256": "23b7e06cca161669c444f206ff331d5ee9b3992dedb9c99bfa3d2f737030db0c",
+      "rows": 1254
+    },
+    "TRV": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/TRV/history?range=10Y&period=Daily",
+      "sha256": "ae635f13e8dd59debb833018eb385caac259fce57ab119b427998dc323b20620",
+      "rows": 1254
+    },
+    "UNH": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/UNH/history?range=10Y&period=Daily",
+      "sha256": "61d1829cb9895907d5d7d611b173bb38d09223f5c0c0718cf0026144e3867244",
+      "rows": 1254
+    },
+    "V": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/V/history?range=10Y&period=Daily",
+      "sha256": "39d37c96c9be417a61fe351d0cc7fe7556c8f9f825de29e4a29e18fe5b46db77",
+      "rows": 1254
+    },
+    "VZ": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/VZ/history?range=10Y&period=Daily",
+      "sha256": "395bbf6f1cd5565ad1d647b3038905503db822a7125eb1d9f03bb54380d1edca",
+      "rows": 1254
+    },
+    "WMT": {
+      "url": "https://api.stockanalysis.com/api/symbol/s/WMT/history?range=10Y&period=Daily",
+      "sha256": "7472559a900ef1dc97107a0b465d4ef3719599d0c1106c4cd9bc5bc5ab7c0a74",
+      "rows": 1254
+    }
+  }
+}

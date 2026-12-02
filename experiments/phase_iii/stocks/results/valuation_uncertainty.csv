@@ -1,0 +1,2 @@
+strategy,annual_mean_difference,ci_low,ci_high,max_t_one_sided_adjusted_p,block_sessions,draws
+stock_earnings_yield,0.0103540464445,-0.0680545221761,0.0812906100901,0.3895,20,1999

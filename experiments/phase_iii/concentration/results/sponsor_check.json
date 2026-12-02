@@ -1,0 +1,11 @@
+{
+  "asset_endpoint_return": -0.34892115529127365,
+  "interval_date_close_nav_sha256": "45b3e3516caf14883d29a72ae5cd87f0fde5203005faca02cb228419c7866f87",
+  "matched_sessions": 206,
+  "max_abs_close_diff_usd": 1.464843751364242e-05,
+  "source_workbook_sha256": "e73010d3d5d216a7dc54eadb401c79ad0a2c5d94ac77395a1b6d9786a2dc53db",
+  "sponsor_close_endpoint_return": -0.3489211534583585,
+  "sponsor_close_nav_daily_corr": 0.8090244187452069,
+  "sponsor_nav_endpoint_return": -0.3417265435510286,
+  "url": "https://api.spdrgoldshares.com/api/v1/historical-archive?product=gld&exchange=NYSE&lang=en"
+}

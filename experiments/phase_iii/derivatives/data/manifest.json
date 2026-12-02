@@ -1,0 +1,44 @@
+{
+  "BXM": {
+    "columns": [
+      "DATE",
+      "BXM"
+    ],
+    "first": "2004-12-01",
+    "last": "2026-11-30",
+    "pinned_sha256": "823d88715f95b116ef96d186b36ce7dbddf1ed2ebd5d824cd5227ef82af65b6c",
+    "retrieved_utc": "2026-12-02T03:41:51.075194+00:00",
+    "rows": 5531,
+    "source_sha256": "578409f00e69a2f3043abeb136eaa628659636647443e386c46ec4036ee2ae4b",
+    "url": "https://cdn.cboe.com/api/global/us_indices/daily_prices/BXM_History.csv"
+  },
+  "PUT": {
+    "columns": [
+      "DATE",
+      "PUT"
+    ],
+    "first": "2007-01-03",
+    "last": "2026-11-30",
+    "pinned_sha256": "834258f2343c52412667dc5d501f1cc03757b77a5c0d38dc95eb6716c97d921b",
+    "retrieved_utc": "2026-12-02T03:41:50.789761+00:00",
+    "rows": 5009,
+    "source_sha256": "3c944a5524f6a4c677112cdb7c6586430fbd352219e50ef0135843dc0af8730e",
+    "url": "https://cdn.cboe.com/api/global/us_indices/daily_prices/PUT_History.csv"
+  },
+  "VIX": {
+    "columns": [
+      "DATE",
+      "OPEN",
+      "HIGH",
+      "LOW",
+      "CLOSE"
+    ],
+    "first": "2004-12-01",
+    "last": "2026-11-30",
+    "pinned_sha256": "4c139bbe16ff41d0d9d062f56afed4af85e547159cc4af0e1750ac9ad41f7c7a",
+    "retrieved_utc": "2026-12-02T03:41:50.954773+00:00",
+    "rows": 5568,
+    "source_sha256": "486c8969771583342d9c28a0b31ea9711504277d1dde01c507b6344636768123",
+    "url": "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv"
+  }
+}
