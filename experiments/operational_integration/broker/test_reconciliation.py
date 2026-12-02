@@ -196,3 +196,141 @@ class Reconciliation(unittest.TestCase):
         self.assertEqual(view.preview_order({})["status"], "unavailable")
         self.assertEqual(view.buying_power()["power"], "100")
         self.assertRaises(BrokerError, MoomooResearchView, account, {}, account_id="y")
+
+
+class ScheduledMarks(unittest.TestCase):
+    def test_session_gate_immutable_pair_recovery_and_source_drift(self):
+        from contextlib import nullcontext
+        from datetime import UTC
+        from unittest.mock import patch
+
+        from .marks import scheduled
+
+        at = datetime(2026, 12, 2, 23, 5, tzinfo=UTC)
+        source = {
+            "schema_version": 1,
+            "complete_history": True,
+            "full_history_start_et": "2026-01-01",
+            "full_history_anchor_sha256": "a" * 64,
+            "recorded_at": at.isoformat(),
+            "range_start_et": "2026-01-01",
+            "range_end_et": "2026-12-02",
+            "accounts": [
+                {
+                    "positions": {"rows": [], "received_at": at.isoformat()},
+                    "funds": {"rows": {}, "received_at": at.isoformat()},
+                    "history": {
+                        op: [{"complete": True}]
+                        for op in (
+                            "account_cash_logs",
+                            "account_orders_history",
+                            "account_fills_history",
+                        )
+                    },
+                }
+            ],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            src = root / "accounts.json"
+            write_private(root, "accounts.json", source)
+            args = (root, src, at)
+            kw = {"clock_now": lambda: at, "connector": lambda: nullcontext(Stub([]))}
+            digest = hashlib.sha256(src.read_bytes()).hexdigest()
+            result = {
+                "schema_version": 1,
+                "account_input_sha256": digest,
+                "covered_market_date": "2026-12-02",
+                "accounts": [{"complete_position_values": True}],
+                "benchmark": {"complete": True},
+            }
+            with patch(
+                "experiments.operational_integration.broker.marks.derive",
+                return_value=result,
+            ) as provider:
+                scheduled(*args, **kw)
+                first = (root / "account-marks.json").read_bytes()
+                (root / "account-marks.json").unlink()
+                scheduled(*args, **kw)
+                self.assertEqual((root / "account-marks.json").read_bytes(), first)
+                self.assertEqual(provider.call_count, 1)
+                write_private(root, "account-marks.json", {"unexpected": True})
+                with self.assertRaisesRegex(BrokerError, "digest_mismatch"):
+                    scheduled(*args, **kw)
+                write_private(root, "accounts.json", {**source, "new_version": True})
+                with self.assertRaisesRegex(BrokerError, "source_conflict"):
+                    scheduled(*args, **kw)
+                write_private(
+                    root,
+                    "accounts.json",
+                    {**source, "full_history_start_et": "2026-11-15"},
+                )
+                with self.assertRaisesRegex(
+                    BrokerError, "full_account_history_required"
+                ):
+                    scheduled(*args, **kw)
+                write_private(
+                    root,
+                    "accounts.json",
+                    {**source, "recorded_at": "2026-12-02T15:00:00+00:00"},
+                )
+                with self.assertRaisesRegex(BrokerError, "postclose_window"):
+                    scheduled(*args, **kw)
+
+    def test_unclassified_benchmark_action_blocks_return(self):
+        class Tape(PublicTape):
+            def read(self, tool, args):
+                r = super().read(tool, args)
+                if tool.endswith("rehab"):
+                    r["data"]["rehabs"][0]["action_types"] = ["SPIN_OFF"]
+                return r
+
+        result = spy_returns(Tape(), [date(2026, 12, 1), date(2026, 12, 2)])
+        self.assertFalse(result["complete"])
+        self.assertIsNone(result["daily_returns"]["2026-12-02"])
+        self.assertIsNotNone(result["daily_returns"]["2026-12-01"])
+
+    def test_uncertain_overnight_trade_preceding_ex_date_withholds_receivable(self):
+        acc = {
+            "account": {"acc_id": "1"},
+            "positions": {
+                "rows": [
+                    {
+                        "position_side": "LONG",
+                        "currency": "USD",
+                        "code": "US.X",
+                        "qty": 1,
+                    }
+                ]
+            },
+            "history": {
+                "account_cash_logs": [
+                    {
+                        "complete": True,
+                        "rows": [{"created_time": "12/01/2026 11:00:00"}],
+                    }
+                ],
+                "account_fills_history": [
+                    {
+                        "complete": True,
+                        "rows": [
+                            {
+                                "status": "OK",
+                                "trd_side": "BUY",
+                                "qty": "1",
+                                "code": "US.X",
+                                "event_at_utc": "2026-12-01T23:00:00+00:00",
+                            }
+                        ],
+                    }
+                ],
+            },
+        }
+        result = us_account(PublicTape(), acc, date(2026, 12, 2))
+        self.assertTrue(result["ending_share_counts_reconcile"])
+        self.assertFalse(result["complete_position_values"])
+        self.assertIsNone(result["daily"][-1]["gross_declared_distribution_receivable"])
+        self.assertIn(
+            "overnight_ex_date_entitlement_requires_broker_trade_date",
+            result["warnings"],
+        )

@@ -30,3 +30,13 @@ Moomoo's own CLI documents a separate local token file and refresh lifecycle. It
 ```sh
 python3 -B -m unittest -v experiments.operational_integration.broker.test_adapter experiments.operational_integration.broker.test_reconciliation experiments.phase_vi_hardening.broker.test_broker
 ```
+
+## Scheduled private closing values
+
+The reporting service supplies a private attempt directory, a cumulative normalized `accounts.json` and an offset-aware invocation time after the completed session. The cumulative source carries the original complete-history anchor digest and start date. Its positions and funds must have post-close receipt timestamps for that date. A rolling slice alone cannot pass this check. The existing service controls the daily cadence. [Account source assembly](../operations/account_cadence.py) · [Session and source checks](marks.py)
+
+```sh
+python3 -m experiments.operational_integration.broker.marks --private-dir "$attempt_dir" --accounts-file "$attempt_dir/accounts.json" --as-of "$observed_utc"
+```
+
+The command seals `account-marks.manifest.json` with the session and hashes of the input and derived valuation. Both documents are retained as private owner-read-only vintages. A duplicate run verifies both hashes; if interrupted after sealing, the same input restores the derived file without another broker call. A missing close, unresolved corporate action or account identity conflict leaves the attempt unsealed. An overnight trade immediately before an ex-date requires the broker-assigned trade date to establish distribution eligibility. The benchmark similarly withholds returns for unresolved adjustment events. A successful authenticated test used a separate temporary owner-private copy of the original anchor. Recovery restored an identical derived file while the original one-time account and mark digests remained intact. [Scheduled regression cases](test_reconciliation.py)
