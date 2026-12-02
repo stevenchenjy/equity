@@ -1,0 +1,18 @@
+{
+  "common_factors": {
+    "audited_account_returns": 1870,
+    "audited_fills": 267,
+    "audited_lots": 160,
+    "from": "2026-01-02",
+    "sessions": 187,
+    "through": "2026-09-30"
+  },
+  "full_market": {
+    "audited_account_returns": 2290,
+    "audited_fills": 320,
+    "audited_lots": 192,
+    "from": "2026-01-02",
+    "sessions": 229,
+    "through": "2026-11-30"
+  }
+}

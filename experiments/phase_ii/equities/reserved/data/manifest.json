@@ -1,0 +1,190 @@
+{
+  "captured_utc": "2026-12-02T03:16:47.789065+00:00",
+  "checks": {
+    "BAC": {
+      "consecutive_unchanged": 2,
+      "corporate_actions": {
+        "dividends": 3
+      },
+      "max_return_check_bps": 0.00141
+    },
+    "BK": {
+      "consecutive_unchanged": 1,
+      "corporate_actions": {
+        "dividends": 6
+      },
+      "max_return_check_bps": 0.00143
+    },
+    "C": {
+      "consecutive_unchanged": 0,
+      "corporate_actions": {
+        "dividends": 4
+      },
+      "max_return_check_bps": 0.00178
+    },
+    "GS": {
+      "consecutive_unchanged": 0,
+      "corporate_actions": {
+        "dividends": 3
+      },
+      "max_return_check_bps": 0.00116
+    },
+    "JPM": {
+      "consecutive_unchanged": 1,
+      "corporate_actions": {
+        "dividends": 4
+      },
+      "max_return_check_bps": 0.0016
+    },
+    "MS": {
+      "consecutive_unchanged": 1,
+      "corporate_actions": {
+        "dividends": 4
+      },
+      "max_return_check_bps": 0.00213
+    },
+    "STT": {
+      "consecutive_unchanged": 0,
+      "corporate_actions": {
+        "dividends": 4
+      },
+      "max_return_check_bps": 0.00166
+    },
+    "WFC": {
+      "consecutive_unchanged": 0,
+      "corporate_actions": {
+        "dividends": 4
+      },
+      "max_return_check_bps": 0.00195
+    }
+  },
+  "existing_dependencies": {
+    "../../../multi_strategy/supplement/inputs/factors.csv.gz": "65519fcad906b03223b18b049b85791edae86a0b3c0c698daa434907349c27f2",
+    "../../data/prices.csv.gz": "ae75847252f21a8c12213c76acdd6dc4db6020704184625b3aed9f629e79b9de",
+    "../../data/rates.csv.gz": "269dc063ffe563c91611b160873ea6caa4f96628fc62cb98ecc8618b7051be5e",
+    "../data/fundamentals.csv.gz": "70c68493d9b6c917c300d19b22679b40ec8735e04b59fa7ccde7a99878d6f24b",
+    "../data/prices.csv.gz": "5620a71e4b0f0d095cb885e897b807b07e24f3e0ec43de027124e3d3a8455ba9"
+  },
+  "files": {
+    "factors.csv.gz": {
+      "rows": 187,
+      "sha256_uncompressed": "ba09adbf000019856c08a362ccfb2806244cb2a82cc4f29161a3ad14daa70696"
+    },
+    "fundamentals.csv.gz": {
+      "rows": 8,
+      "sha256_uncompressed": "5a88583fe4ca79adc226b4a2834c7b1be4b9d7a88a3dc8080eeeaded9f0d8f20"
+    },
+    "price_checks.csv.gz": {
+      "rows": 1840,
+      "sha256_uncompressed": "adf7f6cacb32178fafb97054f2bac8891bba17149397b85341b55f808cfea010"
+    }
+  },
+  "source": {
+    "BAC": {
+      "response_sha256": "9580f0d31e762495afb2609d99834681fafaa068b770be7552d6a67f843cd5fe",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/BAC?period1=1767139200&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+    },
+    "BAC.NetIncomeLoss": {
+      "response_sha256": "dbbb482010030e593d09bbfd672a8bd71422984af04d314ce3cd92e753174382",
+      "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000070858/us-gaap/NetIncomeLoss.json"
+    },
+    "BAC.StockholdersEquity": {
+      "response_sha256": "e855b1f9c68997894c31b7f6ac86e74d601e409042b8a0398e83187b9f654362",
+      "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000070858/us-gaap/StockholdersEquity.json"
+    },
+    "BK": {
+      "response_sha256": "a9646a7b32756f257e42aca929b2e24b727f3907941f62ad1e6481ae6cf58f76",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/BNY?period1=1767139200&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+    },
+    "BK.NetIncomeLoss": {
+      "response_sha256": "290471cc4532502c32a1c2db939d5651ccf60c90982d99ac942fd5dd0a02cc4e",
+      "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0001390777/us-gaap/NetIncomeLoss.json"
+    },
+    "BK.StockholdersEquity": {
+      "response_sha256": "11e8f6aa3372893f560632ff9cdf93ffa47264f31d2abdc2b6b63dde0fcdc2d7",
+      "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0001390777/us-gaap/StockholdersEquity.json"
+    },
+    "C": {
+      "response_sha256": "9eef4194dad9a71f200fec6575f56941aa9a9ac88f7e8f8410c63765b5df34ab",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/C?period1=1767139200&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+    },
+    "C.NetIncomeLoss": {
+      "response_sha256": "d04df41519b77406b1ec629b627ab54a382d9cea107e9f34687e6531207a6542",
+      "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000831001/us-gaap/NetIncomeLoss.json"
+    },
+    "C.StockholdersEquity": {
+      "response_sha256": "b946177eeb7bd70a6620a8349afa91e2800769c713dfb2252ced607a53619582",
+      "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000831001/us-gaap/StockholdersEquity.json"
+    },
+    "GS": {
+      "response_sha256": "7ef0e605216c7e43ae6e3a47079e3b922101403d27022cf4a69db2b25a02ed43",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/GS?period1=1767139200&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+    },
+    "GS.NetIncomeLoss": {
+      "response_sha256": "7411106630d67abdf08c552cc132b83a03cd533f1bfdc75f6820ee1ae4909dfc",
+      "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000886982/us-gaap/NetIncomeLoss.json"
+    },
+    "GS.StockholdersEquity": {
+      "response_sha256": "1fb1accac7c20b4c8478645ae75054a29e712b92049684f882f28d20263c194d",
+      "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000886982/us-gaap/StockholdersEquity.json"
+    },
+    "JPM": {
+      "response_sha256": "1da1c529fb769bc3036f4d1c589b69de413d7ca3d70927c6563a111e90b6be92",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/JPM?period1=1767139200&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+    },
+    "JPM.NetIncomeLoss": {
+      "response_sha256": "5be1feaf5b51f2e9032384beb422c87a06159baec028a6b8f0c34899ce74df2c",
+      "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000019617/us-gaap/NetIncomeLoss.json"
+    },
+    "JPM.StockholdersEquity": {
+      "response_sha256": "0740e7fa2365cc7bf4acbf57efef86637d334ef185f930021e134abf3f965a62",
+      "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000019617/us-gaap/StockholdersEquity.json"
+    },
+    "MS": {
+      "response_sha256": "c85598e984068abcb6dae0ac525cd2cda69114ae1eafbd9d02e859f5192f3a04",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/MS?period1=1767139200&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+    },
+    "MS.NetIncomeLoss": {
+      "response_sha256": "b27f7aeed21087001c4c10d5b5e26de40a0c05028e87ae19bd61ddfa1225c7bb",
+      "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000895421/us-gaap/NetIncomeLoss.json"
+    },
+    "MS.StockholdersEquity": {
+      "response_sha256": "1e3c11bc04af135bb9b8f48943bd67c602c2ab7c9d1d959b0a5ed5a043077125",
+      "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000895421/us-gaap/StockholdersEquity.json"
+    },
+    "STT": {
+      "response_sha256": "78c64793fcaf15aa15207a1219a05b158acf5a1a764d30c58c063e70a8ee27cc",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/STT?period1=1767139200&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+    },
+    "STT.NetIncomeLoss": {
+      "response_sha256": "097be63ec5bfd19d67ac42ef06d359589c038d69228791527eb73dc303b8431b",
+      "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000093751/us-gaap/NetIncomeLoss.json"
+    },
+    "STT.StockholdersEquity": {
+      "response_sha256": "8fc8d40635986fa73bb6f8710e81c2c5fa47eb7469e56cf19a8e0d771ce7a6d7",
+      "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000093751/us-gaap/StockholdersEquity.json"
+    },
+    "WFC": {
+      "response_sha256": "de103c7211cba6abdb86263810148f4ff061630bf31040437ce3512d5486c39b",
+      "url": "https://query1.finance.yahoo.com/v8/finance/chart/WFC?period1=1767139200&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+    },
+    "WFC.NetIncomeLoss": {
+      "response_sha256": "8fb224ae314f497efd2409df9b3bee2896e1c9daa171367d85a47a8deb548677",
+      "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000072971/us-gaap/NetIncomeLoss.json"
+    },
+    "WFC.StockholdersEquity": {
+      "response_sha256": "bb13da7577ac67be9b039d91642f11c02be9564c3cd1720d8d32da206df004f1",
+      "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000072971/us-gaap/StockholdersEquity.json"
+    },
+    "five": {
+      "response_sha256": "e58577223032aa45071a46686f7068900c371b516c9eb04e28e974c34264f84f",
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_5_Factors_2x3_daily_CSV.zip",
+      "vintage": "This file was created by using the 202609 CRSP database."
+    },
+    "mom": {
+      "response_sha256": "e56d5bc845544e2993e77353b12c611cfce3149ef754f9b59fc67904ddadd369",
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Momentum_Factor_daily_CSV.zip",
+      "vintage": "This file was created by using the 202609 CRSP database.  It"
+    }
+  }
+}

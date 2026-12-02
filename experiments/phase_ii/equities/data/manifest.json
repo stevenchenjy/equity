@@ -1,0 +1,133 @@
+{
+  "captured_utc": "2026-12-02T03:07:14.229942+00:00",
+  "frozen_files": {
+    "cllz.csv.gz": {
+      "rows": 3015,
+      "sha256_uncompressed": "04c2f175f54ed06fbd296e5a3e9d50fad1833554f4543aa0d1ad9b1be9e035f6"
+    },
+    "fundamentals.csv.gz": {
+      "rows": 104,
+      "sha256_uncompressed": "b1b67571289d11ecb0c55e95f3b422b32ff3190c253e85018340d5bf301e9a0f"
+    },
+    "price_checks.csv.gz": {
+      "rows": 24144,
+      "sha256_uncompressed": "4203462871542abf7d55b07001623b05d33fe04bd39c82d32b8c2c4521722239"
+    },
+    "prices.csv.gz": {
+      "rows": 3018,
+      "sha256_uncompressed": "2ed2f9c84f4b19c19947459f60967c06391866f503279ce6b00307cf5b3d1a76"
+    }
+  },
+  "price_checks": {
+    "BAC": {
+      "consecutive_unchanged": 44,
+      "corporate_actions": {
+        "dividends": 48
+      },
+      "max_return_check_bps": 0.00731
+    },
+    "BK": {
+      "consecutive_unchanged": 22,
+      "corporate_actions": {
+        "dividends": 48
+      },
+      "max_return_check_bps": 0.00908
+    },
+    "C": {
+      "consecutive_unchanged": 14,
+      "corporate_actions": {
+        "dividends": 48
+      },
+      "max_return_check_bps": 0.00786
+    },
+    "GS": {
+      "consecutive_unchanged": 4,
+      "corporate_actions": {
+        "dividends": 48
+      },
+      "max_return_check_bps": 0.00933
+    },
+    "JPM": {
+      "consecutive_unchanged": 14,
+      "corporate_actions": {
+        "dividends": 48
+      },
+      "max_return_check_bps": 0.0076
+    },
+    "MS": {
+      "consecutive_unchanged": 15,
+      "corporate_actions": {
+        "dividends": 48
+      },
+      "max_return_check_bps": 0.00829
+    },
+    "STT": {
+      "consecutive_unchanged": 12,
+      "corporate_actions": {
+        "dividends": 47
+      },
+      "max_return_check_bps": 0.00803
+    },
+    "WFC": {
+      "consecutive_unchanged": 22,
+      "corporate_actions": {
+        "dividends": 48
+      },
+      "max_return_check_bps": 0.00954
+    }
+  },
+  "source_sha256": {
+    "BAC": "61ca8b9462b83b358a63437bb5f6ce8abf315079c832100e4fab74f6b2db4a3a",
+    "BAC.NetIncomeLoss": "dbbb482010030e593d09bbfd672a8bd71422984af04d314ce3cd92e753174382",
+    "BAC.StockholdersEquity": "e855b1f9c68997894c31b7f6ac86e74d601e409042b8a0398e83187b9f654362",
+    "BK": "39248d3732a713aa42c060b47089ead5e790c642f97ceb2461d397844064d145",
+    "BK.NetIncomeLoss": "290471cc4532502c32a1c2db939d5651ccf60c90982d99ac942fd5dd0a02cc4e",
+    "BK.StockholdersEquity": "11e8f6aa3372893f560632ff9cdf93ffa47264f31d2abdc2b6b63dde0fcdc2d7",
+    "C": "e4ba1a908fbf7f87cd797846133a53da2143b2fc24e85cf932f9377877516336",
+    "C.NetIncomeLoss": "d04df41519b77406b1ec629b627ab54a382d9cea107e9f34687e6531207a6542",
+    "C.StockholdersEquity": "b946177eeb7bd70a6620a8349afa91e2800769c713dfb2252ced607a53619582",
+    "CLLZ": "8d16971e5396fa2ae2845a20714faaa42ec3d087fabe0dd4e76b811807040f21",
+    "GS": "5d5fbbab5f73f5dc20bc6a6ea3e3aaa451c30d2037219a717a1b350300bf1a4a",
+    "GS.NetIncomeLoss": "7411106630d67abdf08c552cc132b83a03cd533f1bfdc75f6820ee1ae4909dfc",
+    "GS.StockholdersEquity": "1fb1accac7c20b4c8478645ae75054a29e712b92049684f882f28d20263c194d",
+    "JPM": "dcdd67565fd15f7839f8555593f32cc4b1bee90b0d47ef2c85b5daf7eeaaa675",
+    "JPM.NetIncomeLoss": "5be1feaf5b51f2e9032384beb422c87a06159baec028a6b8f0c34899ce74df2c",
+    "JPM.StockholdersEquity": "0740e7fa2365cc7bf4acbf57efef86637d334ef185f930021e134abf3f965a62",
+    "MS": "783ad0bf030981469c04836bf10599c55d8949ae70a5598b1a9228ac33c1115e",
+    "MS.NetIncomeLoss": "b27f7aeed21087001c4c10d5b5e26de40a0c05028e87ae19bd61ddfa1225c7bb",
+    "MS.StockholdersEquity": "1e3c11bc04af135bb9b8f48943bd67c602c2ab7c9d1d959b0a5ed5a043077125",
+    "STT": "ba33cf84a6d314a6b89ed880bfd47cf479e0a83b269b64b8d8782984eb65b6e9",
+    "STT.NetIncomeLoss": "097be63ec5bfd19d67ac42ef06d359589c038d69228791527eb73dc303b8431b",
+    "STT.StockholdersEquity": "8fc8d40635986fa73bb6f8710e81c2c5fa47eb7469e56cf19a8e0d771ce7a6d7",
+    "WFC": "4078fe9a8228888b182d58d2e5cd526844a39f129496aa6dae81c95382375ef6",
+    "WFC.NetIncomeLoss": "8fb224ae314f497efd2409df9b3bee2896e1c9daa171367d85a47a8deb548677",
+    "WFC.StockholdersEquity": "bb13da7577ac67be9b039d91642f11c02be9564c3cd1720d8d32da206df004f1"
+  },
+  "source_urls": {
+    "BAC": "https://query1.finance.yahoo.com/v8/finance/chart/BAC?period1=1388620800&period2=1767225600&interval=1d&events=div%2Csplits%2CcapitalGains",
+    "BAC.NetIncomeLoss": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000070858/us-gaap/NetIncomeLoss.json",
+    "BAC.StockholdersEquity": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000070858/us-gaap/StockholdersEquity.json",
+    "BK": "https://query1.finance.yahoo.com/v8/finance/chart/BNY?period1=1388620800&period2=1767225600&interval=1d&events=div%2Csplits%2CcapitalGains",
+    "BK.NetIncomeLoss": "https://data.sec.gov/api/xbrl/companyconcept/CIK0001390777/us-gaap/NetIncomeLoss.json",
+    "BK.StockholdersEquity": "https://data.sec.gov/api/xbrl/companyconcept/CIK0001390777/us-gaap/StockholdersEquity.json",
+    "C": "https://query1.finance.yahoo.com/v8/finance/chart/C?period1=1388620800&period2=1767225600&interval=1d&events=div%2Csplits%2CcapitalGains",
+    "C.NetIncomeLoss": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000831001/us-gaap/NetIncomeLoss.json",
+    "C.StockholdersEquity": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000831001/us-gaap/StockholdersEquity.json",
+    "CLLZ": "https://cdn.cboe.com/api/global/us_indices/daily_prices/CLLZ_History.csv",
+    "GS": "https://query1.finance.yahoo.com/v8/finance/chart/GS?period1=1388620800&period2=1767225600&interval=1d&events=div%2Csplits%2CcapitalGains",
+    "GS.NetIncomeLoss": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000886982/us-gaap/NetIncomeLoss.json",
+    "GS.StockholdersEquity": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000886982/us-gaap/StockholdersEquity.json",
+    "JPM": "https://query1.finance.yahoo.com/v8/finance/chart/JPM?period1=1388620800&period2=1767225600&interval=1d&events=div%2Csplits%2CcapitalGains",
+    "JPM.NetIncomeLoss": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000019617/us-gaap/NetIncomeLoss.json",
+    "JPM.StockholdersEquity": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000019617/us-gaap/StockholdersEquity.json",
+    "MS": "https://query1.finance.yahoo.com/v8/finance/chart/MS?period1=1388620800&period2=1767225600&interval=1d&events=div%2Csplits%2CcapitalGains",
+    "MS.NetIncomeLoss": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000895421/us-gaap/NetIncomeLoss.json",
+    "MS.StockholdersEquity": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000895421/us-gaap/StockholdersEquity.json",
+    "STT": "https://query1.finance.yahoo.com/v8/finance/chart/STT?period1=1388620800&period2=1767225600&interval=1d&events=div%2Csplits%2CcapitalGains",
+    "STT.NetIncomeLoss": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000093751/us-gaap/NetIncomeLoss.json",
+    "STT.StockholdersEquity": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000093751/us-gaap/StockholdersEquity.json",
+    "WFC": "https://query1.finance.yahoo.com/v8/finance/chart/WFC?period1=1388620800&period2=1767225600&interval=1d&events=div%2Csplits%2CcapitalGains",
+    "WFC.NetIncomeLoss": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000072971/us-gaap/NetIncomeLoss.json",
+    "WFC.StockholdersEquity": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000072971/us-gaap/StockholdersEquity.json"
+  }
+}

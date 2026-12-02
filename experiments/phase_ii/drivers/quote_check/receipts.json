@@ -1,0 +1,35 @@
+{
+  "sources": {
+    "SPY": {
+      "url": "https://api.nasdaq.com/api/quote/SPY/historical?assetclass=etf&fromdate=2004-12-01&todate=2026-11-30&limit=10000",
+      "retrieved_utc": "2026-12-02T03:20:08.559867+00:00",
+      "response_sha256": "9d7f78d05898600b6439dc02b4fabf2122225e613335ad3620055d03a7fbd7b8"
+    },
+    "IEF": {
+      "url": "https://api.nasdaq.com/api/quote/IEF/historical?assetclass=etf&fromdate=2004-12-01&todate=2026-11-30&limit=10000",
+      "retrieved_utc": "2026-12-02T03:20:08.791668+00:00",
+      "response_sha256": "d48e5830ed9e642c5f5bc7934914d4a851d96f58af9092005d08652dcc0bec41"
+    },
+    "GLD": {
+      "url": "https://api.nasdaq.com/api/quote/GLD/historical?assetclass=etf&fromdate=2004-12-01&todate=2026-11-30&limit=10000",
+      "retrieved_utc": "2026-12-02T03:20:09.087014+00:00",
+      "response_sha256": "9f36f2d9e9dfa8eb74005fa9482ac16b2ac6a069eb1f3fe2e9573fa50bfa1a4e"
+    },
+    "QQQ": {
+      "url": "https://api.nasdaq.com/api/quote/QQQ/historical?assetclass=etf&fromdate=2004-12-01&todate=2026-11-30&limit=10000",
+      "retrieved_utc": "2026-12-02T03:20:09.294185+00:00",
+      "response_sha256": "257563366f25fd2c51b0bf93c7741b2988e3f5bdac380fd066d3e8989293df98"
+    },
+    "TQQQ": {
+      "url": "https://api.nasdaq.com/api/quote/TQQQ/historical?assetclass=etf&fromdate=2004-12-01&todate=2026-11-30&limit=10000",
+      "retrieved_utc": "2026-12-02T03:20:09.497181+00:00",
+      "response_sha256": "eb39980f7252ad8d4a87a975b7eff6fb02211aae9862042458d8697398fcc5ff"
+    },
+    "SQQQ": {
+      "url": "https://api.nasdaq.com/api/quote/SQQQ/historical?assetclass=etf&fromdate=2004-12-01&todate=2026-11-30&limit=10000",
+      "retrieved_utc": "2026-12-02T03:20:09.819178+00:00",
+      "response_sha256": "44622a8abb6dc6151d827d4125bba10f2f7c2bf01e23ea96f9d0e25b96cc7377"
+    }
+  },
+  "csv_sha256": "e97690100b4477284f4b37e3f89a5e436050ee95645914f9db7261fb8f99d141"
+}

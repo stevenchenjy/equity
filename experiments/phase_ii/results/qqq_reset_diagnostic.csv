@@ -1,0 +1,9 @@
+period,series,total_return,cagr,max_drawdown,financing_usd,liquidations
+history,synthetic_daily_financed_QQQ_1x,11.6595622928,0.184380438514,0.351187299935,0,0
+history,synthetic_daily_financed_QQQ_3x,153.670255587,0.399438422406,0.812847576947,4340075.04379,0
+history,observed_TQQQ_buy_hold,136.218950756,0.388314217135,0.816598509037,0,0
+history,mechanical_3x_QQQ_zero_cost,284.505770819,0.457807531542,0.802918466653,0,
+reserved,synthetic_daily_financed_QQQ_1x,0.077045430848,0.0845508784894,0.199049530426,0,0
+reserved,synthetic_daily_financed_QQQ_3x,-0.00322995745789,-0.00353162732284,0.531624310939,11964.6393795,0
+reserved,observed_TQQQ_buy_hold,-0.0321934965673,-0.0351520671291,0.525628158758,0,0
+reserved,mechanical_3x_QQQ_zero_cost,0.0625223525004,0.0685684349739,0.511591397871,0,

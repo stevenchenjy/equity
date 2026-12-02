@@ -1,0 +1,139 @@
+{
+  "accounts": 178,
+  "byte_identical_files": 129,
+  "changed_uncompressed_files": [],
+  "compared_files": 129,
+  "daily_returns": 271985,
+  "economic_lot_stat_max_differences": {
+    "avg_holding_days": 0.0,
+    "expectancy_usd": 0.0,
+    "profit_factor": 0.0,
+    "win_fraction": 0.0
+  },
+  "economic_lots": 29292,
+  "equal_uncompressed_files": 129,
+  "lot_key_differences": [
+    {
+      "file": "crisis/closed_lots.csv.gz",
+      "ref_max_abs_entry_notional_usd": 0.0,
+      "ref_max_abs_net_pnl_usd": 0.0,
+      "ref_only": 0,
+      "replay_max_abs_entry_notional_usd": 0.0,
+      "replay_max_abs_net_pnl_usd": 0.0,
+      "replay_only": 0,
+      "shared_economic_keys": 2918,
+      "shared_keys": 2991,
+      "shared_max_abs_net_pnl_difference_usd": 0.0
+    },
+    {
+      "file": "history/budget_menu/closed_lots.csv.gz",
+      "ref_max_abs_entry_notional_usd": 0.0,
+      "ref_max_abs_net_pnl_usd": 0.0,
+      "ref_only": 0,
+      "replay_max_abs_entry_notional_usd": 0.0,
+      "replay_max_abs_net_pnl_usd": 0.0,
+      "replay_only": 0,
+      "shared_economic_keys": 3419,
+      "shared_keys": 3505,
+      "shared_max_abs_net_pnl_difference_usd": 0.0
+    },
+    {
+      "file": "history/closed_lots.csv.gz",
+      "ref_max_abs_entry_notional_usd": 0.0,
+      "ref_max_abs_net_pnl_usd": 0.0,
+      "ref_only": 0,
+      "replay_max_abs_entry_notional_usd": 0.0,
+      "replay_max_abs_net_pnl_usd": 0.0,
+      "replay_only": 0,
+      "shared_economic_keys": 19313,
+      "shared_keys": 19990,
+      "shared_max_abs_net_pnl_difference_usd": 0.0
+    },
+    {
+      "file": "nested/2016/closed_lots.csv.gz",
+      "ref_max_abs_entry_notional_usd": 0.0,
+      "ref_max_abs_net_pnl_usd": 0.0,
+      "ref_only": 0,
+      "replay_max_abs_entry_notional_usd": 0.0,
+      "replay_max_abs_net_pnl_usd": 0.0,
+      "replay_only": 0,
+      "shared_economic_keys": 714,
+      "shared_keys": 735,
+      "shared_max_abs_net_pnl_difference_usd": 0.0
+    },
+    {
+      "file": "nested/2019/closed_lots.csv.gz",
+      "ref_max_abs_entry_notional_usd": 0.0,
+      "ref_max_abs_net_pnl_usd": 0.0,
+      "ref_only": 0,
+      "replay_max_abs_entry_notional_usd": 0.0,
+      "replay_max_abs_net_pnl_usd": 0.0,
+      "replay_only": 0,
+      "shared_economic_keys": 740,
+      "shared_keys": 767,
+      "shared_max_abs_net_pnl_difference_usd": 0.0
+    },
+    {
+      "file": "nested/2022/closed_lots.csv.gz",
+      "ref_max_abs_entry_notional_usd": 0.0,
+      "ref_max_abs_net_pnl_usd": 0.0,
+      "ref_only": 0,
+      "replay_max_abs_entry_notional_usd": 0.0,
+      "replay_max_abs_net_pnl_usd": 0.0,
+      "replay_only": 0,
+      "shared_economic_keys": 952,
+      "shared_keys": 986,
+      "shared_max_abs_net_pnl_difference_usd": 0.0
+    },
+    {
+      "file": "nested/2026/closed_lots.csv.gz",
+      "ref_max_abs_entry_notional_usd": 0.0,
+      "ref_max_abs_net_pnl_usd": 0.0,
+      "ref_only": 0,
+      "replay_max_abs_entry_notional_usd": 0.0,
+      "replay_max_abs_net_pnl_usd": 0.0,
+      "replay_only": 0,
+      "shared_economic_keys": 193,
+      "shared_keys": 196,
+      "shared_max_abs_net_pnl_difference_usd": 0.0
+    },
+    {
+      "file": "reserved/budget_menu/closed_lots.csv.gz",
+      "ref_max_abs_entry_notional_usd": 0.0,
+      "ref_max_abs_net_pnl_usd": 0.0,
+      "ref_only": 0,
+      "replay_max_abs_entry_notional_usd": 0.0,
+      "replay_max_abs_net_pnl_usd": 0.0,
+      "replay_only": 0,
+      "shared_economic_keys": 163,
+      "shared_keys": 163,
+      "shared_max_abs_net_pnl_difference_usd": 0.0
+    },
+    {
+      "file": "reserved/closed_lots.csv.gz",
+      "ref_max_abs_entry_notional_usd": 0.0,
+      "ref_max_abs_net_pnl_usd": 0.0,
+      "ref_only": 0,
+      "replay_max_abs_entry_notional_usd": 0.0,
+      "replay_max_abs_net_pnl_usd": 0.0,
+      "replay_only": 0,
+      "shared_economic_keys": 880,
+      "shared_keys": 885,
+      "shared_max_abs_net_pnl_difference_usd": 0.0
+    }
+  ],
+  "matched_executions": 36434,
+  "min_entry_notional_usd": 0.01,
+  "numeric_field_maxima": {},
+  "raw_lots_reference": 30218,
+  "raw_lots_replay": 30218,
+  "selection": {
+    "identical_band_choices": true,
+    "identical_control_choices": 172,
+    "identical_input_code_hashes": true,
+    "identical_nested_ids": 28,
+    "max_control_fit_difference": 0.0,
+    "max_scale_difference": 0.0,
+    "max_score_difference": 0.0
+  }
+}

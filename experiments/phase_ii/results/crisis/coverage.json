@@ -1,0 +1,10 @@
+{
+  "reason": "instrument or signal unavailable at common anchor",
+  "skipped": [
+    "tqqq",
+    "nasdaq_126",
+    "nasdaq_200",
+    "nasdaq_252",
+    "nasdaq_no_inverse"
+  ]
+}

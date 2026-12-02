@@ -1,0 +1,3 @@
+strategy,ann_arithmetic_excess_vs_prefit_control,ci_low,ci_high,max_t_one_sided_adjusted_p,block_sessions,draws
+equal_15,-0.145023786872,-0.390878017395,0.135585644073,0.928023992003,20,3000
+trend_15,-0.0889901167699,-0.274494898798,0.100725288586,0.9026991003,20,3000

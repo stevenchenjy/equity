@@ -1,0 +1,544 @@
+{
+  "accounts": 178,
+  "byte_identical_files": 38,
+  "changed_uncompressed_files": [
+    "crisis/closed_lots.csv.gz",
+    "crisis/daily.csv.gz",
+    "crisis/executions.csv.gz",
+    "crisis/metrics.csv",
+    "crisis/returns.csv.gz",
+    "history/annual.csv",
+    "history/bootstrap_vs_spy.csv",
+    "history/budget_menu/adverse/metrics.csv",
+    "history/budget_menu/adverse_metrics.csv",
+    "history/budget_menu/combined_metrics.csv",
+    "history/budget_menu/metrics.csv",
+    "history/closed_lots.csv.gz",
+    "history/comparison.csv",
+    "history/conditional_correlations.csv.gz",
+    "history/daily.csv.gz",
+    "history/etf_attribution.csv",
+    "history/executions.csv.gz",
+    "history/french_factor_attribution.csv",
+    "history/incremental_exposure.csv",
+    "history/metrics.csv",
+    "history/monthly.csv",
+    "history/returns.csv.gz",
+    "history/rolling_correlations.csv.gz",
+    "locked.json",
+    "nested/2016/bootstrap_vs_spy.csv",
+    "nested/2016/closed_lots.csv.gz",
+    "nested/2016/daily.csv.gz",
+    "nested/2016/executions.csv.gz",
+    "nested/2016/metric_intervals.csv",
+    "nested/2016/metrics.csv",
+    "nested/2016/returns.csv.gz",
+    "nested/2019/bootstrap_vs_spy.csv",
+    "nested/2019/closed_lots.csv.gz",
+    "nested/2019/daily.csv.gz",
+    "nested/2019/executions.csv.gz",
+    "nested/2019/metric_intervals.csv",
+    "nested/2019/metrics.csv",
+    "nested/2019/returns.csv.gz",
+    "nested/2022/bootstrap_vs_spy.csv",
+    "nested/2022/closed_lots.csv.gz",
+    "nested/2022/daily.csv.gz",
+    "nested/2022/executions.csv.gz",
+    "nested/2022/metric_intervals.csv",
+    "nested/2022/metrics.csv",
+    "nested/2022/returns.csv.gz",
+    "nested/2026/bootstrap_vs_spy.csv",
+    "nested/2026/closed_lots.csv.gz",
+    "nested/2026/daily.csv.gz",
+    "nested/2026/executions.csv.gz",
+    "nested/2026/metrics.csv",
+    "nested/2026/returns.csv.gz",
+    "reserved/adverse_cost/metrics.csv",
+    "reserved/adverse_cost/returns.csv.gz",
+    "reserved/annual.csv",
+    "reserved/budget_menu/adverse/metrics.csv",
+    "reserved/budget_menu/adverse_metrics.csv",
+    "reserved/budget_menu/combined_metrics.csv",
+    "reserved/budget_menu/metrics.csv",
+    "reserved/closed_lots.csv.gz",
+    "reserved/comparison.csv",
+    "reserved/conditional_correlations.csv.gz",
+    "reserved/daily.csv.gz",
+    "reserved/etf_attribution.csv",
+    "reserved/executions.csv.gz",
+    "reserved/extra_session_delay/metrics.csv",
+    "reserved/extra_session_delay/returns.csv.gz",
+    "reserved/incremental_exposure.csv",
+    "reserved/metrics.csv",
+    "reserved/monthly.csv",
+    "reserved/returns.csv.gz",
+    "reserved/risk_matched.csv",
+    "reserved/rolling_correlations.csv.gz",
+    "reserved/sensitivity.csv",
+    "reserved/standard_margin/metrics.csv",
+    "reserved/standard_margin/returns.csv.gz",
+    "start_sensitivity.csv",
+    "starts/2013/metrics.csv",
+    "starts/2013/returns.csv.gz",
+    "starts/2016/metrics.csv",
+    "starts/2016/returns.csv.gz",
+    "starts/2019/adverse_cost/metrics.csv",
+    "starts/2019/adverse_cost/returns.csv.gz",
+    "starts/2019/extra_session_delay/metrics.csv",
+    "starts/2019/extra_session_delay/returns.csv.gz",
+    "starts/2019/metrics.csv",
+    "starts/2019/returns.csv.gz",
+    "starts/2019/sensitivity.csv",
+    "starts/2019/standard_margin/metrics.csv",
+    "starts/2019/standard_margin/returns.csv.gz",
+    "starts/2022/metrics.csv",
+    "starts/2022/returns.csv.gz"
+  ],
+  "compared_files": 129,
+  "daily_returns": 271985,
+  "economic_lot_stat_max_differences": {
+    "avg_holding_days": 0.0,
+    "expectancy_usd": 1.8985701899509877e-11,
+    "profit_factor": 6.366462912410498e-12,
+    "win_fraction": 0.0
+  },
+  "economic_lots": 29292,
+  "equal_uncompressed_files": 38,
+  "lot_key_differences": [
+    {
+      "file": "crisis/closed_lots.csv.gz",
+      "ref_max_abs_entry_notional_usd": 4.7974150693838204e-12,
+      "ref_max_abs_net_pnl_usd": 1.20604915475e-12,
+      "ref_only": 11,
+      "replay_max_abs_entry_notional_usd": 7.143390046137911e-12,
+      "replay_max_abs_net_pnl_usd": 1.7563279910800002e-12,
+      "replay_only": 11,
+      "shared_economic_keys": 2918,
+      "shared_keys": 2980,
+      "shared_max_abs_net_pnl_difference_usd": 1.0000462680181954e-09
+    },
+    {
+      "file": "history/budget_menu/closed_lots.csv.gz",
+      "ref_max_abs_entry_notional_usd": 0.0,
+      "ref_max_abs_net_pnl_usd": 0.0,
+      "ref_only": 0,
+      "replay_max_abs_entry_notional_usd": 0.0,
+      "replay_max_abs_net_pnl_usd": 0.0,
+      "replay_only": 0,
+      "shared_economic_keys": 3419,
+      "shared_keys": 3505,
+      "shared_max_abs_net_pnl_difference_usd": 0.0
+    },
+    {
+      "file": "history/closed_lots.csv.gz",
+      "ref_max_abs_entry_notional_usd": 7.209769370066686e-11,
+      "ref_max_abs_net_pnl_usd": 1.01945486059e-11,
+      "ref_only": 74,
+      "replay_max_abs_entry_notional_usd": 1.0139213947598657e-10,
+      "replay_max_abs_net_pnl_usd": 7.183881815750001e-12,
+      "replay_only": 84,
+      "shared_economic_keys": 19313,
+      "shared_keys": 19916,
+      "shared_max_abs_net_pnl_difference_usd": 1.000012161966879e-08
+    },
+    {
+      "file": "nested/2016/closed_lots.csv.gz",
+      "ref_max_abs_entry_notional_usd": 4.816659657927178e-12,
+      "ref_max_abs_net_pnl_usd": 8.143688078489999e-14,
+      "ref_only": 1,
+      "replay_max_abs_entry_notional_usd": 4.694500430752461e-12,
+      "replay_max_abs_net_pnl_usd": 3.21808308855e-14,
+      "replay_only": 1,
+      "shared_economic_keys": 714,
+      "shared_keys": 734,
+      "shared_max_abs_net_pnl_difference_usd": 1.000017846308765e-10
+    },
+    {
+      "file": "nested/2019/closed_lots.csv.gz",
+      "ref_max_abs_entry_notional_usd": 4.517654398365851e-12,
+      "ref_max_abs_net_pnl_usd": 6.88287368452e-13,
+      "ref_only": 5,
+      "replay_max_abs_entry_notional_usd": 8.796525885641594e-12,
+      "replay_max_abs_net_pnl_usd": 1.9780314390700003e-12,
+      "replay_only": 2,
+      "shared_economic_keys": 740,
+      "shared_keys": 762,
+      "shared_max_abs_net_pnl_difference_usd": 1.000017846308765e-10
+    },
+    {
+      "file": "nested/2022/closed_lots.csv.gz",
+      "ref_max_abs_entry_notional_usd": 5.46058234437042e-12,
+      "ref_max_abs_net_pnl_usd": 3.0128847377000005e-13,
+      "ref_only": 6,
+      "replay_max_abs_entry_notional_usd": 8.645022414940431e-12,
+      "replay_max_abs_net_pnl_usd": 2.45711197974e-13,
+      "replay_only": 5,
+      "shared_economic_keys": 952,
+      "shared_keys": 980,
+      "shared_max_abs_net_pnl_difference_usd": 1.000017846308765e-09
+    },
+    {
+      "file": "nested/2026/closed_lots.csv.gz",
+      "ref_max_abs_entry_notional_usd": 0.0,
+      "ref_max_abs_net_pnl_usd": 0.0,
+      "ref_only": 0,
+      "replay_max_abs_entry_notional_usd": 0.0,
+      "replay_max_abs_net_pnl_usd": 0.0,
+      "replay_only": 0,
+      "shared_economic_keys": 193,
+      "shared_keys": 196,
+      "shared_max_abs_net_pnl_difference_usd": 0.0
+    },
+    {
+      "file": "reserved/budget_menu/closed_lots.csv.gz",
+      "ref_max_abs_entry_notional_usd": 0.0,
+      "ref_max_abs_net_pnl_usd": 0.0,
+      "ref_only": 0,
+      "replay_max_abs_entry_notional_usd": 0.0,
+      "replay_max_abs_net_pnl_usd": 0.0,
+      "replay_only": 0,
+      "shared_economic_keys": 163,
+      "shared_keys": 163,
+      "shared_max_abs_net_pnl_difference_usd": 0.0
+    },
+    {
+      "file": "reserved/closed_lots.csv.gz",
+      "ref_max_abs_entry_notional_usd": 0.0,
+      "ref_max_abs_net_pnl_usd": 0.0,
+      "ref_only": 0,
+      "replay_max_abs_entry_notional_usd": 0.0,
+      "replay_max_abs_net_pnl_usd": 0.0,
+      "replay_only": 0,
+      "shared_economic_keys": 880,
+      "shared_keys": 885,
+      "shared_max_abs_net_pnl_difference_usd": 1.000088900582341e-11
+    }
+  ],
+  "matched_executions": 36434,
+  "min_entry_notional_usd": 0.01,
+  "numeric_field_maxima": {
+    "alpha_hi95": {
+      "max_absolute_difference": 9.999813477268304e-15,
+      "path": "history/french_factor_attribution.csv"
+    },
+    "alpha_spy_ann": {
+      "max_absolute_difference": 1.639313684798e-16,
+      "path": "starts/2019/extra_session_delay/metrics.csv"
+    },
+    "ann_arithmetic_excess_spy": {
+      "max_absolute_difference": 1.0000333894311098e-13,
+      "path": "nested/2019/bootstrap_vs_spy.csv"
+    },
+    "ann_contribution_duration": {
+      "max_absolute_difference": 2.896447985099999e-17,
+      "path": "reserved/etf_attribution.csv"
+    },
+    "ann_contribution_foreign_minus_market": {
+      "max_absolute_difference": 1.000013873792005e-15,
+      "path": "reserved/etf_attribution.csv"
+    },
+    "ann_contribution_gold": {
+      "max_absolute_difference": 1.0000409788463172e-16,
+      "path": "history/etf_attribution.csv"
+    },
+    "ann_contribution_growth_minus_market": {
+      "max_absolute_difference": 1.000013873792005e-15,
+      "path": "history/etf_attribution.csv"
+    },
+    "asset_erc": {
+      "max_absolute_difference": 1.1000055033516531e-13,
+      "path": "reserved/annual.csv"
+    },
+    "asset_inverse_vol": {
+      "max_absolute_difference": 1.0000056338554941e-12,
+      "path": "history/annual.csv"
+    },
+    "beta_duration": {
+      "max_absolute_difference": 5.456318293800001e-16,
+      "path": "reserved/etf_attribution.csv"
+    },
+    "beta_foreign_minus_market": {
+      "max_absolute_difference": 3.91637829003e-16,
+      "path": "reserved/etf_attribution.csv"
+    },
+    "beta_gold": {
+      "max_absolute_difference": 1.0000680839006293e-14,
+      "path": "history/etf_attribution.csv"
+    },
+    "beta_growth_minus_market": {
+      "max_absolute_difference": 9.999813477268304e-15,
+      "path": "reserved/etf_attribution.csv"
+    },
+    "cagr_252_lo95": {
+      "max_absolute_difference": 1.0000333894311098e-13,
+      "path": "nested/2016/metric_intervals.csv"
+    },
+    "candidate_sharpe": {
+      "max_absolute_difference": 1.0000333894311098e-13,
+      "path": "reserved/risk_matched.csv"
+    },
+    "cash": {
+      "max_absolute_difference": 1.00000761449337e-06,
+      "path": "history/daily.csv.gz"
+    },
+    "cash_interest": {
+      "max_absolute_difference": 1.000088900582341e-11,
+      "path": "nested/2026/daily.csv.gz"
+    },
+    "ci_high": {
+      "max_absolute_difference": 1.0000333894311098e-13,
+      "path": "nested/2019/bootstrap_vs_spy.csv"
+    },
+    "ci_low": {
+      "max_absolute_difference": 1.0000056338554941e-12,
+      "path": "nested/2026/bootstrap_vs_spy.csv"
+    },
+    "closed_lots": {
+      "max_absolute_difference": 6.0,
+      "path": "starts/2019/adverse_cost/metrics.csv"
+    },
+    "combo2_erc": {
+      "max_absolute_difference": 1.0000333894311098e-13,
+      "path": "history/annual.csv"
+    },
+    "combo2_inverse_vol": {
+      "max_absolute_difference": 1.0000333894311098e-13,
+      "path": "history/annual.csv"
+    },
+    "combo3_erc": {
+      "max_absolute_difference": 1.0000056338554941e-12,
+      "path": "history/annual.csv"
+    },
+    "combo3_inverse_vol": {
+      "max_absolute_difference": 9.999640004920707e-14,
+      "path": "history/monthly.csv"
+    },
+    "combo_2_allocation": {
+      "max_absolute_difference": 1.0000680839006293e-14,
+      "path": "nested/2016/returns.csv.gz"
+    },
+    "combo_3_allocation": {
+      "max_absolute_difference": 1.0000680839006293e-14,
+      "path": "nested/2019/returns.csv.gz"
+    },
+    "commission": {
+      "max_absolute_difference": 1.000088900582341e-12,
+      "path": "history/executions.csv.gz"
+    },
+    "correlation": {
+      "max_absolute_difference": 1.000088900582341e-12,
+      "path": "history/rolling_correlations.csv.gz"
+    },
+    "daily_return": {
+      "max_absolute_difference": 1.0000333894311098e-13,
+      "path": "history/daily.csv.gz"
+    },
+    "delta_cagr": {
+      "max_absolute_difference": 9.999596636833807e-16,
+      "path": "history/incremental_exposure.csv"
+    },
+    "delta_cagr_excess_per_gross": {
+      "max_absolute_difference": 3.000004351926336e-16,
+      "path": "history/incremental_exposure.csv"
+    },
+    "delta_cvar95_loss": {
+      "max_absolute_difference": 1.000000321264849e-15,
+      "path": "history/incremental_exposure.csv"
+    },
+    "delta_financing_usd": {
+      "max_absolute_difference": 5.718070156402e-13,
+      "path": "history/incremental_exposure.csv"
+    },
+    "delta_mean_lookthrough_gross": {
+      "max_absolute_difference": 9.999732162105368e-17,
+      "path": "history/incremental_exposure.csv"
+    },
+    "delta_sharpe": {
+      "max_absolute_difference": 2.0000494316274597e-14,
+      "path": "reserved/incremental_exposure.csv"
+    },
+    "delta_volatility": {
+      "max_absolute_difference": 1.0000680839006293e-15,
+      "path": "reserved/incremental_exposure.csv"
+    },
+    "equal_vol_126": {
+      "max_absolute_difference": 1.0000333894311098e-13,
+      "path": "history/monthly.csv"
+    },
+    "equal_vol_42": {
+      "max_absolute_difference": 1.0000333894311098e-13,
+      "path": "history/monthly.csv"
+    },
+    "equal_vol_63": {
+      "max_absolute_difference": 1.0000333894311098e-13,
+      "path": "history/monthly.csv"
+    },
+    "equal_vol_window": {
+      "max_absolute_difference": 9.999986949615902e-14,
+      "path": "nested/2019/returns.csv.gz"
+    },
+    "equity": {
+      "max_absolute_difference": 1.00000761449337e-06,
+      "path": "history/daily.csv.gz"
+    },
+    "excess_cagr_vs_cash": {
+      "max_absolute_difference": 9.999986949615902e-14,
+      "path": "nested/2026/metrics.csv"
+    },
+    "financing_cost": {
+      "max_absolute_difference": 1.000017846308765e-10,
+      "path": "history/daily.csv.gz"
+    },
+    "financing_usd": {
+      "max_absolute_difference": 9.046987915985001e-13,
+      "path": "starts/2019/adverse_cost/metrics.csv"
+    },
+    "gross_exposure": {
+      "max_absolute_difference": 1.000000082740371e-11,
+      "path": "nested/2016/daily.csv.gz"
+    },
+    "intercept_ann": {
+      "max_absolute_difference": 9.998946115530316e-15,
+      "path": "reserved/etf_attribution.csv"
+    },
+    "long_exposure": {
+      "max_absolute_difference": 1.000000082740371e-11,
+      "path": "nested/2016/daily.csv.gz"
+    },
+    "lot_expectancy_usd": {
+      "max_absolute_difference": 11.500633113999982,
+      "path": "nested/2019/metrics.csv"
+    },
+    "lot_mean_hold_days": {
+      "max_absolute_difference": 4.224582701000031,
+      "path": "history/budget_menu/combined_metrics.csv"
+    },
+    "lot_win_rate": {
+      "max_absolute_difference": 0.024871586916,
+      "path": "start_sensitivity.csv"
+    },
+    "margin_utilization": {
+      "max_absolute_difference": 1.0000056338554941e-12,
+      "path": "nested/2022/daily.csv.gz"
+    },
+    "max_weight": {
+      "max_absolute_difference": 1.000088900582341e-12,
+      "path": "history/daily.csv.gz"
+    },
+    "mean_contribution_ann_Mkt-RF": {
+      "max_absolute_difference": 1.0000333894311098e-13,
+      "path": "history/french_factor_attribution.csv"
+    },
+    "mean_contribution_ann_Mom": {
+      "max_absolute_difference": 1.0000247158137299e-14,
+      "path": "history/french_factor_attribution.csv"
+    },
+    "mean_debit_to_nav": {
+      "max_absolute_difference": 1.8690275386900003e-17,
+      "path": "reserved/extra_session_delay/metrics.csv"
+    },
+    "net_exposure": {
+      "max_absolute_difference": 1.000000082740371e-11,
+      "path": "nested/2016/daily.csv.gz"
+    },
+    "notional": {
+      "max_absolute_difference": 1.00000761449337e-07,
+      "path": "history/executions.csv.gz"
+    },
+    "sharpe": {
+      "max_absolute_difference": 1.0000333894311098e-13,
+      "path": "reserved/budget_menu/combined_metrics.csv"
+    },
+    "sharpe_diff_spy_hi95": {
+      "max_absolute_difference": 9.999778782798785e-13,
+      "path": "nested/2019/metric_intervals.csv"
+    },
+    "sharpe_diff_spy_lo95": {
+      "max_absolute_difference": 9.999778782798785e-13,
+      "path": "nested/2019/metric_intervals.csv"
+    },
+    "sharpe_lo95": {
+      "max_absolute_difference": 4.999993474807951e-13,
+      "path": "nested/2019/metric_intervals.csv"
+    },
+    "slippage_cost": {
+      "max_absolute_difference": 1.000000082740371e-11,
+      "path": "history/executions.csv.gz"
+    },
+    "sortino": {
+      "max_absolute_difference": 1.0000333894311098e-13,
+      "path": "nested/2026/metrics.csv"
+    },
+    "spread_cost": {
+      "max_absolute_difference": 1.000000082740371e-11,
+      "path": "history/executions.csv.gz"
+    },
+    "transaction_cost": {
+      "max_absolute_difference": 9.99982319171977e-11,
+      "path": "nested/2019/daily.csv.gz"
+    },
+    "trend_vol_126": {
+      "max_absolute_difference": 9.999986949615902e-14,
+      "path": "crisis/returns.csv.gz"
+    },
+    "trend_vol_42": {
+      "max_absolute_difference": 1.0000333894311098e-13,
+      "path": "starts/2019/extra_session_delay/returns.csv.gz"
+    },
+    "trend_vol_63": {
+      "max_absolute_difference": 1.0000333894311098e-13,
+      "path": "history/annual.csv"
+    },
+    "trend_vol_window": {
+      "max_absolute_difference": 1.0000247158137299e-14,
+      "path": "nested/2016/returns.csv.gz"
+    },
+    "turnover": {
+      "max_absolute_difference": 9.999778782798785e-13,
+      "path": "nested/2016/daily.csv.gz"
+    },
+    "units": {
+      "max_absolute_difference": 1.000017846308765e-10,
+      "path": "history/executions.csv.gz"
+    },
+    "var95_loss": {
+      "max_absolute_difference": 9.999813477268304e-15,
+      "path": "start_sensitivity.csv"
+    },
+    "weight_EFA": {
+      "max_absolute_difference": 1.0000056338554941e-12,
+      "path": "nested/2022/daily.csv.gz"
+    },
+    "weight_GLD": {
+      "max_absolute_difference": 1.0000333894311098e-12,
+      "path": "crisis/daily.csv.gz"
+    },
+    "weight_IEF": {
+      "max_absolute_difference": 1.000088900582341e-12,
+      "path": "history/daily.csv.gz"
+    },
+    "weight_QQQ": {
+      "max_absolute_difference": 1.0000333894311098e-12,
+      "path": "history/daily.csv.gz"
+    },
+    "weight_SPY": {
+      "max_absolute_difference": 1.000088900582341e-12,
+      "path": "nested/2016/daily.csv.gz"
+    },
+    "worst_day": {
+      "max_absolute_difference": 1.0000333894311098e-13,
+      "path": "starts/2019/extra_session_delay/metrics.csv"
+    }
+  },
+  "raw_lots_reference": 30218,
+  "raw_lots_replay": 30224,
+  "selection": {
+    "identical_band_choices": true,
+    "identical_control_choices": 172,
+    "identical_input_code_hashes": true,
+    "identical_nested_ids": 28,
+    "max_control_fit_difference": 1.3322676295501878e-15,
+    "max_scale_difference": 1.7763568394002505e-15,
+    "max_score_difference": 8.326672684688674e-16
+  }
+}
