@@ -5,6 +5,7 @@ import gzip
 import json
 from pathlib import Path
 from statistics import correlation, stdev, StatisticsError
+from . import paper
 from .ledger import clock, number, symbol
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -187,9 +188,6 @@ def compare(view, opportunities, instruments):
     for op in rows:
         sym = symbol(op["symbol"])
         cut = clock(op["source_cutoff"]) if op.get("source_cutoff") else None
-        eligible = bool(
-            op.get("eligible_for_simulated_entry") is True and cut and cut <= as_of
-        )
         sims = {}
         for state, z in (op.get("scenarios") or {}).items():
             if not isinstance(z, dict):
@@ -223,28 +221,6 @@ def compare(view, opportunities, instruments):
             )
             for k, a in accts.items()
         }
-        available = any(x is True for x in funded.values())
-        state = str(op.get("status", "")).lower()
-        if state.startswith("reject"):
-            decision = "reject"
-            reason = "The source thesis was rejected."
-        elif not cut or cut > as_of:
-            decision = "defer"
-            reason = "The source has no eligible information cutoff."
-        elif not eligible:
-            decision = "no_action"
-            reason = "The source has no approved simulated-entry signal at the cutoff."
-        elif not available:
-            decision = "defer"
-            reason = (
-                "Verified account-specific settled funding is insufficient or unknown."
-            )
-        elif not sims:
-            decision = "defer"
-            reason = "The opportunity has no adopted, quantified payoff case for this comparison."
-        else:
-            decision = "conditional_research_only"
-            reason = "The source supports simulation. Scenario ranges alone do not identify an expected return or superiority to retaining holdings."
         incumbent = [
             {
                 "account": a["broker"],
@@ -257,12 +233,24 @@ def compare(view, opportunities, instruments):
             for p in a["holdings"]
             if p["symbol"] == sym
         ]
+        conditional = paper.proposal(op, cut, as_of, budget, incumbent, one_side)
+        publication = next(
+            (
+                v.get("public_illustration")
+                for v in (instruments or {}).get("symbols", [])
+                if symbol(v["symbol"]) == sym
+            ),
+            None,
+        )
+        model = paper.implementation(publication, as_of, budget, incumbent, conditional)
         alternatives.append(
             dict(
                 decision_key=op.get("decision_key"),
                 symbol=sym,
-                decision=decision,
-                reason=reason,
+                decision=conditional["decision"],
+                reason=conditional["reason"],
+                paper=conditional,
+                independent_instrument_control=model,
                 control="maintain_holdings_and_uncommitted_cash",
                 estimated_expected_payoff=None,
                 scenarios=sims,
@@ -334,15 +322,7 @@ def compare(view, opportunities, instruments):
         status="private_simulated_comparison",
         controls=controls,
         alternatives=alternatives,
-        selection={
-            "decision": "simulated_comparison_only"
-            if any(r["decision"] == "conditional_research_only" for r in alternatives)
-            else "no_action",
-            "funded_orders": 0,
-            "reasons": [
-                "No owner-approved risk budget or live allocation. Conditional scenarios carry no probability weights."
-            ],
-        },
+        selection=paper.selection(alternatives, one_side),
         risk={
             "dated_account_scenarios": {k: account_stress(a) for k, a in accts.items()},
             "historical_profiles": profiles,

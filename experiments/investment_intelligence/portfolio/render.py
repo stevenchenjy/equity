@@ -102,6 +102,30 @@ def render(portfolio, allocations):
         lines.append(
             f"| {label(r['symbol'])} | {label(r['decision'])} | {fmt(r['equal_notional_usd'])} | {fmt(r['modes']['use_cash']['modeled_entry_cost_usd'])} | {fmt(r['modes']['reallocate']['modeled_switch_cost_usd'])} | {r['reason']} |"
         )
+    proposed = [
+        r for r in allocations["alternatives"] if r["paper"]["conditional_units"]
+    ]
+    if proposed:
+        lines += [
+            "",
+            "| Independently funded paper alternative | Shares | Source limit (USD) | Cash reserved (USD) |",
+            "|---|---:|---:|---:|",
+        ]
+        for r in proposed:
+            paper = r["paper"]
+            lines.append(
+                f"| {label(r['symbol'])} · {label(paper['decision'])} | {paper['conditional_units']} | {fmt(paper['limit_price_usd'])} | {fmt(paper['cash_reserved_usd'])} |"
+            )
+        lines += [
+            "",
+            "Paper proposals await their original triggers. Broker-specific deployability remains a separate observation.",
+        ]
+    if allocations["selection"].get("reallocation_comparisons"):
+        for s in allocations["selection"]["reallocation_comparisons"]:
+            lines += [
+                "",
+                f"Conditional paper reallocation from {s['from_symbol']} to {s['to_symbol']} supports {s['conditional_reinvestment_units']} shares after modeled costs, subject to the sale settling and the original buy terms remaining eligible.",
+            ]
     scenarios = [
         (r["symbol"], s, z)
         for r in allocations["alternatives"]

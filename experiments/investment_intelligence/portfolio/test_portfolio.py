@@ -227,6 +227,15 @@ class Portfolio(unittest.TestCase):
             "source_cutoff": NOW.isoformat(),
             "status": "watch",
             "eligible_for_simulated_entry": True,
+            "native_terms": {
+                "side": "BUY",
+                "limit_price": 25,
+                "max_quantity": 50,
+                "starts_at": (NOW - timedelta(hours=1)).isoformat(),
+                "expires_at": (NOW + timedelta(days=2)).isoformat(),
+                "trigger_rule": "Condition in original source",
+                "cancel_conditions": ["source invalidation"],
+            },
             "scenarios": {
                 "bull": {
                     "capital_comparison_eligible": True,
@@ -258,7 +267,7 @@ class Portfolio(unittest.TestCase):
             v, [case, {**case, "decision_key": "second", "status": "rejected"}], quotes
         )
         first = z["alternatives"][0]
-        self.assertEqual(first["decision"], "conditional_research_only")
+        self.assertEqual(first["decision"], "paper_use_cash")
         self.assertEqual(z["alternatives"][1]["decision"], "reject")
         self.assertEqual(z["controls"][2]["unique_symbols"], 1)
         self.assertEqual(set(first["scenarios"]), {"bull"})
@@ -279,6 +288,90 @@ class Portfolio(unittest.TestCase):
         future = compare(v, [case], quotes)["alternatives"][0]
         self.assertEqual(future["decision"], "defer")
         self.assertFalse(future["scenarios"])
+
+    def test_independent_paper_choices_without_live_funding(self):
+        fixture = {
+            name: {**book(name), "deployable_cash": None}
+            for name in ("chase", "moomoo")
+        }
+        fixture["chase"]["holdings"] = [
+            {"symbol": "INC", "units": 120, "market_value": 240, "account": "chase"}
+        ]
+        v = dict(as_of=NOW.isoformat(), accounts=fixture)
+
+        def source(sym, side, role="ordinary"):
+            return {
+                "symbol": sym,
+                "decision_key": sym + side,
+                "source_cutoff": NOW.isoformat(),
+                "status": "source_conditional",
+                "eligible_for_simulated_entry": side == "BUY",
+                "eligible_for_simulated_reduction": side == "SELL",
+                "native_terms": {
+                    "side": side,
+                    "limit_price": 2,
+                    "max_quantity": 100,
+                    "trigger_rule": "original eligible event",
+                    "cancel_conditions": ["breaks source support"],
+                    "starts_at": (NOW - timedelta(hours=1)).isoformat(),
+                    "expires_at": (NOW + timedelta(days=4)).isoformat(),
+                },
+                "portfolio_exposures": {"role": role},
+            }
+
+        model = {
+            "symbol": "INC",
+            "public_illustration": {
+                "reference_available_at": NOW.isoformat(),
+                "source": "retained public synthetic close",
+                "reference_price": 2,
+                "long_put_premium_usd": 2,
+                "illustrative_bull_call_spread": {
+                    "modeled_max_lot_loss_usd": 8,
+                    "modeled_max_lot_gain_usd": 12,
+                },
+            },
+        }
+        other = {"symbol": "NEW", "public_illustration": model["public_illustration"]}
+        z = compare(
+            v,
+            [
+                source("INC", "SELL"),
+                source("NEW", "BUY"),
+                source("HEDGE", "BUY", "hedge"),
+            ],
+            {"symbols": [model, other]},
+        )
+        self.assertEqual(z["selection"]["decision"], "conditional_paper_proposals")
+        self.assertLessEqual(
+            z["selection"]["conditional_paper_cash_reserved_usd"], 1000.0
+        )
+        self.assertEqual(z["selection"]["proposed_conditional_positions"], 3)
+        self.assertEqual(
+            set(z["selection"]["proposed_actions"].values()),
+            {
+                "paper_reduce_existing_position",
+                "paper_use_cash",
+                "paper_add_protection",
+            },
+        )
+        sell, buy, hedge = z["alternatives"]
+        self.assertEqual(
+            sell["independent_instrument_control"]["protective_put"]["choice"],
+            "paper_compare_protective_put",
+        )
+        self.assertEqual(
+            buy["independent_instrument_control"]["vertical"]["choice"],
+            "paper_compare_change_instrument",
+        )
+        pair = z["selection"]["reallocation_comparisons"][0]
+        self.assertLessEqual(
+            pair["buy_cash_with_cost_usd"], pair["sale_cash_after_cost_usd"]
+        )
+        self.assertTrue(
+            all(v is None for v in hedge["funding_feasible_by_broker"].values())
+        )
+        self.assertEqual(z["selection"]["simulated_fills"], 0)
 
     def test_time_bound_transfer_register_requires_two_physical_sources(self):
         with TemporaryDirectory() as tmp:
