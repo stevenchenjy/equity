@@ -51,6 +51,12 @@ The gold sponsor workbook is privately retained on the audited machine because r
 
 The rotation, pair, 8-K, derivative, implementation and aggregate commands accept `--out /path/to/results`. The stock commands use `--output`. A comparison against the historical output requires the same pinned inputs. Scripts that combine modules read the upstream results in their standard locations. To reproduce the entire dependency chain in isolation, run it in a fresh research worktree. Package-level tests can be run separately from the study as shown above. The existing repository regression suite runs from the repository root with `python3 -m unittest discover -s 09_scripts/equity_research/tests`.
 
+## Reproduction results
+
+A fresh Python 3.12.6 environment replayed the published studies from a detached checkout of `f98b9af4` using the archived market inputs and an explicitly supplied copy of the issuer workbook. All 47 stock-selection outputs, 15 rotation outputs, 12 pair outputs, eight filing-event outputs and six stock-implementation outputs matched the published files byte for byte. All three leaderboard windows recovered the same strategies, classifications and frontier memberships. The maximum absolute numerical difference across their tables and the risk-matching table was below 1.1 × 10⁻¹² in the reported units. Both aggregate PNGs were byte-identical. A separate replay using the original Python 3.13.2 environment also reproduced the seven derivatives outputs and all 18 aggregate outputs byte for byte.
+
+All 34 Phase III tests passed, including the hash check against the privately archived sponsor workbook. The existing application suite ran 2,255 tests with one skip and zero failures. These checks cover the historical results, the recorded opening state and the collector’s behavior on test data. Real forward performance will first be measurable after the December 2 session.
+
 ## Where to find the evidence
 
 | Question | Files |
