@@ -1,0 +1,82 @@
+{
+  "cutoff": "2026-12-02T20:30:24.424452+00:00",
+  "decision_date_coverage": {
+    "expected_due_source_closes": 0,
+    "missing_due_source_closes": [],
+    "status": "complete_through_due_close"
+  },
+  "funded_d_minus_c_attribution": {
+    "cumulative": null,
+    "daily": [],
+    "status": "no_completed_sessions"
+  },
+  "paired_summaries": [
+    {
+      "controls": {
+        "fine_units": {
+          "both_entries_received_units": 0,
+          "both_fully_exited": 0,
+          "completed": 0,
+          "mean_difference": null
+        },
+        "whole_units": {
+          "both_entries_received_units": 0,
+          "both_fully_exited": 0,
+          "completed": 0,
+          "mean_difference": null
+        }
+      },
+      "horizon": 1,
+      "status_counts": {}
+    },
+    {
+      "controls": {
+        "fine_units": {
+          "both_entries_received_units": 0,
+          "both_fully_exited": 0,
+          "completed": 0,
+          "mean_difference": null
+        },
+        "whole_units": {
+          "both_entries_received_units": 0,
+          "both_fully_exited": 0,
+          "completed": 0,
+          "mean_difference": null
+        }
+      },
+      "horizon": 5,
+      "status_counts": {}
+    },
+    {
+      "controls": {
+        "fine_units": {
+          "both_entries_received_units": 0,
+          "both_fully_exited": 0,
+          "completed": 0,
+          "mean_difference": null
+        },
+        "whole_units": {
+          "both_entries_received_units": 0,
+          "both_fully_exited": 0,
+          "completed": 0,
+          "mean_difference": null
+        }
+      },
+      "horizon": 20,
+      "status_counts": {}
+    }
+  ],
+  "pairs": [],
+  "registered_at": "2026-12-02T20:26:49.078830+00:00",
+  "registration_commit": "d7b14ecb873076cf513788fbcdb4752cf5646376",
+  "registration_sha256": "c03ad79d476afc8580dcf9ad96324fa0425b2f4720d88a4b2e5f821ae3b0a014",
+  "signal_date_status": {},
+  "source_mode": "prospective",
+  "source_prefix": {
+    "head": "08f96a8ee461c0e7b2dc0a24f90576735715c429e0d91ec3a7d68413d3a79a98",
+    "last_seal": "2026-12-02T18:31:04.727699+00:00",
+    "rows": 1
+  },
+  "source_registered_at": "2026-12-02T18:31:04.727699+00:00",
+  "version": "VI-HARDEN-CD-ROUTE-1"
+}

@@ -1,0 +1,33 @@
+{
+  "checked_utc": "2026-12-02T20:46:54.311599+00:00",
+  "page": "https://open.moomoo.com/mcp-docs/available-tools",
+  "public_catalog_entries": 107,
+  "public_catalog_sha256": "36e981705ff8fa4fa6b3db1d521c69f29ce271b60987c8a0ce6573cbced945b5",
+  "public_documentation_url": "https://open.moomoo.com/api/biz/mcp/tools",
+  "quote_allowlist_and_published_parameters": {
+    "quote_combo_option_quote": [
+      "combo_list"
+    ],
+    "quote_market_snapshot": [
+      "code_list"
+    ],
+    "quote_option_chain": [
+      "symbol",
+      "start",
+      "end",
+      "index_option_type",
+      "filter_standard"
+    ],
+    "quote_option_expiration_date": [
+      "symbol",
+      "index_option_type",
+      "filter_standard",
+      "filter_expiration_cycles"
+    ],
+    "quote_order_book": [
+      "code",
+      "num"
+    ]
+  },
+  "verification": "Anonymous public documentation catalog. Account-specific discovery, rights, connectivity, and quoted values require separate authorization."
+}

@@ -1,0 +1,22 @@
+{
+  "archived_prior_phase_outputs_verified": 13,
+  "checked_from_utc": "2026-12-02T20:37:27.114035+00:00",
+  "checked_through_utc": "2026-12-02T20:37:27.394618+00:00",
+  "collector_command": "capture.py --state NEW_PRIVATE_DIR --from-vintage EXISTING_CHECKPOINT --runtime EMPTY_PRIVATE_DIR",
+  "data_tables_compared_bidirectionally": 8,
+  "database_integrity_and_blob_digests_verified": true,
+  "fresh_private_directory": true,
+  "installed_account_release_sha256": "33252ce7064429791c6b410381bf4aa1ce5793ce3250efd297844bf08b8591db",
+  "installed_source_matches_pinned_commit": "0b63379f",
+  "interpretation": "Local logical recovery and report regeneration for a single frozen vintage. Private records stayed on the host. External backup, lost-host recovery and continuous brokerage coverage remain untested.",
+  "no_collection_mode": true,
+  "original_live_db_bytes_same_at_both_checks": true,
+  "outputs_with_owner_only_permissions": true,
+  "private_reports_compared_to_current_copy": 7,
+  "private_reports_identical_to_current_copy": 7,
+  "rebuilt_summary_matches_original_committed_redacted_coverage": true,
+  "sample": "real authorized historical account checkpoint, restored offline",
+  "source_vintage_digest_verified_before_and_after": true,
+  "temporary_copy_removed": true,
+  "vintage_date": "2026-12-01"
+}

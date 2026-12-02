@@ -1,0 +1,26 @@
+{
+  "checked_health_at": "2026-12-02T20:31:42.958882+00:00",
+  "checkpoint_status": null,
+  "effective_cutoff": "2026-12-02T20:38:00+00:00",
+  "end": "2026-12-06",
+  "evidence_class": "prospective",
+  "frequency": "weekly",
+  "health_status": "ok",
+  "late_close_count": 0,
+  "missed_close_count": 0,
+  "period_status": "in_progress",
+  "registered_at": "2026-12-02T18:31:04.727699+00:00",
+  "registered_books": 5,
+  "requested_checkpoint": null,
+  "sample": {
+    "inception_return_intervals": 0,
+    "late_return_intervals": 0,
+    "return_intervals": 0,
+    "status": "no_completed_return_intervals"
+  },
+  "schema_version": 1,
+  "sealed_events": 1,
+  "simulated_fills": 0,
+  "start": "2026-11-30",
+  "unresolved_fills": 0
+}

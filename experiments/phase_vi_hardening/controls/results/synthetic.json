@@ -1,0 +1,849 @@
+{
+  "capacity_example": {
+    "entry_session": "2026-12-08",
+    "exit_session": "2026-12-09",
+    "horizon": 1,
+    "information_cutoff": "2026-12-07T23:05:00+00:00",
+    "market_sources": [
+      {
+        "day": "2026-12-07",
+        "input_sha256": "073e248c2601a8ade9addf9325b44b336db4eb842510972f24cbe35104b0475d",
+        "market_sha256": {
+          "QQQ": "d1266c901a5289985dc8cddcc3b5b959d809d0861e2aecaea7a41a826352f5f9",
+          "TQQQ": "d78c050b8aa6d95ee9c1086a0c7cb2c6b1f3e0d3069ff29a6b7a29d8d883e905"
+        }
+      },
+      {
+        "day": "2026-12-08",
+        "input_sha256": "c84adbdd8a60e2cd21f2d98419fc8b714c2e7c6b2d0882e0900c8342bd7f8a15",
+        "market_sha256": {
+          "QQQ": "3e3efb18a9307257a0d3ca8caa327edd75ad90cd181b959d4fb967967c0e37ce",
+          "TQQQ": "3bbe6cdfbad582ba7c5b023ad2c71a00ff175563128eda6da110956c10e3a5c6"
+        }
+      },
+      {
+        "day": "2026-12-09",
+        "input_sha256": "1db6c0a042d248b0d9ba46bcc00b2401c5b79db8fb4e2739416a9c8c9e5614c9",
+        "market_sha256": {
+          "QQQ": "04e6f9e97d2034f882bbcc8e867cdf76fc3d59e21fd445a91a81851faea497de",
+          "TQQQ": "6defb0fdf6a992b35daa7e5cd72b5957339094ab02407c7e47b093b5309a2e99"
+        }
+      }
+    ],
+    "opportunity_id": "5f05cd178a42872391737660fa89c62120bc96e8574f0f95c7b16d0afca9a529",
+    "pairs": {
+      "fine_units": {
+        "entry_delta_difference_usd": -3620.56417164,
+        "geared": {
+          "cost_usd": {
+            "borrow": 0.0,
+            "cash_interest": 4.1059841586966535,
+            "fees": 0.02,
+            "financing": 0.0,
+            "slippage": 0.018388596508195576,
+            "spread_cost": 0.04597154099999301
+          },
+          "entry": {
+            "created_at": "2026-12-07T18:05:00-05:00",
+            "decision_id": "2e4fea124c2eab700ab27da124a747bdb9fb80f459e4ce3fcad1b04b17f236b9",
+            "eligible_at": "2026-12-08T16:00:00-05:00",
+            "filled_units": 1.0,
+            "fills": [
+              {
+                "at": "2026-12-08T21:00:00+00:00",
+                "decision_id": "2e4fea124c2eab700ab27da124a747bdb9fb80f459e4ce3fcad1b04b17f236b9",
+                "execution": "simulation",
+                "fee": 0.01,
+                "id": "40839c54910ce71c980ba868d94327ddf08c410dafe278309251c3dbc60642e2",
+                "mark": 45.872082,
+                "notional": 45.90419704460819,
+                "opportunity_id": "5f05cd178a42872391737660fa89c62120bc96e8574f0f95c7b16d0afca9a529",
+                "order_id": "0db2ca3e5575206a3c8016fc1f0324100f31129af46736fe875a0a9429a263b0",
+                "price": 45.90419704460819,
+                "quantity": 1.0,
+                "quote_asof": "2026-12-08T16:00:00-05:00",
+                "settlement_date": "2026-12-09",
+                "slippage": 0.009179003608196012,
+                "source": "eb4ecf04c0cbc8bdf5699ab7f64993351c1c2ebfefb140df459e56ee12ef608d",
+                "spread_cost": 0.022936040999994134,
+                "symbol": "TQQQ"
+              }
+            ],
+            "opportunity_id": "5f05cd178a42872391737660fa89c62120bc96e8574f0f95c7b16d0afca9a529",
+            "order_id": "0db2ca3e5575206a3c8016fc1f0324100f31129af46736fe875a0a9429a263b0",
+            "reason": "unfilled remainder expired",
+            "status": "expired",
+            "version_id": "82431a9ea7a606b32ce6342e760789c89e8c3f6a5ecbe6e3d459d652b6d9d6d4"
+          },
+          "entry_delta_usd": 137.616246,
+          "exit": {
+            "created_at": "2026-12-08T18:05:00-05:00",
+            "decision_id": "2d74996a0fbda5f67b16cac9873db2fef2da0712e06d5ad68a8459278d33f014",
+            "eligible_at": "2026-12-09T16:00:00-05:00",
+            "filled_units": -1.0,
+            "fills": [
+              {
+                "at": "2026-12-09T21:00:00+00:00",
+                "decision_id": "2d74996a0fbda5f67b16cac9873db2fef2da0712e06d5ad68a8459278d33f014",
+                "execution": "simulation",
+                "fee": 0.01,
+                "id": "e4fc4e489b941183284964b2da858d0af1e7c904d13ba3265d77b1e1ba86b6b4",
+                "mark": 46.071000000000005,
+                "notional": 46.03875490710001,
+                "opportunity_id": "5f05cd178a42872391737660fa89c62120bc96e8574f0f95c7b16d0afca9a529",
+                "order_id": "f09d2f80598a52e253cfa16dfafe6f6af3fa402d9257a99aeacfbf5eec88d9c9",
+                "price": 46.03875490710001,
+                "quantity": -1.0,
+                "quote_asof": "2026-12-09T16:00:00-05:00",
+                "settlement_date": "2026-12-10",
+                "slippage": 0.009209592899999564,
+                "source": "83e7647d174fee84ece2893896045d1c3c2efd2106063ca3ed2eb1ddee9aa9fd",
+                "spread_cost": 0.023035499999998876,
+                "symbol": "TQQQ"
+              }
+            ],
+            "opportunity_id": "5f05cd178a42872391737660fa89c62120bc96e8574f0f95c7b16d0afca9a529",
+            "order_id": "f09d2f80598a52e253cfa16dfafe6f6af3fa402d9257a99aeacfbf5eec88d9c9",
+            "reason": "",
+            "status": "filled",
+            "version_id": "82431a9ea7a606b32ce6342e760789c89e8c3f6a5ecbe6e3d459d652b6d9d6d4"
+          },
+          "net_return": 0.00016882168084753069,
+          "residual_units": 0.0,
+          "signal_delta_usd": 3749.9745808800003,
+          "signal_units": 27.368000000000002,
+          "symbol": "TQQQ",
+          "terminal_nav": 25004.22054202119
+        },
+        "geared_minus_ordinary": -7.217588065278058e-05,
+        "ordinary": {
+          "cost_usd": {
+            "borrow": 0.0,
+            "cash_interest": 3.8006192213932755,
+            "fees": 0.7524599819298832,
+            "financing": 0.0,
+            "slippage": 1.5049201431276722,
+            "spread_cost": 3.7623024188195124
+          },
+          "entry": {
+            "created_at": "2026-12-07T18:05:00-05:00",
+            "decision_id": "01e8feb66b9ba46cf4e1fea46b38c27db644783774d4630b404aeaf644365175",
+            "eligible_at": "2026-12-08T16:00:00-05:00",
+            "filled_units": 33.955,
+            "fills": [
+              {
+                "at": "2026-12-08T21:00:00+00:00",
+                "decision_id": "01e8feb66b9ba46cf4e1fea46b38c27db644783774d4630b404aeaf644365175",
+                "execution": "simulation",
+                "fee": 0.37608115197503894,
+                "id": "da0c505e8b04094f4e8d43660988cbbfc7b399dbd82b6d526a5bed89186a29f7",
+                "mark": 110.68120800000001,
+                "notional": 3760.8115197503894,
+                "opportunity_id": "5f05cd178a42872391737660fa89c62120bc96e8574f0f95c7b16d0afca9a529",
+                "order_id": "05c324810c6d66ea261036c38336b8d2761b70a61162e8f83f95a394382c3178",
+                "price": 110.7586959137208,
+                "quantity": 33.955,
+                "quote_asof": "2026-12-08T16:00:00-05:00",
+                "settlement_date": "2026-12-09",
+                "slippage": 0.7520119015695389,
+                "source": "3e3efb18a9307257a0d3ca8caa327edd75ad90cd181b959d4fb967967c0e37ce",
+                "spread_cost": 1.8790902088198025,
+                "symbol": "QQQ"
+              }
+            ],
+            "opportunity_id": "5f05cd178a42872391737660fa89c62120bc96e8574f0f95c7b16d0afca9a529",
+            "order_id": "05c324810c6d66ea261036c38336b8d2761b70a61162e8f83f95a394382c3178",
+            "reason": "",
+            "status": "filled",
+            "version_id": "82431a9ea7a606b32ce6342e760789c89e8c3f6a5ecbe6e3d459d652b6d9d6d4"
+          },
+          "entry_delta_usd": 3758.18041764,
+          "exit": {
+            "created_at": "2026-12-08T18:05:00-05:00",
+            "decision_id": "f3243da081f6a4fb054a9b5718352f0e6003b6ce4b64e2b1ed1215f32a5873e2",
+            "eligible_at": "2026-12-09T16:00:00-05:00",
+            "filled_units": -33.955,
+            "fills": [
+              {
+                "at": "2026-12-09T21:00:00+00:00",
+                "decision_id": "f3243da081f6a4fb054a9b5718352f0e6003b6ce4b64e2b1ed1215f32a5873e2",
+                "execution": "simulation",
+                "fee": 0.3763788299548442,
+                "id": "356ef3feb258af1752ce2f67280990deb19f0fab0f4a3d5273ea524c2c8a6f26",
+                "mark": 110.92399999999999,
+                "notional": 3763.7882995484415,
+                "opportunity_id": "5f05cd178a42872391737660fa89c62120bc96e8574f0f95c7b16d0afca9a529",
+                "order_id": "e9dfed7f91fa9edaebe641409bf534b392778e20f8c54be46fc247af1c8b2d67",
+                "price": 110.8463642924,
+                "quantity": -33.955,
+                "quote_asof": "2026-12-09T16:00:00-05:00",
+                "settlement_date": "2026-12-10",
+                "slippage": 0.7529082415581332,
+                "source": "04e6f9e97d2034f882bbcc8e867cdf76fc3d59e21fd445a91a81851faea497de",
+                "spread_cost": 1.88321220999971,
+                "symbol": "QQQ"
+              }
+            ],
+            "opportunity_id": "5f05cd178a42872391737660fa89c62120bc96e8574f0f95c7b16d0afca9a529",
+            "order_id": "e9dfed7f91fa9edaebe641409bf534b392778e20f8c54be46fc247af1c8b2d67",
+            "reason": "",
+            "status": "filled",
+            "version_id": "82431a9ea7a606b32ce6342e760789c89e8c3f6a5ecbe6e3d459d652b6d9d6d4"
+          },
+          "net_return": 0.00024099756150031126,
+          "residual_units": 0.0,
+          "signal_delta_usd": 3749.9453793999996,
+          "signal_units": 33.955,
+          "symbol": "QQQ",
+          "terminal_nav": 25006.02493903751
+        },
+        "signal_delta_difference_usd": 0.02920148000066547
+      },
+      "whole_units": {
+        "entry_delta_difference_usd": -3514.8636180000003,
+        "geared": {
+          "cost_usd": {
+            "borrow": 0.0,
+            "cash_interest": 4.1059841586966535,
+            "fees": 0.02,
+            "financing": 0.0,
+            "slippage": 0.018388596508195576,
+            "spread_cost": 0.04597154099999301
+          },
+          "entry": {
+            "created_at": "2026-12-07T18:05:00-05:00",
+            "decision_id": "06f4f6df14b2811627c70718c131b3da9c3db7e1328e4f77c196d59cbaa1efcd",
+            "eligible_at": "2026-12-08T16:00:00-05:00",
+            "filled_units": 1.0,
+            "fills": [
+              {
+                "at": "2026-12-08T21:00:00+00:00",
+                "decision_id": "06f4f6df14b2811627c70718c131b3da9c3db7e1328e4f77c196d59cbaa1efcd",
+                "execution": "simulation",
+                "fee": 0.01,
+                "id": "f3446bd47428eece327fcbb5a459b4ae2a4eff51a9241d300849ac96c31cc24b",
+                "mark": 45.872082,
+                "notional": 45.90419704460819,
+                "opportunity_id": "5f05cd178a42872391737660fa89c62120bc96e8574f0f95c7b16d0afca9a529",
+                "order_id": "33fb395cdc68bbac15d4ed5640652a4887097f57e20006ba3cbf81ec642114a3",
+                "price": 45.90419704460819,
+                "quantity": 1.0,
+                "quote_asof": "2026-12-08T16:00:00-05:00",
+                "settlement_date": "2026-12-09",
+                "slippage": 0.009179003608196012,
+                "source": "eb4ecf04c0cbc8bdf5699ab7f64993351c1c2ebfefb140df459e56ee12ef608d",
+                "spread_cost": 0.022936040999994134,
+                "symbol": "TQQQ"
+              }
+            ],
+            "opportunity_id": "5f05cd178a42872391737660fa89c62120bc96e8574f0f95c7b16d0afca9a529",
+            "order_id": "33fb395cdc68bbac15d4ed5640652a4887097f57e20006ba3cbf81ec642114a3",
+            "reason": "unfilled remainder expired",
+            "status": "expired",
+            "version_id": "82431a9ea7a606b32ce6342e760789c89e8c3f6a5ecbe6e3d459d652b6d9d6d4"
+          },
+          "entry_delta_usd": 137.616246,
+          "exit": {
+            "created_at": "2026-12-08T18:05:00-05:00",
+            "decision_id": "3c404efa350863694befc34c573f6cee33474d9d61cc698c1a6da5c75ae79cbd",
+            "eligible_at": "2026-12-09T16:00:00-05:00",
+            "filled_units": -1.0,
+            "fills": [
+              {
+                "at": "2026-12-09T21:00:00+00:00",
+                "decision_id": "3c404efa350863694befc34c573f6cee33474d9d61cc698c1a6da5c75ae79cbd",
+                "execution": "simulation",
+                "fee": 0.01,
+                "id": "41f63134cb0251ad41d31ec92a41fc43b440fb0367555596dc85b7fed6fc39de",
+                "mark": 46.071000000000005,
+                "notional": 46.03875490710001,
+                "opportunity_id": "5f05cd178a42872391737660fa89c62120bc96e8574f0f95c7b16d0afca9a529",
+                "order_id": "7b6dc45d95e5ee8bf98fe9442ad0f53ffe5ab60cc71b97d9e5cbda1c982c3666",
+                "price": 46.03875490710001,
+                "quantity": -1.0,
+                "quote_asof": "2026-12-09T16:00:00-05:00",
+                "settlement_date": "2026-12-10",
+                "slippage": 0.009209592899999564,
+                "source": "83e7647d174fee84ece2893896045d1c3c2efd2106063ca3ed2eb1ddee9aa9fd",
+                "spread_cost": 0.023035499999998876,
+                "symbol": "TQQQ"
+              }
+            ],
+            "opportunity_id": "5f05cd178a42872391737660fa89c62120bc96e8574f0f95c7b16d0afca9a529",
+            "order_id": "7b6dc45d95e5ee8bf98fe9442ad0f53ffe5ab60cc71b97d9e5cbda1c982c3666",
+            "reason": "",
+            "status": "filled",
+            "version_id": "82431a9ea7a606b32ce6342e760789c89e8c3f6a5ecbe6e3d459d652b6d9d6d4"
+          },
+          "net_return": 0.00016882168084753069,
+          "residual_units": 0.0,
+          "signal_delta_usd": 3699.5510699999995,
+          "signal_units": 27,
+          "symbol": "TQQQ",
+          "terminal_nav": 25004.22054202119
+        },
+        "geared_minus_ordinary": -7.00212666531197e-05,
+        "ordinary": {
+          "cost_usd": {
+            "borrow": 0.0,
+            "cash_interest": 3.8093138897811984,
+            "fees": 0.7312966986801985,
+            "financing": 0.0,
+            "slippage": 1.4625935715863108,
+            "spread_cost": 3.6564859319995264
+          },
+          "entry": {
+            "created_at": "2026-12-07T18:05:00-05:00",
+            "decision_id": "895ea9fc31fa86e175497620642dc1f412c857b94d12a839fe1b28c858fe977f",
+            "eligible_at": "2026-12-08T16:00:00-05:00",
+            "filled_units": 33,
+            "fills": [
+              {
+                "at": "2026-12-08T21:00:00+00:00",
+                "decision_id": "895ea9fc31fa86e175497620642dc1f412c857b94d12a839fe1b28c858fe977f",
+                "execution": "simulation",
+                "fee": 0.36550369651527864,
+                "id": "ff943a2e8e6d1d1b0aeafd9d4a763277d47ecbd6f0ae09638f5bb7429f2d89dd",
+                "mark": 110.68120800000001,
+                "notional": 3655.0369651527863,
+                "opportunity_id": "5f05cd178a42872391737660fa89c62120bc96e8574f0f95c7b16d0afca9a529",
+                "order_id": "eea5fbf9d10be2378579d1e63e3f33cfc6fa6a3ca3fd2230e3e5209abe4116ba",
+                "price": 110.7586959137208,
+                "quantity": 33,
+                "quote_asof": "2026-12-08T16:00:00-05:00",
+                "settlement_date": "2026-12-09",
+                "slippage": 0.7308612207861813,
+                "source": "3e3efb18a9307257a0d3ca8caa327edd75ad90cd181b959d4fb967967c0e37ce",
+                "spread_cost": 1.8262399319998082,
+                "symbol": "QQQ"
+              }
+            ],
+            "opportunity_id": "5f05cd178a42872391737660fa89c62120bc96e8574f0f95c7b16d0afca9a529",
+            "order_id": "eea5fbf9d10be2378579d1e63e3f33cfc6fa6a3ca3fd2230e3e5209abe4116ba",
+            "reason": "",
+            "status": "filled",
+            "version_id": "82431a9ea7a606b32ce6342e760789c89e8c3f6a5ecbe6e3d459d652b6d9d6d4"
+          },
+          "entry_delta_usd": 3652.4798640000004,
+          "exit": {
+            "created_at": "2026-12-08T18:05:00-05:00",
+            "decision_id": "0e23b9dace9c1ef17a08668172a60ebd85103356b809caef5f368d9acd016e14",
+            "eligible_at": "2026-12-09T16:00:00-05:00",
+            "filled_units": -33.0,
+            "fills": [
+              {
+                "at": "2026-12-09T21:00:00+00:00",
+                "decision_id": "0e23b9dace9c1ef17a08668172a60ebd85103356b809caef5f368d9acd016e14",
+                "execution": "simulation",
+                "fee": 0.36579300216491994,
+                "id": "460d4f91f65ea8091a149299afaf1d81c96d3f1334fe34d38b32b0d837455de2",
+                "mark": 110.92399999999999,
+                "notional": 3657.9300216491997,
+                "opportunity_id": "5f05cd178a42872391737660fa89c62120bc96e8574f0f95c7b16d0afca9a529",
+                "order_id": "05b2edfa198e0f15beb0b0cb6327639a11c690eb62ae3ae32e6225e47c82a3a5",
+                "price": 110.8463642924,
+                "quantity": -33.0,
+                "quote_asof": "2026-12-09T16:00:00-05:00",
+                "settlement_date": "2026-12-10",
+                "slippage": 0.7317323508001294,
+                "source": "04e6f9e97d2034f882bbcc8e867cdf76fc3d59e21fd445a91a81851faea497de",
+                "spread_cost": 1.8302459999997183,
+                "symbol": "QQQ"
+              }
+            ],
+            "opportunity_id": "5f05cd178a42872391737660fa89c62120bc96e8574f0f95c7b16d0afca9a529",
+            "order_id": "05b2edfa198e0f15beb0b0cb6327639a11c690eb62ae3ae32e6225e47c82a3a5",
+            "reason": "",
+            "status": "filled",
+            "version_id": "82431a9ea7a606b32ce6342e760789c89e8c3f6a5ecbe6e3d459d652b6d9d6d4"
+          },
+          "net_return": 0.00023884294750065038,
+          "residual_units": 0.0,
+          "signal_delta_usd": 3644.47644,
+          "signal_units": 33,
+          "symbol": "QQQ",
+          "terminal_nav": 25005.971073687517
+        },
+        "signal_delta_difference_usd": 55.074629999999615
+      }
+    },
+    "signal": "2026-12-07",
+    "source_assessments": {
+      "C": "2d9e122763365f685e021a5abb1c432518d30359f9d93d1b7a4528b20ca1963d",
+      "D": "bfa3e5609132237445f10ef3ebaccbd53297f02cf5743262ea4208d5c6d3d6a8"
+    },
+    "source_packet_sha256": "073e248c2601a8ade9addf9325b44b336db4eb842510972f24cbe35104b0475d",
+    "status": "observed",
+    "version": "82431a9ea7a606b32ce6342e760789c89e8c3f6a5ecbe6e3d459d652b6d9d6d4"
+  },
+  "cutoff": "2027-01-15T00:00:00+00:00",
+  "first_completed": {
+    "entry_session": "2026-12-03",
+    "exit_session": "2026-12-04",
+    "horizon": 1,
+    "information_cutoff": "2026-12-02T23:05:00+00:00",
+    "market_sources": [
+      {
+        "day": "2026-12-02",
+        "input_sha256": "665c49ba8802febf663e83e854318870f2ae9f84cc5a4909e6ee6727fd1758e1",
+        "market_sha256": {
+          "QQQ": "66bc246e7e5c551a89fd4034aead701c5ab83cb65e9cebcbda6a86607dbee336",
+          "TQQQ": "ff247f8826948936827c8f40255f7ce79ba1e031b71c1fb46386b2612fb159ec"
+        }
+      },
+      {
+        "day": "2026-12-03",
+        "input_sha256": "a99722d990195c605030d35fa1ba7760cc8c47d23605f540daffdd9a97808d8b",
+        "market_sha256": {
+          "QQQ": "413d5b07b292974a86c8868b8555431fb0badf533798f79571633d7ca26d2773",
+          "TQQQ": "77b35668edae525fe9cd315194c4aebce62021ed9796aea59d3cd93a65672792"
+        }
+      },
+      {
+        "day": "2026-12-04",
+        "input_sha256": "abdc8c563511758c04db4cdac485a6c2d538e92d18205b1b62ecdcd3caedc969",
+        "market_sha256": {
+          "QQQ": "8f72cbe62f8b7436f9f22a5fd4a7a518d2e9f95909bc8b07e69f82b2e28a2c02",
+          "TQQQ": "64cced2346fc68380088b04795c3d62887f7703e45b51b1d0f9aa992c927bd11"
+        }
+      }
+    ],
+    "opportunity_id": "7f4a8a9319d360c0a557d6a7104c62b46b9fc8a398691a1b3efff30aa791440e",
+    "pairs": {
+      "fine_units": {
+        "entry_delta_difference_usd": 8.253007762999914,
+        "geared": {
+          "cost_usd": {
+            "borrow": 0.0,
+            "cash_interest": 4.006486118623606,
+            "fees": 0.2516447180233129,
+            "financing": 0.0,
+            "slippage": 0.5032896062214129,
+            "spread_cost": 1.258225393702384
+          },
+          "entry": {
+            "created_at": "2026-12-02T18:05:00-05:00",
+            "decision_id": "04853fa0241895b91f7569a2e4f996c315ed1b5bbd1fef5d862141e58dec4791",
+            "eligible_at": "2026-12-03T16:00:00-05:00",
+            "filled_units": 27.777,
+            "fills": [
+              {
+                "at": "2026-12-03T21:00:00+00:00",
+                "decision_id": "04853fa0241895b91f7569a2e4f996c315ed1b5bbd1fef5d862141e58dec4791",
+                "execution": "simulation",
+                "fee": 0.12563480497950263,
+                "id": "9ac16a3ff0ce4ec1f3495aa7b983885c881f51d3e0becb905a7fd823d06e4905",
+                "mark": 45.198153,
+                "notional": 1256.3480497950263,
+                "opportunity_id": "7f4a8a9319d360c0a557d6a7104c62b46b9fc8a398691a1b3efff30aa791440e",
+                "order_id": "fdff708a3a6dd0fea3fbdc32c794b8f65cbbcf16d3a0301bfbda76155d00393e",
+                "price": 45.2297962269153,
+                "quantity": 27.777,
+                "quote_asof": "2026-12-03T16:00:00-05:00",
+                "settlement_date": "2026-12-04",
+                "slippage": 0.2512193660857647,
+                "source": "bb2b2bd150d2255fbb672e43946e218de60541a37baae9eb815bb30c3f2b0c43",
+                "spread_cost": 0.6277345479405164,
+                "symbol": "TQQQ"
+              }
+            ],
+            "opportunity_id": "7f4a8a9319d360c0a557d6a7104c62b46b9fc8a398691a1b3efff30aa791440e",
+            "order_id": "fdff708a3a6dd0fea3fbdc32c794b8f65cbbcf16d3a0301bfbda76155d00393e",
+            "reason": "",
+            "status": "filled",
+            "version_id": "3e21ac266f4a5162d8921b4198e0a6134cce8a769807fe40ab0e67377f048266"
+          },
+          "entry_delta_usd": 3766.407287643,
+          "exit": {
+            "created_at": "2026-12-03T18:05:00-05:00",
+            "decision_id": "2f76ec30dd321889421d33d7b4622a1bfe1f9544e07f98c7de9c3067c23ffae4",
+            "eligible_at": "2026-12-04T16:00:00-05:00",
+            "filled_units": -27.777,
+            "fills": [
+              {
+                "at": "2026-12-04T21:00:00+00:00",
+                "decision_id": "2f76ec30dd321889421d33d7b4622a1bfe1f9544e07f98c7de9c3067c23ffae4",
+                "execution": "simulation",
+                "fee": 0.12600991304381026,
+                "id": "a89aa07ca08df0d962741e084b50c42e23b53adeb6ffe1cd45a3431ed3f3dbe9",
+                "mark": 45.396612,
+                "notional": 1260.0991304381025,
+                "opportunity_id": "7f4a8a9319d360c0a557d6a7104c62b46b9fc8a398691a1b3efff30aa791440e",
+                "order_id": "fb11e1acdc1dca6a67ab48536180a0d14b91291f501b707825e98c994594a88b",
+                "price": 45.3648389112612,
+                "quantity": -27.777,
+                "quote_asof": "2026-12-04T16:00:00-05:00",
+                "settlement_date": "2026-12-07",
+                "slippage": 0.25207024013564827,
+                "source": "f8e8fdf6ed3acb3ae0029afa96bdca8ddb304e43043f19b08c18115314b6ba3f",
+                "spread_cost": 0.6304908457618674,
+                "symbol": "TQQQ"
+              }
+            ],
+            "opportunity_id": "7f4a8a9319d360c0a557d6a7104c62b46b9fc8a398691a1b3efff30aa791440e",
+            "order_id": "fb11e1acdc1dca6a67ab48536180a0d14b91291f501b707825e98c994594a88b",
+            "reason": "",
+            "status": "filled",
+            "version_id": "3e21ac266f4a5162d8921b4198e0a6134cce8a769807fe40ab0e67377f048266"
+          },
+          "net_return": 0.0003002368817470735,
+          "residual_units": 0.0,
+          "signal_delta_usd": 3749.895,
+          "signal_units": 27.777,
+          "symbol": "TQQQ",
+          "terminal_nav": 25007.505922043674
+        },
+        "geared_minus_ordinary": 5.8467086970548365e-05,
+        "ordinary": {
+          "cost_usd": {
+            "borrow": 0.0,
+            "cash_interest": 3.800621371421329,
+            "fees": 0.7524566807561437,
+            "financing": 0.0,
+            "slippage": 1.504913541552117,
+            "spread_cost": 3.7622859196999467
+          },
+          "entry": {
+            "created_at": "2026-12-02T18:05:00-05:00",
+            "decision_id": "94f7778a19d71fff8200adce7a0284d6723c575a0416ea803a481fcdde1b2c4b",
+            "eligible_at": "2026-12-03T16:00:00-05:00",
+            "filled_units": 34.09,
+            "fills": [
+              {
+                "at": "2026-12-03T21:00:00+00:00",
+                "decision_id": "94f7778a19d71fff8200adce7a0284d6723c575a0416ea803a481fcdde1b2c4b",
+                "execution": "simulation",
+                "fee": 0.3760785363691344,
+                "id": "e836b9b297573118c1b87b8f04bbd69a30d651588dc2369e9a51d464bc1fc848",
+                "mark": 110.242132,
+                "notional": 3760.785363691344,
+                "opportunity_id": "7f4a8a9319d360c0a557d6a7104c62b46b9fc8a398691a1b3efff30aa791440e",
+                "order_id": "3f20bd717a76d3346b9f97ca428fceb47c29437989976e062063ebbaa6469523",
+                "price": 110.3193125166132,
+                "quantity": 34.09,
+                "quote_asof": "2026-12-03T16:00:00-05:00",
+                "settlement_date": "2026-12-04",
+                "slippage": 0.7520066714039474,
+                "source": "413d5b07b292974a86c8868b8555431fb0badf533798f79571633d7ca26d2773",
+                "spread_cost": 1.8790771399399357,
+                "symbol": "QQQ"
+              }
+            ],
+            "opportunity_id": "7f4a8a9319d360c0a557d6a7104c62b46b9fc8a398691a1b3efff30aa791440e",
+            "order_id": "3f20bd717a76d3346b9f97ca428fceb47c29437989976e062063ebbaa6469523",
+            "reason": "",
+            "status": "filled",
+            "version_id": "3e21ac266f4a5162d8921b4198e0a6134cce8a769807fe40ab0e67377f048266"
+          },
+          "entry_delta_usd": 3758.15427988,
+          "exit": {
+            "created_at": "2026-12-03T18:05:00-05:00",
+            "decision_id": "4ebb9658299bff31dec597325499e259a630ec130727fa08bc5d275afbcff10a",
+            "eligible_at": "2026-12-04T16:00:00-05:00",
+            "filled_units": -34.09,
+            "fills": [
+              {
+                "at": "2026-12-04T21:00:00+00:00",
+                "decision_id": "4ebb9658299bff31dec597325499e259a630ec130727fa08bc5d275afbcff10a",
+                "execution": "simulation",
+                "fee": 0.37637814438700923,
+                "id": "5697a193afb832ffe974ff7a0cbb08c13f82a0e555116164ae5db34edf437422",
+                "mark": 110.484528,
+                "notional": 3763.781443870092,
+                "opportunity_id": "7f4a8a9319d360c0a557d6a7104c62b46b9fc8a398691a1b3efff30aa791440e",
+                "order_id": "8ee1ac20498c1e29db5efa3a3a31b5912fcac1ed174eaf0ceeb37832cff1f198",
+                "price": 110.4071998788528,
+                "quantity": -34.09,
+                "quote_asof": "2026-12-04T16:00:00-05:00",
+                "settlement_date": "2026-12-07",
+                "slippage": 0.7529068701481697,
+                "source": "8f72cbe62f8b7436f9f22a5fd4a7a518d2e9f95909bc8b07e69f82b2e28a2c02",
+                "spread_cost": 1.883208779760011,
+                "symbol": "QQQ"
+              }
+            ],
+            "opportunity_id": "7f4a8a9319d360c0a557d6a7104c62b46b9fc8a398691a1b3efff30aa791440e",
+            "order_id": "8ee1ac20498c1e29db5efa3a3a31b5912fcac1ed174eaf0ceeb37832cff1f198",
+            "reason": "",
+            "status": "filled",
+            "version_id": "3e21ac266f4a5162d8921b4198e0a6134cce8a769807fe40ab0e67377f048266"
+          },
+          "net_return": 0.00024176979477652516,
+          "residual_units": 0.0,
+          "signal_delta_usd": 3749.9000000000005,
+          "signal_units": 34.09,
+          "symbol": "QQQ",
+          "terminal_nav": 25006.044244869416
+        },
+        "signal_delta_difference_usd": -0.005000000000563887
+      },
+      "whole_units": {
+        "entry_delta_difference_usd": -87.18209500000012,
+        "geared": {
+          "cost_usd": {
+            "borrow": 0.0,
+            "cash_interest": 4.009374918570742,
+            "fees": 0.24460551487307655,
+            "financing": 0.0,
+            "slippage": 0.4892111951606779,
+            "spread_cost": 1.2230293274998871
+          },
+          "entry": {
+            "created_at": "2026-12-02T18:05:00-05:00",
+            "decision_id": "1031fb28af616677e677b3d783960cf20a509bea4a18da19155ecab14eee32a4",
+            "eligible_at": "2026-12-03T16:00:00-05:00",
+            "filled_units": 27,
+            "fills": [
+              {
+                "at": "2026-12-03T21:00:00+00:00",
+                "decision_id": "1031fb28af616677e677b3d783960cf20a509bea4a18da19155ecab14eee32a4",
+                "execution": "simulation",
+                "fee": 0.12212044981267131,
+                "id": "8a60d5162840e801567f97d7ee2e68f42a4c26ae2b7aa3cd3faf1cd368e03049",
+                "mark": 45.198153,
+                "notional": 1221.2044981267131,
+                "opportunity_id": "7f4a8a9319d360c0a557d6a7104c62b46b9fc8a398691a1b3efff30aa791440e",
+                "order_id": "7656379e55915d65b86c9e3749c809852f9c313449245d345cd9db16289e70d6",
+                "price": 45.2297962269153,
+                "quantity": 27,
+                "quote_asof": "2026-12-03T16:00:00-05:00",
+                "settlement_date": "2026-12-04",
+                "slippage": 0.24419206121307724,
+                "source": "bb2b2bd150d2255fbb672e43946e218de60541a37baae9eb815bb30c3f2b0c43",
+                "spread_cost": 0.610175065500016,
+                "symbol": "TQQQ"
+              }
+            ],
+            "opportunity_id": "7f4a8a9319d360c0a557d6a7104c62b46b9fc8a398691a1b3efff30aa791440e",
+            "order_id": "7656379e55915d65b86c9e3749c809852f9c313449245d345cd9db16289e70d6",
+            "reason": "",
+            "status": "filled",
+            "version_id": "3e21ac266f4a5162d8921b4198e0a6134cce8a769807fe40ab0e67377f048266"
+          },
+          "entry_delta_usd": 3661.050393,
+          "exit": {
+            "created_at": "2026-12-03T18:05:00-05:00",
+            "decision_id": "874ef456015d354787258b8a89d7c6c7f35d9a9b40af6db7f9c590bb4f94e2e2",
+            "eligible_at": "2026-12-04T16:00:00-05:00",
+            "filled_units": -27.0,
+            "fills": [
+              {
+                "at": "2026-12-04T21:00:00+00:00",
+                "decision_id": "874ef456015d354787258b8a89d7c6c7f35d9a9b40af6db7f9c590bb4f94e2e2",
+                "execution": "simulation",
+                "fee": 0.12248506506040524,
+                "id": "0c396a79771bb3625e442355f67a8d464eb9744189c2d955a311e0ae07b01d8b",
+                "mark": 45.396612,
+                "notional": 1224.8506506040524,
+                "opportunity_id": "7f4a8a9319d360c0a557d6a7104c62b46b9fc8a398691a1b3efff30aa791440e",
+                "order_id": "a03c7970bd32d8af4e01bdbbf620e097e8e1b21219aa21bd83cf79b13cbdb6e0",
+                "price": 45.3648389112612,
+                "quantity": -27.0,
+                "quote_asof": "2026-12-04T16:00:00-05:00",
+                "settlement_date": "2026-12-07",
+                "slippage": 0.24501913394760066,
+                "source": "f8e8fdf6ed3acb3ae0029afa96bdca8ddb304e43043f19b08c18115314b6ba3f",
+                "spread_cost": 0.6128542619998711,
+                "symbol": "TQQQ"
+              }
+            ],
+            "opportunity_id": "7f4a8a9319d360c0a557d6a7104c62b46b9fc8a398691a1b3efff30aa791440e",
+            "order_id": "a03c7970bd32d8af4e01bdbbf620e097e8e1b21219aa21bd83cf79b13cbdb6e0",
+            "reason": "",
+            "status": "filled",
+            "version_id": "3e21ac266f4a5162d8921b4198e0a6134cce8a769807fe40ab0e67377f048266"
+          },
+          "net_return": 0.0002964368752413904,
+          "residual_units": 0.0,
+          "signal_delta_usd": 3645.0,
+          "signal_units": 27,
+          "symbol": "TQQQ",
+          "terminal_nav": 25007.410921881037
+        },
+        "geared_minus_ordinary": 5.487136773352219e-05,
+        "ordinary": {
+          "cost_usd": {
+            "borrow": 0.0,
+            "cash_interest": 3.801437513695327,
+            "fees": 0.7504701421445843,
+            "financing": 0.0,
+            "slippage": 1.5009404638536807,
+            "spread_cost": 3.7523532199999465
+          },
+          "entry": {
+            "created_at": "2026-12-02T18:05:00-05:00",
+            "decision_id": "880eae39ead689c1f65440810b9883cfedb70087e5dc1906fc5459c2fccc7190",
+            "eligible_at": "2026-12-03T16:00:00-05:00",
+            "filled_units": 34,
+            "fills": [
+              {
+                "at": "2026-12-03T21:00:00+00:00",
+                "decision_id": "880eae39ead689c1f65440810b9883cfedb70087e5dc1906fc5459c2fccc7190",
+                "execution": "simulation",
+                "fee": 0.37508566255648484,
+                "id": "2f5e5287ee994517341825826e190b7b9eb412cd82ab8a24d640291972730a16",
+                "mark": 110.242132,
+                "notional": 3750.8566255648484,
+                "opportunity_id": "7f4a8a9319d360c0a557d6a7104c62b46b9fc8a398691a1b3efff30aa791440e",
+                "order_id": "e677ade7e74a5e3d07299a988699dfc4f11801e89e9eae4443f8437815f08ba2",
+                "price": 110.3193125166132,
+                "quantity": 34,
+                "quote_asof": "2026-12-03T16:00:00-05:00",
+                "settlement_date": "2026-12-04",
+                "slippage": 0.7500213208487594,
+                "source": "413d5b07b292974a86c8868b8555431fb0badf533798f79571633d7ca26d2773",
+                "spread_cost": 1.8741162439999357,
+                "symbol": "QQQ"
+              }
+            ],
+            "opportunity_id": "7f4a8a9319d360c0a557d6a7104c62b46b9fc8a398691a1b3efff30aa791440e",
+            "order_id": "e677ade7e74a5e3d07299a988699dfc4f11801e89e9eae4443f8437815f08ba2",
+            "reason": "",
+            "status": "filled",
+            "version_id": "3e21ac266f4a5162d8921b4198e0a6134cce8a769807fe40ab0e67377f048266"
+          },
+          "entry_delta_usd": 3748.232488,
+          "exit": {
+            "created_at": "2026-12-03T18:05:00-05:00",
+            "decision_id": "889636c49e7b99205b4c6803ce1933aa0c4eb6ddb5de5b4027befcdbd478314e",
+            "eligible_at": "2026-12-04T16:00:00-05:00",
+            "filled_units": -34.0,
+            "fills": [
+              {
+                "at": "2026-12-04T21:00:00+00:00",
+                "decision_id": "889636c49e7b99205b4c6803ce1933aa0c4eb6ddb5de5b4027befcdbd478314e",
+                "execution": "simulation",
+                "fee": 0.37538447958809945,
+                "id": "6442672f0133698116fb4b616abd6c9ec568072181e6d91d20f637a945af0581",
+                "mark": 110.484528,
+                "notional": 3753.8447958809948,
+                "opportunity_id": "7f4a8a9319d360c0a557d6a7104c62b46b9fc8a398691a1b3efff30aa791440e",
+                "order_id": "e944579845e0142e7106bdae8616bfa0b5f3da0456011fc91fb3eb2a6eb38d0c",
+                "price": 110.4071998788528,
+                "quantity": -34.0,
+                "quote_asof": "2026-12-04T16:00:00-05:00",
+                "settlement_date": "2026-12-07",
+                "slippage": 0.7509191430049214,
+                "source": "8f72cbe62f8b7436f9f22a5fd4a7a518d2e9f95909bc8b07e69f82b2e28a2c02",
+                "spread_cost": 1.8782369760000108,
+                "symbol": "QQQ"
+              }
+            ],
+            "opportunity_id": "7f4a8a9319d360c0a557d6a7104c62b46b9fc8a398691a1b3efff30aa791440e",
+            "order_id": "e944579845e0142e7106bdae8616bfa0b5f3da0456011fc91fb3eb2a6eb38d0c",
+            "reason": "",
+            "status": "filled",
+            "version_id": "3e21ac266f4a5162d8921b4198e0a6134cce8a769807fe40ab0e67377f048266"
+          },
+          "net_return": 0.0002415655075078682,
+          "residual_units": 0.0,
+          "signal_delta_usd": 3740.0,
+          "signal_units": 34,
+          "symbol": "QQQ",
+          "terminal_nav": 25006.039137687694
+        },
+        "signal_delta_difference_usd": -95.0
+      }
+    },
+    "signal": "2026-12-02",
+    "source_assessments": {
+      "C": "9a41cb6350ef01ecb238c6edddf1553c551792c470772085cae1518cebe608ec",
+      "D": "64ee9ae0dd438bfc0f76f35d794a70dee77bd99aece4553f9c984236e1ce6cba"
+    },
+    "source_packet_sha256": "665c49ba8802febf663e83e854318870f2ae9f84cc5a4909e6ee6727fd1758e1",
+    "status": "observed",
+    "version": "3e21ac266f4a5162d8921b4198e0a6134cce8a769807fe40ab0e67377f048266"
+  },
+  "funded_d_minus_c": {
+    "components": {
+      "A": 0.0035617103702703127,
+      "B": 0.0,
+      "C": 0.0012295966535861885,
+      "D": 0.0,
+      "cash_and_funding": 0.00028319153595934436,
+      "residual": 1.5099033134902132e-16
+    },
+    "net_difference": 0.005074498559815997
+  },
+  "note": "Deterministic fictional prices. Deliberate fourth-session one-share TQQQ capacity and twenty-third-session late collection.",
+  "paired_summaries": [
+    {
+      "controls": {
+        "fine_units": {
+          "both_entries_received_units": 19,
+          "both_fully_exited": 18,
+          "completed": 19,
+          "mean_difference": 0.00026255019552919105
+        },
+        "whole_units": {
+          "both_entries_received_units": 19,
+          "both_fully_exited": 18,
+          "completed": 19,
+          "mean_difference": 0.00023874440526418605
+        }
+      },
+      "horizon": 1,
+      "status_counts": {
+        "coverage_gap": 2,
+        "observed": 19,
+        "pending": 2
+      }
+    },
+    {
+      "controls": {
+        "fine_units": {
+          "both_entries_received_units": 11,
+          "both_fully_exited": 11,
+          "completed": 11,
+          "mean_difference": 0.0027686074107302516
+        },
+        "whole_units": {
+          "both_entries_received_units": 11,
+          "both_fully_exited": 11,
+          "completed": 11,
+          "mean_difference": 0.002738728243589894
+        }
+      },
+      "horizon": 5,
+      "status_counts": {
+        "coverage_gap": 6,
+        "observed": 11,
+        "pending": 6
+      }
+    },
+    {
+      "controls": {
+        "fine_units": {
+          "both_entries_received_units": 2,
+          "both_fully_exited": 2,
+          "completed": 2,
+          "mean_difference": 0.0003987018290823041
+        },
+        "whole_units": {
+          "both_entries_received_units": 2,
+          "both_fully_exited": 2,
+          "completed": 2,
+          "mean_difference": 0.0002754257845074548
+        }
+      },
+      "horizon": 20,
+      "status_counts": {
+        "coverage_gap": 15,
+        "observed": 2,
+        "pending": 6
+      }
+    }
+  ],
+  "registered_control_sha256": "c03ad79d476afc8580dcf9ad96324fa0425b2f4720d88a4b2e5f821ae3b0a014",
+  "signal_date_status": {
+    "eligible": 23,
+    "late_signal": 1,
+    "no_positive_signal": 6
+  },
+  "source_mode": "synthetic",
+  "source_prefix": {
+    "head": "9ab74f6c13ba8d92a70dce92ef2a85733cd5a8cb9e46e605ddbd863d8076f7af",
+    "last_seal": "2027-01-14T23:05:00+00:00",
+    "rows": 1750
+  }
+}

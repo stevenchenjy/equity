@@ -1,0 +1,33 @@
+{
+  "all_phase_i_to_vi_trees": {
+    "multi_strategy": "e8d855d6018630337a0b392377ff141c3cec304d",
+    "phase_ii": "3c1d433b8425361aaa3eb4b9a56881c6f6503434",
+    "phase_iii": "8c7e2eb072efa67ac54a85b5d725106164376650",
+    "phase_iv": "fe82d74d8e501bf50552866ebc7d50bb5238d245",
+    "phase_v": "6f7c63d11167ecf95682baa31ffe6f42c5d1efaf",
+    "phase_vi": "ef152944362b964a04dab113f0038a273fbe08c1"
+  },
+  "as_of_utc": "2026-12-02T20:52:17.711316+00:00",
+  "frozen_base": "0b63379f3a26bc18a57a78ac2b30334ec5d53364",
+  "initial_phase_vi_head_on_current_chain": true,
+  "initial_phase_vi_registration_identical": true,
+  "prior_collectors": {
+    "account_scheduler_plist_unchanged": true,
+    "prior_nasdaq_verified_prefix_present": true,
+    "prior_phase_v_verified_prefix_present": true
+  },
+  "production": {
+    "after_utc": "2026-12-02T20:52:17.640660+00:00",
+    "before_utc": "2026-12-02T20:25:28.660379+00:00",
+    "crontab_unchanged": true,
+    "existing_job_count": 9,
+    "existing_job_files_unchanged": true,
+    "existing_jobs_loaded_unchanged": true,
+    "production_clean": true,
+    "production_head": "0b68725d34e807b675cc9238f5659153eb0aed22",
+    "production_head_unchanged": true,
+    "protected_file_count": 4,
+    "recorded_positions_and_execution_inputs_unchanged": true
+  },
+  "scope": "Existing recorded holdings and execution inputs, scheduler definitions, loaded roles, inherited source, and sealed research prefix. No assertion about external brokerage activity."
+}

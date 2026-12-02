@@ -1,0 +1,131 @@
+{
+  "as_of_date_et": "2026-12-02",
+  "final_2028_dtc_instructions_verified": false,
+  "final_2028_occ_instructions_verified": false,
+  "installed_collector_read_only_check": {
+    "agree_with_scratch_baseline": true,
+    "checked_utc": "2026-12-02T20:50:54+00:00",
+    "fixture_shipped": false,
+    "label": "org.equity.research.phase-vi-collector-v1",
+    "observed_input_sha256": {
+      "experiments/phase_iv/execution/ledger.py": "e2d108f5a1be7558ccb3e2c8e99db698efadf74e273022131117e73454ca612c",
+      "experiments/phase_vi/execution/calendar_clock.py": "e33c7f80b359c9d82529596e42091af32894ca3d0dcdc2389cece4a4db37610a",
+      "experiments/phase_vi/execution/config.json": "216daf06d7d48b3a288e486b0e3edb066a2e98dcad63752cb80d3e39b1c75e31",
+      "experiments/phase_vi/execution/simulator.py": "b61c5af3935c62a9e39062297a57ec7913ffb6b31c97ec013483a128426b6904"
+    },
+    "release_id": "6fecd5aa06c238112a546b6876496c68df22d02359c190fee3341cb645574204"
+  },
+  "offline_reproduction": {
+    "baseline_scratch_cash_account": {
+      "friday_equity": 1099.4,
+      "friday_fills": [],
+      "friday_order_reason": "insufficient settled cash",
+      "friday_order_status": "rejected",
+      "friday_positions": {},
+      "friday_spendable_after_order": 99.69998,
+      "friday_spendable_without_purchase": 99.69998,
+      "initial_capital": 1100,
+      "monday_settled_cash": 1099.4,
+      "monday_unsettled_count": 0,
+      "sale_due": "2028-11-13",
+      "sale_receivable": 999.70002
+    },
+    "candidate_clock_sha256": "53d582e1a9c89cbcf4daec0becdf19698e2971dd8d369cf0535d2453aa739793",
+    "candidate_patch_sha256": "b38c366acd3f786a8ff4ec9d0f79da3f711793d7ac78632a360904bc8bf2e734",
+    "candidate_scratch_cash_account": {
+      "friday_equity": 1099.129982,
+      "friday_fills": [
+        {
+          "filled_at_utc": "2028-11-10T21:00:00+00:00",
+          "order_id": "reinvest",
+          "quantity": 9,
+          "settlement_date": "2028-11-13"
+        }
+      ],
+      "friday_order_reason": "",
+      "friday_order_status": "filled",
+      "friday_positions": {
+        "ALT": 9.0
+      },
+      "friday_spendable_after_order": 199.129982,
+      "friday_spendable_without_purchase": 1099.4,
+      "initial_capital": 1100,
+      "monday_settled_cash": 199.129982,
+      "monday_unsettled_count": 0,
+      "sale_due": "2028-11-10",
+      "sale_receivable": 999.70002
+    },
+    "changed_product_trade_dates": {
+      "2028-11-09/option": {
+        "baseline": "2028-11-13",
+        "candidate": "2028-11-10"
+      },
+      "2028-11-09/stock": {
+        "baseline": "2028-11-13",
+        "candidate": "2028-11-10"
+      }
+    },
+    "decision_before_et": "2028-11-09T09:30:00-05:00",
+    "distinct_trading_dates": 1255,
+    "gate": "blocked_pending_2028_dtc_settlement_instructions_and_applicable_occ_confirmation",
+    "option_premium_fill_due": {
+      "baseline": "2028-11-13",
+      "candidate": "2028-11-10"
+    },
+    "other_runtime_input_sha256": {
+      "experiments/phase_iv/execution/ledger.py": "e2d108f5a1be7558ccb3e2c8e99db698efadf74e273022131117e73454ca612c",
+      "experiments/phase_vi/execution/config.json": "216daf06d7d48b3a288e486b0e3edb066a2e98dcad63752cb80d3e39b1c75e31",
+      "experiments/phase_vi/execution/fixtures.py": "0cc416ae6d1123a6a31f73152aac2e795f30b273c5f04e5bc5612f522d355662",
+      "experiments/phase_vi/execution/simulator.py": "b61c5af3935c62a9e39062297a57ec7913ffb6b31c97ec013483a128426b6904"
+    },
+    "product_trade_dates_checked": 2510,
+    "review_date": "2028-10-02",
+    "reviewed_clock_sha256": "e33c7f80b359c9d82529596e42091af32894ca3d0dcdc2389cece4a4db37610a",
+    "unresolved_outside_frozen_horizon": [
+      "2028-12-29/option",
+      "2028-12-29/stock"
+    ]
+  },
+  "publication_search": {
+    "archive": "https://www.dtcc.com/legal/important-notices",
+    "qualification": "Exact-query results in the public archive. A later publication or differently titled notice may change the evidence.",
+    "queried_on_et": "2026-12-02",
+    "queries": {
+      "19155-23": 1,
+      "Anticipated Holiday Schedule: 2028": 0,
+      "Veterans Day 2028": 0
+    }
+  },
+  "sources": {
+    "dtc_2023_precedent": {
+      "issued": "2023-10-11",
+      "notice_id": "19155-23",
+      "raw_bytes": 55953,
+      "response_sha256": "6fa82e798cce79fab1f8866ac261352c18ad35ae0ec8dd14f2dcbf22db66f623",
+      "retrieved_utc": "2026-12-02T20:47:00Z",
+      "scope": "DTC Settlement Operations; normal processing on Friday November 10, 2023. Its trade-date table sets Thursday Nov 9 T+1 to Fri Nov 10, and Friday Nov 10 T+1 to Mon Nov 13.",
+      "url": "https://files.dtcc.com/download/assets/19155-23/a4c71ae8369511f09a845e09fb65ecc7"
+    },
+    "dtc_2026_annual": {
+      "issued": "2025-10-15",
+      "notice_id": "23036-25",
+      "raw_bytes": 237059,
+      "response_sha256": "943e9bbb70de5ea0e074fa9942a6f08a5661a8a3f105c46326a5e8a29c39cddf",
+      "retrieved_utc": "2026-12-02T20:47:01Z",
+      "scope": "DTC separates open/limited settlement, open/no settlement and closed, and says that it will issue notices before each holiday. This anticipated schedule covers 2026.",
+      "url": "https://files.dtcc.com/download/assets/23036-25/9fd437c6cea411f0b57c0aec4933d5f6"
+    },
+    "fed_reserve_2028": {
+      "raw_bytes": 4067313,
+      "response_sha256": "b36f83eb2fd29dee7c42edad0dd32b062da4a29c133c2dbb3d6895884bf6b4b3",
+      "retrieved_utc": "2026-12-02T20:47:02Z",
+      "scope": "The 2026–2030 table marks 2028 Veterans Day November 11 with a single asterisk. Its footnote keeps Reserve Banks and Branches open the preceding Friday for Saturday holidays. The HTML is a live evolving page.",
+      "url": "https://www.frbservices.org/about/holiday-schedules/"
+    },
+    "occ_exercise_settlement": {
+      "scope": "Standard equity options have T+1 business-day delivery of shares after exercise. The 2028 premium/clearing and related settlement schedules need separate verification.",
+      "url": "https://www.theocc.com/clearance-and-settlement/clearing/equity-options-product-specifications",
+      "verified_on": "2026-12-02"
+    }
+  }
+}

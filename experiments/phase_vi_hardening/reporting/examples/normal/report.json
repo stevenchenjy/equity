@@ -1,0 +1,1633 @@
+{
+  "books": {
+    "A": {
+      "attribution_usd": {
+        "borrow": 0.0,
+        "cash_interest": 2.074337691279744,
+        "execution": -19.799790617005186,
+        "financing": 0.0,
+        "hedging": 0.0,
+        "index_mix": 0.0,
+        "instrument": 0.0,
+        "leverage": 0.0,
+        "market": 89.96707572507577,
+        "residual": 6.608047442568932e-13,
+        "sector": 0.0,
+        "sizing": 0.0,
+        "stock_selection": 0.0,
+        "timing": -45.44779572506577
+      },
+      "benchmarks": {
+        "QQQ": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.0010717530829713606,
+          "paired_control_return": 0.0044048000000000975,
+          "paired_difference_pp": -0.3333046917028737,
+          "paired_sessions": 2,
+          "period_control_return": 0.0044048000000000975
+        },
+        "SPY": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.0010717530829713606,
+          "paired_control_return": 0.0036032000000001396,
+          "paired_difference_pp": -0.2531446917028779,
+          "paired_sessions": 2,
+          "period_control_return": 0.0036032000000001396
+        },
+        "TQQQ": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.0010717530829713606,
+          "paired_control_return": 0.008813599999999866,
+          "paired_difference_pp": -0.7741846917028505,
+          "paired_sessions": 2,
+          "period_control_return": 0.008813599999999866
+        },
+        "cash": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.0010717530829713606,
+          "paired_control_return": 0.00016439031713288976,
+          "paired_difference_pp": 0.09073627658384709,
+          "paired_sessions": 2,
+          "period_control_return": 0.00016439031713288976
+        },
+        "equal_SPY_IEF_GLD": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.0010717530829713606,
+          "paired_control_return": 0.002701298223777293,
+          "paired_difference_pp": -0.16295451408059325,
+          "paired_sessions": 2,
+          "period_control_return": 0.002701298223777293
+        },
+        "matched_A": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.0010717530829713606,
+          "paired_control_return": 0.001865156684869973,
+          "paired_difference_pp": -0.07934036018986124,
+          "paired_sessions": 2,
+          "period_control_return": 0.001865156684869973
+        }
+      },
+      "calendar_month_to_last_mark": {
+        "2026-12": {
+          "compounded_return": 0.0010717530829713606,
+          "observed_sessions": 2
+        }
+      },
+      "capital_utilization": 0.9904983918948086,
+      "closing_exposure": {
+        "cash": 237.7947870742828,
+        "effective_leverage": 0.9904983918948086,
+        "gross_exposure": 0.9904983918948086,
+        "gross_leg_delta": 0.9904983918948086,
+        "initial_required": 24788.999040000002,
+        "maintenance_required": 0.0,
+        "margin_utilization": 0.0,
+        "net_delta": 0.9904983918948086,
+        "net_exposure": 0.9904983918948086,
+        "settled": 237.7947870742828,
+        "spendable": 237.7947870742828,
+        "unsettled": 0.0
+      },
+      "closing_mark_session": "2026-12-04",
+      "costs_usd": {
+        "borrow": 0.0,
+        "cash_interest": 2.074337691279744,
+        "execution_total": 19.799790617005186,
+        "fees": 2.476180337027997,
+        "financing": 0.0,
+        "slippage": 4.951370399977037,
+        "spread_cost": 12.372239880000151
+      },
+      "cumulative_return": 0.0010717530829713606,
+      "daily": [
+        {
+          "daily": -0.0007097998438582165,
+          "day": "2026-12-03",
+          "nav": 24982.255003903545,
+          "sealed_market_timely": true
+        },
+        {
+          "daily": 0.001782818371030892,
+          "day": "2026-12-04",
+          "nav": 25026.793827074285,
+          "sealed_market_timely": true
+        }
+      ],
+      "ending_nav": 25026.793827074285,
+      "engine_and_cash_pnl_usd": {
+        "A": 24.71948938300482,
+        "B": 0.0,
+        "C": 0.0,
+        "D": 0.0,
+        "cash_and_funding": 2.074337691279744,
+        "residual": 6.536993168992922e-13
+      },
+      "inception_max_drawdown": 0.0007097998438582165,
+      "instruments": {
+        "fund": {
+          "buy_notional": 24761.80337027997,
+          "ending_abs_weight": 0.9904983918948086,
+          "ending_positions": 1,
+          "fills": 1,
+          "sell_notional": 0.0
+        }
+      },
+      "monthly_within_period": {
+        "2026-12": {
+          "compounded_return": 0.0010717530829713606,
+          "observed_sessions": 2
+        }
+      },
+      "period_max_drawdown": 0.0007097998438582165,
+      "period_open_nav": 25000.0,
+      "period_return": 0.0010717530829713606,
+      "pnl_reconciliation_error": -7.105427357601002e-15,
+      "positions": {
+        "SPY": {
+          "funded_weight": 0.9904983918948086,
+          "instrument": "fund",
+          "quantity": 247.0,
+          "sleeves": {
+            "A": 247.0
+          }
+        }
+      },
+      "registered_opening_capital": 25000,
+      "risk_events": [],
+      "turnover": {
+        "buy_notional": 24761.80337027997,
+        "fills": 1,
+        "gross_notional": 24761.80337027997,
+        "gross_traded_fraction": 0.9903526476949662,
+        "half_gross_fraction": 0.4951763238474831,
+        "mean_endpoint_nav": 25003.01627699261,
+        "sell_notional": 0,
+        "signed_net_notional": 24761.80337027997
+      }
+    },
+    "B": {
+      "attribution_usd": {
+        "borrow": 0.0,
+        "cash_interest": 4.10284405077662,
+        "execution": -0.0688434049999904,
+        "financing": 0.0,
+        "hedging": 0.0,
+        "index_mix": 0.0,
+        "instrument": 0.0,
+        "leverage": 0.0,
+        "market": 90.00257485749304,
+        "residual": -0.10121940409722252,
+        "sector": 0.0,
+        "sizing": 0.0,
+        "stock_selection": 0.0,
+        "timing": -89.85135545339591
+      },
+      "benchmarks": {
+        "QQQ": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.0001633600258310608,
+          "paired_control_return": 0.0044048000000000975,
+          "paired_difference_pp": -0.4241439974169037,
+          "paired_sessions": 2,
+          "period_control_return": 0.0044048000000000975
+        },
+        "SPY": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.0001633600258310608,
+          "paired_control_return": 0.0036032000000001396,
+          "paired_difference_pp": -0.3439839974169079,
+          "paired_sessions": 2,
+          "period_control_return": 0.0036032000000001396
+        },
+        "TQQQ": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.0001633600258310608,
+          "paired_control_return": 0.008813599999999866,
+          "paired_difference_pp": -0.8650239974168805,
+          "paired_sessions": 2,
+          "period_control_return": 0.008813599999999866
+        },
+        "cash": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.0001633600258310608,
+          "paired_control_return": 0.00016439031713288976,
+          "paired_difference_pp": -0.00010302913018289672,
+          "paired_sessions": 2,
+          "period_control_return": 0.00016439031713288976
+        },
+        "equal_SPY_IEF_GLD": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.0001633600258310608,
+          "paired_control_return": 0.002701298223777293,
+          "paired_difference_pp": -0.25379381979462323,
+          "paired_sessions": 2,
+          "period_control_return": 0.002701298223777293
+        },
+        "matched_B": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.0001633600258310608,
+          "paired_control_return": 0.00016231242261022238,
+          "paired_difference_pp": 0.00010476032208384112,
+          "paired_sessions": 2,
+          "period_control_return": 0.00016231242261022238
+        }
+      },
+      "calendar_month_to_last_mark": {
+        "2026-12": {
+          "compounded_return": 0.0001633600258310608,
+          "observed_sessions": 2
+        }
+      },
+      "capital_utilization": 0.0033634505466318206,
+      "closing_exposure": {
+        "cash": 24919.984000645778,
+        "effective_leverage": 0.0033634505466318206,
+        "gross_exposure": 0.0033634505466318206,
+        "gross_leg_delta": 0.0033634505466318206,
+        "initial_required": 84.1,
+        "maintenance_required": 0.0,
+        "margin_utilization": 0.0,
+        "net_delta": 0.0033634505466318206,
+        "net_exposure": 0.0033634505466318206,
+        "settled": 24919.984000645778,
+        "spendable": 24919.984000645778,
+        "unsettled": 0.0
+      },
+      "closing_mark_session": "2026-12-04",
+      "costs_usd": {
+        "borrow": 0.0,
+        "cash_interest": 4.10284405077662,
+        "execution_total": 0.0688434049999904,
+        "fees": 0.01,
+        "financing": 0.0,
+        "slippage": 0.016818404999995096,
+        "spread_cost": 0.042024999999995316
+      },
+      "cumulative_return": 0.0001633600258310608,
+      "daily": [
+        {
+          "daily": 7.9438044621849e-05,
+          "day": "2026-12-03",
+          "nav": 25001.98595111555,
+          "sealed_market_timely": true
+        },
+        {
+          "daily": 8.391531514062578e-05,
+          "day": "2026-12-04",
+          "nav": 25004.084000645777,
+          "sealed_market_timely": true
+        }
+      ],
+      "ending_nav": 25004.084000645777,
+      "engine_and_cash_pnl_usd": {
+        "A": 0.0,
+        "B": -0.018843404999994005,
+        "C": 0.0,
+        "D": 0.0,
+        "cash_and_funding": 4.10284405077662,
+        "residual": -8.504308368628699e-14
+      },
+      "inception_max_drawdown": 0.0,
+      "instruments": {
+        "stock": {
+          "buy_notional": 84.10884340499999,
+          "ending_abs_weight": 0.0033634505466318206,
+          "ending_positions": 1,
+          "fills": 1,
+          "sell_notional": 0.0
+        }
+      },
+      "monthly_within_period": {
+        "2026-12": {
+          "compounded_return": 0.0001633600258310608,
+          "observed_sessions": 2
+        }
+      },
+      "period_max_drawdown": 0.0,
+      "period_open_nav": 25000.0,
+      "period_return": 0.0001633600258310608,
+      "pnl_reconciliation_error": 0.0,
+      "positions": {
+        "EXM": {
+          "funded_weight": 0.0033634505466318206,
+          "instrument": "stock",
+          "quantity": 2.0,
+          "sleeves": {
+            "B": 2.0
+          }
+        }
+      },
+      "registered_opening_capital": 25000,
+      "risk_events": [],
+      "turnover": {
+        "buy_notional": 84.10884340499999,
+        "fills": 1,
+        "gross_notional": 84.10884340499999,
+        "gross_traded_fraction": 0.0033640814720365805,
+        "half_gross_fraction": 0.0016820407360182902,
+        "mean_endpoint_nav": 25002.023317253774,
+        "sell_notional": 0,
+        "signed_net_notional": 84.10884340499999
+      }
+    },
+    "C": {
+      "attribution_usd": {
+        "borrow": 0.0,
+        "cash_interest": 2.5653523495028088,
+        "execution": -15.023387569716022,
+        "financing": 0.0,
+        "hedging": 0.0,
+        "index_mix": 3.7512940059418534,
+        "instrument": 0.0,
+        "leverage": 0.0,
+        "market": 89.97566923872881,
+        "residual": -4.2099657093785936e-13,
+        "sector": 0.0,
+        "sizing": -2.2535002409554443,
+        "stock_selection": 0.0,
+        "timing": -56.19599900370923
+      },
+      "benchmarks": {
+        "QQQ": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.000912777151191646,
+          "paired_control_return": 0.0044048000000000975,
+          "paired_difference_pp": -0.34920228488084515,
+          "paired_sessions": 2,
+          "period_control_return": 0.0044048000000000975
+        },
+        "SPY": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.000912777151191646,
+          "paired_control_return": 0.0036032000000001396,
+          "paired_difference_pp": -0.26904228488084936,
+          "paired_sessions": 2,
+          "period_control_return": 0.0036032000000001396
+        },
+        "TQQQ": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.000912777151191646,
+          "paired_control_return": 0.008813599999999866,
+          "paired_difference_pp": -0.790082284880822,
+          "paired_sessions": 2,
+          "period_control_return": 0.008813599999999866
+        },
+        "cash": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.000912777151191646,
+          "paired_control_return": 0.00016439031713288976,
+          "paired_difference_pp": 0.07483868340587563,
+          "paired_sessions": 2,
+          "period_control_return": 0.00016439031713288976
+        },
+        "equal_SPY_IEF_GLD": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.000912777151191646,
+          "paired_control_return": 0.002701298223777293,
+          "paired_difference_pp": -0.1788521072585647,
+          "paired_sessions": 2,
+          "period_control_return": 0.002701298223777293
+        },
+        "matched_C": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.000912777151191646,
+          "paired_control_return": 0.001386428431026765,
+          "paired_difference_pp": -0.04736512798351189,
+          "paired_sessions": 2,
+          "period_control_return": 0.001386428431026765
+        }
+      },
+      "calendar_month_to_last_mark": {
+        "2026-12": {
+          "compounded_return": 0.000912777151191646,
+          "observed_sessions": 2
+        }
+      },
+      "capital_utilization": 0.751734711811301,
+      "closing_exposure": {
+        "cash": 6212.29747677979,
+        "effective_leverage": 0.751734711811301,
+        "gross_exposure": 0.751734711811301,
+        "gross_leg_delta": 0.751734711811301,
+        "initial_required": 18810.521952000003,
+        "maintenance_required": 0.0,
+        "margin_utilization": 0.0,
+        "net_delta": 0.751734711811301,
+        "net_exposure": 0.751734711811301,
+        "settled": 6212.29747677979,
+        "spendable": 6212.29747677979,
+        "unsettled": 0.0
+      },
+      "closing_mark_session": "2026-12-04",
+      "costs_usd": {
+        "borrow": 0.0,
+        "cash_interest": 2.5653523495028088,
+        "execution_total": 15.023387569716022,
+        "fees": 1.8788389036666047,
+        "financing": 0.0,
+        "slippage": 3.756926422049389,
+        "spread_cost": 9.387622244000028
+      },
+      "cumulative_return": 0.000912777151191646,
+      "daily": [
+        {
+          "daily": -0.0005187437219666968,
+          "day": "2026-12-03",
+          "nav": 24987.03140695083,
+          "sealed_market_timely": true
+        },
+        {
+          "daily": 0.0014322638510393393,
+          "day": "2026-12-04",
+          "nav": 25022.819428779792,
+          "sealed_market_timely": true
+        }
+      ],
+      "ending_nav": 25022.819428779792,
+      "engine_and_cash_pnl_usd": {
+        "A": 15.011835657695235,
+        "B": 0.0,
+        "C": 5.242240772594737,
+        "D": 0.0,
+        "cash_and_funding": 2.5653523495028088,
+        "residual": -4.2099657093785936e-13
+      },
+      "inception_max_drawdown": 0.0005187437219666968,
+      "instruments": {
+        "fund": {
+          "buy_notional": 18788.389036666045,
+          "ending_abs_weight": 0.7517347118113011,
+          "ending_positions": 2,
+          "fills": 2,
+          "sell_notional": 0.0
+        }
+      },
+      "monthly_within_period": {
+        "2026-12": {
+          "compounded_return": 0.000912777151191646,
+          "observed_sessions": 2
+        }
+      },
+      "period_max_drawdown": 0.0005187437219666968,
+      "period_open_nav": 25000.0,
+      "period_return": 0.000912777151191646,
+      "pnl_reconciliation_error": 7.105427357601002e-15,
+      "positions": {
+        "QQQ": {
+          "funded_weight": 0.1501219302122095,
+          "instrument": "fund",
+          "quantity": 34.0,
+          "sleeves": {
+            "C": 34.0
+          }
+        },
+        "SPY": {
+          "funded_weight": 0.6016127815990916,
+          "instrument": "fund",
+          "quantity": 150.0,
+          "sleeves": {
+            "A": 150.0
+          }
+        }
+      },
+      "registered_opening_capital": 25000,
+      "risk_events": [],
+      "turnover": {
+        "buy_notional": 18788.389036666045,
+        "fills": 2,
+        "gross_notional": 18788.389036666045,
+        "gross_traded_fraction": 0.7514368643851352,
+        "half_gross_fraction": 0.3757184321925676,
+        "mean_endpoint_nav": 25003.283611910207,
+        "sell_notional": 0,
+        "signed_net_notional": 18788.389036666045
+      }
+    },
+    "D": {
+      "attribution_usd": {
+        "borrow": 0.0,
+        "cash_interest": 2.880417135274908,
+        "execution": -11.958557675836333,
+        "financing": 0.0,
+        "hedging": 0.0,
+        "index_mix": 2.9860153391437887,
+        "instrument": -2.691378489013207,
+        "leverage": 5.366514326008735,
+        "market": 89.98118335830301,
+        "residual": -8.668621376273222e-13,
+        "sector": 0.0,
+        "sizing": -2.4983634063557423,
+        "stock_selection": 0.0,
+        "timing": -63.092698128081146
+      },
+      "benchmarks": {
+        "QQQ": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.0008389252983775908,
+          "paired_control_return": 0.0044048000000000975,
+          "paired_difference_pp": -0.3565874701622507,
+          "paired_sessions": 2,
+          "period_control_return": 0.0044048000000000975
+        },
+        "SPY": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.0008389252983775908,
+          "paired_control_return": 0.0036032000000001396,
+          "paired_difference_pp": -0.2764274701622549,
+          "paired_sessions": 2,
+          "period_control_return": 0.0036032000000001396
+        },
+        "TQQQ": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.0008389252983775908,
+          "paired_control_return": 0.008813599999999866,
+          "paired_difference_pp": -0.7974674701622275,
+          "paired_sessions": 2,
+          "period_control_return": 0.008813599999999866
+        },
+        "cash": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.0008389252983775908,
+          "paired_control_return": 0.00016439031713288976,
+          "paired_difference_pp": 0.0674534981244701,
+          "paired_sessions": 2,
+          "period_control_return": 0.00016439031713288976
+        },
+        "equal_SPY_IEF_GLD": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.0008389252983775908,
+          "paired_control_return": 0.002701298223777293,
+          "paired_difference_pp": -0.18623729253997023,
+          "paired_sessions": 2,
+          "period_control_return": 0.002701298223777293
+        },
+        "matched_D": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.0008389252983775908,
+          "paired_control_return": 0.0012923882434601186,
+          "paired_difference_pp": -0.04534629450825278,
+          "paired_sessions": 2,
+          "period_control_return": 0.0012923882434601186
+        }
+      },
+      "calendar_month_to_last_mark": {
+        "2026-12": {
+          "compounded_return": 0.0008389252983775908,
+          "observed_sessions": 2
+        }
+      },
+      "capital_utilization": 0.5985007971002134,
+      "closing_exposure": {
+        "cash": 10045.900768459442,
+        "effective_leverage": 0.6964752857430954,
+        "gross_exposure": 0.5985007971002134,
+        "gross_leg_delta": 0.6964752857430954,
+        "initial_required": 14975.072364000001,
+        "maintenance_required": 0.0,
+        "margin_utilization": 0.0,
+        "net_delta": 0.6964752857430954,
+        "net_exposure": 0.5985007971002134,
+        "settled": 10045.900768459442,
+        "spendable": 10045.900768459442,
+        "unsettled": 0.0
+      },
+      "closing_mark_session": "2026-12-04",
+      "costs_usd": {
+        "borrow": 0.0,
+        "cash_interest": 2.880417135274908,
+        "execution_total": 11.958557675836333,
+        "fees": 1.4955484100265806,
+        "financing": 0.0,
+        "slippage": 2.9904987203096525,
+        "spread_cost": 7.4725105455001
+      },
+      "cumulative_return": 0.0008389252983778128,
+      "daily": [
+        {
+          "daily": -0.00039615052621166935,
+          "day": "2026-12-03",
+          "nav": 24990.096236844707,
+          "sealed_market_timely": true
+        },
+        {
+          "daily": 0.0012355652944309181,
+          "day": "2026-12-04",
+          "nav": 25020.973132459443,
+          "sealed_market_timely": true
+        }
+      ],
+      "ending_nav": 25020.973132459443,
+      "engine_and_cash_pnl_usd": {
+        "A": 13.71080990069498,
+        "B": 0.0,
+        "C": 4.38190542347413,
+        "D": 0.0,
+        "cash_and_funding": 2.880417135274908,
+        "residual": -8.668621376273222e-13
+      },
+      "inception_max_drawdown": 0.00039615052621166935,
+      "instruments": {
+        "fund": {
+          "buy_notional": 13734.279602139093,
+          "ending_abs_weight": 0.5495135527787726,
+          "ending_positions": 1,
+          "fills": 1,
+          "sell_notional": 0.0
+        },
+        "leveraged_fund": {
+          "buy_notional": 1221.2044981267131,
+          "ending_abs_weight": 0.04898724432144093,
+          "ending_positions": 1,
+          "fills": 1,
+          "sell_notional": 0.0
+        }
+      },
+      "monthly_within_period": {
+        "2026-12": {
+          "compounded_return": 0.0008389252983775908,
+          "observed_sessions": 2
+        }
+      },
+      "period_max_drawdown": 0.00039615052621166935,
+      "period_open_nav": 25000.0,
+      "period_return": 0.0008389252983775908,
+      "pnl_reconciliation_error": 0.0,
+      "positions": {
+        "SPY": {
+          "funded_weight": 0.5495135527787726,
+          "instrument": "fund",
+          "quantity": 137.0,
+          "sleeves": {
+            "A": 137.0
+          }
+        },
+        "TQQQ": {
+          "funded_weight": 0.04898724432144093,
+          "instrument": "leveraged_fund",
+          "quantity": 27.0,
+          "sleeves": {
+            "C": 27.0
+          }
+        }
+      },
+      "registered_opening_capital": 25000,
+      "risk_events": [],
+      "turnover": {
+        "buy_notional": 14955.484100265807,
+        "fills": 2,
+        "gross_notional": 14955.484100265807,
+        "gross_traded_fraction": 0.5981310848923528,
+        "half_gross_fraction": 0.2990655424461764,
+        "mean_endpoint_nav": 25003.68978976805,
+        "sell_notional": 0,
+        "signed_net_notional": 14955.484100265807
+      }
+    },
+    "E": {
+      "attribution_usd": {
+        "borrow": 0.0,
+        "cash_interest": 2.6679065775871265,
+        "execution": -14.025779210512459,
+        "financing": 0.0,
+        "hedging": 0.0,
+        "index_mix": 7.0043884892011485,
+        "instrument": 0.0,
+        "leverage": 0.0,
+        "market": 89.97746409585673,
+        "residual": 3.943512183468556e-13,
+        "sector": 0.0,
+        "sizing": 0.0,
+        "stock_selection": 0.0,
+        "timing": -58.440888585058275
+      },
+      "benchmarks": {
+        "QQQ": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.0010873236546831144,
+          "paired_control_return": 0.0044048000000000975,
+          "paired_difference_pp": -0.3317476345316983,
+          "paired_sessions": 2,
+          "period_control_return": 0.0044048000000000975
+        },
+        "SPY": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.0010873236546831144,
+          "paired_control_return": 0.0036032000000001396,
+          "paired_difference_pp": -0.2515876345317025,
+          "paired_sessions": 2,
+          "period_control_return": 0.0036032000000001396
+        },
+        "TQQQ": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.0010873236546831144,
+          "paired_control_return": 0.008813599999999866,
+          "paired_difference_pp": -0.7726276345316752,
+          "paired_sessions": 2,
+          "period_control_return": 0.008813599999999866
+        },
+        "cash": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.0010873236546831144,
+          "paired_control_return": 0.00016439031713288976,
+          "paired_difference_pp": 0.09229333375502247,
+          "paired_sessions": 2,
+          "period_control_return": 0.00016439031713288976
+        },
+        "equal_SPY_IEF_GLD": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.0010873236546831144,
+          "paired_control_return": 0.002701298223777293,
+          "paired_difference_pp": -0.16139745690941787,
+          "paired_sessions": 2,
+          "period_control_return": 0.002701298223777293
+        },
+        "matched_E": {
+          "complete": true,
+          "missing_sessions": 0,
+          "paired_book_return": 0.0010873236546831144,
+          "paired_control_return": 0.0010499918802973074,
+          "paired_difference_pp": 0.0037331774385807037,
+          "paired_sessions": 2,
+          "period_control_return": 0.0010499918802973074
+        }
+      },
+      "calendar_month_to_last_mark": {
+        "2026-12": {
+          "compounded_return": 0.0010873236546831144,
+          "observed_sessions": 2
+        }
+      },
+      "capital_utilization": 0.7019183856156631,
+      "closing_exposure": {
+        "cash": 7460.1431393670755,
+        "effective_leverage": 0.7019183856156631,
+        "gross_exposure": 0.7019183856156631,
+        "gross_leg_delta": 0.7019183856156631,
+        "initial_required": 17567.039952,
+        "maintenance_required": 0.0,
+        "margin_utilization": 0.0,
+        "net_delta": 0.7019183856156631,
+        "net_exposure": 0.7019183856156631,
+        "settled": 7460.1431393670755,
+        "spendable": 7460.1431393670755,
+        "unsettled": 0.0
+      },
+      "closing_mark_session": "2026-12-04",
+      "costs_usd": {
+        "borrow": 0.0,
+        "cash_interest": 2.6679065775871265,
+        "execution_total": 14.025779210512459,
+        "fees": 1.7540770690141496,
+        "financing": 0.0,
+        "slippage": 3.50745264749861,
+        "spread_cost": 8.7642494939997
+      },
+      "cumulative_return": 0.0010873236546828924,
+      "daily": [
+        {
+          "daily": -0.0004788393875985175,
+          "day": "2026-12-03",
+          "nav": 24988.029015310036,
+          "sealed_market_timely": true
+        },
+        {
+          "daily": 0.0015669133421067905,
+          "day": "2026-12-04",
+          "nav": 25027.183091367075,
+          "sealed_market_timely": true
+        }
+      ],
+      "ending_nav": 25027.183091367075,
+      "engine_and_cash_pnl_usd": {
+        "A": 0.0,
+        "B": 0.0,
+        "C": 24.51518478948715,
+        "D": 0.0,
+        "cash_and_funding": 2.6679065775871265,
+        "residual": 3.872457909892546e-13
+      },
+      "inception_max_drawdown": 0.0004788393875985175,
+      "instruments": {
+        "fund": {
+          "buy_notional": 17540.770690141497,
+          "ending_abs_weight": 0.7019183856156631,
+          "ending_positions": 1,
+          "fills": 1,
+          "sell_notional": 0.0
+        }
+      },
+      "monthly_within_period": {
+        "2026-12": {
+          "compounded_return": 0.0010873236546831144,
+          "observed_sessions": 2
+        }
+      },
+      "period_max_drawdown": 0.0004788393875985175,
+      "period_open_nav": 25000.0,
+      "period_return": 0.0010873236546831144,
+      "pnl_reconciliation_error": 0.0,
+      "positions": {
+        "QQQ": {
+          "funded_weight": 0.7019183856156631,
+          "instrument": "fund",
+          "quantity": 159.0,
+          "sleeves": {
+            "C": 159.0
+          }
+        }
+      },
+      "registered_opening_capital": 25000,
+      "risk_events": [],
+      "turnover": {
+        "buy_notional": 17540.770690141497,
+        "fills": 1,
+        "gross_notional": 17540.770690141497,
+        "gross_traded_fraction": 0.7014885460243946,
+        "half_gross_fraction": 0.3507442730121973,
+        "mean_endpoint_nav": 25005.070702225705,
+        "sell_notional": 0,
+        "signed_net_notional": 17540.770690141497
+      }
+    }
+  },
+  "checkpoint_status": null,
+  "collector_health": {
+    "checked_at": null,
+    "issues": [],
+    "status": "unavailable_as_of"
+  },
+  "coverage": {
+    "incomplete_benchmark_observations": [],
+    "late_sessions": [],
+    "missed_sessions": [],
+    "missing_quotes": [
+      {
+        "session": "2026-12-04",
+        "symbols": [
+          "MISSING"
+        ]
+      }
+    ],
+    "missing_risk_inputs": [],
+    "missing_source_packets": [],
+    "observed_closes": [
+      "2026-12-02",
+      "2026-12-03",
+      "2026-12-04"
+    ],
+    "pending_closes": [],
+    "unclassified_attribution": [
+      {
+        "book": "B",
+        "session": "2026-12-04",
+        "symbols": [
+          "EXM"
+        ]
+      }
+    ],
+    "unknown_calendar_from": null,
+    "unobserved_markouts": [
+      {
+        "horizon": 1,
+        "watch_id": "e7eaef0ba3d986a36838e3496a7afe09f9184fd118cbd18bc770fb661c918685"
+      }
+    ]
+  },
+  "effective_cutoff": "2026-12-05T01:00:00+00:00",
+  "end": "2026-12-06",
+  "evidence_class": "synthetic",
+  "frequency": "weekly",
+  "period_calendar_elapsed": false,
+  "period_status": "closed",
+  "recommendations": {
+    "assessments_by_book_and_engine": {
+      "A/A": {
+        "PROPOSED": 3
+      },
+      "A/B": {
+        "DEFERRED": 2,
+        "NO_ACTION": 1,
+        "REJECTED": 1
+      },
+      "A/C": {
+        "PROPOSED": 3
+      },
+      "A/D": {
+        "NO_ACTION": 3
+      },
+      "B/A": {
+        "PROPOSED": 3
+      },
+      "B/B": {
+        "DEFERRED": 2,
+        "NO_ACTION": 1,
+        "PROPOSED": 1,
+        "REJECTED": 2
+      },
+      "B/C": {
+        "PROPOSED": 3
+      },
+      "B/D": {
+        "NO_ACTION": 3
+      },
+      "C/A": {
+        "PROPOSED": 3
+      },
+      "C/B": {
+        "DEFERRED": 2,
+        "NO_ACTION": 1,
+        "REJECTED": 1
+      },
+      "C/C": {
+        "PROPOSED": 3
+      },
+      "C/D": {
+        "NO_ACTION": 3
+      },
+      "D/A": {
+        "PROPOSED": 3
+      },
+      "D/B": {
+        "DEFERRED": 2,
+        "NO_ACTION": 1,
+        "REJECTED": 1
+      },
+      "D/C": {
+        "PROPOSED": 3
+      },
+      "D/D": {
+        "PROPOSED": 3
+      },
+      "E/A": {
+        "PROPOSED": 3
+      },
+      "E/B": {
+        "DEFERRED": 2,
+        "NO_ACTION": 1,
+        "REJECTED": 1
+      },
+      "E/C": {
+        "PROPOSED": 3
+      },
+      "E/D": {
+        "PROPOSED": 3
+      }
+    },
+    "execution_dispositions": [
+      {
+        "book": "A",
+        "count": 2,
+        "stage": "allocation",
+        "status": "withheld"
+      },
+      {
+        "book": "C",
+        "count": 4,
+        "stage": "allocation",
+        "status": "withheld"
+      },
+      {
+        "book": "D",
+        "count": 7,
+        "stage": "allocation",
+        "status": "withheld"
+      },
+      {
+        "book": "E",
+        "count": 5,
+        "stage": "allocation",
+        "status": "withheld"
+      }
+    ],
+    "reasons": [
+      {
+        "book": null,
+        "day": "2026-12-02",
+        "engine": "B",
+        "reason": "no_new_canonical_generation",
+        "stage": "engine",
+        "status": "DEFERRED",
+        "version": "187eeebdf89f4011b2cf68cd1820ac4a8b41a007f2e26cdee64b6482bcff918d"
+      },
+      {
+        "book": null,
+        "day": "2026-12-03",
+        "engine": "B",
+        "reason": "auxiliary_source_only",
+        "stage": "engine",
+        "status": "REJECTED",
+        "version": "2613db32d5e57ac6efed71c4ebaf9fbea6c4fa965b0a02de7107cbda54592de0"
+      },
+      {
+        "book": null,
+        "day": "2026-12-03",
+        "engine": "B",
+        "reason": "auxiliary_source_only",
+        "stage": "engine",
+        "status": "REJECTED",
+        "version": "8f17cad20e68d140482882831102dd24a60758dfb3f81700921d3a91e65e0cd7"
+      },
+      {
+        "book": null,
+        "day": "2026-12-04",
+        "engine": "B",
+        "reason": "no_new_canonical_generation",
+        "stage": "engine",
+        "status": "DEFERRED",
+        "version": "b6c09e393644d84e3726dc16f9f6b1cbaab7a5305dd03a87d16f311cf5f20cb6"
+      },
+      {
+        "book": "D",
+        "day": "2026-12-02",
+        "engine": "D",
+        "reason": "whole-share size zero or no shadow inventory",
+        "stage": "allocation",
+        "status": "withheld",
+        "version": "c13978a16c484e598807d3d3e683a4cb566bd2f9e0e5e2bb41a033fd1dfdfcd9"
+      },
+      {
+        "book": "E",
+        "day": "2026-12-02",
+        "engine": "D",
+        "reason": "whole-share size zero or no shadow inventory",
+        "stage": "allocation",
+        "status": "withheld",
+        "version": "69d7a8c4a75a2f0b898d48f515a9fc3df5216926aa86092a5703583fb442679e"
+      },
+      {
+        "book": "A",
+        "day": "2026-12-03",
+        "engine": "A",
+        "reason": "inside registered 2 percentage point rebalance band",
+        "stage": "allocation",
+        "status": "withheld",
+        "version": "f4248e1ae614719b93804724fdfc26e963be53f0c912cf2bb6328743f1f5f7f7"
+      },
+      {
+        "book": "C",
+        "day": "2026-12-03",
+        "engine": "A",
+        "reason": "inside registered 2 percentage point rebalance band",
+        "stage": "allocation",
+        "status": "withheld",
+        "version": "f4248e1ae614719b93804724fdfc26e963be53f0c912cf2bb6328743f1f5f7f7"
+      },
+      {
+        "book": "C",
+        "day": "2026-12-03",
+        "engine": "C",
+        "reason": "inside registered 2 percentage point rebalance band",
+        "stage": "allocation",
+        "status": "withheld",
+        "version": "76bd94c4a9baa455ca070d545bf65849805d31451511daad15be5bafabf1b44a"
+      },
+      {
+        "book": "D",
+        "day": "2026-12-03",
+        "engine": "A",
+        "reason": "whole-share size zero or no shadow inventory",
+        "stage": "allocation",
+        "status": "withheld",
+        "version": "f4248e1ae614719b93804724fdfc26e963be53f0c912cf2bb6328743f1f5f7f7"
+      },
+      {
+        "book": "D",
+        "day": "2026-12-03",
+        "engine": "C",
+        "reason": "whole-share size zero or no shadow inventory",
+        "stage": "allocation",
+        "status": "withheld",
+        "version": "76bd94c4a9baa455ca070d545bf65849805d31451511daad15be5bafabf1b44a"
+      },
+      {
+        "book": "D",
+        "day": "2026-12-03",
+        "engine": "D",
+        "reason": "whole-share size zero or no shadow inventory",
+        "stage": "allocation",
+        "status": "withheld",
+        "version": "95dd99b7df1974622652913240f3ced4e30a0195c48fd613f233bc2847085f77"
+      },
+      {
+        "book": "E",
+        "day": "2026-12-03",
+        "engine": "C",
+        "reason": "inside registered 2 percentage point rebalance band",
+        "stage": "allocation",
+        "status": "withheld",
+        "version": "76bd94c4a9baa455ca070d545bf65849805d31451511daad15be5bafabf1b44a"
+      },
+      {
+        "book": "E",
+        "day": "2026-12-03",
+        "engine": "D",
+        "reason": "whole-share size zero or no shadow inventory",
+        "stage": "allocation",
+        "status": "withheld",
+        "version": "e86b18b96544c75f5f1a10ca928d8e4bf05738c4b6fc53dec9f8a6ea4c3bbbde"
+      },
+      {
+        "book": "A",
+        "day": "2026-12-04",
+        "engine": "A",
+        "reason": "inside registered 2 percentage point rebalance band",
+        "stage": "allocation",
+        "status": "withheld",
+        "version": "8d62b6c8d9fb4f112a0de33f8549d0174859a19dd4f5097f1e36467fd3e9abf8"
+      },
+      {
+        "book": "C",
+        "day": "2026-12-04",
+        "engine": "A",
+        "reason": "inside registered 2 percentage point rebalance band",
+        "stage": "allocation",
+        "status": "withheld",
+        "version": "8d62b6c8d9fb4f112a0de33f8549d0174859a19dd4f5097f1e36467fd3e9abf8"
+      },
+      {
+        "book": "C",
+        "day": "2026-12-04",
+        "engine": "C",
+        "reason": "inside registered 2 percentage point rebalance band",
+        "stage": "allocation",
+        "status": "withheld",
+        "version": "e991e35a60ac584caf8b53d9dbfc0db81dfa896dfca874721dfc1b716ec8fd6a"
+      },
+      {
+        "book": "D",
+        "day": "2026-12-04",
+        "engine": "A",
+        "reason": "whole-share size zero or no shadow inventory",
+        "stage": "allocation",
+        "status": "withheld",
+        "version": "8d62b6c8d9fb4f112a0de33f8549d0174859a19dd4f5097f1e36467fd3e9abf8"
+      },
+      {
+        "book": "D",
+        "day": "2026-12-04",
+        "engine": "C",
+        "reason": "whole-share size zero or no shadow inventory",
+        "stage": "allocation",
+        "status": "withheld",
+        "version": "e991e35a60ac584caf8b53d9dbfc0db81dfa896dfca874721dfc1b716ec8fd6a"
+      },
+      {
+        "book": "D",
+        "day": "2026-12-04",
+        "engine": "D",
+        "reason": "whole-share size zero or no shadow inventory",
+        "stage": "allocation",
+        "status": "withheld",
+        "version": "a0e62f51f52a8004039c559bd20035edc7ae6d87049252f506c349e11e602fc1"
+      },
+      {
+        "book": "E",
+        "day": "2026-12-04",
+        "engine": "C",
+        "reason": "inside registered 2 percentage point rebalance band",
+        "stage": "allocation",
+        "status": "withheld",
+        "version": "e991e35a60ac584caf8b53d9dbfc0db81dfa896dfca874721dfc1b716ec8fd6a"
+      },
+      {
+        "book": "E",
+        "day": "2026-12-04",
+        "engine": "D",
+        "reason": "whole-share size zero or no shadow inventory",
+        "stage": "allocation",
+        "status": "withheld",
+        "version": "f986f0bd54f9a6e8bc88fd0a68b103f7c720b59b5b6384b2ccbcc465da7c0a4e"
+      }
+    ],
+    "unique_opportunity_versions_by_engine": {
+      "A": {
+        "PROPOSED": 3
+      },
+      "B": {
+        "DEFERRED": 2,
+        "NO_ACTION": 1,
+        "PROPOSED": 1,
+        "REJECTED": 2
+      },
+      "C": {
+        "PROPOSED": 3
+      },
+      "D": {
+        "NO_ACTION": 3,
+        "PROPOSED": 6
+      }
+    }
+  },
+  "registered_at": "2026-12-02T12:00:00-05:00",
+  "requested_as_of": "2026-12-05T01:00:00+00:00",
+  "requested_checkpoint": null,
+  "sample": {
+    "inception_return_intervals": 2,
+    "late_return_intervals": 0,
+    "return_intervals": 2,
+    "status": "descriptive"
+  },
+  "schema_version": 1,
+  "sealed_checkpoint": null,
+  "sealed_prefix": {
+    "event_count": 192,
+    "head": "a3c427c9ae40c79afedbccd16b1d2c8609a90611580bffa022a4fbcd4893397d"
+  },
+  "simulated_fills": [
+    {
+      "allocation_event": "2e70be6c38f393e3b2903bb9638e51c80da96566aace67df7cbfa57497426ad6",
+      "book": "A",
+      "comparison_event": "7993f9a076f9d8eaafb45cda54dbc217037b34e749267419ea989f222a5af21c",
+      "day": "2026-12-03",
+      "decision_event": "2865e4c83ef634630317bd53f29b07d4b5278edd0baa922d6bcd98b10cf7dc77",
+      "decision_id": "2865e4c83ef634630317bd53f29b07d4b5278edd0baa922d6bcd98b10cf7dc77",
+      "decision_packet": "close/2026-12-02",
+      "decision_sealed_at": "2026-12-02T18:05:00-05:00",
+      "decision_sources": [
+        {
+          "available_at": "2026-12-02T18:01:00-05:00",
+          "role": "provider_adjusted_closes",
+          "sha256": "efced340fce2e643bca5fd69c3304a5e9297c489d6b1f79b1ed6588aaad7442b",
+          "verified": true
+        }
+      ],
+      "engine": "A",
+      "fee": 2.476180337027997,
+      "fill_event": "46a850c3f0cd3b637a487dbaabd925a2eddca91301a6e4eedc7a00dd7c669b3b",
+      "fill_id": "0a830cf444b125fc3f13eca4e565241963c63b343dccc0322108364455fda2c9",
+      "fill_quote_receipts": {
+        "SPY": "4d84e80ead88a270f094ac8070fd81a841807528b6d3eb920fb7054a0a5e26eb"
+      },
+      "fill_quote_verified": true,
+      "fill_sealed_at": "2026-12-03T18:05:00-05:00",
+      "issues": [],
+      "marked_at": "2026-12-03T21:00:00+00:00",
+      "method": "ordinary",
+      "observed_late": false,
+      "opportunity_event": "0562f3fd4a789d0838a2318bac06327d80a2b5688de338a6124cc8ed4464fd81",
+      "opportunity_id": "fc8964ab7b2f93261837b777983111c9e24020f72a72e34cca12553098d2059d",
+      "order_event": "2380b45178f17b747d07c0e6391f14388e5b77e51780d9414bd57f66ed1214ad",
+      "order_id": "003c667ef67d2172118c6a57361a1ec1f0a652e58ff1b4f24027353746cbc5c8",
+      "order_outcomes": [
+        "filled"
+      ],
+      "position_event": "da12c5618f4ef801077d90838e95d9983d464c02451bdbab007abd81129a49ed",
+      "price": 100.25021607400798,
+      "quantity": 247.0,
+      "quote_asof": "2026-12-03T16:00:00-05:00",
+      "resolved": true,
+      "settlement_date": "2026-12-04",
+      "signed_notional": 24761.80337027997,
+      "slippage": 4.951370399977037,
+      "source_instruction_id": null,
+      "source_registry_decision_id": null,
+      "spread": 12.372239880000151,
+      "symbol": "SPY",
+      "version_id": "72d67299fd7d2ca68015612570b58358b2c739524d705a876b6b0aa3683eeda2"
+    },
+    {
+      "allocation_event": "ea989c87010ce0e64ad2233df105b19e25aa89ba36bf92365e65d34deb8d9eb1",
+      "book": "B",
+      "comparison_event": "81e9debc9fffc20531b884174bb0fbc976af5efbd2e6a9320dfe5d67bffa6a3c",
+      "day": "2026-12-03",
+      "decision_event": "3da8b25425c0bda5867c76e48b53db3370e1e1754c7026c1493f1bd6fca2d0fe",
+      "decision_id": "3da8b25425c0bda5867c76e48b53db3370e1e1754c7026c1493f1bd6fca2d0fe",
+      "decision_packet": "intraday/2026-12-03",
+      "decision_sealed_at": "2026-12-03T13:00:00-05:00",
+      "decision_sources": [
+        {
+          "available_at": "2026-12-03T15:45:00+00:00",
+          "role": "capital_opportunity",
+          "sha256": "a0b01e048aff09e11c0eabeb015795a12fdfe282fcc5de161348f5795631798f",
+          "verified": true
+        },
+        {
+          "available_at": "2026-12-03T15:45:00+00:00",
+          "role": "capital_generation",
+          "sha256": "bcf639213963b7622a56a1f284d7e35342719ae0e52128411b4c56a639758862",
+          "verified": true
+        }
+      ],
+      "engine": "B",
+      "fee": 0.01,
+      "fill_event": "8671759dd5a48777d3cbabcb2d17ffbe0d253cc5297e06709f4c98dc1712742f",
+      "fill_id": "a340f11a499776e7daf33f0a6d98cbf14c9cc59b897ea64f1765dabc2ea6253d",
+      "fill_quote_receipts": {
+        "EXM": "faa1423996638fd2ef5912c9dd7c93d7e89e8f0fe7683f6a8f3b27d087a60bcc"
+      },
+      "fill_quote_verified": true,
+      "fill_sealed_at": "2026-12-03T18:05:00-05:00",
+      "issues": [],
+      "marked_at": "2026-12-03T21:00:00+00:00",
+      "method": "ordinary",
+      "observed_late": false,
+      "opportunity_event": "db39e4017da50f9783dfe1123e2ec31218d9e74e533b02964fa5e4708e1b2418",
+      "opportunity_id": "3f53fe63d4bd5e2c243214df24db0416f180b0e6175af8f4c73f7c55d0bcb845",
+      "order_event": "981fdc838821213fbd1b05555fb9c8c76d6d35cd5aedcb476177bf8cf30e0723",
+      "order_id": "740e477d19c11daae948874e0dfeee0157d4399cc3fb03ce739fbccb07e90a34",
+      "order_outcomes": [
+        "filled"
+      ],
+      "position_event": "81e40fe981ea9e725104d09b95593d5fd92574c424c25e48d1299488a01dcce4",
+      "price": 42.054421702499994,
+      "quantity": 2,
+      "quote_asof": "2026-12-03T16:00:00-05:00",
+      "resolved": true,
+      "settlement_date": "2026-12-04",
+      "signed_notional": 84.10884340499999,
+      "slippage": 0.016818404999995096,
+      "source_instruction_id": "a03568b763e11c0ee3b2030db8588f8eb99fa6061fa2771c8eae8f45159dc5cf",
+      "source_registry_decision_id": "de651488f2db131faea3a9a879e3ee06bd6303a90f388026f09ec911d7c8280a",
+      "spread": 0.042024999999995316,
+      "symbol": "EXM",
+      "version_id": "0b7aaf28d784918b227f5f2293d95d8c5347f6e8d60fe066ff8c534a442851cf"
+    },
+    {
+      "allocation_event": "15a642ba9030aa976026438b9802b2c0aa9f2d9ea00b424495926c7e99cea2e8",
+      "book": "C",
+      "comparison_event": "9ca1e297945818fb2cf9a161739060a4770c538fad9b8cbab61b5b0dd696fd74",
+      "day": "2026-12-03",
+      "decision_event": "072d0b4d66004acac5315f57d4eabc867a298e8f26102e0a111e492fbec2105b",
+      "decision_id": "072d0b4d66004acac5315f57d4eabc867a298e8f26102e0a111e492fbec2105b",
+      "decision_packet": "close/2026-12-02",
+      "decision_sealed_at": "2026-12-02T18:05:00-05:00",
+      "decision_sources": [
+        {
+          "available_at": "2026-12-02T18:01:00-05:00",
+          "role": "provider_adjusted_closes",
+          "sha256": "efced340fce2e643bca5fd69c3304a5e9297c489d6b1f79b1ed6588aaad7442b",
+          "verified": true
+        }
+      ],
+      "engine": "A",
+      "fee": 1.5037532411101198,
+      "fill_event": "4a61107e00f4d870aefd63e07c26a8193116650602cf3e039e214ceab96af461",
+      "fill_id": "bdbdd56de9dd3148c364577626ae279caf9a2376bae471d060614394278eaf17",
+      "fill_quote_receipts": {
+        "SPY": "4d84e80ead88a270f094ac8070fd81a841807528b6d3eb920fb7054a0a5e26eb"
+      },
+      "fill_quote_verified": true,
+      "fill_sealed_at": "2026-12-03T18:05:00-05:00",
+      "issues": [],
+      "marked_at": "2026-12-03T21:00:00+00:00",
+      "method": "ordinary",
+      "observed_late": false,
+      "opportunity_event": "0562f3fd4a789d0838a2318bac06327d80a2b5688de338a6124cc8ed4464fd81",
+      "opportunity_id": "fc8964ab7b2f93261837b777983111c9e24020f72a72e34cca12553098d2059d",
+      "order_event": "2897a02ad20da0c93d0b0c5fa1d57855e63bd66ba2b28777c039c077b5a31d6e",
+      "order_id": "883e653d9ab0a70bebbae2f8784c3d5aa22d28ac0af8cab1994226b3c6d8b9c6",
+      "order_outcomes": [
+        "filled"
+      ],
+      "position_event": "1749c662f389e324eeeef4f8382a81b969d811691b28fb3e137e36a8026a8512",
+      "price": 100.25021607400798,
+      "quantity": 150.0,
+      "quote_asof": "2026-12-03T16:00:00-05:00",
+      "resolved": true,
+      "settlement_date": "2026-12-04",
+      "signed_notional": 15037.532411101198,
+      "slippage": 3.00690510120063,
+      "source_instruction_id": null,
+      "source_registry_decision_id": null,
+      "spread": 7.513506000000092,
+      "symbol": "SPY",
+      "version_id": "72d67299fd7d2ca68015612570b58358b2c739524d705a876b6b0aa3683eeda2"
+    },
+    {
+      "allocation_event": "8843c6c958036e2f1f9a3c5142a5f229266a1af3fc792f22b2ad1fc6b1140313",
+      "book": "C",
+      "comparison_event": "fa1c863ad1ce5ced6c1b2a030e909caa31c9d6968aea412f0314fce2e1ceabbc",
+      "day": "2026-12-03",
+      "decision_event": "9a41cb6350ef01ecb238c6edddf1553c551792c470772085cae1518cebe608ec",
+      "decision_id": "9a41cb6350ef01ecb238c6edddf1553c551792c470772085cae1518cebe608ec",
+      "decision_packet": "close/2026-12-02",
+      "decision_sealed_at": "2026-12-02T18:05:00-05:00",
+      "decision_sources": [
+        {
+          "available_at": "2026-12-02T18:01:00-05:00",
+          "role": "provider_adjusted_closes",
+          "sha256": "66bc246e7e5c551a89fd4034aead701c5ab83cb65e9cebcbda6a86607dbee336",
+          "verified": true
+        }
+      ],
+      "engine": "C",
+      "fee": 0.37508566255648484,
+      "fill_event": "48186efc4413092bea6fd6ddde757d8786b82c77129ce971ac7e192d671efdfd",
+      "fill_id": "b4ac6d1d0dc68be65881d02539b09c136b4a0cfe0131d8a4e148212aa7711b66",
+      "fill_quote_receipts": {
+        "QQQ": "413d5b07b292974a86c8868b8555431fb0badf533798f79571633d7ca26d2773"
+      },
+      "fill_quote_verified": true,
+      "fill_sealed_at": "2026-12-03T18:05:00-05:00",
+      "issues": [],
+      "marked_at": "2026-12-03T21:00:00+00:00",
+      "method": "ordinary",
+      "observed_late": false,
+      "opportunity_event": "df6fc6db3dbc91536230d562f274c5ba98c3b207df72ee1bbffb3b1a72f1fa27",
+      "opportunity_id": "7f4a8a9319d360c0a557d6a7104c62b46b9fc8a398691a1b3efff30aa791440e",
+      "order_event": "63d84ebaaff278b253f36645ab8f73396e0335e251eb7ae14a9dc5477197554f",
+      "order_id": "933d4c9b9ca5e780fc335098e79ff0743225d5579511afdbf513e70c2a5129a0",
+      "order_outcomes": [
+        "filled"
+      ],
+      "position_event": "1749c662f389e324eeeef4f8382a81b969d811691b28fb3e137e36a8026a8512",
+      "price": 110.3193125166132,
+      "quantity": 34.0,
+      "quote_asof": "2026-12-03T16:00:00-05:00",
+      "resolved": true,
+      "settlement_date": "2026-12-04",
+      "signed_notional": 3750.8566255648484,
+      "slippage": 0.7500213208487594,
+      "source_instruction_id": null,
+      "source_registry_decision_id": null,
+      "spread": 1.8741162439999357,
+      "symbol": "QQQ",
+      "version_id": "3e21ac266f4a5162d8921b4198e0a6134cce8a769807fe40ab0e67377f048266"
+    },
+    {
+      "allocation_event": "8b35e375f5310a222e3f4f060991bfbd33c620b8570329ed7f3ec7062f522d9d",
+      "book": "D",
+      "comparison_event": "02cd7ea1f92f765bc54f63af6906ad3f069020a97f4a68efab67dfb46741be3e",
+      "day": "2026-12-03",
+      "decision_event": "64ee9ae0dd438bfc0f76f35d794a70dee77bd99aece4553f9c984236e1ce6cba",
+      "decision_id": "64ee9ae0dd438bfc0f76f35d794a70dee77bd99aece4553f9c984236e1ce6cba",
+      "decision_packet": "close/2026-12-02",
+      "decision_sealed_at": "2026-12-02T18:05:00-05:00",
+      "decision_sources": [
+        {
+          "available_at": "2026-12-02T18:01:00-05:00",
+          "role": "provider_adjusted_closes",
+          "sha256": "66bc246e7e5c551a89fd4034aead701c5ab83cb65e9cebcbda6a86607dbee336",
+          "verified": true
+        }
+      ],
+      "engine": "C",
+      "fee": 0.12212044981267131,
+      "fill_event": "2744443f55e24063e68358bbd1e957e6e3d042d5642dc00d38b8068572dd2603",
+      "fill_id": "7c8ac658be213b644bdc3e35475d1da1c90fd268f6e1b1f8255e7d1e2d899bfe",
+      "fill_quote_receipts": {
+        "QQQ": "413d5b07b292974a86c8868b8555431fb0badf533798f79571633d7ca26d2773",
+        "TQQQ": "77b35668edae525fe9cd315194c4aebce62021ed9796aea59d3cd93a65672792"
+      },
+      "fill_quote_verified": true,
+      "fill_sealed_at": "2026-12-03T18:05:00-05:00",
+      "issues": [],
+      "marked_at": "2026-12-03T21:00:00+00:00",
+      "method": "leveraged_etf",
+      "observed_late": false,
+      "opportunity_event": "df6fc6db3dbc91536230d562f274c5ba98c3b207df72ee1bbffb3b1a72f1fa27",
+      "opportunity_id": "7f4a8a9319d360c0a557d6a7104c62b46b9fc8a398691a1b3efff30aa791440e",
+      "order_event": "9c3dcb6c7f396feffe9dca09e202ffad0a5da8b13bb5ce96de3bbe9991640457",
+      "order_id": "3f47506fbc1b5b6b3e78372767fc36c1b0b13b42be76395e2861413bb48d2c85",
+      "order_outcomes": [
+        "filled"
+      ],
+      "position_event": "6d374368f84b8155129a5b7da2375b8a8bbfc85cad816e5288884cd645be579b",
+      "price": 45.2297962269153,
+      "quantity": 27.0,
+      "quote_asof": "2026-12-03T16:00:00-05:00",
+      "resolved": true,
+      "settlement_date": "2026-12-04",
+      "signed_notional": 1221.2044981267131,
+      "slippage": 0.24419206121307724,
+      "source_instruction_id": null,
+      "source_registry_decision_id": null,
+      "spread": 0.610175065500016,
+      "symbol": "TQQQ",
+      "version_id": "3e21ac266f4a5162d8921b4198e0a6134cce8a769807fe40ab0e67377f048266"
+    },
+    {
+      "allocation_event": "80f0fecaddfa1c7a66de04db6794b882f0468913009c9245ad7a7877b1532918",
+      "book": "D",
+      "comparison_event": "2e74d08624abd431c2c3fbe2918b6ddae2cae401289ca54a14b9bb86f04ee184",
+      "day": "2026-12-03",
+      "decision_event": "67db79a95661a89e6a82dde2020a198d107b5a40084a801a01eb1418d08f69ad",
+      "decision_id": "67db79a95661a89e6a82dde2020a198d107b5a40084a801a01eb1418d08f69ad",
+      "decision_packet": "close/2026-12-02",
+      "decision_sealed_at": "2026-12-02T18:05:00-05:00",
+      "decision_sources": [
+        {
+          "available_at": "2026-12-02T18:01:00-05:00",
+          "role": "provider_adjusted_closes",
+          "sha256": "efced340fce2e643bca5fd69c3304a5e9297c489d6b1f79b1ed6588aaad7442b",
+          "verified": true
+        }
+      ],
+      "engine": "A",
+      "fee": 1.3734279602139092,
+      "fill_event": "291ee67ddd78ba65c4d97989a1c36c4f94f9ab1723b31af8e8213286461011c4",
+      "fill_id": "3c2f93ee6dfd2d113102e78ef363ffa4a201b102210fc7ce55a02983901c7656",
+      "fill_quote_receipts": {
+        "SPY": "4d84e80ead88a270f094ac8070fd81a841807528b6d3eb920fb7054a0a5e26eb"
+      },
+      "fill_quote_verified": true,
+      "fill_sealed_at": "2026-12-03T18:05:00-05:00",
+      "issues": [],
+      "marked_at": "2026-12-03T21:00:00+00:00",
+      "method": "ordinary",
+      "observed_late": false,
+      "opportunity_event": "0562f3fd4a789d0838a2318bac06327d80a2b5688de338a6124cc8ed4464fd81",
+      "opportunity_id": "fc8964ab7b2f93261837b777983111c9e24020f72a72e34cca12553098d2059d",
+      "order_event": "6ea4f47de57551e957fab2af4b30a3179795c091372d23749d0d1aaab9bf331f",
+      "order_id": "a83ea71945766c7d1a29c999acba669e8c7e452da96bd43203dbd9a4d4e47394",
+      "order_outcomes": [
+        "filled"
+      ],
+      "position_event": "6d374368f84b8155129a5b7da2375b8a8bbfc85cad816e5288884cd645be579b",
+      "price": 100.25021607400798,
+      "quantity": 137.0,
+      "quote_asof": "2026-12-03T16:00:00-05:00",
+      "resolved": true,
+      "settlement_date": "2026-12-04",
+      "signed_notional": 13734.279602139093,
+      "slippage": 2.7463066590965752,
+      "source_instruction_id": null,
+      "source_registry_decision_id": null,
+      "spread": 6.862335480000084,
+      "symbol": "SPY",
+      "version_id": "72d67299fd7d2ca68015612570b58358b2c739524d705a876b6b0aa3683eeda2"
+    },
+    {
+      "allocation_event": "02f9ce8d4ceff05fd0c004a698d85d78df99d9aae78209a072ee5b1d8e40d8a8",
+      "book": "E",
+      "comparison_event": "3d84b76ed9026cdbff39a8b4828187b8efae0739a017483e47b3b1c80b320e18",
+      "day": "2026-12-03",
+      "decision_event": "425562bcdf0819a1dd78bdd4f27393085f4defa235f51949756b8229f49b5b02",
+      "decision_id": "425562bcdf0819a1dd78bdd4f27393085f4defa235f51949756b8229f49b5b02",
+      "decision_packet": "close/2026-12-02",
+      "decision_sealed_at": "2026-12-02T18:05:00-05:00",
+      "decision_sources": [
+        {
+          "available_at": "2026-12-02T18:01:00-05:00",
+          "role": "provider_adjusted_closes",
+          "sha256": "66bc246e7e5c551a89fd4034aead701c5ab83cb65e9cebcbda6a86607dbee336",
+          "verified": true
+        }
+      ],
+      "engine": "C",
+      "fee": 1.7540770690141496,
+      "fill_event": "482704358b40b442aa0f4f9d2404a7647097b8f945169ad482e2a622162c269a",
+      "fill_id": "4f653f3ae2e926770c52cdc637e986ee33fa5d93203b70f72789544d068537ef",
+      "fill_quote_receipts": {
+        "QQQ": "413d5b07b292974a86c8868b8555431fb0badf533798f79571633d7ca26d2773"
+      },
+      "fill_quote_verified": true,
+      "fill_sealed_at": "2026-12-03T18:05:00-05:00",
+      "issues": [],
+      "marked_at": "2026-12-03T21:00:00+00:00",
+      "method": "ordinary",
+      "observed_late": false,
+      "opportunity_event": "df6fc6db3dbc91536230d562f274c5ba98c3b207df72ee1bbffb3b1a72f1fa27",
+      "opportunity_id": "7f4a8a9319d360c0a557d6a7104c62b46b9fc8a398691a1b3efff30aa791440e",
+      "order_event": "08d2c7e69344ae476781ebb3a77d4062355b136fb323d30b1ea0830f9cda70f1",
+      "order_id": "850ba1582aeb977e7c90ac38acf62b311f7982b42a04ac4f6d8d89505f7df046",
+      "order_outcomes": [
+        "filled"
+      ],
+      "position_event": "8a9cd26fad8d772e0bc2012ca1b5a3063377473be6f6b3eadca44a92af68cc52",
+      "price": 110.3193125166132,
+      "quantity": 159.0,
+      "quote_asof": "2026-12-03T16:00:00-05:00",
+      "resolved": true,
+      "settlement_date": "2026-12-04",
+      "signed_notional": 17540.770690141497,
+      "slippage": 3.50745264749861,
+      "source_instruction_id": null,
+      "source_registry_decision_id": null,
+      "spread": 8.7642494939997,
+      "symbol": "QQQ",
+      "version_id": "3e21ac266f4a5162d8921b4198e0a6134cce8a769807fe40ab0e67377f048266"
+    }
+  ],
+  "start": "2026-11-30",
+  "unresolved_fills": 0
+}

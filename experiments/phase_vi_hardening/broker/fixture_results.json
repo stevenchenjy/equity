@@ -1,0 +1,62 @@
+[
+  {
+    "at": "2026-12-02T14:30:00-05:00",
+    "blockers": [],
+    "classification": "modeled_feasible",
+    "decision_id": "synthetic-decision",
+    "filled": false,
+    "receipt_count": 23,
+    "route": "margin",
+    "verified_executable_preflight": false
+  },
+  {
+    "at": "2026-12-02T14:30:00-05:00",
+    "blockers": [],
+    "classification": "modeled_feasible",
+    "decision_id": "synthetic-decision",
+    "filled": false,
+    "receipt_count": 21,
+    "route": "leveraged_etf",
+    "verified_executable_preflight": false
+  },
+  {
+    "at": "2026-12-02T14:30:00-05:00",
+    "blockers": [],
+    "classification": "modeled_feasible",
+    "decision_id": "synthetic-decision",
+    "filled": false,
+    "receipt_count": 21,
+    "route": "inverse_etf",
+    "verified_executable_preflight": false
+  },
+  {
+    "at": "2026-12-02T14:30:00-05:00",
+    "blockers": [],
+    "classification": "modeled_feasible",
+    "decision_id": "synthetic-decision",
+    "filled": false,
+    "receipt_count": 27,
+    "route": "short",
+    "verified_executable_preflight": false
+  },
+  {
+    "at": "2026-12-02T14:30:00-05:00",
+    "blockers": [],
+    "classification": "modeled_feasible",
+    "decision_id": "synthetic-decision",
+    "filled": false,
+    "receipt_count": 58,
+    "route": "defined_risk_option",
+    "verified_executable_preflight": false
+  },
+  {
+    "at": "2026-12-02T14:30:00-05:00",
+    "blockers": [],
+    "classification": "modeled_feasible",
+    "decision_id": "synthetic-decision",
+    "filled": false,
+    "receipt_count": 34,
+    "route": "hedge",
+    "verified_executable_preflight": false
+  }
+]

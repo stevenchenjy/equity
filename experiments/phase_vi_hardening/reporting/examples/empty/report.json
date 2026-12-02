@@ -1,0 +1,538 @@
+{
+  "books": {
+    "A": {
+      "attribution_usd": {},
+      "benchmarks": {
+        "QQQ": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        },
+        "SPY": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        },
+        "TQQQ": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        },
+        "cash": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        },
+        "equal_SPY_IEF_GLD": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        },
+        "matched_A": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        }
+      },
+      "calendar_month_to_last_mark": {},
+      "capital_utilization": null,
+      "closing_exposure": null,
+      "closing_mark_session": null,
+      "costs_usd": {
+        "borrow": null,
+        "cash_interest": null,
+        "execution_total": null,
+        "fees": null,
+        "financing": null,
+        "slippage": null,
+        "spread_cost": null
+      },
+      "cumulative_return": null,
+      "daily": [],
+      "ending_nav": null,
+      "engine_and_cash_pnl_usd": {},
+      "inception_max_drawdown": null,
+      "instruments": {},
+      "monthly_within_period": {},
+      "period_max_drawdown": null,
+      "period_open_nav": null,
+      "period_return": null,
+      "pnl_reconciliation_error": null,
+      "positions": null,
+      "registered_opening_capital": 25000,
+      "risk_events": [],
+      "turnover": {
+        "buy_notional": 0,
+        "fills": 0,
+        "gross_notional": 0,
+        "gross_traded_fraction": null,
+        "half_gross_fraction": null,
+        "mean_endpoint_nav": null,
+        "sell_notional": 0,
+        "signed_net_notional": 0
+      }
+    },
+    "B": {
+      "attribution_usd": {},
+      "benchmarks": {
+        "QQQ": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        },
+        "SPY": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        },
+        "TQQQ": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        },
+        "cash": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        },
+        "equal_SPY_IEF_GLD": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        },
+        "matched_B": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        }
+      },
+      "calendar_month_to_last_mark": {},
+      "capital_utilization": null,
+      "closing_exposure": null,
+      "closing_mark_session": null,
+      "costs_usd": {
+        "borrow": null,
+        "cash_interest": null,
+        "execution_total": null,
+        "fees": null,
+        "financing": null,
+        "slippage": null,
+        "spread_cost": null
+      },
+      "cumulative_return": null,
+      "daily": [],
+      "ending_nav": null,
+      "engine_and_cash_pnl_usd": {},
+      "inception_max_drawdown": null,
+      "instruments": {},
+      "monthly_within_period": {},
+      "period_max_drawdown": null,
+      "period_open_nav": null,
+      "period_return": null,
+      "pnl_reconciliation_error": null,
+      "positions": null,
+      "registered_opening_capital": 25000,
+      "risk_events": [],
+      "turnover": {
+        "buy_notional": 0,
+        "fills": 0,
+        "gross_notional": 0,
+        "gross_traded_fraction": null,
+        "half_gross_fraction": null,
+        "mean_endpoint_nav": null,
+        "sell_notional": 0,
+        "signed_net_notional": 0
+      }
+    },
+    "C": {
+      "attribution_usd": {},
+      "benchmarks": {
+        "QQQ": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        },
+        "SPY": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        },
+        "TQQQ": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        },
+        "cash": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        },
+        "equal_SPY_IEF_GLD": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        },
+        "matched_C": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        }
+      },
+      "calendar_month_to_last_mark": {},
+      "capital_utilization": null,
+      "closing_exposure": null,
+      "closing_mark_session": null,
+      "costs_usd": {
+        "borrow": null,
+        "cash_interest": null,
+        "execution_total": null,
+        "fees": null,
+        "financing": null,
+        "slippage": null,
+        "spread_cost": null
+      },
+      "cumulative_return": null,
+      "daily": [],
+      "ending_nav": null,
+      "engine_and_cash_pnl_usd": {},
+      "inception_max_drawdown": null,
+      "instruments": {},
+      "monthly_within_period": {},
+      "period_max_drawdown": null,
+      "period_open_nav": null,
+      "period_return": null,
+      "pnl_reconciliation_error": null,
+      "positions": null,
+      "registered_opening_capital": 25000,
+      "risk_events": [],
+      "turnover": {
+        "buy_notional": 0,
+        "fills": 0,
+        "gross_notional": 0,
+        "gross_traded_fraction": null,
+        "half_gross_fraction": null,
+        "mean_endpoint_nav": null,
+        "sell_notional": 0,
+        "signed_net_notional": 0
+      }
+    },
+    "D": {
+      "attribution_usd": {},
+      "benchmarks": {
+        "QQQ": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        },
+        "SPY": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        },
+        "TQQQ": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        },
+        "cash": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        },
+        "equal_SPY_IEF_GLD": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        },
+        "matched_D": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        }
+      },
+      "calendar_month_to_last_mark": {},
+      "capital_utilization": null,
+      "closing_exposure": null,
+      "closing_mark_session": null,
+      "costs_usd": {
+        "borrow": null,
+        "cash_interest": null,
+        "execution_total": null,
+        "fees": null,
+        "financing": null,
+        "slippage": null,
+        "spread_cost": null
+      },
+      "cumulative_return": null,
+      "daily": [],
+      "ending_nav": null,
+      "engine_and_cash_pnl_usd": {},
+      "inception_max_drawdown": null,
+      "instruments": {},
+      "monthly_within_period": {},
+      "period_max_drawdown": null,
+      "period_open_nav": null,
+      "period_return": null,
+      "pnl_reconciliation_error": null,
+      "positions": null,
+      "registered_opening_capital": 25000,
+      "risk_events": [],
+      "turnover": {
+        "buy_notional": 0,
+        "fills": 0,
+        "gross_notional": 0,
+        "gross_traded_fraction": null,
+        "half_gross_fraction": null,
+        "mean_endpoint_nav": null,
+        "sell_notional": 0,
+        "signed_net_notional": 0
+      }
+    },
+    "E": {
+      "attribution_usd": {},
+      "benchmarks": {
+        "QQQ": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        },
+        "SPY": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        },
+        "TQQQ": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        },
+        "cash": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        },
+        "equal_SPY_IEF_GLD": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        },
+        "matched_E": {
+          "complete": false,
+          "missing_sessions": 0,
+          "paired_book_return": null,
+          "paired_control_return": null,
+          "paired_difference_pp": null,
+          "paired_sessions": 0,
+          "period_control_return": null
+        }
+      },
+      "calendar_month_to_last_mark": {},
+      "capital_utilization": null,
+      "closing_exposure": null,
+      "closing_mark_session": null,
+      "costs_usd": {
+        "borrow": null,
+        "cash_interest": null,
+        "execution_total": null,
+        "fees": null,
+        "financing": null,
+        "slippage": null,
+        "spread_cost": null
+      },
+      "cumulative_return": null,
+      "daily": [],
+      "ending_nav": null,
+      "engine_and_cash_pnl_usd": {},
+      "inception_max_drawdown": null,
+      "instruments": {},
+      "monthly_within_period": {},
+      "period_max_drawdown": null,
+      "period_open_nav": null,
+      "period_return": null,
+      "pnl_reconciliation_error": null,
+      "positions": null,
+      "registered_opening_capital": 25000,
+      "risk_events": [],
+      "turnover": {
+        "buy_notional": 0,
+        "fills": 0,
+        "gross_notional": 0,
+        "gross_traded_fraction": null,
+        "half_gross_fraction": null,
+        "mean_endpoint_nav": null,
+        "sell_notional": 0,
+        "signed_net_notional": 0
+      }
+    }
+  },
+  "checkpoint_status": null,
+  "collector_health": {
+    "checked_at": null,
+    "issues": [],
+    "status": "unavailable_as_of"
+  },
+  "coverage": {
+    "incomplete_benchmark_observations": [],
+    "late_sessions": [],
+    "missed_sessions": [],
+    "missing_quotes": [],
+    "missing_risk_inputs": [],
+    "missing_source_packets": [],
+    "observed_closes": [],
+    "pending_closes": [],
+    "unclassified_attribution": [],
+    "unknown_calendar_from": null,
+    "unobserved_markouts": []
+  },
+  "effective_cutoff": "2026-12-02T20:00:00+00:00",
+  "end": "2026-12-06",
+  "evidence_class": "synthetic",
+  "frequency": "weekly",
+  "period_calendar_elapsed": false,
+  "period_status": "in_progress",
+  "recommendations": {
+    "assessments_by_book_and_engine": {},
+    "execution_dispositions": [],
+    "reasons": [],
+    "unique_opportunity_versions_by_engine": {
+      "A": {},
+      "B": {},
+      "C": {},
+      "D": {}
+    }
+  },
+  "registered_at": "2026-12-02T12:00:00-05:00",
+  "requested_as_of": "2026-12-02T20:00:00+00:00",
+  "requested_checkpoint": null,
+  "sample": {
+    "inception_return_intervals": 0,
+    "late_return_intervals": 0,
+    "return_intervals": 0,
+    "status": "no_completed_return_intervals"
+  },
+  "schema_version": 1,
+  "sealed_checkpoint": null,
+  "sealed_prefix": {
+    "event_count": 1,
+    "head": "623d161bb03496f3b376a1eb96d546e802a31fa4676befdb90432af685d9ed30"
+  },
+  "simulated_fills": [],
+  "start": "2026-11-30",
+  "unresolved_fills": 0
+}
