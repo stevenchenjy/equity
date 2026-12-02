@@ -211,6 +211,53 @@ class Versions(unittest.TestCase):
             (self.home / "research-reviews" / (ident + ".md")).read_text(),
         )
 
+    def test_review_correction_preserves_source_and_rejects_absent_excerpt(self):
+        packet = self.publish()
+        ident = packet["codex_review"]
+        old = self.db.execute("SELECT result FROM opportunity_reviews").fetchone()[0]
+        reviews.clarify(
+            self.db,
+            self.home,
+            ident,
+            "material_change",
+            "Reviewed the supplied public facts.",
+            "Verified the issuer segment.",
+            "https://www.sec.gov/example",
+        )
+        self.assertEqual(
+            old, self.db.execute("SELECT result FROM opportunity_reviews").fetchone()[0]
+        )
+        self.assertIn(
+            "Verified the issuer segment.",
+            (self.home / "research-reviews" / (ident + ".md")).read_text(),
+        )
+        with self.assertRaises(ValueError):
+            reviews.clarify(
+                self.db,
+                self.home,
+                ident,
+                "material_change",
+                "no such excerpt",
+                "replacement",
+                "https://www.sec.gov/example",
+            )
+        publisher.audit(self.db, self.home)
+
+    def test_unsupported_numeric_interpretation_keeps_sourced_number(self):
+        def modeled(facts):
+            return {
+                **dict.fromkeys(reviews.FIELDS, "The issuer grew 121%."),
+                "_format": "source_linked_interpretation",
+            }, {"input_tokens": 100, "output_tokens": 20}
+
+        self.reviewer = modeled
+        packet = self.publish()
+        text = (
+            self.home / "research-reviews" / (packet["codex_review"] + ".md")
+        ).read_text()
+        self.assertNotIn("121%", text)
+        self.assertIn("Published sales grew 3%.", text)
+
     def test_stale_render_of_completed_review_heals_without_new_call(self):
         packet = self.publish()
         path = self.home / "research-reviews" / (packet["codex_review"] + ".md")

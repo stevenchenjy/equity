@@ -3,6 +3,7 @@
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 import json
+import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -25,6 +26,37 @@ def initialize(db):
     db.execute("""CREATE TABLE IF NOT EXISTS opportunity_reviews(
         id TEXT PRIMARY KEY, slot TEXT NOT NULL, input TEXT NOT NULL, state TEXT NOT NULL,
         claimed_at TEXT, finished_at TEXT, result TEXT, usage TEXT, error TEXT, rendered_state TEXT)""")
+
+    db.execute("""CREATE TABLE IF NOT EXISTS review_clarifications(
+        seq INTEGER PRIMARY KEY, review_id TEXT NOT NULL, field TEXT NOT NULL, before_text TEXT NOT NULL,
+        after_text TEXT NOT NULL, source TEXT NOT NULL, observed TEXT NOT NULL, UNIQUE(review_id,field,before_text))""")
+    db.execute("""CREATE TRIGGER IF NOT EXISTS keep_clarifications BEFORE DELETE ON review_clarifications
+                BEGIN SELECT RAISE(ABORT,'immutable'); END""")
+    db.execute("""CREATE TRIGGER IF NOT EXISTS seal_clarifications BEFORE UPDATE ON review_clarifications
+                BEGIN SELECT RAISE(ABORT,'immutable'); END""")
+
+
+def clarify(db, home, ident, field, before, after, source):
+    """Append a source-checked correction without overwriting the original provider response."""
+    initialize(db)
+    result = db.execute(
+        "SELECT result FROM opportunity_reviews WHERE id=? AND state='completed'",
+        (ident,),
+    ).fetchone()
+    if (
+        field not in FIELDS
+        or not result
+        or json.loads(result[0])[field].count(before) != 1
+        or not after
+        or not source.startswith("https://")
+    ):
+        raise ValueError("clarification lacks an exact source statement")
+    with db:
+        db.execute(
+            "INSERT OR IGNORE INTO review_clarifications(review_id,field,before_text,after_text,source,observed) VALUES(?,?,?,?,?,?)",
+            (ident, field, before, after, source, datetime.now(UTC).isoformat()),
+        )
+    render(db, home, ident)
 
 
 def enqueue(db, packet):
@@ -148,14 +180,17 @@ def analyze(facts):
         model=role["model"],
         reasoning_effort=role["reasoning_effort"],
         schema=SCHEMA,
-        instructions="Assess the supplied public research changes. Give a short material implication, counterevidence and a measurable next check. Use English. Cite the issuer name and distinguish measured data from assumptions. Some event records contain only identifiers; explicitly limit conclusions to supplied evidence. No new forecasts, probabilities, orders or account recommendations.",
+        instructions="Assess the supplied public research changes. Give a short qualitative material implication, counterevidence and a measurable next check. Numerical facts are displayed separately from your interpretation. Do not transcribe amounts, counts, growth rates or prices. Retain exact segment, issuer, metric, comparison period and acquisition scope. Do not use an issuer-wide description for segment evidence. Use English. Cite the issuer name and distinguish measured data from assumptions. Some event records contain only identifiers; explicitly limit conclusions to supplied evidence. No new forecasts, probabilities, orders or account recommendations.",
         input_payload={"material_events": facts},
     )
     if set(response.payload) != set(FIELDS) or not all(
         isinstance(v, str) and 0 < len(v) <= 4000 for v in response.payload.values()
     ):
         raise ValueError("invalid research review response")
-    return response.payload, response.metadata["authoritative_token_usage"]
+    return {
+        **response.payload,
+        "_format": "source_linked_interpretation",
+    }, response.metadata["authoritative_token_usage"]
 
 
 def status(db, ident):
@@ -174,8 +209,9 @@ def status(db, ident):
 
 
 def render(db, home, ident, *, verify=False):
-    state, result, error, usage = db.execute(
-        "SELECT state,result,error,usage FROM opportunity_reviews WHERE id=?", (ident,)
+    state, result, error, usage, raw_input = db.execute(
+        "SELECT state,result,error,usage,input FROM opportunity_reviews WHERE id=?",
+        (ident,),
     ).fetchone()
     dest = custody.private_directory(
         home, Path(home) / "research-reviews", create=not verify
@@ -187,8 +223,68 @@ def render(db, home, ident, *, verify=False):
     ]
     if result:
         note = json.loads(result)
+        clarifications = list(
+            db.execute(
+                "SELECT field,before_text,after_text,source,observed FROM review_clarifications WHERE review_id=? ORDER BY seq",
+                (ident,),
+            )
+        )
+        if clarifications:
+            lines.extend(
+                [
+                    "",
+                    "This assessment includes subsequent source checks. The original model response is retained in the review journal.",
+                ]
+            )
+        facts = json.loads(raw_input)
+        source_claims = [
+            claim
+            for fact in facts
+            for claim in fact.get("public_evidence", [])
+            if claim
+        ]
         for k in FIELDS:
-            lines.extend(["", "## " + k.replace("_", " ").capitalize(), "", note[k]])
+            interpretation = note[k]
+            if note.get("_format") == "source_linked_interpretation":
+                sentences = re.split(r"(?<=[.!?])\s+", interpretation)
+                accepted = [
+                    text
+                    for text in sentences
+                    if not re.search(
+                        r"[$€£]\s*\d|\d[\d.,]*\s*(?:%|×|bps|basis points|million|billion)",
+                        text,
+                        re.I,
+                    )
+                    or any(text in claim for claim in source_claims)
+                ]
+                interpretation = (
+                    " ".join(accepted)
+                    or "Use the dated source evidence below for the numerical assessment."
+                )
+            sources = []
+            for field, before, after, url, checked in clarifications:
+                if field == k:
+                    interpretation = interpretation.replace(before, after, 1)
+                    sources.append(f"[Source check, {checked[:10]}]({url})")
+            lines.extend(
+                ["", "## " + k.replace("_", " ").capitalize(), "", interpretation]
+            )
+            if sources:
+                lines.extend(["", " · ".join(dict.fromkeys(sources))])
+        if note.get("_format") == "source_linked_interpretation":
+            lines.extend(["", "## Dated public evidence", ""])
+            used = set()
+            for fact in facts:
+                symbol = fact.get("symbol")
+                evidence = fact.get("public_evidence") or []
+                if symbol in used or not evidence or not evidence[0]:
+                    continue
+                used.add(symbol)
+                urls = fact.get("public_sources") or []
+                link = f" [Public source]({urls[0]})" if urls else ""
+                lines.append(f"- **{symbol}.** {evidence[0]}{link}")
+                if len(used) == 3:
+                    break
     if error:
         lines.extend(
             [

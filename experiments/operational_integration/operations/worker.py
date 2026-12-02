@@ -219,7 +219,20 @@ def render(r):
     if intelligence.get("private_report"):
         link = f"[Open the investment intelligence report](<{intelligence['private_report']}>). Research sealed {intelligence['observed']}."
         if r.get("investment_intelligence"):
-            text[4:4] = [link, ""]
+            highlights = [link, ""]
+            for candidate in intelligence.get("new_candidates", []):
+                highlights += [
+                    f"**New research candidate · {candidate['symbol']}.** {candidate['summary']} Next check — {candidate['trigger']}",
+                    "",
+                ]
+            if intelligence.get("monitoring_subjects"):
+                highlights += [
+                    "Unchanged monitoring covered "
+                    + ", ".join(intelligence["monitoring_subjects"])
+                    + ".",
+                    "",
+                ]
+            text[4:4] = highlights
         else:
             text += ["", link]
     pointer = r.get("actual_account_report", {}).get("private_report")

@@ -154,7 +154,7 @@ def collect(start, view):
         result["detail_markdown"]["company-research.md"] = (
             followup_report.detail(result["resolution"]["cases"], research)
             + "\n"
-            + details["company-research.md"].replace("# Dated", "## Dated", 1)
+            + re.sub(r"^(#{1,5}) ", r"#\1 ", details["company-research.md"], flags=re.M)
         )
     return result
 
@@ -209,6 +209,25 @@ def current(db, home, status):
                         "unchanged_monitoring",
                     )
                 },
+                "new_candidates": [
+                    {
+                        "symbol": note["symbol"],
+                        "horizon": note["horizon"],
+                        "summary": note["summary"],
+                        "trigger": note["trigger"],
+                    }
+                    for event, note in zip(
+                        packet["resolution_registry"]["events"],
+                        packet["resolution"]["cases"],
+                        strict=True,
+                    )
+                    if event["new_opportunity"]
+                ],
+                "monitoring_subjects": [
+                    event["symbol"]
+                    for event in packet["resolution_registry"]["events"]
+                    if not event["reasons"]
+                ],
                 "codex_review": reviews.status(db, packet.get("codex_review")),
             }
             if "resolution_registry" in packet

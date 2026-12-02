@@ -114,11 +114,23 @@ def markdown(packet):
         f"**{clock(packet['sealed_at'])}** · {phrase(actual.get('decision'), 'No action').capitalize()}",
         "",
         f"{reg['raw_events']} observations covered {reg['unique_opportunities']} opportunities. "
-        f"{reg['new_opportunities']} were new, {reg['thesis_revisions']} had revised evidence and {reg['new_decisions']} had a new investment decision. "
+        f"New opportunities, thesis revisions and new investment decisions totaled {reg['new_opportunities']}, {reg['thesis_revisions']} and {reg['new_decisions']}, respectively. "
         f"{reg['unchanged_monitoring']} were unchanged monitoring observations.",
         "",
     ]
     material = [(e, n) for e, n in zip(events, notes, strict=True) if e["reasons"]]
+    new_cases = [(e, n) for e, n in material if e["new_opportunity"]]
+    if new_cases:
+        lines.extend(["## Newly discovered opportunities", ""])
+        for event, note in new_cases:
+            lines.extend(
+                [
+                    f"**{event['symbol']} · {note['horizon']}.** {prose(note.get('summary'))}",
+                    f"Next check — {prose(note['trigger'])}",
+                    "",
+                ]
+            )
+    material = [(e, n) for e, n in material if not e["new_opportunity"]]
     if material:
         lines.extend(["## What changed", ""])
         for e, n in material[:3]:
@@ -212,7 +224,7 @@ def markdown(packet):
     lines.extend(
         [
             f"The five shadow portfolios have {f['shadow_sessions']} sealed sessions and {sum(f['shadow_fills'].values())} simulated fills. "
-            f"The frozen Nasdaq strategy has {f['nasdaq_sessions']} sealed sessions and {f['nasdaq_fills']} simulated strategy fills. "
+            f"The frozen Nasdaq strategy has {f['nasdaq_sessions']} sealed sessions and {f['nasdaq_fills']} simulated strategy {'fill' if f['nasdaq_fills'] == 1 else 'fills'}. "
             f"The original decision registry has {f['sealed_outcomes']} completed outcomes.",
             "",
         ]
