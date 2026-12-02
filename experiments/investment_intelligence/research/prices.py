@@ -92,9 +92,17 @@ def load_public_closes(
 ):
     cutoff = stamp(as_of)
     day = for_day or completed(cutoff)
-    out = {}
     if day not in (completed(cutoff), previous_session(completed(cutoff))):
         raise ValueError("price view excludes unrelated or future sessions")
+    return archived_closes(cutoff, day, symbols, cache=cache)
+
+
+def archived_closes(as_of, day, symbols, *, cache=CACHE):
+    """Load a specified completed session for an event-window comparison."""
+    cutoff = stamp(as_of)
+    if not session(day) or close(day) > cutoff:
+        return {}
+    out = {}
     if custody.private_directory(cache) is None:
         return out
     for sym in dict.fromkeys(symbols):

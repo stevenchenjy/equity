@@ -658,8 +658,11 @@ def filed_event(case_row, runtime, cutoff):
 def build(
     as_of, symbols=(), *, runtime=RUNTIME, registry_home=registry.REG, cache=CACHE
 ):
+    from ..resolution.cases import extra_candidates, source_inputs
+
     cutoff = stamp(as_of)
     daily, capital, published = publication(runtime, cutoff)
+    discovery_inputs = source_inputs(daily, capital, cutoff, published)
     watch = {
         r["ticker"]: r
         for r in daily.get("watch_candidates", [])
@@ -739,9 +742,10 @@ def build(
     )
     names = list(
         dict.fromkeys(
-            targets + positive + recent[:2] + ["QQQ", "SH"] + additional + negative[:2]
+            targets + positive + recent + ["QQQ", "SH"] + additional + negative[:2]
         )
     )
+    names.extend(extra_candidates(discovery_inputs, names))
     prices = load_public_closes(cutoff, names, cache=cache)
     mk = refresh_market(
         market_data(runtime, cutoff, market_rows, prices), cutoff, cache=cache
@@ -822,6 +826,7 @@ def build(
         "public_reference_prices": prices,
         "instrument_symbols": targets,
         "production_publication_at": published,
+        "discovery_inputs": discovery_inputs,
         "coverage": {
             "ranked_watch": len(watch),
             "current_material_event_issuers": len(recent),
