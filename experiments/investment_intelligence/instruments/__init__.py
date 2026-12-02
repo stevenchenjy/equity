@@ -25,6 +25,7 @@ from .economics import (
     route_template,
 )
 from .market import clock, collect, session_label
+from .market_hours import ROLES, net_debit, validation
 
 HERE = Path(__file__).resolve().parent
 RISK = HERE.parents[1] / "operational_integration/strategy/results/risk.json"
@@ -302,14 +303,11 @@ def analyze(sym, market, portfolio, at):
     if spot and {"call", "higher_call"} <= legs.keys():
         lo, hi = legs["call"], legs["higher_call"]
         combo = options.get("combo")
-        debit = combo.get("ask") if combo else None
-        if debit is not None and (debit <= 0 or debit >= hi["strike"] - lo["strike"]):
-            debit = None
+        debit = net_debit(combo or {}, hi["strike"] - lo["strike"])
+        method = "broker_combo_indication" if debit is not None else "unavailable"
         if debit is None and lo.get("ask") and hi.get("bid"):
             debit = lo["ask"] - hi["bid"]
             method = "non_atomic_long_ask_minus_short_bid"
-        else:
-            method = "broker_combo_indication"
         routes["defined_risk_spread"] = option_package(
             "defined_risk_spread",
             [(lo, 1), (hi, -1)],
@@ -478,6 +476,20 @@ def build(as_of, symbols, portfolio=None):
         "sample_started_at": market["sample_started_at"],
         "session": market["session"],
         "auth_status": market["auth_status"],
+        "market_hours_validation": validation(market, symbols, evidence_cutoff),
+        "request_telemetry": market.get(
+            "request_telemetry",
+            {
+                "business_tool_attempts": 0,
+                "attempts_by_tool": {},
+                "logical_reads": 0,
+                "successful_reads": 0,
+                "failed_reads_by_code": {},
+                "processing_issues_by_code": {v: 1 for v in market["issues"].values()},
+                "contract_snapshot_requests_saved_by_batch": 0,
+                "model_calls": 0,
+            },
+        ),
         "symbols": [
             analyze(s, market, portfolio or {}, evidence_cutoff) for s in symbols
         ],
@@ -510,6 +522,8 @@ def persistable(report):
             "owner_live_command",
             "actual_orders",
             "simulated_fills",
+            "market_hours_validation",
+            "request_telemetry",
         )
     }
     result.update(
@@ -576,7 +590,7 @@ def persistable(report):
                         )
                         for v in legs.values()
                     ),
-                    "current_5s_leg_books": bool(legs)
+                    "current_5s_leg_books": set(legs) == set(ROLES)
                     and all(v.get("fresh_at_completion") for v in legs.values()),
                     "combo_returned": bool(item["options"].get("combo")),
                     "atomic_execution_verified": False,

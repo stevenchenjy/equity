@@ -13,8 +13,40 @@ def render(report):
         f"{report['session'].replace('_', ' ')}. Observations completed {report['completed_at']}. The reference is ${report['research_reference_usd']:,} of hypothetical exposure. All routes are research scenarios.",
         "",
     ]
+    validation = report.get("market_hours_validation", {})
+    if validation:
+        status = validation["status"]
+        if status == "pending_regular_session":
+            out.append(
+                f"The sample finished outside regular hours. The next eligible regular session opens at {validation['next_regular_open']}. The scheduled callback will record its own observation time."
+            )
+        elif status == "regular_sample_unavailable":
+            out.append(
+                "The callback could not verify a complete regular-session collection window. The next regular callback will retry."
+            )
+        else:
+            basis = (
+                "Fixture"
+                if status == "fixture_regular_sample"
+                else "Authenticated regular-session"
+            )
+            out.append(
+                f"{basis} sample. {validation['synchronized_vertical_count']} of {len(validation['subjects'])} subjects had a current underlying and both call-leg venue books at completion. No independently timestamped firm complex quote was available."
+            )
+        out.append("")
+    by_symbol = {x["symbol"]: x for x in validation.get("subjects", [])}
     for item in report["symbols"]:
         out.extend([f"### {item['symbol']}", ""])
+        check = by_symbol.get(item["symbol"])
+        if check:
+            states = ", ".join(
+                f"{k.replace('_', ' ')} {v['status'].replace('_', ' ')}"
+                for k, v in check["leg_books"].items()
+            )
+            out.append(
+                f"At the sample cutoff, the underlying venue book was {check['underlying_book']['status'].replace('_', ' ')}. Option venue checks returned {states}. Vertical pricing used {check['vertical_price_evidence'].replace('_', ' ')}."
+            )
+            out.append("")
         public = item.get("public_illustration")
         if retained:
             routes = [

@@ -1,7 +1,9 @@
 """Memory-only authenticated observations. No raw response cache or order transport."""
 
+from collections import Counter
 from datetime import UTC, date, datetime, time, timedelta
 from functools import partial
+import json
 from time import monotonic
 
 from experiments.operational_integration.broker.adapter import (
@@ -22,12 +24,74 @@ from experiments.phase_vi.execution.calendar_clock import (
 from .economics import PRODUCTS, number, realized_vol
 
 
+class MeteredTransport:
+    """Count actual eligible tool invocations, including the existing reader's retries."""
+
+    def __init__(self, conn, deadline):
+        self.conn = conn
+        self.tools = conn.tools
+        self.auth_status = conn.auth_status
+        self.deadline = deadline
+        self.attempts = Counter()
+
+    def call(self, tool, params):
+        if monotonic() >= self.deadline:
+            raise BrokerError("sample_deadline")
+        if tool in self.tools and self.auth_status == "authenticated":
+            self.attempts[tool] += 1
+        response = self.conn.call(tool, params)
+        if tool.startswith("quote_"):
+            classify_quote_permission(response)
+        return response
+
+
+def classify_quote_permission(response):
+    """Recognize the documented denial/partial entitlement without retaining payloads."""
+    if not isinstance(response, dict):
+        return
+    value = response.get("structuredContent")
+    if value is None:
+        content = response.get("content")
+        if (
+            not isinstance(content, list)
+            or len(content) != 1
+            or not isinstance(content[0], dict)
+        ):
+            return
+        raw = content[0].get("text")
+        if not isinstance(raw, str) or not any(
+            token in raw for token in ("permission_denied", '"skipped"', "-9")
+        ):
+            return
+        try:
+            value = json.loads(raw)
+        except (TypeError, ValueError):
+            return
+    if not isinstance(value, dict):
+        return
+    error = value.get("error") or {}
+    if (
+        value.get("ret_code") == -9
+        or isinstance(error, dict)
+        and error.get("code") == "permission_denied"
+    ):
+        raise BrokerError("permission_denied")
+    for payload in (value, value.get("data"), value.get("d")):
+        if isinstance(payload, dict) and payload.get("skipped"):
+            raise BrokerError("partial_provider_response")
+
+
 class TimedReader(Reader):
     """Bound subsequent requests across all symbols, including rate-limit retries."""
 
     def __init__(self, transport, seconds=50):
-        super().__init__(transport, provenance="authenticated_mcp")
         self.deadline = monotonic() + seconds
+        super().__init__(
+            MeteredTransport(transport, self.deadline), provenance="authenticated_mcp"
+        )
+        self.reads = Counter()
+        self.successes = Counter()
+        self.failures = Counter()
         self.stop_reason = None
 
     def read(self, tool, params):
@@ -36,9 +100,14 @@ class TimedReader(Reader):
         if self.stop_reason:
             raise BrokerError(self.stop_reason)
         try:
-            return super().read(tool, params)
+            self.reads[tool] += 1
+            result = super().read(tool, params)
+            self.successes[tool] += 1
+            return result
         except BrokerError as exc:
+            self.failures[exc.code] += 1
             if exc.code in (
+                "sample_deadline",
                 "transport_timeout",
                 "transport_unavailable",
                 "authentication_required",
@@ -102,6 +171,36 @@ def snapshot_batch(r, names):
             raise BrokerError("future_provider_snapshot")
         out[key] = {"received_at": at, "asof": asof, "raw": item}
     return out
+
+
+def contract_snapshots(reader, groups, issues):
+    if not groups:
+        return {}, 0
+    names = [n for group in groups.values() for n in group]
+    result = safe(partial(snapshot_batch, reader, names), issues, "contract_snapshots")
+    if result is not None:
+        return result, len(groups) - 1
+    # A skipped/denied group must not suppress the other underlyings. Global
+    # auth, transport, quota and cooldown failures stay bounded by the reader.
+    recoverable = {
+        "permission_denied",
+        "partial_provider_response",
+        "snapshot_symbol_binding_failed",
+        "future_provider_snapshot",
+        "invalid_provider_response",
+    }
+    if len(groups) == 1 or issues["contract_snapshots"] not in recoverable:
+        return {}, 0
+    recovered = {}
+    for symbol, contracts in groups.items():
+        rows = safe(
+            partial(snapshot_batch, reader, contracts),
+            issues,
+            symbol + "/contract_snapshots",
+        )
+        if rows:
+            recovered.update(rows)
+    return recovered, 0
 
 
 def book(r, symbol):
@@ -322,7 +421,11 @@ def collect(conn, symbols):
     limits = {}
     for s in full:
         snap = snaps.get(s)
-        b = safe(partial(book, reader, s), issues, s + "/book")
+        b = (
+            safe(partial(book, reader, s), issues, s + "/book")
+            if s not in symbols
+            else None
+        )
         regular = safe(partial(bars, reader, s, d), issues, s + "/regular_closes")
         mark = number(snap["raw"].get("last_price")) if snap else None
         if mark and mark > 0 and snap["asof"]:
@@ -404,6 +507,7 @@ def collect(conn, symbols):
                     if val and isinstance(val["data"], dict)
                     else {}
                 )
+    selected = {}
     for s in symbols:
         if s not in assets:
             continue
@@ -412,18 +516,22 @@ def collect(conn, symbols):
             issues,
             s + "/chain",
         )
-        if not sel:
+        if sel:
+            selected[s] = sel
+    # Batch contracts for all subjects; individual venue books are still read for each leg.
+    groups = {
+        s: [v["code"].removeprefix("US.") for v in terms]
+        for s, (_, terms) in selected.items()
+    }
+    quotes, saved = contract_snapshots(reader, groups, issues)
+    for s in symbols:
+        underlying_book = safe(partial(book, reader, s), issues, s + "/book")
+        if s in assets:
+            assets[s]["book"] = underlying_book
+        if s not in selected:
             continue
-        meta, terms = sel
+        meta, terms = selected[s]
         names = [v["code"].removeprefix("US.") for v in terms]
-        quotes = (
-            safe(
-                partial(snapshot_batch, reader, names),
-                issues,
-                s + "/contract_snapshots",
-            )
-            or {}
-        )
         legs = {}
         for role, term, name in zip(
             ("call", "higher_call", "put"), terms, names, strict=True
@@ -462,6 +570,17 @@ def collect(conn, symbols):
             )
     return {
         "assets": assets,
+        "provenance": "authenticated_mcp",
+        "request_telemetry": {
+            "business_tool_attempts": sum(reader.transport.attempts.values()),
+            "attempts_by_tool": dict(reader.transport.attempts),
+            "logical_reads": sum(reader.reads.values()),
+            "successful_reads": sum(reader.successes.values()),
+            "failed_reads_by_code": dict(reader.failures),
+            "processing_issues_by_code": dict(Counter(issues.values())),
+            "contract_snapshot_requests_saved_by_batch": saved,
+            "model_calls": 0,
+        },
         "options": opts,
         "margins": margins,
         "limits": limits,
