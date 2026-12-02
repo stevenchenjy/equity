@@ -318,6 +318,12 @@ def attach_original_cases(db, packet, cutoff):
 
     first = json.loads(row[0])
     original = first["research"]
+    generation = packet["research"].get("discovery_inputs") or {}
+    # Re-open native blocker details only from the very same signed publication.
+    if generation.get("as_of") and generation["as_of"] == original.get(
+        "production_publication_at"
+    ):
+        original = {**original, "discovery_inputs": generation}
     original_notes = followup.resolve(original, cutoff)
 
     def pair(c):
