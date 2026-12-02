@@ -28,7 +28,13 @@ def initialize(db):
         CREATE TRIGGER IF NOT EXISTS seal_events BEFORE UPDATE ON opportunity_events
             BEGIN SELECT RAISE(ABORT,'immutable'); END;
         CREATE TABLE IF NOT EXISTS discovery_events(
-            seq INTEGER PRIMARY KEY, slot TEXT NOT NULL, evidence_key TEXT NOT NULL UNIQUE);
+            seq INTEGER PRIMARY KEY, slot TEXT NOT NULL, stream TEXT NOT NULL,
+            evidence_key TEXT NOT NULL, event_id TEXT NOT NULL UNIQUE);
+        CREATE INDEX IF NOT EXISTS discovery_stream ON discovery_events(stream,seq);
+        CREATE TRIGGER IF NOT EXISTS seal_discovery BEFORE UPDATE ON discovery_events
+            BEGIN SELECT RAISE(ABORT,'immutable'); END;
+        CREATE TRIGGER IF NOT EXISTS keep_discovery BEFORE DELETE ON discovery_events
+            BEGIN SELECT RAISE(ABORT,'immutable'); END;
     """)
 
 
@@ -185,14 +191,29 @@ def record(db, packet):
                 json.dumps(r, sort_keys=True),
             ),
         )
-    new = []
+    new = {}
     for lead in packet["resolution"]["discovery"].get("leads", []):
-        inserted = db.execute(
-            "INSERT OR IGNORE INTO discovery_events(slot,evidence_key) VALUES(?,?)",
-            (packet["slot"], lead["evidence_key"]),
-        ).rowcount
-        if inserted:
-            new.append(lead["evidence_key"])
+        source_key = lead["evidence_key"]
+        # A leadership change can recur. An SEC accession can only be new once.
+        stream = (
+            lead["kind"]
+            if lead["kind"] in ("sector_comparison", "ranked_stock", "ranked_etf")
+            else source_key
+        )
+        prior = db.execute(
+            "SELECT evidence_key FROM discovery_events WHERE stream=? ORDER BY seq DESC LIMIT 1",
+            (stream,),
+        ).fetchone()
+        if prior and prior[0] == source_key:
+            continue
+        event_id = key(
+            ["discovery", stream, source_key, packet["slot"], packet["sealed_at"]]
+        )
+        db.execute(
+            "INSERT INTO discovery_events(slot,stream,evidence_key,event_id) VALUES(?,?,?,?)",
+            (packet["slot"], stream, source_key, event_id),
+        )
+        new[source_key] = event_id
     # Cutoff-bounded distinct IDs. The current slice and the cumulative population
     # answer different questions when a subject appears in many half-hour reports.
     population = db.execute("""SELECT COUNT(*), COUNT(DISTINCT subject),
@@ -216,7 +237,8 @@ def record(db, packet):
         protocol=PROTOCOL_SHA,
         registration_commit=REGISTERED_COMMIT,
         events=rows,
-        discovery_events=new,
+        discovery_events=list(new),
+        discovery_event_ids=new,
         raw_events=len(rows),
         unique_opportunities=len({r["opportunity_id"] for r in rows}),
         new_opportunities=sum(r["new_opportunity"] for r in rows),
@@ -250,6 +272,13 @@ def verify(db, packet):
         or stored != actual["events"]
         or transitions(db, packet) != stored
         or leads != actual["discovery_events"]
+        or dict(
+            db.execute(
+                "SELECT evidence_key,event_id FROM discovery_events WHERE slot=?",
+                (packet["slot"],),
+            )
+        )
+        != actual["discovery_event_ids"]
     ):
         raise ValueError(
             "resolution event differs from registered point-in-time evidence"

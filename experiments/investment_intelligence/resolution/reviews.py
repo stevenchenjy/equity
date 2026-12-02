@@ -24,7 +24,7 @@ SCHEMA = {
 def initialize(db):
     db.execute("""CREATE TABLE IF NOT EXISTS opportunity_reviews(
         id TEXT PRIMARY KEY, slot TEXT NOT NULL, input TEXT NOT NULL, state TEXT NOT NULL,
-        claimed_at TEXT, finished_at TEXT, result TEXT, usage TEXT, error TEXT)""")
+        claimed_at TEXT, finished_at TEXT, result TEXT, usage TEXT, error TEXT, rendered_state TEXT)""")
 
 
 def enqueue(db, packet):
@@ -84,7 +84,7 @@ def enqueue(db, packet):
     new = set(registry["discovery_events"])
     for lead in packet["resolution"]["discovery"].get("leads", []):
         if lead["evidence_key"] in new:
-            tokens.append(lead["evidence_key"])
+            tokens.append(registry["discovery_event_ids"][lead["evidence_key"]])
             facts.append(
                 {
                     "symbol": lead["symbol"],
@@ -173,11 +173,13 @@ def status(db, ident):
     }
 
 
-def render(db, home, ident):
+def render(db, home, ident, *, verify=False):
     state, result, error, usage = db.execute(
         "SELECT state,result,error,usage FROM opportunity_reviews WHERE id=?", (ident,)
     ).fetchone()
-    dest = custody.private_directory(home, Path(home) / "research-reviews", create=True)
+    dest = custody.private_directory(
+        home, Path(home) / "research-reviews", create=not verify
+    )
     lines = [
         "# Material-change research review",
         "",
@@ -202,7 +204,22 @@ def render(db, home, ident):
                 f"Codex reported {u['input_tokens']:,} input tokens and {u['output_tokens']:,} output tokens.",
             ]
         )
-    written(dest / (ident + ".md"), ("\n".join(lines) + "\n").encode())
+    raw = ("\n".join(lines) + "\n").encode()
+    target = Path(home) / "research-reviews" / (ident + ".md")
+    existing = custody.read(target, private=True, missing=True) if dest else None
+    if verify:
+        if existing != raw:
+            raise ValueError(
+                "research review rendering differs from its recorded state"
+            )
+        return
+    if existing != raw:
+        written(target, raw)
+    with db:
+        db.execute(
+            "UPDATE opportunity_reviews SET rendered_state=? WHERE id=? AND state=? AND rendered_state IS NOT ?",
+            (state, ident, state, state),
+        )
 
 
 def dispatch(db, home, call=analyze):
@@ -256,9 +273,21 @@ def dispatch(db, home, call=analyze):
                 ),
             )
         render(db, home, ident)
-    # Restore a missing sidecar following an interruption after its database commit.
-    for (ident,) in db.execute(
+    # A crash can leave a previous rendering in place after the database commit.
+    # Repair any interrupted transition and check a bounded recent set for loss.
+    waiting = db.execute(
+        "SELECT id FROM opportunity_reviews WHERE rendered_state IS NOT state"
+    ).fetchall()
+    recent = db.execute(
         "SELECT id FROM opportunity_reviews ORDER BY rowid DESC LIMIT 5"
-    ):
-        if not (Path(home) / "research-reviews" / (ident + ".md")).is_file():
-            render(db, home, ident)
+    ).fetchall()
+    for (ident,) in dict.fromkeys(waiting + recent):
+        render(db, home, ident)
+
+
+def audit(db, home):
+    counts = {}
+    for ident, state in db.execute("SELECT id,state FROM opportunity_reviews"):
+        render(db, home, ident, verify=True)
+        counts[state] = counts.get(state, 0) + 1
+    return counts

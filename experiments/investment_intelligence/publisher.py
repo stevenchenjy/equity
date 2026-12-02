@@ -350,6 +350,7 @@ def audit(db, home):
         "SELECT slot,body FROM bundles WHERE slot LIKE 'intelligence/%' ORDER BY rowid"
     )
     packets, observed, decisions = 0, 0, set()
+    resolution_total = None
     previous = {}
     for slot, raw in rows:
         packet = json.loads(raw)
@@ -410,6 +411,7 @@ def audit(db, home):
             observed += 1
         if "resolution_registry" in packet:
             versions.verify(db, packet)
+            resolution_total = packet["resolution_registry"]["cumulative"]
         packets += 1
     if (
         packets
@@ -418,6 +420,14 @@ def audit(db, home):
     ):
         raise ValueError("observation without sealed research packet")
     return {
+        **(
+            {
+                "opportunity_resolution": resolution_total,
+                "material_reviews": reviews.audit(db, home),
+            }
+            if resolution_total
+            else {}
+        ),
         "reports": packets,
         "observations": observed,
         "distinct_decisions": len(decisions),

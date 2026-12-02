@@ -162,6 +162,19 @@ class Versions(unittest.TestCase):
             (self.home / "research-reviews" / (ident + ".md")).read_text(),
         )
 
+    def test_stale_render_of_completed_review_heals_without_new_call(self):
+        packet = self.publish()
+        path = self.home / "research-reviews" / (packet["codex_review"] + ".md")
+        expected = path.read_bytes()
+        path.write_bytes(b"Review status is running.")
+        with self.assertRaisesRegex(ValueError, "rendering differs"):
+            publisher.audit(self.db, self.home)
+        reviews.dispatch(self.db, self.home, lambda _: self.fail("duplicate inference"))
+        self.assertEqual(path.read_bytes(), expected)
+        self.assertEqual(
+            publisher.audit(self.db, self.home)["material_reviews"], {"completed": 1}
+        )
+
     def test_registration_precedes_receipt_and_history_is_immutable(self):
         self.assertFalse(versions.eligible("2026-12-01T15:00:00Z"))
         self.publish()
