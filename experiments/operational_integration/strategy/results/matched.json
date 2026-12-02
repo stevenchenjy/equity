@@ -1,0 +1,4951 @@
+[
+  {
+    "eligible": "2026-11-20T16:00:00-05:00",
+    "entry_incremental_net_delta_dollars": 18253.50036621,
+    "entry_incremental_qqq_beta_dollars": 18253.50036621,
+    "entry_reason": "",
+    "entry_status": "filled",
+    "fills": [
+      {
+        "at": "2026-11-19T21:00:00+00:00",
+        "fee": 5.73096941,
+        "order_id": "ordinary/common_inventory",
+        "price": 716.3711757,
+        "quantity": 80,
+        "settlement_date": "2026-11-20",
+        "symbol": "SPY"
+      },
+      {
+        "at": "2026-11-20T21:00:00+00:00",
+        "fee": 1.82662796,
+        "order_id": "ordinary/entry",
+        "price": 608.87598806,
+        "quantity": 30,
+        "settlement_date": "2026-11-23",
+        "symbol": "QQQ"
+      },
+      {
+        "at": "2026-11-30T21:00:00+00:00",
+        "fee": 1.97306816,
+        "order_id": "ordinary/horizon_exit",
+        "price": 657.68938521,
+        "quantity": -30.0,
+        "settlement_date": "2026-12-01",
+        "symbol": "QQQ"
+      }
+    ],
+    "horizon_nav": 102810.58824252,
+    "inventory": 80,
+    "model": "funded simulated overlay on observed adjusted closes",
+    "monitored": [
+      {
+        "beta_to_spy": 0.57291145,
+        "borrow": 0.0,
+        "cash": 42692.79415262,
+        "cash_interest": 8.21917808,
+        "date": "2026-11-19",
+        "economic_exposure": {
+          "SPY": 0.57291145
+        },
+        "effective_leverage": 0.57291145,
+        "fees": 5.73096941,
+        "financing": 0.0,
+        "funded_hhi": 0.32822753,
+        "gross_leg_delta": 0.57291145,
+        "insolvent": false,
+        "linear_es95": 0.01148517,
+        "linear_var95": 0.00849073,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 99962.39376199,
+        "net_delta": 0.57291145,
+        "positions": {
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 34055.24712584,
+        "slippage": 11.45964688,
+        "spendable": 42692.79415262,
+        "spread_cost": 28.6347998,
+        "unrealized_pnl": -40.09444669
+      },
+      {
+        "beta_to_spy": 0.83582101,
+        "borrow": 0.0,
+        "cash": 24428.19687961,
+        "cash_interest": 11.72817486,
+        "date": "2026-11-20",
+        "economic_exposure": {
+          "QQQ": 0.18651429,
+          "SPY": 0.56387836
+        },
+        "effective_leverage": 0.75039265,
+        "fees": 7.55759737,
+        "financing": 0.0,
+        "funded_hhi": 0.35274639,
+        "gross_leg_delta": 0.75039265,
+        "insolvent": false,
+        "linear_es95": 0.01822614,
+        "linear_var95": 0.01248895,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 97866.49705051,
+        "net_delta": 0.75039265,
+        "positions": {
+          "QQQ": 30.0,
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 51245.14772431,
+        "slippage": 15.11217231,
+        "spendable": 24428.19687961,
+        "spread_cost": 37.76154999,
+        "unrealized_pnl": -2137.67352698
+      },
+      {
+        "beta_to_spy": 0.84820611,
+        "borrow": 0.0,
+        "cash": 24434.22027062,
+        "cash_interest": 17.75156587,
+        "date": "2026-11-23",
+        "economic_exposure": {
+          "QQQ": 0.19195306,
+          "SPY": 0.56790322
+        },
+        "effective_leverage": 0.75985628,
+        "fees": 7.55759737,
+        "financing": 0.0,
+        "funded_hhi": 0.35936004,
+        "gross_leg_delta": 0.75985628,
+        "insolvent": false,
+        "linear_es95": 0.01844589,
+        "linear_var95": 0.01239855,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 101748.31939172,
+        "net_delta": 0.75985628,
+        "positions": {
+          "QQQ": 30.0,
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 54421.84679973,
+        "slippage": 15.11217231,
+        "spendable": 24434.22027062,
+        "spread_cost": 37.76154999,
+        "unrealized_pnl": 1738.12542321
+      },
+      {
+        "beta_to_spy": 0.84653568,
+        "borrow": 0.0,
+        "cash": 24436.2285627,
+        "cash_interest": 19.75985795,
+        "date": "2026-11-24",
+        "economic_exposure": {
+          "QQQ": 0.18938158,
+          "SPY": 0.56887094
+        },
+        "effective_leverage": 0.75825253,
+        "fees": 7.55759737,
+        "financing": 0.0,
+        "funded_hhi": 0.35947954,
+        "gross_leg_delta": 0.75825253,
+        "insolvent": false,
+        "linear_es95": 0.01838459,
+        "linear_var95": 0.01234753,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 101081.63017403,
+        "net_delta": 0.75825253,
+        "positions": {
+          "QQQ": 30.0,
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 53676.3266188,
+        "slippage": 15.11217231,
+        "spendable": 24436.2285627,
+        "spread_cost": 37.76154999,
+        "unrealized_pnl": 1069.42791345
+      },
+      {
+        "beta_to_spy": 0.84504329,
+        "borrow": 0.0,
+        "cash": 24438.23701984,
+        "cash_interest": 21.76831509,
+        "date": "2026-11-25",
+        "economic_exposure": {
+          "QQQ": 0.18868436,
+          "SPY": 0.5688539
+        },
+        "effective_leverage": 0.75753826,
+        "fees": 7.55759737,
+        "financing": 0.0,
+        "funded_hhi": 0.35919655,
+        "gross_leg_delta": 0.75753826,
+        "insolvent": false,
+        "linear_es95": 0.01836191,
+        "linear_var95": 0.01232995,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 100792.13777668,
+        "net_delta": 0.75753826,
+        "positions": {
+          "QQQ": 30.0,
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 53466.68071968,
+        "slippage": 15.11217231,
+        "spendable": 24438.23701984,
+        "spread_cost": 37.76154999,
+        "unrealized_pnl": 777.92705896
+      },
+      {
+        "beta_to_spy": 0.85054443,
+        "borrow": 0.0,
+        "cash": 24442.25426429,
+        "cash_interest": 25.78555953,
+        "date": "2026-11-27",
+        "economic_exposure": {
+          "QQQ": 0.19102276,
+          "SPY": 0.56990409
+        },
+        "effective_leverage": 0.76092685,
+        "fees": 7.55759737,
+        "financing": 0.0,
+        "funded_hhi": 0.36128037,
+        "gross_leg_delta": 0.76092685,
+        "insolvent": false,
+        "linear_es95": 0.01845948,
+        "linear_var95": 0.01240224,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 102237.55455725,
+        "net_delta": 0.76092685,
+        "positions": {
+          "QQQ": 30.0,
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 54499.36106629,
+        "slippage": 15.11217231,
+        "spendable": 24442.25426429,
+        "spread_cost": 37.76154999,
+        "unrealized_pnl": 2219.32659509
+      },
+      {
+        "beta_to_spy": 0.570307,
+        "borrow": 0.0,
+        "cash": 44176.9896097,
+        "cash_interest": 31.81241675,
+        "date": "2026-11-30",
+        "economic_exposure": {
+          "SPY": 0.570307
+        },
+        "effective_leverage": 0.570307,
+        "fees": 9.53066553,
+        "financing": 0.0,
+        "funded_hhi": 0.32525008,
+        "gross_leg_delta": 0.570307,
+        "insolvent": false,
+        "linear_es95": 0.01239076,
+        "linear_var95": 0.00845214,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 102810.58824252,
+        "net_delta": 0.570307,
+        "positions": {
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 35172.4899083,
+        "slippage": 19.059098,
+        "spendable": 24448.2811215,
+        "spread_cost": 47.63380035,
+        "unrealized_pnl": 1323.90457675
+      }
+    ],
+    "nav_difference_vs_no_trade": 1445.58264629,
+    "orders": [
+      {
+        "id": "ordinary/common_inventory",
+        "reason": "",
+        "status": "filled"
+      },
+      {
+        "id": "ordinary/entry",
+        "reason": "",
+        "status": "filled"
+      },
+      {
+        "id": "ordinary/horizon_exit",
+        "reason": "",
+        "status": "filled"
+      }
+    ],
+    "realized_signal_hedge_beta_spy_to_qqq": 0.5946479,
+    "requested_legs": [
+      [
+        "QQQ",
+        30
+      ]
+    ],
+    "requested_signed_qqq_beta_dollars": 19351.19934082,
+    "return_difference_vs_no_trade": 0.01446126,
+    "route": "ordinary",
+    "settlement_or_forced_events": [],
+    "sizing_only_thousandth_share_control": {
+      "modeled_unit_precision": "0.001 shares",
+      "signed_qqq_beta_dollars": 19351.19934082,
+      "units": [
+        [
+          "QQQ",
+          30.0
+        ]
+      ]
+    },
+    "source_cutoff": "2026-11-19T16:00:00-05:00",
+    "start_cash": 42692.79415262,
+    "start_nav": 99962.39376199,
+    "target_qqq_beta_dollars": 19351.19934082,
+    "total_return_from_signal": 0.02849266
+  },
+  {
+    "eligible": "2026-11-20T16:00:00-05:00",
+    "entry_incremental_net_delta_dollars": 18253.50036621,
+    "entry_incremental_qqq_beta_dollars": 18253.50036621,
+    "entry_reason": "",
+    "entry_status": "filled",
+    "fills": [
+      {
+        "at": "2026-11-19T21:00:00+00:00",
+        "fee": 5.73096941,
+        "order_id": "margin/common_inventory",
+        "price": 716.3711757,
+        "quantity": 80,
+        "settlement_date": "2026-11-20",
+        "symbol": "SPY"
+      },
+      {
+        "at": "2026-11-20T21:00:00+00:00",
+        "fee": 1.82662796,
+        "order_id": "margin/entry",
+        "price": 608.87598806,
+        "quantity": 30,
+        "settlement_date": "2026-11-23",
+        "symbol": "QQQ"
+      },
+      {
+        "at": "2026-11-30T21:00:00+00:00",
+        "fee": 1.97306816,
+        "order_id": "margin/horizon_exit",
+        "price": 657.68938521,
+        "quantity": -30.0,
+        "settlement_date": "2026-12-01",
+        "symbol": "QQQ"
+      }
+    ],
+    "horizon_nav": 102810.58824252,
+    "inventory": 80,
+    "model": "funded simulated overlay on observed adjusted closes",
+    "monitored": [
+      {
+        "beta_to_spy": 0.57291145,
+        "borrow": 0.0,
+        "cash": 42692.79415262,
+        "cash_interest": 8.21917808,
+        "date": "2026-11-19",
+        "economic_exposure": {
+          "SPY": 0.57291145
+        },
+        "effective_leverage": 0.57291145,
+        "fees": 5.73096941,
+        "financing": 0.0,
+        "funded_hhi": 0.32822753,
+        "gross_leg_delta": 0.57291145,
+        "insolvent": false,
+        "linear_es95": 0.01148517,
+        "linear_var95": 0.00849073,
+        "maintenance_required": 17180.87988281,
+        "margin_call": false,
+        "margin_utilization": 0.17187343,
+        "nav": 99962.39376199,
+        "net_delta": 0.57291145,
+        "positions": {
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 34055.24712584,
+        "slippage": 11.45964688,
+        "spendable": 42692.79415262,
+        "spread_cost": 28.6347998,
+        "unrealized_pnl": -40.09444669
+      },
+      {
+        "beta_to_spy": 0.83582101,
+        "borrow": 0.0,
+        "cash": 24428.19687961,
+        "cash_interest": 11.72817486,
+        "date": "2026-11-20",
+        "economic_exposure": {
+          "QQQ": 0.18651429,
+          "SPY": 0.56387836
+        },
+        "effective_leverage": 0.75039265,
+        "fees": 7.55759737,
+        "financing": 0.0,
+        "funded_hhi": 0.35274639,
+        "gross_leg_delta": 0.75039265,
+        "insolvent": false,
+        "linear_es95": 0.01822614,
+        "linear_var95": 0.01248895,
+        "maintenance_required": 22031.49005127,
+        "margin_call": false,
+        "margin_utilization": 0.2251178,
+        "nav": 97866.49705051,
+        "net_delta": 0.75039265,
+        "positions": {
+          "QQQ": 30.0,
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 51245.14772431,
+        "slippage": 15.11217231,
+        "spendable": 24428.19687961,
+        "spread_cost": 37.76154999,
+        "unrealized_pnl": -2137.67352698
+      },
+      {
+        "beta_to_spy": 0.84820611,
+        "borrow": 0.0,
+        "cash": 24434.22027062,
+        "cash_interest": 17.75156587,
+        "date": "2026-11-23",
+        "economic_exposure": {
+          "QQQ": 0.19195306,
+          "SPY": 0.56790322
+        },
+        "effective_leverage": 0.75985628,
+        "fees": 7.55759737,
+        "financing": 0.0,
+        "funded_hhi": 0.35936004,
+        "gross_leg_delta": 0.75985628,
+        "insolvent": false,
+        "linear_es95": 0.01844589,
+        "linear_var95": 0.01239855,
+        "maintenance_required": 23194.22973633,
+        "margin_call": false,
+        "margin_utilization": 0.22795688,
+        "nav": 101748.31939172,
+        "net_delta": 0.75985628,
+        "positions": {
+          "QQQ": 30.0,
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 54421.84679973,
+        "slippage": 15.11217231,
+        "spendable": 24434.22027062,
+        "spread_cost": 37.76154999,
+        "unrealized_pnl": 1738.12542321
+      },
+      {
+        "beta_to_spy": 0.84653568,
+        "borrow": 0.0,
+        "cash": 24436.2285627,
+        "cash_interest": 19.75985795,
+        "date": "2026-11-24",
+        "economic_exposure": {
+          "QQQ": 0.18938158,
+          "SPY": 0.56887094
+        },
+        "effective_leverage": 0.75825253,
+        "fees": 7.55759737,
+        "financing": 0.0,
+        "funded_hhi": 0.35947954,
+        "gross_leg_delta": 0.75825253,
+        "insolvent": false,
+        "linear_es95": 0.01838459,
+        "linear_var95": 0.01234753,
+        "maintenance_required": 22993.6204834,
+        "margin_call": false,
+        "margin_utilization": 0.22747576,
+        "nav": 101081.63017403,
+        "net_delta": 0.75825253,
+        "positions": {
+          "QQQ": 30.0,
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 53676.3266188,
+        "slippage": 15.11217231,
+        "spendable": 24436.2285627,
+        "spread_cost": 37.76154999,
+        "unrealized_pnl": 1069.42791345
+      },
+      {
+        "beta_to_spy": 0.84504329,
+        "borrow": 0.0,
+        "cash": 24438.23701984,
+        "cash_interest": 21.76831509,
+        "date": "2026-11-25",
+        "economic_exposure": {
+          "QQQ": 0.18868436,
+          "SPY": 0.5688539
+        },
+        "effective_leverage": 0.75753826,
+        "fees": 7.55759737,
+        "financing": 0.0,
+        "funded_hhi": 0.35919655,
+        "gross_leg_delta": 0.75753826,
+        "insolvent": false,
+        "linear_es95": 0.01836191,
+        "linear_var95": 0.01232995,
+        "maintenance_required": 22906.17022705,
+        "margin_call": false,
+        "margin_utilization": 0.22726148,
+        "nav": 100792.13777668,
+        "net_delta": 0.75753826,
+        "positions": {
+          "QQQ": 30.0,
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 53466.68071968,
+        "slippage": 15.11217231,
+        "spendable": 24438.23701984,
+        "spread_cost": 37.76154999,
+        "unrealized_pnl": 777.92705896
+      },
+      {
+        "beta_to_spy": 0.85054443,
+        "borrow": 0.0,
+        "cash": 24442.25426429,
+        "cash_interest": 25.78555953,
+        "date": "2026-11-27",
+        "economic_exposure": {
+          "QQQ": 0.19102276,
+          "SPY": 0.56990409
+        },
+        "effective_leverage": 0.76092685,
+        "fees": 7.55759737,
+        "financing": 0.0,
+        "funded_hhi": 0.36128037,
+        "gross_leg_delta": 0.76092685,
+        "insolvent": false,
+        "linear_es95": 0.01845948,
+        "linear_var95": 0.01240224,
+        "maintenance_required": 23338.59008789,
+        "margin_call": false,
+        "margin_utilization": 0.22827805,
+        "nav": 102237.55455725,
+        "net_delta": 0.76092685,
+        "positions": {
+          "QQQ": 30.0,
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 54499.36106629,
+        "slippage": 15.11217231,
+        "spendable": 24442.25426429,
+        "spread_cost": 37.76154999,
+        "unrealized_pnl": 2219.32659509
+      },
+      {
+        "beta_to_spy": 0.570307,
+        "borrow": 0.0,
+        "cash": 44176.9896097,
+        "cash_interest": 31.81241675,
+        "date": "2026-11-30",
+        "economic_exposure": {
+          "SPY": 0.570307
+        },
+        "effective_leverage": 0.570307,
+        "fees": 9.53066553,
+        "financing": 0.0,
+        "funded_hhi": 0.32525008,
+        "gross_leg_delta": 0.570307,
+        "insolvent": false,
+        "linear_es95": 0.01239076,
+        "linear_var95": 0.00845214,
+        "maintenance_required": 17590.07958984,
+        "margin_call": false,
+        "margin_utilization": 0.1710921,
+        "nav": 102810.58824252,
+        "net_delta": 0.570307,
+        "positions": {
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 35172.4899083,
+        "slippage": 19.059098,
+        "spendable": 24448.2811215,
+        "spread_cost": 47.63380035,
+        "unrealized_pnl": 1323.90457675
+      }
+    ],
+    "nav_difference_vs_no_trade": 1445.58264629,
+    "orders": [
+      {
+        "id": "margin/common_inventory",
+        "reason": "",
+        "status": "filled"
+      },
+      {
+        "id": "margin/entry",
+        "reason": "",
+        "status": "filled"
+      },
+      {
+        "id": "margin/horizon_exit",
+        "reason": "",
+        "status": "filled"
+      }
+    ],
+    "realized_signal_hedge_beta_spy_to_qqq": 0.5946479,
+    "requested_legs": [
+      [
+        "QQQ",
+        30
+      ]
+    ],
+    "requested_signed_qqq_beta_dollars": 19351.19934082,
+    "return_difference_vs_no_trade": 0.01446126,
+    "route": "margin",
+    "settlement_or_forced_events": [],
+    "sizing_only_thousandth_share_control": {
+      "modeled_unit_precision": "0.001 shares",
+      "signed_qqq_beta_dollars": 19351.19934082,
+      "units": [
+        [
+          "QQQ",
+          30.0
+        ]
+      ]
+    },
+    "source_cutoff": "2026-11-19T16:00:00-05:00",
+    "start_cash": 42692.79415262,
+    "start_nav": 99962.39376199,
+    "target_qqq_beta_dollars": 19351.19934082,
+    "total_return_from_signal": 0.02849266
+  },
+  {
+    "eligible": "2026-11-20T16:00:00-05:00",
+    "entry_incremental_net_delta_dollars": 16191.60029984,
+    "entry_incremental_qqq_beta_dollars": 16191.60029984,
+    "entry_reason": "",
+    "entry_status": "filled",
+    "fills": [
+      {
+        "at": "2026-11-19T21:00:00+00:00",
+        "fee": 5.73096941,
+        "order_id": "leveraged_etf/common_inventory",
+        "price": 716.3711757,
+        "quantity": 80,
+        "settlement_date": "2026-11-20",
+        "symbol": "SPY"
+      },
+      {
+        "at": "2026-11-20T21:00:00+00:00",
+        "fee": 0.54009787,
+        "order_id": "leveraged_etf/entry",
+        "price": 41.22884488,
+        "quantity": 131,
+        "settlement_date": "2026-11-23",
+        "symbol": "TQQQ"
+      },
+      {
+        "at": "2026-11-30T21:00:00+00:00",
+        "fee": 0.65938516,
+        "order_id": "leveraged_etf/horizon_exit",
+        "price": 50.33474497,
+        "quantity": -131.0,
+        "settlement_date": "2026-12-01",
+        "symbol": "TQQQ"
+      }
+    ],
+    "horizon_nav": 102552.2380332,
+    "inventory": 80,
+    "model": "funded simulated overlay on observed adjusted closes",
+    "monitored": [
+      {
+        "beta_to_spy": 0.57291145,
+        "borrow": 0.0,
+        "cash": 42692.79415262,
+        "cash_interest": 8.21917808,
+        "date": "2026-11-19",
+        "economic_exposure": {
+          "SPY": 0.57291145
+        },
+        "effective_leverage": 0.57291145,
+        "fees": 5.73096941,
+        "financing": 0.0,
+        "funded_hhi": 0.32822753,
+        "gross_leg_delta": 0.57291145,
+        "insolvent": false,
+        "linear_es95": 0.01148517,
+        "linear_var95": 0.00849073,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 99962.39376199,
+        "net_delta": 0.57291145,
+        "positions": {
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 34055.24712584,
+        "slippage": 11.45964688,
+        "spendable": 42692.79415262,
+        "spread_cost": 28.6347998,
+        "unrealized_pnl": -40.09444669
+      },
+      {
+        "beta_to_spy": 0.80501798,
+        "borrow": 0.0,
+        "cash": 37294.78437179,
+        "cash_interest": 11.72817486,
+        "date": "2026-11-20",
+        "economic_exposure": {
+          "QQQ": 0.1654284,
+          "SPY": 0.56381909
+        },
+        "effective_leverage": 0.7292475,
+        "fees": 6.27106727,
+        "financing": 0.0,
+        "funded_hhi": 0.3209327,
+        "gross_leg_delta": 0.7292475,
+        "insolvent": false,
+        "linear_es95": 0.01754474,
+        "linear_var95": 0.01205881,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 97876.78427642,
+        "net_delta": 0.7292475,
+        "positions": {
+          "SPY": 80.0,
+          "TQQQ": 131.0
+        },
+        "qqq_beta_dollars": 49183.24765794,
+        "slippage": 12.53962662,
+        "spendable": 37294.78437179,
+        "spread_cost": 31.33339985,
+        "unrealized_pnl": -2128.67283116
+      },
+      {
+        "beta_to_spy": 0.84674523,
+        "borrow": 0.0,
+        "cash": 37303.98034602,
+        "cash_interest": 20.92414909,
+        "date": "2026-11-23",
+        "economic_exposure": {
+          "QQQ": 0.19007522,
+          "SPY": 0.56918449
+        },
+        "effective_leverage": 0.75925971,
+        "fees": 6.27106727,
+        "financing": 0.0,
+        "funded_hhi": 0.32798527,
+        "gross_leg_delta": 0.75925971,
+        "insolvent": false,
+        "linear_es95": 0.01841357,
+        "linear_var95": 0.012369,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 101519.27838832,
+        "net_delta": 0.75925971,
+        "positions": {
+          "SPY": 80.0,
+          "TQQQ": 131.0
+        },
+        "qqq_beta_dollars": 54187.24532116,
+        "slippage": 12.53962662,
+        "spendable": 37303.98034602,
+        "spread_cost": 31.33339985,
+        "unrealized_pnl": 1504.6253065
+      },
+      {
+        "beta_to_spy": 0.83399699,
+        "borrow": 0.0,
+        "cash": 37307.0464266,
+        "cash_interest": 23.99022967,
+        "date": "2026-11-24",
+        "economic_exposure": {
+          "QQQ": 0.17997827,
+          "SPY": 0.57011907
+        },
+        "effective_leverage": 0.75009734,
+        "fees": 6.27106727,
+        "financing": 0.0,
+        "funded_hhi": 0.32863488,
+        "gross_leg_delta": 0.75009734,
+        "insolvent": false,
+        "linear_es95": 0.01811081,
+        "linear_var95": 0.01213025,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 100860.33859045,
+        "net_delta": 0.75009734,
+        "positions": {
+          "SPY": 80.0,
+          "TQQQ": 131.0
+        },
+        "qqq_beta_dollars": 52685.99681151,
+        "slippage": 12.53962662,
+        "spendable": 37307.0464266,
+        "spread_cost": 31.33339985,
+        "unrealized_pnl": 842.61942805
+      },
+      {
+        "beta_to_spy": 0.82904723,
+        "borrow": 0.0,
+        "cash": 37310.11275918,
+        "cash_interest": 27.05656225,
+        "date": "2026-11-25",
+        "economic_exposure": {
+          "QQQ": 0.17692812,
+          "SPY": 0.5700662
+        },
+        "effective_leverage": 0.74699432,
+        "fees": 6.27106727,
+        "financing": 0.0,
+        "funded_hhi": 0.32845365,
+        "gross_leg_delta": 0.74699432,
+        "insolvent": false,
+        "linear_es95": 0.01801208,
+        "linear_var95": 0.01205362,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 100577.79357583,
+        "net_delta": 0.74699432,
+        "positions": {
+          "SPY": 80.0,
+          "TQQQ": 131.0
+        },
+        "qqq_beta_dollars": 52243.82045967,
+        "slippage": 12.53962662,
+        "spendable": 37310.11275918,
+        "spread_cost": 31.33339985,
+        "unrealized_pnl": 557.00808085
+      },
+      {
+        "beta_to_spy": 0.84790474,
+        "borrow": 0.0,
+        "cash": 37316.2459284,
+        "cash_interest": 33.18973147,
+        "date": "2026-11-27",
+        "economic_exposure": {
+          "QQQ": 0.18825087,
+          "SPY": 0.5713367
+        },
+        "effective_leverage": 0.75958758,
+        "fees": 6.27106727,
+        "financing": 0.0,
+        "funded_hhi": 0.33036323,
+        "gross_leg_delta": 0.75958758,
+        "insolvent": false,
+        "linear_es95": 0.01840184,
+        "linear_var95": 0.01235248,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 101981.19631445,
+        "net_delta": 0.75958758,
+        "positions": {
+          "SPY": 80.0,
+          "TQQQ": 131.0
+        },
+        "qqq_beta_dollars": 54167.71075959,
+        "slippage": 12.53962662,
+        "spendable": 37316.2459284,
+        "spread_cost": 31.33339985,
+        "unrealized_pnl": 1954.27765025
+      },
+      {
+        "beta_to_spy": 0.57174373,
+        "borrow": 0.0,
+        "cash": 43918.63940038,
+        "cash_interest": 42.39099759,
+        "date": "2026-11-30",
+        "economic_exposure": {
+          "SPY": 0.57174373
+        },
+        "effective_leverage": 0.57174373,
+        "fees": 6.93045243,
+        "financing": 0.0,
+        "funded_hhi": 0.32689089,
+        "gross_leg_delta": 0.57174373,
+        "insolvent": false,
+        "linear_es95": 0.01242198,
+        "linear_var95": 0.00847343,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 102552.2380332,
+        "net_delta": 0.57174373,
+        "positions": {
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 35172.4899083,
+        "slippage": 13.85866075,
+        "spendable": 37325.44719452,
+        "spread_cost": 34.63263478,
+        "unrealized_pnl": 1323.90457675
+      }
+    ],
+    "nav_difference_vs_no_trade": 1187.23243696,
+    "orders": [
+      {
+        "id": "leveraged_etf/common_inventory",
+        "reason": "",
+        "status": "filled"
+      },
+      {
+        "id": "leveraged_etf/entry",
+        "reason": "",
+        "status": "filled"
+      },
+      {
+        "id": "leveraged_etf/horizon_exit",
+        "reason": "",
+        "status": "filled"
+      }
+    ],
+    "realized_signal_hedge_beta_spy_to_qqq": 0.5946479,
+    "requested_legs": [
+      [
+        "TQQQ",
+        131
+      ]
+    ],
+    "requested_signed_qqq_beta_dollars": 19260.92934036,
+    "return_difference_vs_no_trade": 0.01187679,
+    "route": "leveraged_etf",
+    "settlement_or_forced_events": [],
+    "sizing_only_thousandth_share_control": {
+      "modeled_unit_precision": "0.001 shares",
+      "signed_qqq_beta_dollars": 19351.05872728,
+      "units": [
+        [
+          "TQQQ",
+          131.613
+        ]
+      ]
+    },
+    "source_cutoff": "2026-11-19T16:00:00-05:00",
+    "start_cash": 42692.79415262,
+    "start_nav": 99962.39376199,
+    "target_qqq_beta_dollars": 19351.19934082,
+    "total_return_from_signal": 0.02590819
+  },
+  {
+    "eligible": "2026-11-20T16:00:00-05:00",
+    "entry_incremental_net_delta_dollars": -22460.10005951,
+    "entry_incremental_qqq_beta_dollars": -22460.10005951,
+    "entry_reason": "",
+    "entry_status": "filled",
+    "fills": [
+      {
+        "at": "2026-11-19T21:00:00+00:00",
+        "fee": 5.73096941,
+        "order_id": "inverse_etf/common_inventory",
+        "price": 716.3711757,
+        "quantity": 80,
+        "settlement_date": "2026-11-20",
+        "symbol": "SPY"
+      },
+      {
+        "at": "2026-11-20T21:00:00+00:00",
+        "fee": 0.74919415,
+        "order_id": "inverse_etf/entry",
+        "price": 57.63031891,
+        "quantity": 130,
+        "settlement_date": "2026-11-23",
+        "symbol": "SQQQ"
+      },
+      {
+        "at": "2026-11-30T21:00:00+00:00",
+        "fee": 0.57458756,
+        "order_id": "inverse_etf/horizon_exit",
+        "price": 44.19904297,
+        "quantity": -130.0,
+        "settlement_date": "2026-12-01",
+        "symbol": "SQQQ"
+      }
+    ],
+    "horizon_nav": 99611.45564193,
+    "inventory": 80,
+    "model": "funded simulated overlay on observed adjusted closes",
+    "monitored": [
+      {
+        "beta_to_spy": 0.57291145,
+        "borrow": 0.0,
+        "cash": 42692.79415262,
+        "cash_interest": 8.21917808,
+        "date": "2026-11-19",
+        "economic_exposure": {
+          "SPY": 0.57291145
+        },
+        "effective_leverage": 0.57291145,
+        "fees": 5.73096941,
+        "financing": 0.0,
+        "funded_hhi": 0.32822753,
+        "gross_leg_delta": 0.57291145,
+        "insolvent": false,
+        "linear_es95": 0.01148517,
+        "linear_var95": 0.00849073,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 99962.39376199,
+        "net_delta": 0.57291145,
+        "positions": {
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 34055.24712584,
+        "slippage": 11.45964688,
+        "spendable": 42692.79415262,
+        "spread_cost": 28.6347998,
+        "unrealized_pnl": -40.09444669
+      },
+      {
+        "beta_to_spy": 0.22924514,
+        "borrow": 0.0,
+        "cash": 35203.61249673,
+        "cash_interest": 11.72817486,
+        "date": "2026-11-20",
+        "economic_exposure": {
+          "QQQ": -0.22947713,
+          "SPY": 0.56382873
+        },
+        "effective_leverage": 0.79330586,
+        "fees": 6.48016355,
+        "financing": 0.0,
+        "funded_hhi": 0.32375392,
+        "gross_leg_delta": 0.79330586,
+        "insolvent": false,
+        "linear_es95": 0.00549992,
+        "linear_var95": 0.00402017,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 97875.11232125,
+        "net_delta": 0.33435159,
+        "positions": {
+          "SPY": 80.0,
+          "SQQQ": 130.0
+        },
+        "qqq_beta_dollars": 10531.54729859,
+        "slippage": 12.95773556,
+        "spendable": 35203.61249673,
+        "spread_cost": 32.37814981,
+        "unrealized_pnl": -2130.13569006
+      },
+      {
+        "beta_to_spy": 0.31949986,
+        "borrow": 0.0,
+        "cash": 35212.29283954,
+        "cash_interest": 20.40851767,
+        "date": "2026-11-23",
+        "economic_exposure": {
+          "QQQ": -0.18103483,
+          "SPY": 0.58385921
+        },
+        "effective_leverage": 0.76489405,
+        "fees": 6.48016355,
+        "financing": 0.0,
+        "funded_hhi": 0.34453309,
+        "gross_leg_delta": 0.76489405,
+        "insolvent": false,
+        "linear_es95": 0.00725259,
+        "linear_var95": 0.00531504,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 98967.6909032,
+        "net_delta": 0.40282438,
+        "positions": {
+          "SPY": 80.0,
+          "SQQQ": 130.0
+        },
+        "qqq_beta_dollars": 16974.34645641,
+        "slippage": 12.95773556,
+        "spendable": 35212.29283954,
+        "spread_cost": 32.37814981,
+        "unrealized_pnl": -1046.23745092
+      },
+      {
+        "beta_to_spy": 0.29965043,
+        "borrow": 0.0,
+        "cash": 35215.18700059,
+        "cash_interest": 23.30267872,
+        "date": "2026-11-24",
+        "economic_exposure": {
+          "QQQ": -0.19160693,
+          "SPY": 0.58057789
+        },
+        "effective_leverage": 0.77218483,
+        "fees": 6.48016355,
+        "financing": 0.0,
+        "funded_hhi": 0.34114994,
+        "gross_leg_delta": 0.77218483,
+        "insolvent": false,
+        "linear_es95": 0.00688416,
+        "linear_var95": 0.00504925,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 99043.3893245,
+        "net_delta": 0.38897096,
+        "positions": {
+          "SPY": 80.0,
+          "SQQQ": 130.0
+        },
+        "qqq_beta_dollars": 15555.92741073,
+        "slippage": 12.95773556,
+        "spendable": 35215.18700059,
+        "spread_cost": 32.37814981,
+        "unrealized_pnl": -973.43319067
+      },
+      {
+        "beta_to_spy": 0.29313473,
+        "borrow": 0.0,
+        "cash": 35218.08139952,
+        "cash_interest": 26.19707766,
+        "date": "2026-11-25",
+        "economic_exposure": {
+          "QQQ": -0.19538982,
+          "SPY": 0.57913934
+        },
+        "effective_leverage": 0.77452917,
+        "fees": 6.48016355,
+        "financing": 0.0,
+        "funded_hhi": 0.33964429,
+        "gross_leg_delta": 0.77452917,
+        "insolvent": false,
+        "linear_es95": 0.00674673,
+        "linear_var95": 0.00495007,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 99002.08217772,
+        "net_delta": 0.38374952,
+        "positions": {
+          "SPY": 80.0,
+          "SQQQ": 130.0
+        },
+        "qqq_beta_dollars": 15104.7815345,
+        "slippage": 12.95773556,
+        "spendable": 35218.08139952,
+        "spread_cost": 32.37814981,
+        "unrealized_pnl": -1017.63473638
+      },
+      {
+        "beta_to_spy": 0.32227665,
+        "borrow": 0.0,
+        "cash": 35223.87067318,
+        "cash_interest": 31.98635131,
+        "date": "2026-11-27",
+        "economic_exposure": {
+          "QQQ": -0.17947214,
+          "SPY": 0.58594744
+        },
+        "effective_leverage": 0.76541958,
+        "fees": 6.48016355,
+        "financing": 0.0,
+        "funded_hhi": 0.34691332,
+        "gross_leg_delta": 0.76541958,
+        "insolvent": false,
+        "linear_es95": 0.00734102,
+        "linear_var95": 0.00537904,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 99438.27104091,
+        "net_delta": 0.4064753,
+        "positions": {
+          "SPY": 80.0,
+          "SQQQ": 130.0
+        },
+        "qqq_beta_dollars": 17123.26201386,
+        "slippage": 12.95773556,
+        "spendable": 35223.87067318,
+        "spread_cost": 32.37814981,
+        "unrealized_pnl": -587.23514685
+      },
+      {
+        "beta_to_spy": 0.58862305,
+        "borrow": 0.0,
+        "cash": 40977.85700912,
+        "cash_interest": 40.67168929,
+        "date": "2026-11-30",
+        "economic_exposure": {
+          "SPY": 0.58862305
+        },
+        "effective_leverage": 0.58862305,
+        "fees": 7.05475111,
+        "financing": 0.0,
+        "funded_hhi": 0.34647709,
+        "gross_leg_delta": 0.58862305,
+        "insolvent": false,
+        "linear_es95": 0.01278871,
+        "linear_var95": 0.00872358,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 99611.45564193,
+        "net_delta": 0.58862305,
+        "positions": {
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 35172.4899083,
+        "slippage": 14.10714055,
+        "spendable": 35232.55601115,
+        "spread_cost": 35.25309978,
+        "unrealized_pnl": 1323.90457675
+      }
+    ],
+    "nav_difference_vs_no_trade": -1753.5499543,
+    "orders": [
+      {
+        "id": "inverse_etf/common_inventory",
+        "reason": "",
+        "status": "filled"
+      },
+      {
+        "id": "inverse_etf/entry",
+        "reason": "",
+        "status": "filled"
+      },
+      {
+        "id": "inverse_etf/horizon_exit",
+        "reason": "",
+        "status": "filled"
+      }
+    ],
+    "realized_signal_hedge_beta_spy_to_qqq": 0.5946479,
+    "requested_legs": [
+      [
+        "SQQQ",
+        130
+      ]
+    ],
+    "requested_signed_qqq_beta_dollars": -19273.79928589,
+    "return_difference_vs_no_trade": -0.0175421,
+    "route": "inverse_etf",
+    "settlement_or_forced_events": [],
+    "sizing_only_thousandth_share_control": {
+      "modeled_unit_precision": "0.001 shares",
+      "signed_qqq_beta_dollars": -19351.19100302,
+      "units": [
+        [
+          "SQQQ",
+          130.522
+        ]
+      ]
+    },
+    "source_cutoff": "2026-11-19T16:00:00-05:00",
+    "start_cash": 42692.79415262,
+    "start_nav": 99962.39376199,
+    "target_qqq_beta_dollars": 19351.19934082,
+    "total_return_from_signal": -0.0035107
+  },
+  {
+    "eligible": "2026-11-20T16:00:00-05:00",
+    "entry_incremental_net_delta_dollars": -18253.50036621,
+    "entry_incremental_qqq_beta_dollars": -18253.50036621,
+    "entry_reason": "",
+    "entry_status": "filled",
+    "fills": [
+      {
+        "at": "2026-11-19T21:00:00+00:00",
+        "fee": 5.73096941,
+        "order_id": "short/common_inventory",
+        "price": 716.3711757,
+        "quantity": 80,
+        "settlement_date": "2026-11-20",
+        "symbol": "SPY"
+      },
+      {
+        "at": "2026-11-20T21:00:00+00:00",
+        "fee": 1.82407247,
+        "order_id": "short/entry",
+        "price": 608.02415804,
+        "quantity": -30,
+        "settlement_date": "2026-11-23",
+        "symbol": "QQQ"
+      },
+      {
+        "at": "2026-11-30T21:00:00+00:00",
+        "fee": 1.97583239,
+        "order_id": "short/horizon_exit",
+        "price": 658.61079525,
+        "quantity": 30.0,
+        "settlement_date": "2026-12-01",
+        "symbol": "QQQ"
+      }
+    ],
+    "horizon_nav": 99832.55861589,
+    "inventory": 80,
+    "model": "funded simulated overlay on observed adjusted closes",
+    "monitored": [
+      {
+        "beta_to_spy": 0.57291145,
+        "borrow": 0.0,
+        "cash": 42692.79415262,
+        "cash_interest": 8.21917808,
+        "date": "2026-11-19",
+        "economic_exposure": {
+          "SPY": 0.57291145
+        },
+        "effective_leverage": 0.57291145,
+        "fees": 5.73096941,
+        "financing": 0.0,
+        "funded_hhi": 0.32822753,
+        "gross_leg_delta": 0.57291145,
+        "insolvent": false,
+        "linear_es95": 0.01148517,
+        "linear_var95": 0.00849073,
+        "maintenance_required": 17180.87988281,
+        "margin_call": false,
+        "margin_utilization": 0.17187343,
+        "nav": 99962.39376199,
+        "net_delta": 0.57291145,
+        "positions": {
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 34055.24712584,
+        "slippage": 11.45964688,
+        "spendable": 42692.79415262,
+        "spread_cost": 28.6347998,
+        "unrealized_pnl": -40.09444669
+      },
+      {
+        "beta_to_spy": 0.29193569,
+        "borrow": 0.0,
+        "cash": 60935.20381823,
+        "cash_interest": 11.72817486,
+        "date": "2026-11-20",
+        "economic_exposure": {
+          "QQQ": -0.18651428,
+          "SPY": 0.56387832
+        },
+        "effective_leverage": 0.7503926,
+        "fees": 7.55504188,
+        "financing": 0.0,
+        "funded_hhi": 0.35274634,
+        "gross_leg_delta": 0.7503926,
+        "insolvent": false,
+        "linear_es95": 0.00667431,
+        "linear_var95": 0.00489549,
+        "maintenance_required": 22031.49005127,
+        "margin_call": false,
+        "margin_utilization": 0.22511778,
+        "nav": 97866.5032567,
+        "net_delta": 0.37736404,
+        "positions": {
+          "QQQ": -30.0,
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 14738.14699189,
+        "slippage": 15.10852161,
+        "spendable": 42696.30314939,
+        "spread_cost": 37.76154999,
+        "unrealized_pnl": -2137.66987628
+      },
+      {
+        "beta_to_spy": 0.29500321,
+        "borrow": 3.0005754,
+        "cash": 60942.72749847,
+        "cash_interest": 22.25243051,
+        "date": "2026-11-23",
+        "economic_exposure": {
+          "QQQ": -0.19689396,
+          "SPY": 0.58252113
+        },
+        "effective_leverage": 0.77941509,
+        "fees": 7.55504188,
+        "financing": 0.0,
+        "funded_hhi": 0.3780981,
+        "gross_leg_delta": 0.77941509,
+        "insolvent": false,
+        "linear_es95": 0.00677586,
+        "linear_var95": 0.00497158,
+        "maintenance_required": 23194.22973633,
+        "margin_call": false,
+        "margin_utilization": 0.23382453,
+        "nav": 99195.02486175,
+        "net_delta": 0.38562718,
+        "positions": {
+          "QQQ": -30.0,
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 15360.04504192,
+        "slippage": 15.10852161,
+        "spendable": 60942.72749847,
+        "spread_cost": 37.76154999,
+        "unrealized_pnl": -816.67195148
+      },
+      {
+        "beta_to_spy": 0.29641768,
+        "borrow": 4.07076175,
+        "cash": 60945.0610239,
+        "cash_interest": 25.65614228,
+        "date": "2026-11-24",
+        "economic_exposure": {
+          "QQQ": -0.19277078,
+          "SPY": 0.57905153
+        },
+        "effective_leverage": 0.77182232,
+        "fees": 7.55504188,
+        "financing": 0.0,
+        "funded_hhi": 0.37246125,
+        "gross_leg_delta": 0.77182232,
+        "insolvent": false,
+        "linear_es95": 0.00681892,
+        "linear_var95": 0.00500203,
+        "maintenance_required": 22993.6204834,
+        "margin_call": false,
+        "margin_utilization": 0.2315467,
+        "nav": 99304.46410007,
+        "net_delta": 0.38628075,
+        "positions": {
+          "QQQ": -30.0,
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 15390.32808364,
+        "slippage": 15.10852161,
+        "spendable": 60945.0610239,
+        "spread_cost": 37.76154999,
+        "unrealized_pnl": -709.56623859
+      },
+      {
+        "beta_to_spy": 0.29716535,
+        "borrow": 5.11969322,
+        "cash": 60947.44787833,
+        "cash_interest": 29.09192818,
+        "date": "2026-11-25",
+        "economic_exposure": {
+          "QQQ": -0.1915861,
+          "SPY": 0.57760221
+        },
+        "effective_leverage": 0.76918832,
+        "fees": 7.55504188,
+        "financing": 0.0,
+        "funded_hhi": 0.37032955,
+        "gross_leg_delta": 0.76918832,
+        "insolvent": false,
+        "linear_es95": 0.0068217,
+        "linear_var95": 0.0050038,
+        "maintenance_required": 22906.17022705,
+        "margin_call": false,
+        "margin_utilization": 0.2307565,
+        "nav": 99265.54907462,
+        "net_delta": 0.38601611,
+        "positions": {
+          "QQQ": -30.0,
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 15430.88115913,
+        "slippage": 15.10852161,
+        "spendable": 60947.44787833,
+        "spread_cost": 37.76154999,
+        "unrealized_pnl": -750.86811847
+      },
+      {
+        "beta_to_spy": 0.29666131,
+        "borrow": 7.20384662,
+        "cash": 60952.25625338,
+        "cash_interest": 35.98445664,
+        "date": "2026-11-27",
+        "economic_exposure": {
+          "QQQ": -0.19590792,
+          "SPY": 0.58447866
+        },
+        "effective_leverage": 0.78038658,
+        "fees": 7.55504188,
+        "financing": 0.0,
+        "funded_hhi": 0.37999522,
+        "gross_leg_delta": 0.78038658,
+        "insolvent": false,
+        "linear_es95": 0.00684521,
+        "linear_var95": 0.00502183,
+        "maintenance_required": 23338.59008789,
+        "margin_call": false,
+        "margin_utilization": 0.23411597,
+        "nav": 99688.15713229,
+        "net_delta": 0.38857074,
+        "positions": {
+          "QQQ": -30.0,
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 15439.96165223,
+        "slippage": 15.10852161,
+        "spendable": 60952.25625338,
+        "spread_cost": 37.76154999,
+        "unrealized_pnl": -333.06843585
+      },
+      {
+        "beta_to_spy": 0.5873194,
+        "borrow": 10.41420822,
+        "cash": 41198.95998308,
+        "cash_interest": 46.1982377,
+        "date": "2026-11-30",
+        "economic_exposure": {
+          "SPY": 0.5873194
+        },
+        "effective_leverage": 0.5873194,
+        "fees": 9.53087427,
+        "financing": 0.0,
+        "funded_hhi": 0.34494408,
+        "gross_leg_delta": 0.5873194,
+        "insolvent": false,
+        "linear_es95": 0.01276038,
+        "linear_var95": 0.00870426,
+        "maintenance_required": 17590.07958984,
+        "margin_call": false,
+        "margin_utilization": 0.17619582,
+        "nav": 99832.55861589,
+        "net_delta": 0.5873194,
+        "positions": {
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 35172.4899083,
+        "slippage": 19.0593962,
+        "spendable": 41198.95998308,
+        "spread_cost": 47.63380035,
+        "unrealized_pnl": 1323.90457675
+      }
+    ],
+    "nav_difference_vs_no_trade": -1532.44698034,
+    "orders": [
+      {
+        "id": "short/common_inventory",
+        "reason": "",
+        "status": "filled"
+      },
+      {
+        "id": "short/entry",
+        "reason": "",
+        "status": "filled"
+      },
+      {
+        "id": "short/horizon_exit",
+        "reason": "",
+        "status": "filled"
+      }
+    ],
+    "realized_signal_hedge_beta_spy_to_qqq": 0.5946479,
+    "requested_legs": [
+      [
+        "QQQ",
+        -30
+      ]
+    ],
+    "requested_signed_qqq_beta_dollars": -19351.19934082,
+    "return_difference_vs_no_trade": -0.01533023,
+    "route": "short",
+    "settlement_or_forced_events": [],
+    "sizing_only_thousandth_share_control": {
+      "modeled_unit_precision": "0.001 shares",
+      "signed_qqq_beta_dollars": -19351.19934082,
+      "units": [
+        [
+          "QQQ",
+          -30.0
+        ]
+      ]
+    },
+    "source_cutoff": "2026-11-19T16:00:00-05:00",
+    "start_cash": 42692.79415262,
+    "start_nav": 99962.39376199,
+    "target_qqq_beta_dollars": 19351.19934082,
+    "total_return_from_signal": -0.00129884
+  },
+  {
+    "eligible": "2026-11-20T16:00:00-05:00",
+    "entry_incremental_net_delta_dollars": 1904.35913918,
+    "entry_incremental_qqq_beta_dollars": 1904.35913918,
+    "entry_reason": "",
+    "entry_status": "filled",
+    "fills": [
+      {
+        "at": "2026-11-19T21:00:00+00:00",
+        "fee": 5.73096941,
+        "order_id": "defined_risk_option/common_inventory",
+        "price": 716.3711757,
+        "quantity": 80,
+        "settlement_date": "2026-11-20",
+        "symbol": "SPY"
+      },
+      {
+        "at": "2026-11-20T21:00:00+00:00",
+        "fee": 1.0,
+        "order_id": "defined_risk_option/entry",
+        "price": 0.47820012,
+        "quantity": 1,
+        "settlement_date": "2026-11-23",
+        "symbol": "MODEL_QQQ_CALL_LO"
+      },
+      {
+        "at": "2026-11-20T21:00:00+00:00",
+        "fee": 1.0,
+        "order_id": "defined_risk_option/entry",
+        "price": 0.08640914,
+        "quantity": -1,
+        "settlement_date": "2026-11-23",
+        "symbol": "MODEL_QQQ_CALL_HI"
+      },
+      {
+        "at": "2026-11-30T21:00:00+00:00",
+        "fee": 6.57689385,
+        "order_id": "@risk/2026-11-30T21:00:00+00:00/QQQ",
+        "price": 657.68938521,
+        "quantity": -100.0,
+        "settlement_date": "2026-12-01",
+        "symbol": "QQQ"
+      },
+      {
+        "at": "2026-11-30T21:00:00+00:00",
+        "fee": 5.8592561,
+        "order_id": "@risk/2026-11-30T21:00:00+00:00/SPY",
+        "price": 732.40701221,
+        "quantity": -80.0,
+        "settlement_date": "2026-12-01",
+        "symbol": "SPY"
+      }
+    ],
+    "horizon_nav": 102517.07616682,
+    "inventory": 80,
+    "model": "funded simulated overlay on observed adjusted closes",
+    "monitored": [
+      {
+        "beta_to_spy": 0.57291145,
+        "borrow": 0.0,
+        "cash": 42692.79415262,
+        "cash_interest": 8.21917808,
+        "date": "2026-11-19",
+        "economic_exposure": {
+          "SPY": 0.57291145
+        },
+        "effective_leverage": 0.57291145,
+        "fees": 5.73096941,
+        "financing": 0.0,
+        "funded_hhi": 0.32822753,
+        "gross_leg_delta": 0.57291145,
+        "insolvent": false,
+        "linear_es95": 0.01148517,
+        "linear_var95": 0.00849073,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 99962.39376199,
+        "net_delta": 0.57291145,
+        "positions": {
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 34055.24712584,
+        "slippage": 11.45964688,
+        "spendable": 42692.79415262,
+        "spread_cost": 28.6347998,
+        "unrealized_pnl": -40.09444669
+      },
+      {
+        "beta_to_spy": 0.59223401,
+        "borrow": 0.0,
+        "cash": 42655.12405158,
+        "cash_interest": 11.72817486,
+        "date": "2026-11-20",
+        "economic_exposure": {
+          "QQQ": 0.01945823,
+          "SPY": 0.56386341
+        },
+        "effective_leverage": 0.58332164,
+        "fees": 7.73096941,
+        "financing": 0.0,
+        "funded_hhi": 0.31794216,
+        "gross_leg_delta": 0.60578621,
+        "insolvent": false,
+        "linear_es95": 0.01285847,
+        "linear_var95": 0.00896771,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 97869.09166346,
+        "net_delta": 0.58332164,
+        "positions": {
+          "MODEL_QQQ_CALL_HI": -1.0,
+          "MODEL_QQQ_CALL_LO": 1.0,
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 34896.00649728,
+        "slippage": 11.4709375,
+        "spendable": 42655.12405158,
+        "spread_cost": 38.6347998,
+        "unrealized_pnl": -2134.90554199
+      },
+      {
+        "beta_to_spy": 0.78913162,
+        "borrow": 0.0,
+        "cash": 42665.6417534,
+        "cash_interest": 22.24587668,
+        "date": "2026-11-23",
+        "economic_exposure": {
+          "QQQ": 0.14850994,
+          "SPY": 0.57226732
+        },
+        "effective_leverage": 0.72077726,
+        "fees": 7.73096941,
+        "financing": 0.0,
+        "funded_hhi": 0.32762027,
+        "gross_leg_delta": 1.25998045,
+        "insolvent": false,
+        "linear_es95": 0.01715063,
+        "linear_var95": 0.01150524,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 100972.38817653,
+        "net_delta": 0.72077726,
+        "positions": {
+          "MODEL_QQQ_CALL_HI": -1.0,
+          "MODEL_QQQ_CALL_LO": 1.0,
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 49886.34888625,
+        "slippage": 11.4709375,
+        "spendable": 42665.6417534,
+        "spread_cost": 38.6347998,
+        "unrealized_pnl": 957.87326925
+      },
+      {
+        "beta_to_spy": 0.75597817,
+        "borrow": 0.0,
+        "cash": 42669.14851847,
+        "cash_interest": 25.75264176,
+        "date": "2026-11-24",
+        "economic_exposure": {
+          "QQQ": 0.12491786,
+          "SPY": 0.57282792
+        },
+        "effective_leverage": 0.69774578,
+        "fees": 7.73096941,
+        "financing": 0.0,
+        "funded_hhi": 0.32814186,
+        "gross_leg_delta": 0.86174864,
+        "insolvent": false,
+        "linear_es95": 0.01640803,
+        "linear_var95": 0.01107484,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 100383.37874444,
+        "net_delta": 0.69774578,
+        "positions": {
+          "MODEL_QQQ_CALL_HI": -1.0,
+          "MODEL_QQQ_CALL_LO": 1.0,
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 47073.00383628,
+        "slippage": 11.4709375,
+        "spendable": 42669.14851847,
+        "spread_cost": 38.6347998,
+        "unrealized_pnl": 365.35707208
+      },
+      {
+        "beta_to_spy": 0.7019069,
+        "borrow": 0.0,
+        "cash": 42672.65557177,
+        "cash_interest": 29.25969506,
+        "date": "2026-11-25",
+        "economic_exposure": {
+          "QQQ": 0.08822205,
+          "SPY": 0.57277064
+        },
+        "effective_leverage": 0.66099269,
+        "fees": 7.73096941,
+        "financing": 0.0,
+        "funded_hhi": 0.32806752,
+        "gross_leg_delta": 0.71187241,
+        "insolvent": false,
+        "linear_es95": 0.01523283,
+        "linear_var95": 0.01039118,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 100102.89809839,
+        "net_delta": 0.66099269,
+        "positions": {
+          "MODEL_QQQ_CALL_HI": -1.0,
+          "MODEL_QQQ_CALL_LO": 1.0,
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 43280.0634246,
+        "slippage": 11.4709375,
+        "spendable": 42672.65557177,
+        "spread_cost": 38.6347998,
+        "unrealized_pnl": 81.36937274
+      },
+      {
+        "beta_to_spy": 1.51564967,
+        "borrow": 0.0,
+        "cash": -21820.32974512,
+        "cash_interest": 36.27437817,
+        "date": "2026-11-27",
+        "economic_exposure": {
+          "QQQ": 0.64108983,
+          "SPY": 0.57379506
+        },
+        "effective_leverage": 1.21488489,
+        "fees": 7.73096941,
+        "financing": 0.0,
+        "funded_hhi": 0.74023695,
+        "gross_leg_delta": 1.21488489,
+        "insolvent": false,
+        "linear_es95": 0.03323825,
+        "linear_var95": 0.02189526,
+        "maintenance_required": 0.0,
+        "margin_call": true,
+        "margin_utilization": 0.0,
+        "nav": 101544.26986426,
+        "net_delta": 1.21488489,
+        "positions": {
+          "QQQ": 100.0,
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 100068.66038269,
+        "slippage": 11.4709375,
+        "spendable": -21820.32974512,
+        "spread_cost": 38.6347998,
+        "unrealized_pnl": 955.90652988
+      },
+      {
+        "beta_to_spy": 0.0,
+        "borrow": 0.0,
+        "cash": 102517.07616682,
+        "cash_interest": 36.27437817,
+        "date": "2026-11-30",
+        "economic_exposure": {},
+        "effective_leverage": 0.0,
+        "fees": 20.16711936,
+        "financing": 11.65743644,
+        "funded_hhi": 0,
+        "gross_leg_delta": 0.0,
+        "insolvent": false,
+        "linear_es95": 0.0,
+        "linear_var95": 0.0,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 102517.07616682,
+        "net_delta": 0.0,
+        "positions": {},
+        "qqq_beta_dollars": 0.0,
+        "slippage": 36.34821286,
+        "spendable": -21831.98718156,
+        "spread_cost": 100.85910034,
+        "unrealized_pnl": 0
+      }
+    ],
+    "nav_difference_vs_no_trade": 1152.07057059,
+    "orders": [
+      {
+        "id": "defined_risk_option/common_inventory",
+        "reason": "",
+        "status": "filled"
+      },
+      {
+        "id": "defined_risk_option/entry",
+        "reason": "",
+        "status": "filled"
+      },
+      {
+        "id": "@risk/2026-11-30T21:00:00+00:00/QQQ",
+        "reason": "",
+        "status": "filled"
+      },
+      {
+        "id": "@risk/2026-11-30T21:00:00+00:00/SPY",
+        "reason": "",
+        "status": "filled"
+      }
+    ],
+    "realized_signal_hedge_beta_spy_to_qqq": 0.5946479,
+    "requested_legs": [
+      [
+        "MODEL_QQQ_CALL_LO",
+        1
+      ],
+      [
+        "MODEL_QQQ_CALL_HI",
+        -1
+      ]
+    ],
+    "requested_signed_qqq_beta_dollars": 10470.26590976,
+    "return_difference_vs_no_trade": 0.01152504,
+    "route": "defined_risk_option",
+    "settlement_or_forced_events": [
+      {
+        "at": "2026-11-27T18:00:00+00:00",
+        "cash": -64500.0,
+        "contracts": 1.0,
+        "delivered_quantity": 100.0,
+        "intrinsic": 5.98999023,
+        "kind": "contract_expiry",
+        "settlement": "physical",
+        "symbol": "MODEL_QQQ_CALL_LO"
+      },
+      {
+        "at": "2026-11-27T18:00:00+00:00",
+        "cash": -0.0,
+        "contracts": -1.0,
+        "delivered_quantity": 0.0,
+        "intrinsic": 0.0,
+        "kind": "contract_expiry",
+        "settlement": "physical",
+        "symbol": "MODEL_QQQ_CALL_HI"
+      },
+      {
+        "at": "2026-11-27T18:00:00+00:00",
+        "decision_id": "@risk/2026-11-27T18:00:00+00:00",
+        "kind": "reduction_due",
+        "opportunity_id": "@risk_reduction/2026-11-27T18:00:00+00:00",
+        "symbols": [
+          "QQQ",
+          "SPY"
+        ]
+      }
+    ],
+    "sizing_only_thousandth_share_control": {
+      "modeled_unit_precision": "whole contracts",
+      "signed_qqq_beta_dollars": 10470.26590976,
+      "units": [
+        [
+          "MODEL_QQQ_CALL_LO",
+          1
+        ],
+        [
+          "MODEL_QQQ_CALL_HI",
+          -1
+        ]
+      ]
+    },
+    "source_cutoff": "2026-11-19T16:00:00-05:00",
+    "start_cash": 42692.79415262,
+    "start_nav": 99962.39376199,
+    "target_qqq_beta_dollars": 19351.19934082,
+    "total_return_from_signal": 0.02555643
+  },
+  {
+    "eligible": "2026-11-20T16:00:00-05:00",
+    "entry_incremental_net_delta_dollars": -33702.34028625,
+    "entry_incremental_qqq_beta_dollars": -20148.58674494,
+    "entry_reason": "",
+    "entry_status": "filled",
+    "fills": [
+      {
+        "at": "2026-11-19T21:00:00+00:00",
+        "fee": 5.73096941,
+        "order_id": "hedge/common_inventory",
+        "price": 716.3711757,
+        "quantity": 80,
+        "settlement_date": "2026-11-20",
+        "symbol": "SPY"
+      },
+      {
+        "at": "2026-11-20T21:00:00+00:00",
+        "fee": 3.37259353,
+        "order_id": "hedge/entry",
+        "price": 35.9551549,
+        "quantity": 938,
+        "settlement_date": "2026-11-23",
+        "symbol": "SH"
+      },
+      {
+        "at": "2026-11-30T21:00:00+00:00",
+        "fee": 3.17290758,
+        "order_id": "hedge/horizon_exit",
+        "price": 33.82630686,
+        "quantity": -938.0,
+        "settlement_date": "2026-12-01",
+        "symbol": "SH"
+      }
+    ],
+    "horizon_nav": 99333.8692566,
+    "inventory": 80,
+    "model": "funded simulated overlay on observed adjusted closes",
+    "monitored": [
+      {
+        "beta_to_spy": 0.57291145,
+        "borrow": 0.0,
+        "cash": 42692.79415262,
+        "cash_interest": 8.21917808,
+        "date": "2026-11-19",
+        "economic_exposure": {
+          "SPY": 0.57291145
+        },
+        "effective_leverage": 0.57291145,
+        "fees": 5.73096941,
+        "financing": 0.0,
+        "funded_hhi": 0.32822753,
+        "gross_leg_delta": 0.57291145,
+        "insolvent": false,
+        "linear_es95": 0.01148517,
+        "linear_var95": 0.00849073,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 99962.39376199,
+        "net_delta": 0.57291145,
+        "positions": {
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 34055.24712584,
+        "slippage": 11.45964688,
+        "spendable": 42692.79415262,
+        "spread_cost": 28.6347998,
+        "unrealized_pnl": -40.09444669
+      },
+      {
+        "beta_to_spy": 0.21953553,
+        "borrow": 0.0,
+        "cash": 8966.99526118,
+        "cash_interest": 11.72817486,
+        "date": "2026-11-20",
+        "economic_exposure": {
+          "SPY": 0.21953553
+        },
+        "effective_leverage": 0.21953553,
+        "fees": 9.10356294,
+        "financing": 0.0,
+        "funded_hhi": 0.43666019,
+        "gross_leg_delta": 0.90836366,
+        "insolvent": false,
+        "linear_es95": 0.00477033,
+        "linear_var95": 0.00333929,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 97854.13535212,
+        "net_delta": 0.21953553,
+        "positions": {
+          "SH": 938.0,
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 12843.06061316,
+        "slippage": 18.20348517,
+        "spendable": 8966.99526118,
+        "spread_cost": 45.48596995,
+        "unrealized_pnl": -2148.48925981
+      },
+      {
+        "beta_to_spy": 0.25923704,
+        "borrow": 0.0,
+        "cash": 8969.2063011,
+        "cash_interest": 13.93921479,
+        "date": "2026-11-23",
+        "economic_exposure": {
+          "SPY": 0.25923704
+        },
+        "effective_leverage": 0.25923704,
+        "fees": 9.10356294,
+        "financing": 0.0,
+        "funded_hhi": 0.44702263,
+        "gross_leg_delta": 0.90930821,
+        "insolvent": false,
+        "linear_es95": 0.00563231,
+        "linear_var95": 0.00384198,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 98897.66497267,
+        "net_delta": 0.25923704,
+        "positions": {
+          "SH": 938.0,
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 15480.83056945,
+        "slippage": 18.20348517,
+        "spendable": 8969.2063011,
+        "spread_cost": 45.48596995,
+        "unrealized_pnl": -1107.17067918
+      },
+      {
+        "beta_to_spy": 0.2549773,
+        "borrow": 0.0,
+        "cash": 8969.94349614,
+        "cash_interest": 14.67640983,
+        "date": "2026-11-24",
+        "economic_exposure": {
+          "SPY": 0.2549773
+        },
+        "effective_leverage": 0.2549773,
+        "fees": 9.10356294,
+        "financing": 0.0,
+        "funded_hhi": 0.4458278,
+        "gross_leg_delta": 0.90919864,
+        "insolvent": false,
+        "linear_es95": 0.00553976,
+        "linear_var95": 0.00377885,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 98786.44655553,
+        "net_delta": 0.2549773,
+        "positions": {
+          "SH": 938.0,
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 15126.94826809,
+        "slippage": 18.20348517,
+        "spendable": 8969.94349614,
+        "spread_cost": 45.48596995,
+        "unrealized_pnl": -1219.12629136
+      },
+      {
+        "beta_to_spy": 0.25240802,
+        "borrow": 0.0,
+        "cash": 8970.68075177,
+        "cash_interest": 15.41366546,
+        "date": "2026-11-25",
+        "economic_exposure": {
+          "SPY": 0.25240802
+        },
+        "effective_leverage": 0.25240802,
+        "fees": 9.10356294,
+        "financing": 0.0,
+        "funded_hhi": 0.44511695,
+        "gross_leg_delta": 0.9091337,
+        "insolvent": false,
+        "linear_es95": 0.00548394,
+        "linear_var95": 0.00374077,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 98723.96301648,
+        "net_delta": 0.25240802,
+        "positions": {
+          "SH": 938.0,
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 14971.73680089,
+        "slippage": 18.20348517,
+        "spendable": 8970.68075177,
+        "spread_cost": 45.48596995,
+        "unrealized_pnl": -1282.34708604
+      },
+      {
+        "beta_to_spy": 0.26593153,
+        "borrow": 0.0,
+        "cash": 8972.15538422,
+        "cash_interest": 16.88829791,
+        "date": "2026-11-27",
+        "economic_exposure": {
+          "SPY": 0.26593153
+        },
+        "effective_leverage": 0.26593153,
+        "fees": 9.10356294,
+        "financing": 0.0,
+        "funded_hhi": 0.44895433,
+        "gross_leg_delta": 0.90949936,
+        "insolvent": false,
+        "linear_es95": 0.00577776,
+        "linear_var95": 0.00394119,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 99139.13439576,
+        "net_delta": 0.26593153,
+        "positions": {
+          "SH": 938.0,
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 15823.19433209,
+        "slippage": 18.20348517,
+        "spendable": 8972.15538422,
+        "spread_cost": 45.48596995,
+        "unrealized_pnl": -868.65033922
+      },
+      {
+        "beta_to_spy": 0.59026794,
+        "borrow": 0.0,
+        "cash": 40700.27062378,
+        "cash_interest": 19.1006102,
+        "date": "2026-11-30",
+        "economic_exposure": {
+          "SPY": 0.59026794
+        },
+        "effective_leverage": 0.59026794,
+        "fees": 12.27647052,
+        "financing": 0.0,
+        "funded_hhi": 0.34841624,
+        "gross_leg_delta": 0.59026794,
+        "insolvent": false,
+        "linear_es95": 0.01282445,
+        "linear_var95": 0.00874796,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 99333.8692566,
+        "net_delta": 0.59026794,
+        "positions": {
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 35172.4899083,
+        "slippage": 24.55056976,
+        "spendable": 8974.36769651,
+        "spread_cost": 61.36161923,
+        "unrealized_pnl": 1323.90457675
+      }
+    ],
+    "nav_difference_vs_no_trade": -2031.13633963,
+    "orders": [
+      {
+        "id": "hedge/common_inventory",
+        "reason": "",
+        "status": "filled"
+      },
+      {
+        "id": "hedge/entry",
+        "reason": "",
+        "status": "filled"
+      },
+      {
+        "id": "hedge/horizon_exit",
+        "reason": "",
+        "status": "filled"
+      }
+    ],
+    "realized_signal_hedge_beta_spy_to_qqq": 0.5946479,
+    "requested_legs": [
+      [
+        "SH",
+        938
+      ]
+    ],
+    "requested_signed_qqq_beta_dollars": -19343.80120463,
+    "return_difference_vs_no_trade": -0.020319,
+    "route": "hedge",
+    "settlement_or_forced_events": [],
+    "sizing_only_thousandth_share_control": {
+      "modeled_unit_precision": "0.001 shares",
+      "signed_qqq_beta_dollars": -19351.18402001,
+      "units": [
+        [
+          "SH",
+          938.358
+        ]
+      ]
+    },
+    "source_cutoff": "2026-11-19T16:00:00-05:00",
+    "start_cash": 42692.79415262,
+    "start_nav": 99962.39376199,
+    "target_qqq_beta_dollars": 19351.19934082,
+    "total_return_from_signal": -0.00628761
+  },
+  {
+    "eligible": "2026-11-20T16:00:00-05:00",
+    "entry_incremental_net_delta_dollars": 0.0,
+    "entry_incremental_qqq_beta_dollars": 0.0,
+    "entry_reason": "",
+    "entry_status": "no_trade",
+    "fills": [
+      {
+        "at": "2026-11-19T21:00:00+00:00",
+        "fee": 5.73096941,
+        "order_id": "no_trade/common_inventory",
+        "price": 716.3711757,
+        "quantity": 80,
+        "settlement_date": "2026-11-20",
+        "symbol": "SPY"
+      }
+    ],
+    "horizon_nav": 101365.00559623,
+    "inventory": 80,
+    "model": "funded simulated overlay on observed adjusted closes",
+    "monitored": [
+      {
+        "beta_to_spy": 0.57291145,
+        "borrow": 0.0,
+        "cash": 42692.79415262,
+        "cash_interest": 8.21917808,
+        "date": "2026-11-19",
+        "economic_exposure": {
+          "SPY": 0.57291145
+        },
+        "effective_leverage": 0.57291145,
+        "fees": 5.73096941,
+        "financing": 0.0,
+        "funded_hhi": 0.32822753,
+        "gross_leg_delta": 0.57291145,
+        "insolvent": false,
+        "linear_es95": 0.01148517,
+        "linear_var95": 0.00849073,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 99962.39376199,
+        "net_delta": 0.57291145,
+        "positions": {
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 34055.24712584,
+        "slippage": 11.45964688,
+        "spendable": 42692.79415262,
+        "spread_cost": 28.6347998,
+        "unrealized_pnl": -40.09444669
+      },
+      {
+        "beta_to_spy": 0.56379422,
+        "borrow": 0.0,
+        "cash": 42696.30314939,
+        "cash_interest": 11.72817486,
+        "date": "2026-11-20",
+        "economic_exposure": {
+          "SPY": 0.56379422
+        },
+        "effective_leverage": 0.56379422,
+        "fees": 5.73096941,
+        "financing": 0.0,
+        "funded_hhi": 0.31786392,
+        "gross_leg_delta": 0.56379422,
+        "insolvent": false,
+        "linear_es95": 0.0122508,
+        "linear_var95": 0.0085757,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 97881.10295408,
+        "net_delta": 0.56379422,
+        "positions": {
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 32991.6473581,
+        "slippage": 11.45964688,
+        "spendable": 42696.30314939,
+        "spread_cost": 28.6347998,
+        "unrealized_pnl": -2124.89425137
+      },
+      {
+        "beta_to_spy": 0.57501424,
+        "borrow": 0.0,
+        "cash": 42706.83100497,
+        "cash_interest": 22.25603043,
+        "date": "2026-11-23",
+        "economic_exposure": {
+          "SPY": 0.57501424
+        },
+        "effective_leverage": 0.57501424,
+        "fees": 5.73096941,
+        "financing": 0.0,
+        "funded_hhi": 0.33064138,
+        "gross_leg_delta": 0.57501424,
+        "insolvent": false,
+        "linear_es95": 0.01249304,
+        "linear_var95": 0.0085219,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 100490.02924715,
+        "net_delta": 0.57501424,
+        "positions": {
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 34890.94592083,
+        "slippage": 11.45964688,
+        "spendable": 42706.83100497,
+        "spread_cost": 28.6347998,
+        "unrealized_pnl": 473.50418613
+      },
+      {
+        "beta_to_spy": 0.57380329,
+        "borrow": 0.0,
+        "cash": 42710.34115546,
+        "cash_interest": 25.76618093,
+        "date": "2026-11-24",
+        "economic_exposure": {
+          "SPY": 0.57380329
+        },
+        "effective_leverage": 0.57380329,
+        "fees": 5.73096941,
+        "financing": 0.0,
+        "funded_hhi": 0.32925022,
+        "gross_leg_delta": 0.57380329,
+        "insolvent": false,
+        "linear_es95": 0.01246673,
+        "linear_var95": 0.00850395,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 100212.74349921,
+        "net_delta": 0.57380329,
+        "positions": {
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 34533.32735122,
+        "slippage": 11.45964688,
+        "spendable": 42710.34115546,
+        "spread_cost": 28.6347998,
+        "unrealized_pnl": 192.70828769
+      },
+      {
+        "beta_to_spy": 0.57307432,
+        "borrow": 0.0,
+        "cash": 42713.85159446,
+        "cash_interest": 29.27661993,
+        "date": "2026-11-25",
+        "economic_exposure": {
+          "SPY": 0.57307432
+        },
+        "effective_leverage": 0.57307432,
+        "fees": 5.73096941,
+        "financing": 0.0,
+        "funded_hhi": 0.32841417,
+        "gross_leg_delta": 0.57307432,
+        "insolvent": false,
+        "linear_es95": 0.01245089,
+        "linear_var95": 0.00849315,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 100049.85257102,
+        "net_delta": 0.57307432,
+        "positions": {
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 34448.78093941,
+        "slippage": 11.45964688,
+        "spendable": 42713.85159446,
+        "spread_cost": 28.6347998,
+        "unrealized_pnl": 26.3069205
+      },
+      {
+        "beta_to_spy": 0.5769644,
+        "borrow": 0.0,
+        "cash": 42720.87304952,
+        "cash_interest": 36.29807498,
+        "date": "2026-11-27",
+        "economic_exposure": {
+          "SPY": 0.5769644
+        },
+        "effective_leverage": 0.5769644,
+        "fees": 5.73096941,
+        "financing": 0.0,
+        "funded_hhi": 0.33288792,
+        "gross_leg_delta": 0.5769644,
+        "insolvent": false,
+        "linear_es95": 0.01253541,
+        "linear_var95": 0.0085508,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 100986.47363545,
+        "net_delta": 0.5769644,
+        "positions": {
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 34969.66135926,
+        "slippage": 11.45964688,
+        "spendable": 42720.87304952,
+        "spread_cost": 28.6347998,
+        "unrealized_pnl": 955.90652988
+      },
+      {
+        "beta_to_spy": 0.57844024,
+        "borrow": 0.0,
+        "cash": 42731.40696342,
+        "cash_interest": 46.83198888,
+        "date": "2026-11-30",
+        "economic_exposure": {
+          "SPY": 0.57844024
+        },
+        "effective_leverage": 0.57844024,
+        "fees": 5.73096941,
+        "financing": 0.0,
+        "funded_hhi": 0.33459312,
+        "gross_leg_delta": 0.57844024,
+        "insolvent": false,
+        "linear_es95": 0.01256747,
+        "linear_var95": 0.00857267,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 101365.00559623,
+        "net_delta": 0.57844024,
+        "positions": {
+          "SPY": 80.0
+        },
+        "qqq_beta_dollars": 35172.4899083,
+        "slippage": 11.45964688,
+        "spendable": 42731.40696342,
+        "spread_cost": 28.6347998,
+        "unrealized_pnl": 1323.90457675
+      }
+    ],
+    "nav_difference_vs_no_trade": 0.0,
+    "orders": [
+      {
+        "id": "no_trade/common_inventory",
+        "reason": "",
+        "status": "filled"
+      }
+    ],
+    "realized_signal_hedge_beta_spy_to_qqq": 0.5946479,
+    "requested_legs": [],
+    "requested_signed_qqq_beta_dollars": 0.0,
+    "return_difference_vs_no_trade": 0.0,
+    "route": "no_trade",
+    "settlement_or_forced_events": [],
+    "sizing_only_thousandth_share_control": {
+      "modeled_unit_precision": "0.001 shares",
+      "signed_qqq_beta_dollars": 0.0,
+      "units": []
+    },
+    "source_cutoff": "2026-11-19T16:00:00-05:00",
+    "start_cash": 42692.79415262,
+    "start_nav": 99962.39376199,
+    "target_qqq_beta_dollars": 19351.19934082,
+    "total_return_from_signal": 0.0140314
+  },
+  {
+    "eligible": "2026-11-20T16:00:00-05:00",
+    "entry_incremental_net_delta_dollars": 0.0,
+    "entry_incremental_qqq_beta_dollars": 0.0,
+    "entry_reason": "insufficient settled cash",
+    "entry_status": "rejected",
+    "fills": [
+      {
+        "at": "2026-11-19T21:00:00+00:00",
+        "fee": 9.02627681,
+        "order_id": "ordinary/common_inventory",
+        "price": 716.3711757,
+        "quantity": 126,
+        "settlement_date": "2026-11-20",
+        "symbol": "SPY"
+      }
+    ],
+    "horizon_nav": 102093.14856238,
+    "inventory": 126,
+    "model": "funded simulated overlay on observed adjusted closes",
+    "monitored": [
+      {
+        "beta_to_spy": 0.90257344,
+        "borrow": 0.0,
+        "cash": 9736.42476297,
+        "cash_interest": 8.21917808,
+        "date": "2026-11-19",
+        "economic_exposure": {
+          "SPY": 0.90257344
+        },
+        "effective_leverage": 0.90257344,
+        "fees": 9.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.81463882,
+        "gross_leg_delta": 0.90257344,
+        "insolvent": false,
+        "linear_es95": 0.01809392,
+        "linear_var95": 0.01337643,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 99936.04414774,
+        "net_delta": 0.90257344,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 53637.01422319,
+        "slippage": 18.04894384,
+        "spendable": 9736.42476297,
+        "spread_cost": 45.09980969,
+        "unrealized_pnl": -63.14875353
+      },
+      {
+        "beta_to_spy": 0.89925614,
+        "borrow": 0.0,
+        "cash": 9737.22501706,
+        "cash_interest": 9.01943217,
+        "date": "2026-11-20",
+        "economic_exposure": {
+          "SPY": 0.89925614
+        },
+        "effective_leverage": 0.89925614,
+        "fees": 9.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.8086616,
+        "gross_leg_delta": 0.89925614,
+        "insolvent": false,
+        "linear_es95": 0.01954012,
+        "linear_var95": 0.01367831,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 96653.28470944,
+        "net_delta": 0.89925614,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 51961.84458901,
+        "slippage": 18.04894384,
+        "spendable": 9737.22501706,
+        "spread_cost": 45.09980969,
+        "unrealized_pnl": -3346.70844591
+      },
+      {
+        "beta_to_spy": 0.90332701,
+        "borrow": 0.0,
+        "cash": 9739.62597665,
+        "cash_interest": 11.42039177,
+        "date": "2026-11-23",
+        "economic_exposure": {
+          "SPY": 0.90332701
+        },
+        "effective_leverage": 0.90332701,
+        "fees": 9.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.81599969,
+        "gross_leg_delta": 0.90332701,
+        "insolvent": false,
+        "linear_es95": 0.01962612,
+        "linear_var95": 0.0133876,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 100748.1632081,
+        "net_delta": 0.90332701,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 54953.2398253,
+        "slippage": 18.04894384,
+        "spendable": 9739.62597665,
+        "spread_cost": 45.09980969,
+        "unrealized_pnl": 745.76909315
+      },
+      {
+        "beta_to_spy": 0.90289357,
+        "borrow": 0.0,
+        "cash": 9740.42649386,
+        "cash_interest": 12.22090897,
+        "date": "2026-11-24",
+        "economic_exposure": {
+          "SPY": 0.90289357
+        },
+        "effective_leverage": 0.90289357,
+        "fees": 9.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.8152168,
+        "gross_leg_delta": 0.90289357,
+        "insolvent": false,
+        "linear_es95": 0.0196167,
+        "linear_var95": 0.01338118,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 100306.71018526,
+        "net_delta": 0.90289357,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 54389.99057817,
+        "slippage": 18.04894384,
+        "spendable": 9740.42649386,
+        "spread_cost": 45.09980969,
+        "unrealized_pnl": 303.51555311
+      },
+      {
+        "beta_to_spy": 0.90263196,
+        "borrow": 0.0,
+        "cash": 9741.22707686,
+        "cash_interest": 13.02149197,
+        "date": "2026-11-25",
+        "economic_exposure": {
+          "SPY": 0.90263196
+        },
+        "effective_leverage": 0.90263196,
+        "fees": 9.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.81474446,
+        "gross_leg_delta": 0.90263196,
+        "insolvent": false,
+        "linear_es95": 0.01961102,
+        "linear_var95": 0.0133773,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 100045.42861494,
+        "net_delta": 0.90263196,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 54256.82997957,
+        "slippage": 18.04894384,
+        "spendable": 9741.22707686,
+        "spread_cost": 45.09980969,
+        "unrealized_pnl": 41.43339979
+      },
+      {
+        "beta_to_spy": 0.90402209,
+        "borrow": 0.0,
+        "cash": 9742.82837446,
+        "cash_interest": 14.62278957,
+        "date": "2026-11-27",
+        "economic_exposure": {
+          "SPY": 0.90402209
+        },
+        "effective_leverage": 0.90402209,
+        "fees": 9.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.81725593,
+        "gross_leg_delta": 0.90402209,
+        "insolvent": false,
+        "linear_es95": 0.01964122,
+        "linear_var95": 0.0133979,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 101511.14929731,
+        "net_delta": 0.90402209,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 55077.21664083,
+        "slippage": 18.04894384,
+        "spendable": 9742.82837446,
+        "spread_cost": 45.09980969,
+        "unrealized_pnl": 1505.55278455
+      },
+      {
+        "beta_to_spy": 0.90454569,
+        "borrow": 0.0,
+        "cash": 9745.2307157,
+        "cash_interest": 17.02513081,
+        "date": "2026-11-30",
+        "economic_exposure": {
+          "SPY": 0.90454569
+        },
+        "effective_leverage": 0.90454569,
+        "fees": 9.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.81820291,
+        "gross_leg_delta": 0.90454569,
+        "insolvent": false,
+        "linear_es95": 0.0196526,
+        "linear_var95": 0.01340566,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 102093.14856238,
+        "net_delta": 0.90454569,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 55396.67160558,
+        "slippage": 18.04894384,
+        "spendable": 9745.2307157,
+        "spread_cost": 45.09980969,
+        "unrealized_pnl": 2085.14970838
+      }
+    ],
+    "nav_difference_vs_no_trade": 0.0,
+    "orders": [
+      {
+        "id": "ordinary/common_inventory",
+        "reason": "",
+        "status": "filled"
+      },
+      {
+        "id": "ordinary/entry",
+        "reason": "insufficient settled cash",
+        "status": "rejected"
+      }
+    ],
+    "realized_signal_hedge_beta_spy_to_qqq": 0.5946479,
+    "requested_legs": [
+      [
+        "QQQ",
+        30
+      ]
+    ],
+    "requested_signed_qqq_beta_dollars": 19351.19934082,
+    "return_difference_vs_no_trade": 0.0,
+    "route": "ordinary",
+    "settlement_or_forced_events": [],
+    "sizing_only_thousandth_share_control": {
+      "modeled_unit_precision": "0.001 shares",
+      "signed_qqq_beta_dollars": 19351.19934082,
+      "units": [
+        [
+          "QQQ",
+          30.0
+        ]
+      ]
+    },
+    "source_cutoff": "2026-11-19T16:00:00-05:00",
+    "start_cash": 9736.42476297,
+    "start_nav": 99936.04414774,
+    "target_qqq_beta_dollars": 19351.19934082,
+    "total_return_from_signal": 0.02158485
+  },
+  {
+    "eligible": "2026-11-20T16:00:00-05:00",
+    "entry_incremental_net_delta_dollars": 18253.50036621,
+    "entry_incremental_qqq_beta_dollars": 18253.50036621,
+    "entry_reason": "",
+    "entry_status": "filled",
+    "fills": [
+      {
+        "at": "2026-11-19T21:00:00+00:00",
+        "fee": 9.02627681,
+        "order_id": "margin/common_inventory",
+        "price": 716.3711757,
+        "quantity": 126,
+        "settlement_date": "2026-11-20",
+        "symbol": "SPY"
+      },
+      {
+        "at": "2026-11-20T21:00:00+00:00",
+        "fee": 1.82662796,
+        "order_id": "margin/entry",
+        "price": 608.87598806,
+        "quantity": 30,
+        "settlement_date": "2026-11-23",
+        "symbol": "QQQ"
+      },
+      {
+        "at": "2026-11-30T21:00:00+00:00",
+        "fee": 1.97306816,
+        "order_id": "margin/horizon_exit",
+        "price": 657.68938521,
+        "quantity": -30.0,
+        "settlement_date": "2026-12-01",
+        "symbol": "QQQ"
+      }
+    ],
+    "horizon_nav": 103530.54281797,
+    "inventory": 126,
+    "model": "funded simulated overlay on observed adjusted closes",
+    "monitored": [
+      {
+        "beta_to_spy": 0.90257344,
+        "borrow": 0.0,
+        "cash": 9736.42476297,
+        "cash_interest": 8.21917808,
+        "date": "2026-11-19",
+        "economic_exposure": {
+          "SPY": 0.90257344
+        },
+        "effective_leverage": 0.90257344,
+        "fees": 9.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.81463882,
+        "gross_leg_delta": 0.90257344,
+        "insolvent": false,
+        "linear_es95": 0.01809392,
+        "linear_var95": 0.01337643,
+        "maintenance_required": 27059.88581543,
+        "margin_call": false,
+        "margin_utilization": 0.27077203,
+        "nav": 99936.04414774,
+        "net_delta": 0.90257344,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 53637.01422319,
+        "slippage": 18.04894384,
+        "spendable": 9736.42476297,
+        "spread_cost": 45.09980969,
+        "unrealized_pnl": -63.14875353
+      },
+      {
+        "beta_to_spy": 1.17478981,
+        "borrow": 0.0,
+        "cash": -8530.88125272,
+        "cash_interest": 9.01943217,
+        "date": "2026-11-20",
+        "economic_exposure": {
+          "QQQ": 0.188884,
+          "SPY": 0.89939205
+        },
+        "effective_leverage": 1.08827605,
+        "fees": 10.85290478,
+        "financing": 0.0,
+        "funded_hhi": 0.84458323,
+        "gross_leg_delta": 1.08827605,
+        "insolvent": false,
+        "linear_es95": 0.02556778,
+        "linear_var95": 0.01770915,
+        "maintenance_required": 31550.86801758,
+        "margin_call": false,
+        "margin_utilization": 0.32648282,
+        "nav": 96638.67880587,
+        "net_delta": 1.08827605,
+        "positions": {
+          "QQQ": 30.0,
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 70215.34495522,
+        "slippage": 21.70146926,
+        "spendable": -8530.88125272,
+        "spread_cost": 54.22655988,
+        "unrealized_pnl": -3359.48772152
+      },
+      {
+        "beta_to_spy": 1.17180587,
+        "borrow": 0.0,
+        "cash": -8535.43884681,
+        "cash_interest": 9.01943217,
+        "date": "2026-11-23",
+        "economic_exposure": {
+          "QQQ": 0.19147191,
+          "SPY": 0.89220558
+        },
+        "effective_leverage": 1.08367749,
+        "fees": 10.85290478,
+        "financing": 4.55759409,
+        "funded_hhi": 0.83269229,
+        "gross_leg_delta": 1.08367749,
+        "insolvent": false,
+        "linear_es95": 0.0254573,
+        "linear_var95": 0.01719201,
+        "maintenance_required": 33161.83143311,
+        "margin_call": false,
+        "margin_utilization": 0.32510325,
+        "nav": 102003.99926354,
+        "net_delta": 1.08367749,
+        "positions": {
+          "QQQ": 30.0,
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 74484.14070421,
+        "slippage": 21.70146926,
+        "spendable": -8535.43884681,
+        "spread_cost": 54.22655988,
+        "unrealized_pnl": 2010.39033024
+      },
+      {
+        "beta_to_spy": 1.17258439,
+        "borrow": 0.0,
+        "cash": -8536.95885647,
+        "cash_interest": 9.01943217,
+        "date": "2026-11-24",
+        "economic_exposure": {
+          "QQQ": 0.18921182,
+          "SPY": 0.89516856
+        },
+        "effective_leverage": 1.08438038,
+        "fees": 10.85290478,
+        "financing": 6.07760375,
+        "funded_hhi": 0.83712786,
+        "gross_leg_delta": 1.08438038,
+        "insolvent": false,
+        "linear_es95": 0.02544919,
+        "linear_var95": 0.01719522,
+        "maintenance_required": 32912.7848877,
+        "margin_call": false,
+        "margin_utilization": 0.32531411,
+        "nav": 101172.32410251,
+        "net_delta": 1.08438038,
+        "positions": {
+          "QQQ": 30.0,
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 73532.98984575,
+        "slippage": 21.70146926,
+        "spendable": -8536.95885647,
+        "spread_cost": 54.22655988,
+        "unrealized_pnl": 1180.23517887
+      },
+      {
+        "beta_to_spy": 1.17223332,
+        "borrow": 0.0,
+        "cash": -8538.47913682,
+        "cash_interest": 9.01943217,
+        "date": "2026-11-25",
+        "economic_exposure": {
+          "QQQ": 0.1887003,
+          "SPY": 0.8960206
+        },
+        "effective_leverage": 1.0847209,
+        "fees": 10.85290478,
+        "financing": 7.5978841,
+        "funded_hhi": 0.83846072,
+        "gross_leg_delta": 1.0847209,
+        "insolvent": false,
+        "linear_es95": 0.02545129,
+        "linear_var95": 0.01719872,
+        "maintenance_required": 32796.63039551,
+        "margin_call": false,
+        "margin_utilization": 0.32541627,
+        "nav": 100783.62218154,
+        "net_delta": 1.0847209,
+        "positions": {
+          "QQQ": 30.0,
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 73274.72975984,
+        "slippage": 21.70146926,
+        "spendable": -8538.47913682,
+        "spread_cost": 54.22655988,
+        "unrealized_pnl": 793.05353825
+      },
+      {
+        "beta_to_spy": 1.17228888,
+        "borrow": 0.0,
+        "cash": -8541.52023897,
+        "cash_interest": 9.01943217,
+        "date": "2026-11-27",
+        "economic_exposure": {
+          "QQQ": 0.19005805,
+          "SPY": 0.89306585
+        },
+        "effective_leverage": 1.08312389,
+        "fees": 10.85290478,
+        "financing": 10.63898625,
+        "funded_hhi": 0.83368867,
+        "gross_leg_delta": 1.08312389,
+        "insolvent": false,
+        "linear_es95": 0.0254307,
+        "linear_var95": 0.01717884,
+        "maintenance_required": 33389.40618896,
+        "margin_call": false,
+        "margin_utilization": 0.32493717,
+        "nav": 102756.50039091,
+        "net_delta": 1.08312389,
+        "positions": {
+          "QQQ": 30.0,
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 74606.91634786,
+        "slippage": 21.70146926,
+        "spendable": -8541.52023897,
+        "spread_cost": 54.22655988,
+        "unrealized_pnl": 2768.97284977
+      },
+      {
+        "beta_to_spy": 0.89198719,
+        "borrow": 0.0,
+        "cash": 11182.62497129,
+        "cash_interest": 9.01943217,
+        "date": "2026-11-30",
+        "economic_exposure": {
+          "SPY": 0.89198719
+        },
+        "effective_leverage": 0.89198719,
+        "fees": 12.82597293,
+        "financing": 15.20226419,
+        "funded_hhi": 0.79564115,
+        "gross_leg_delta": 0.89198719,
+        "insolvent": false,
+        "linear_es95": 0.01937974,
+        "linear_var95": 0.01321954,
+        "maintenance_required": 27704.375354,
+        "margin_call": false,
+        "margin_utilization": 0.26759616,
+        "nav": 103530.54281797,
+        "net_delta": 0.89198719,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 55396.67160558,
+        "slippage": 25.64839496,
+        "spendable": -8546.08351691,
+        "spread_cost": 64.09881024,
+        "unrealized_pnl": 2085.14970838
+      }
+    ],
+    "nav_difference_vs_no_trade": 1437.39425559,
+    "orders": [
+      {
+        "id": "margin/common_inventory",
+        "reason": "",
+        "status": "filled"
+      },
+      {
+        "id": "margin/entry",
+        "reason": "",
+        "status": "filled"
+      },
+      {
+        "id": "margin/horizon_exit",
+        "reason": "",
+        "status": "filled"
+      }
+    ],
+    "realized_signal_hedge_beta_spy_to_qqq": 0.5946479,
+    "requested_legs": [
+      [
+        "QQQ",
+        30
+      ]
+    ],
+    "requested_signed_qqq_beta_dollars": 19351.19934082,
+    "return_difference_vs_no_trade": 0.01438314,
+    "route": "margin",
+    "settlement_or_forced_events": [],
+    "sizing_only_thousandth_share_control": {
+      "modeled_unit_precision": "0.001 shares",
+      "signed_qqq_beta_dollars": 19351.19934082,
+      "units": [
+        [
+          "QQQ",
+          30.0
+        ]
+      ]
+    },
+    "source_cutoff": "2026-11-19T16:00:00-05:00",
+    "start_cash": 9736.42476297,
+    "start_nav": 99936.04414774,
+    "target_qqq_beta_dollars": 19351.19934082,
+    "total_return_from_signal": 0.03596799
+  },
+  {
+    "eligible": "2026-11-20T16:00:00-05:00",
+    "entry_incremental_net_delta_dollars": 16191.60029984,
+    "entry_incremental_qqq_beta_dollars": 16191.60029984,
+    "entry_reason": "",
+    "entry_status": "filled",
+    "fills": [
+      {
+        "at": "2026-11-19T21:00:00+00:00",
+        "fee": 9.02627681,
+        "order_id": "leveraged_etf/common_inventory",
+        "price": 716.3711757,
+        "quantity": 126,
+        "settlement_date": "2026-11-20",
+        "symbol": "SPY"
+      },
+      {
+        "at": "2026-11-20T21:00:00+00:00",
+        "fee": 0.54009787,
+        "order_id": "leveraged_etf/entry",
+        "price": 41.22884488,
+        "quantity": 131,
+        "settlement_date": "2026-11-23",
+        "symbol": "TQQQ"
+      },
+      {
+        "at": "2026-11-30T21:00:00+00:00",
+        "fee": 0.65938516,
+        "order_id": "leveraged_etf/horizon_exit",
+        "price": 50.33474497,
+        "quantity": -131.0,
+        "settlement_date": "2026-12-01",
+        "symbol": "TQQQ"
+      }
+    ],
+    "horizon_nav": 103280.38099935,
+    "inventory": 126,
+    "model": "funded simulated overlay on observed adjusted closes",
+    "monitored": [
+      {
+        "beta_to_spy": 0.90257344,
+        "borrow": 0.0,
+        "cash": 9736.42476297,
+        "cash_interest": 8.21917808,
+        "date": "2026-11-19",
+        "economic_exposure": {
+          "SPY": 0.90257344
+        },
+        "effective_leverage": 0.90257344,
+        "fees": 9.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.81463882,
+        "gross_leg_delta": 0.90257344,
+        "insolvent": false,
+        "linear_es95": 0.01809392,
+        "linear_var95": 0.01337643,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 99936.04414774,
+        "net_delta": 0.90257344,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 53637.01422319,
+        "slippage": 18.04894384,
+        "spendable": 9736.42476297,
+        "spread_cost": 45.09980969,
+        "unrealized_pnl": -63.14875353
+      },
+      {
+        "beta_to_spy": 1.14355937,
+        "borrow": 0.0,
+        "cash": 4335.70623946,
+        "cash_interest": 9.01943217,
+        "date": "2026-11-20",
+        "economic_exposure": {
+          "QQQ": 0.16752999,
+          "SPY": 0.89929632
+        },
+        "effective_leverage": 1.06682631,
+        "fees": 9.56637468,
+        "financing": 0.0,
+        "funded_hhi": 0.81185235,
+        "gross_leg_delta": 1.06682631,
+        "insolvent": false,
+        "linear_es95": 0.02487694,
+        "linear_var95": 0.01727299,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 96648.96603179,
+        "net_delta": 1.06682631,
+        "positions": {
+          "SPY": 126.0,
+          "TQQQ": 131.0
+        },
+        "qqq_beta_dollars": 68153.44488884,
+        "slippage": 19.12892358,
+        "spendable": 4335.70623946,
+        "spread_cost": 47.79840974,
+        "unrealized_pnl": -3350.4870257
+      },
+      {
+        "beta_to_spy": 1.17104868,
+        "borrow": 0.0,
+        "cash": 4336.77531771,
+        "cash_interest": 10.08851042,
+        "date": "2026-11-23",
+        "economic_exposure": {
+          "QQQ": 0.18959314,
+          "SPY": 0.8941919
+        },
+        "effective_leverage": 1.08378504,
+        "fees": 9.56637468,
+        "financing": 0.0,
+        "funded_hhi": 0.8035731,
+        "gross_leg_delta": 1.08378504,
+        "insolvent": false,
+        "linear_es95": 0.02544023,
+        "linear_var95": 0.01718739,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 101777.41234926,
+        "net_delta": 1.08378504,
+        "positions": {
+          "SPY": 126.0,
+          "TQQQ": 131.0
+        },
+        "qqq_beta_dollars": 74249.53922563,
+        "slippage": 19.12892358,
+        "spendable": 4336.77531771,
+        "spread_cost": 47.79840974,
+        "unrealized_pnl": 1776.89021352
+      },
+      {
+        "beta_to_spy": 1.16073405,
+        "borrow": 0.0,
+        "cash": 4337.131765,
+        "cash_interest": 10.44495771,
+        "date": "2026-11-24",
+        "economic_exposure": {
+          "QQQ": 0.17981075,
+          "SPY": 0.89710175
+        },
+        "effective_leverage": 1.0769125,
+        "fees": 9.56637468,
+        "financing": 0.0,
+        "funded_hhi": 0.80838398,
+        "gross_leg_delta": 1.0769125,
+        "insolvent": false,
+        "linear_es95": 0.02519032,
+        "linear_var95": 0.01704983,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 100954.3052765,
+        "net_delta": 1.0769125,
+        "positions": {
+          "SPY": 126.0,
+          "TQQQ": 131.0
+        },
+        "qqq_beta_dollars": 72542.66003846,
+        "slippage": 19.12892358,
+        "spendable": 4337.131765,
+        "spread_cost": 47.79840974,
+        "unrealized_pnl": 953.42669347
+      },
+      {
+        "beta_to_spy": 1.15688618,
+        "borrow": 0.0,
+        "cash": 4337.48824158,
+        "cash_interest": 10.80143429,
+        "date": "2026-11-25",
+        "economic_exposure": {
+          "QQQ": 0.1769359,
+          "SPY": 0.89789377
+        },
+        "effective_leverage": 1.07482966,
+        "fees": 9.56637468,
+        "financing": 0.0,
+        "funded_hhi": 0.80969169,
+        "gross_leg_delta": 1.07482966,
+        "insolvent": false,
+        "linear_es95": 0.02511551,
+        "linear_var95": 0.01700844,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 100573.36961975,
+        "net_delta": 1.07482966,
+        "positions": {
+          "SPY": 126.0,
+          "TQQQ": 131.0
+        },
+        "qqq_beta_dollars": 72051.86949983,
+        "slippage": 19.12892358,
+        "spendable": 4337.48824158,
+        "spread_cost": 47.79840974,
+        "unrealized_pnl": 572.13456014
+      },
+      {
+        "beta_to_spy": 1.17040183,
+        "borrow": 0.0,
+        "cash": 4338.20125334,
+        "cash_interest": 11.51444606,
+        "date": "2026-11-27",
+        "economic_exposure": {
+          "QQQ": 0.18728731,
+          "SPY": 0.89524941
+        },
+        "effective_leverage": 1.08253672,
+        "fees": 9.56637468,
+        "financing": 0.0,
+        "funded_hhi": 0.80536889,
+        "gross_leg_delta": 1.08253672,
+        "insolvent": false,
+        "linear_es95": 0.02538938,
+        "linear_var95": 0.01716065,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 102505.87197631,
+        "net_delta": 1.08253672,
+        "positions": {
+          "SPY": 126.0,
+          "TQQQ": 131.0
+        },
+        "qqq_beta_dollars": 74275.26604116,
+        "slippage": 19.12892358,
+        "spendable": 4338.20125334,
+        "spread_cost": 47.79840974,
+        "unrealized_pnl": 2503.92390493
+      },
+      {
+        "beta_to_spy": 0.89414773,
+        "borrow": 0.0,
+        "cash": 10932.46315267,
+        "cash_interest": 12.58413952,
+        "date": "2026-11-30",
+        "economic_exposure": {
+          "SPY": 0.89414773
+        },
+        "effective_leverage": 0.89414773,
+        "fees": 10.22575984,
+        "financing": 0.0,
+        "funded_hhi": 0.79950016,
+        "gross_leg_delta": 0.89414773,
+        "insolvent": false,
+        "linear_es95": 0.01942668,
+        "linear_var95": 0.01325156,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 103280.38099935,
+        "net_delta": 0.89414773,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 55396.67160558,
+        "slippage": 20.4479577,
+        "spendable": 4339.2709468,
+        "spread_cost": 51.09764467,
+        "unrealized_pnl": 2085.14970838
+      }
+    ],
+    "nav_difference_vs_no_trade": 1187.23243696,
+    "orders": [
+      {
+        "id": "leveraged_etf/common_inventory",
+        "reason": "",
+        "status": "filled"
+      },
+      {
+        "id": "leveraged_etf/entry",
+        "reason": "",
+        "status": "filled"
+      },
+      {
+        "id": "leveraged_etf/horizon_exit",
+        "reason": "",
+        "status": "filled"
+      }
+    ],
+    "realized_signal_hedge_beta_spy_to_qqq": 0.5946479,
+    "requested_legs": [
+      [
+        "TQQQ",
+        131
+      ]
+    ],
+    "requested_signed_qqq_beta_dollars": 19260.92934036,
+    "return_difference_vs_no_trade": 0.01187992,
+    "route": "leveraged_etf",
+    "settlement_or_forced_events": [],
+    "sizing_only_thousandth_share_control": {
+      "modeled_unit_precision": "0.001 shares",
+      "signed_qqq_beta_dollars": 19351.05872728,
+      "units": [
+        [
+          "TQQQ",
+          131.613
+        ]
+      ]
+    },
+    "source_cutoff": "2026-11-19T16:00:00-05:00",
+    "start_cash": 9736.42476297,
+    "start_nav": 99936.04414774,
+    "target_qqq_beta_dollars": 19351.19934082,
+    "total_return_from_signal": 0.03346477
+  },
+  {
+    "eligible": "2026-11-20T16:00:00-05:00",
+    "entry_incremental_net_delta_dollars": -22460.10005951,
+    "entry_incremental_qqq_beta_dollars": -22460.10005951,
+    "entry_reason": "",
+    "entry_status": "filled",
+    "fills": [
+      {
+        "at": "2026-11-19T21:00:00+00:00",
+        "fee": 9.02627681,
+        "order_id": "inverse_etf/common_inventory",
+        "price": 716.3711757,
+        "quantity": 126,
+        "settlement_date": "2026-11-20",
+        "symbol": "SPY"
+      },
+      {
+        "at": "2026-11-20T21:00:00+00:00",
+        "fee": 0.74919415,
+        "order_id": "inverse_etf/entry",
+        "price": 57.63031891,
+        "quantity": 130,
+        "settlement_date": "2026-11-23",
+        "symbol": "SQQQ"
+      },
+      {
+        "at": "2026-11-30T21:00:00+00:00",
+        "fee": 0.57458756,
+        "order_id": "inverse_etf/horizon_exit",
+        "price": 44.19904297,
+        "quantity": -130.0,
+        "settlement_date": "2026-12-01",
+        "symbol": "SQQQ"
+      }
+    ],
+    "horizon_nav": 100339.59860808,
+    "inventory": 126,
+    "model": "funded simulated overlay on observed adjusted closes",
+    "monitored": [
+      {
+        "beta_to_spy": 0.90257344,
+        "borrow": 0.0,
+        "cash": 9736.42476297,
+        "cash_interest": 8.21917808,
+        "date": "2026-11-19",
+        "economic_exposure": {
+          "SPY": 0.90257344
+        },
+        "effective_leverage": 0.90257344,
+        "fees": 9.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.81463882,
+        "gross_leg_delta": 0.90257344,
+        "insolvent": false,
+        "linear_es95": 0.01809392,
+        "linear_var95": 0.01337643,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 99936.04414774,
+        "net_delta": 0.90257344,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 53637.01422319,
+        "slippage": 18.04894384,
+        "spendable": 9736.42476297,
+        "spread_cost": 45.09980969,
+        "unrealized_pnl": -63.14875353
+      },
+      {
+        "beta_to_spy": 0.56047771,
+        "borrow": 0.0,
+        "cash": 2244.5343644,
+        "cash_interest": 9.01943217,
+        "date": "2026-11-20",
+        "economic_exposure": {
+          "QQQ": -0.23239244,
+          "SPY": 0.89931188
+        },
+        "effective_leverage": 1.13170432,
+        "fees": 9.77547096,
+        "financing": 0.0,
+        "funded_hhi": 0.81476255,
+        "gross_leg_delta": 1.13170432,
+        "insolvent": false,
+        "linear_es95": 0.01250344,
+        "linear_var95": 0.0089865,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 96647.29407661,
+        "net_delta": 0.66691944,
+        "positions": {
+          "SPY": 126.0,
+          "SQQQ": 130.0
+        },
+        "qqq_beta_dollars": 29501.7445295,
+        "slippage": 19.54703251,
+        "spendable": 2244.5343644,
+        "spread_cost": 48.8431597,
+        "unrealized_pnl": -3351.9498846
+      },
+      {
+        "beta_to_spy": 0.65351437,
+        "borrow": 0.0,
+        "cash": 2245.08781122,
+        "cash_interest": 9.572879,
+        "date": "2026-11-23",
+        "economic_exposure": {
+          "QQQ": -0.18056388,
+          "SPY": 0.917186
+        },
+        "effective_leverage": 1.09774987,
+        "fees": 9.77547096,
+        "financing": 0.0,
+        "funded_hhi": 0.84485275,
+        "gross_leg_delta": 1.09774987,
+        "insolvent": false,
+        "linear_es95": 0.01439887,
+        "linear_var95": 0.01012006,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 99225.82486414,
+        "net_delta": 0.73662212,
+        "positions": {
+          "SPY": 126.0,
+          "SQQQ": 130.0
+        },
+        "qqq_beta_dollars": 37036.64036089,
+        "slippage": 19.54703251,
+        "spendable": 2245.08781122,
+        "spread_cost": 48.8431597,
+        "unrealized_pnl": -773.9725439
+      },
+      {
+        "beta_to_spy": 0.63288228,
+        "borrow": 0.0,
+        "cash": 2245.27233899,
+        "cash_interest": 9.75740677,
+        "date": "2026-11-24",
+        "economic_exposure": {
+          "QQQ": -0.19142532,
+          "SPY": 0.91354346
+        },
+        "effective_leverage": 1.10496878,
+        "fees": 9.77547096,
+        "financing": 0.0,
+        "funded_hhi": 0.83863318,
+        "gross_leg_delta": 1.10496878,
+        "insolvent": false,
+        "linear_es95": 0.01400251,
+        "linear_var95": 0.00979269,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 99137.35601056,
+        "net_delta": 0.72211815,
+        "positions": {
+          "SPY": 126.0,
+          "SQQQ": 130.0
+        },
+        "qqq_beta_dollars": 35412.59063768,
+        "slippage": 19.54703251,
+        "spendable": 2245.27233899,
+        "spread_cost": 48.8431597,
+        "unrealized_pnl": -862.62592525
+      },
+      {
+        "beta_to_spy": 0.62616784,
+        "borrow": 0.0,
+        "cash": 2245.45688192,
+        "cash_interest": 9.9419497,
+        "date": "2026-11-25",
+        "economic_exposure": {
+          "QQQ": -0.19539856,
+          "SPY": 0.91218523
+        },
+        "effective_leverage": 1.10758378,
+        "fees": 9.77547096,
+        "financing": 0.0,
+        "funded_hhi": 0.83632418,
+        "gross_leg_delta": 1.10758378,
+        "insolvent": false,
+        "linear_es95": 0.01385696,
+        "linear_var95": 0.00970814,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 98997.65822164,
+        "net_delta": 0.71678667,
+        "positions": {
+          "SPY": 126.0,
+          "SQQQ": 130.0
+        },
+        "qqq_beta_dollars": 34912.83057466,
+        "slippage": 19.54703251,
+        "spendable": 2245.45688192,
+        "spread_cost": 48.8431597,
+        "unrealized_pnl": -1002.5082571
+      },
+      {
+        "beta_to_spy": 0.65573651,
+        "borrow": 0.0,
+        "cash": 2245.82599812,
+        "cash_interest": 10.3110659,
+        "date": "2026-11-27",
+        "economic_exposure": {
+          "QQQ": -0.17853014,
+          "SPY": 0.91802337
+        },
+        "effective_leverage": 1.09655351,
+        "fees": 9.77547096,
+        "financing": 0.0,
+        "funded_hhi": 0.84630835,
+        "gross_leg_delta": 1.09655351,
+        "insolvent": false,
+        "linear_es95": 0.01447642,
+        "linear_var95": 0.0101851,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 99962.94670277,
+        "net_delta": 0.73949322,
+        "positions": {
+          "SPY": 126.0,
+          "SQQQ": 130.0
+        },
+        "qqq_beta_dollars": 37230.81729543,
+        "slippage": 19.54703251,
+        "spendable": 2245.82599812,
+        "spread_cost": 48.8431597,
+        "unrealized_pnl": -37.58889217
+      },
+      {
+        "beta_to_spy": 0.92035367,
+        "borrow": 0.0,
+        "cash": 7991.6807614,
+        "cash_interest": 10.86483121,
+        "date": "2026-11-30",
+        "economic_exposure": {
+          "SPY": 0.92035367
+        },
+        "effective_leverage": 0.92035367,
+        "fees": 10.35005852,
+        "financing": 0.0,
+        "funded_hhi": 0.84705088,
+        "gross_leg_delta": 0.92035367,
+        "insolvent": false,
+        "linear_es95": 0.01999605,
+        "linear_var95": 0.01363994,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 100339.59860808,
+        "net_delta": 0.92035367,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 55396.67160558,
+        "slippage": 20.69643751,
+        "spendable": 2246.37976344,
+        "spread_cost": 51.71810967,
+        "unrealized_pnl": 2085.14970838
+      }
+    ],
+    "nav_difference_vs_no_trade": -1753.5499543,
+    "orders": [
+      {
+        "id": "inverse_etf/common_inventory",
+        "reason": "",
+        "status": "filled"
+      },
+      {
+        "id": "inverse_etf/entry",
+        "reason": "",
+        "status": "filled"
+      },
+      {
+        "id": "inverse_etf/horizon_exit",
+        "reason": "",
+        "status": "filled"
+      }
+    ],
+    "realized_signal_hedge_beta_spy_to_qqq": 0.5946479,
+    "requested_legs": [
+      [
+        "SQQQ",
+        130
+      ]
+    ],
+    "requested_signed_qqq_beta_dollars": -19273.79928589,
+    "return_difference_vs_no_trade": -0.01754672,
+    "route": "inverse_etf",
+    "settlement_or_forced_events": [],
+    "sizing_only_thousandth_share_control": {
+      "modeled_unit_precision": "0.001 shares",
+      "signed_qqq_beta_dollars": -19351.19100302,
+      "units": [
+        [
+          "SQQQ",
+          130.522
+        ]
+      ]
+    },
+    "source_cutoff": "2026-11-19T16:00:00-05:00",
+    "start_cash": 9736.42476297,
+    "start_nav": 99936.04414774,
+    "target_qqq_beta_dollars": 19351.19934082,
+    "total_return_from_signal": 0.00403813
+  },
+  {
+    "eligible": "2026-11-20T16:00:00-05:00",
+    "entry_incremental_net_delta_dollars": -18253.50036621,
+    "entry_incremental_qqq_beta_dollars": -18253.50036621,
+    "entry_reason": "",
+    "entry_status": "filled",
+    "fills": [
+      {
+        "at": "2026-11-19T21:00:00+00:00",
+        "fee": 9.02627681,
+        "order_id": "short/common_inventory",
+        "price": 716.3711757,
+        "quantity": 126,
+        "settlement_date": "2026-11-20",
+        "symbol": "SPY"
+      },
+      {
+        "at": "2026-11-20T21:00:00+00:00",
+        "fee": 1.82407247,
+        "order_id": "short/entry",
+        "price": 608.02415804,
+        "quantity": -30,
+        "settlement_date": "2026-11-23",
+        "symbol": "QQQ"
+      },
+      {
+        "at": "2026-11-30T21:00:00+00:00",
+        "fee": 1.97583239,
+        "order_id": "short/horizon_exit",
+        "price": 658.61079525,
+        "quantity": 30.0,
+        "settlement_date": "2026-12-01",
+        "symbol": "QQQ"
+      }
+    ],
+    "horizon_nav": 100560.70158205,
+    "inventory": 126,
+    "model": "funded simulated overlay on observed adjusted closes",
+    "monitored": [
+      {
+        "beta_to_spy": 0.90257344,
+        "borrow": 0.0,
+        "cash": 9736.42476297,
+        "cash_interest": 8.21917808,
+        "date": "2026-11-19",
+        "economic_exposure": {
+          "SPY": 0.90257344
+        },
+        "effective_leverage": 0.90257344,
+        "fees": 9.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.81463882,
+        "gross_leg_delta": 0.90257344,
+        "insolvent": false,
+        "linear_es95": 0.01809392,
+        "linear_var95": 0.01337643,
+        "maintenance_required": 27059.88581543,
+        "margin_call": false,
+        "margin_utilization": 0.27077203,
+        "nav": 99936.04414774,
+        "net_delta": 0.90257344,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 53637.01422319,
+        "slippage": 18.04894384,
+        "spendable": 9736.42476297,
+        "spread_cost": 45.09980969,
+        "unrealized_pnl": -63.14875353
+      },
+      {
+        "beta_to_spy": 0.62399426,
+        "borrow": 0.0,
+        "cash": 27976.12568589,
+        "cash_interest": 9.01943217,
+        "date": "2026-11-20",
+        "economic_exposure": {
+          "QQQ": -0.18888399,
+          "SPY": 0.89939199
+        },
+        "effective_leverage": 1.08827598,
+        "fees": 10.85034929,
+        "financing": 0.0,
+        "funded_hhi": 0.84458312,
+        "gross_leg_delta": 1.08827598,
+        "insolvent": false,
+        "linear_es95": 0.01377318,
+        "linear_var95": 0.00963402,
+        "maintenance_required": 31550.86801758,
+        "margin_call": false,
+        "margin_utilization": 0.3264828,
+        "nav": 96638.68501206,
+        "net_delta": 0.71050801,
+        "positions": {
+          "QQQ": -30.0,
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 33708.3442228,
+        "slippage": 21.69781856,
+        "spendable": 9737.22501706,
+        "spread_cost": 54.22655988,
+        "unrealized_pnl": -3359.48407082
+      },
+      {
+        "beta_to_spy": 0.62831779,
+        "borrow": 3.0005754,
+        "cash": 27975.52247016,
+        "cash_interest": 11.41679184,
+        "date": "2026-11-23",
+        "economic_exposure": {
+          "QQQ": -0.19638291,
+          "SPY": 0.91508946
+        },
+        "effective_leverage": 1.11147237,
+        "fees": 10.85034929,
+        "financing": 0.0,
+        "funded_hhi": 0.87595496,
+        "gross_leg_delta": 1.11147237,
+        "insolvent": false,
+        "linear_es95": 0.01389047,
+        "linear_var95": 0.00973309,
+        "maintenance_required": 33161.83143311,
+        "margin_call": false,
+        "margin_utilization": 0.33344171,
+        "nav": 99453.1588227,
+        "net_delta": 0.71870655,
+        "positions": {
+          "QQQ": -30.0,
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 35422.3389464,
+        "slippage": 21.69781856,
+        "spendable": 27975.52247016,
+        "spread_cost": 54.22655988,
+        "unrealized_pnl": -544.40704445
+      },
+      {
+        "beta_to_spy": 0.62877733,
+        "borrow": 4.07076175,
+        "cash": 27975.14636229,
+        "cash_interest": 12.11087033,
+        "date": "2026-11-24",
+        "economic_exposure": {
+          "QQQ": -0.19258855,
+          "SPY": 0.911144
+        },
+        "effective_leverage": 1.10373254,
+        "fees": 10.85034929,
+        "financing": 0.0,
+        "funded_hhi": 0.86727373,
+        "gross_leg_delta": 1.10373254,
+        "insolvent": false,
+        "linear_es95": 0.01391692,
+        "linear_var95": 0.00973958,
+        "maintenance_required": 32912.7848877,
+        "margin_call": false,
+        "margin_utilization": 0.33111976,
+        "nav": 99398.43078612,
+        "net_delta": 0.71855545,
+        "positions": {
+          "QQQ": -30.0,
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 35246.99131059,
+        "slippage": 21.69781856,
+        "spendable": 27975.14636229,
+        "spread_cost": 54.22655988,
+        "unrealized_pnl": -598.75897316
+      },
+      {
+        "beta_to_spy": 0.62931467,
+        "borrow": 5.11969322,
+        "cash": 27974.82336073,
+        "cash_interest": 12.83680023,
+        "date": "2026-11-25",
+        "economic_exposure": {
+          "QQQ": -0.19159464,
+          "SPY": 0.90976403
+        },
+        "effective_leverage": 1.10135868,
+        "fees": 10.85034929,
+        "financing": 0.0,
+        "funded_hhi": 0.8643791,
+        "gross_leg_delta": 1.10135868,
+        "insolvent": false,
+        "linear_es95": 0.01391642,
+        "linear_var95": 0.00973637,
+        "maintenance_required": 32796.63039551,
+        "margin_call": false,
+        "margin_utilization": 0.3304076,
+        "nav": 99261.12511854,
+        "net_delta": 0.71816939,
+        "positions": {
+          "QQQ": -30.0,
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 35238.93019929,
+        "slippage": 21.69781856,
+        "spendable": 27974.82336073,
+        "spread_cost": 54.22655988,
+        "unrealized_pnl": -735.74163918
+      },
+      {
+        "beta_to_spy": 0.62942377,
+        "borrow": 7.20384662,
+        "cash": 27974.21157833,
+        "cash_interest": 14.30917122,
+        "date": "2026-11-27",
+        "economic_exposure": {
+          "QQQ": -0.19488222,
+          "SPY": 0.91573423
+        },
+        "effective_leverage": 1.11061645,
+        "fees": 10.85034929,
+        "financing": 0.0,
+        "funded_hhi": 0.87654825,
+        "gross_leg_delta": 1.11061645,
+        "insolvent": false,
+        "linear_es95": 0.01394827,
+        "linear_var95": 0.00976689,
+        "maintenance_required": 33389.40618896,
+        "margin_call": false,
+        "margin_utilization": 0.33318494,
+        "nav": 100212.83279415,
+        "net_delta": 0.720852,
+        "positions": {
+          "QQQ": -30.0,
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 35547.5169338,
+        "slippage": 21.69781856,
+        "spendable": 27974.21157833,
+        "spread_cost": 54.22655988,
+        "unrealized_pnl": 216.57781883
+      },
+      {
+        "beta_to_spy": 0.91833009,
+        "borrow": 10.41420822,
+        "cash": 8212.78373537,
+        "cash_interest": 16.39137963,
+        "date": "2026-11-30",
+        "economic_exposure": {
+          "SPY": 0.91833009
+        },
+        "effective_leverage": 0.91833009,
+        "fees": 12.82618167,
+        "financing": 0.0,
+        "funded_hhi": 0.84333015,
+        "gross_leg_delta": 0.91833009,
+        "insolvent": false,
+        "linear_es95": 0.01995208,
+        "linear_var95": 0.01360995,
+        "maintenance_required": 27704.375354,
+        "margin_call": false,
+        "margin_utilization": 0.27549903,
+        "nav": 100560.70158205,
+        "net_delta": 0.91833009,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 55396.67160558,
+        "slippage": 25.64869316,
+        "spendable": 8212.78373537,
+        "spread_cost": 64.09881024,
+        "unrealized_pnl": 2085.14970838
+      }
+    ],
+    "nav_difference_vs_no_trade": -1532.44698034,
+    "orders": [
+      {
+        "id": "short/common_inventory",
+        "reason": "",
+        "status": "filled"
+      },
+      {
+        "id": "short/entry",
+        "reason": "",
+        "status": "filled"
+      },
+      {
+        "id": "short/horizon_exit",
+        "reason": "",
+        "status": "filled"
+      }
+    ],
+    "realized_signal_hedge_beta_spy_to_qqq": 0.5946479,
+    "requested_legs": [
+      [
+        "QQQ",
+        -30
+      ]
+    ],
+    "requested_signed_qqq_beta_dollars": -19351.19934082,
+    "return_difference_vs_no_trade": -0.01533428,
+    "route": "short",
+    "settlement_or_forced_events": [],
+    "sizing_only_thousandth_share_control": {
+      "modeled_unit_precision": "0.001 shares",
+      "signed_qqq_beta_dollars": -19351.19934082,
+      "units": [
+        [
+          "QQQ",
+          -30.0
+        ]
+      ]
+    },
+    "source_cutoff": "2026-11-19T16:00:00-05:00",
+    "start_cash": 9736.42476297,
+    "start_nav": 99936.04414774,
+    "target_qqq_beta_dollars": 19351.19934082,
+    "total_return_from_signal": 0.00625057
+  },
+  {
+    "eligible": "2026-11-20T16:00:00-05:00",
+    "entry_incremental_net_delta_dollars": 1904.35913918,
+    "entry_incremental_qqq_beta_dollars": 1904.35913918,
+    "entry_reason": "",
+    "entry_status": "filled",
+    "fills": [
+      {
+        "at": "2026-11-19T21:00:00+00:00",
+        "fee": 9.02627681,
+        "order_id": "defined_risk_option/common_inventory",
+        "price": 716.3711757,
+        "quantity": 126,
+        "settlement_date": "2026-11-20",
+        "symbol": "SPY"
+      },
+      {
+        "at": "2026-11-20T21:00:00+00:00",
+        "fee": 1.0,
+        "order_id": "defined_risk_option/entry",
+        "price": 0.47820012,
+        "quantity": 1,
+        "settlement_date": "2026-11-23",
+        "symbol": "MODEL_QQQ_CALL_LO"
+      },
+      {
+        "at": "2026-11-20T21:00:00+00:00",
+        "fee": 1.0,
+        "order_id": "defined_risk_option/entry",
+        "price": 0.08640914,
+        "quantity": -1,
+        "settlement_date": "2026-11-23",
+        "symbol": "MODEL_QQQ_CALL_HI"
+      },
+      {
+        "at": "2026-11-30T21:00:00+00:00",
+        "fee": 6.57689385,
+        "order_id": "@risk/2026-11-30T21:00:00+00:00/QQQ",
+        "price": 657.68938521,
+        "quantity": -100.0,
+        "settlement_date": "2026-12-01",
+        "symbol": "QQQ"
+      },
+      {
+        "at": "2026-11-30T21:00:00+00:00",
+        "fee": 9.22832835,
+        "order_id": "@risk/2026-11-30T21:00:00+00:00/SPY",
+        "price": 732.40701221,
+        "quantity": -126.0,
+        "settlement_date": "2026-12-01",
+        "symbol": "SPY"
+      }
+    ],
+    "horizon_nav": 103208.76657393,
+    "inventory": 126,
+    "model": "funded simulated overlay on observed adjusted closes",
+    "monitored": [
+      {
+        "beta_to_spy": 0.90257344,
+        "borrow": 0.0,
+        "cash": 9736.42476297,
+        "cash_interest": 8.21917808,
+        "date": "2026-11-19",
+        "economic_exposure": {
+          "SPY": 0.90257344
+        },
+        "effective_leverage": 0.90257344,
+        "fees": 9.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.81463882,
+        "gross_leg_delta": 0.90257344,
+        "insolvent": false,
+        "linear_es95": 0.01809392,
+        "linear_var95": 0.01337643,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 99936.04414774,
+        "net_delta": 0.90257344,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 53637.01422319,
+        "slippage": 18.04894384,
+        "spendable": 9736.42476297,
+        "spread_cost": 45.09980969,
+        "unrealized_pnl": -63.14875353
+      },
+      {
+        "beta_to_spy": 0.92809895,
+        "borrow": 0.0,
+        "cash": 9696.04591924,
+        "cash_interest": 9.01943217,
+        "date": "2026-11-20",
+        "economic_exposure": {
+          "QQQ": 0.01970544,
+          "SPY": 0.89936791
+        },
+        "effective_leverage": 0.91907335,
+        "fees": 11.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.80886285,
+        "gross_leg_delta": 0.94182333,
+        "insolvent": false,
+        "linear_es95": 0.02015642,
+        "linear_var95": 0.01407593,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 96641.27341883,
+        "net_delta": 0.91907335,
+        "positions": {
+          "MODEL_QQQ_CALL_HI": -1.0,
+          "MODEL_QQQ_CALL_LO": 1.0,
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 53866.20372819,
+        "slippage": 18.06023446,
+        "spendable": 9696.04591924,
+        "spread_cost": 55.09980969,
+        "unrealized_pnl": -3356.71973653
+      },
+      {
+        "beta_to_spy": 1.115334,
+        "borrow": 0.0,
+        "cash": 9698.43672509,
+        "cash_interest": 11.41023802,
+        "date": "2026-11-23",
+        "economic_exposure": {
+          "QQQ": 0.14813124,
+          "SPY": 0.8990227
+        },
+        "effective_leverage": 1.04715394,
+        "fees": 11.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.80837153,
+        "gross_leg_delta": 1.58498218,
+        "insolvent": false,
+        "linear_es95": 0.02421847,
+        "linear_var95": 0.01648973,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 101230.52213747,
+        "net_delta": 1.04715394,
+        "positions": {
+          "MODEL_QQQ_CALL_HI": -1.0,
+          "MODEL_QQQ_CALL_LO": 1.0,
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 69948.64279073,
+        "slippage": 18.06023446,
+        "spendable": 9698.43672509,
+        "spread_cost": 55.09980969,
+        "unrealized_pnl": 1230.13817627
+      },
+      {
+        "beta_to_spy": 1.0843392,
+        "borrow": 0.0,
+        "cash": 9699.23385687,
+        "cash_interest": 12.2073698,
+        "date": "2026-11-24",
+        "economic_exposure": {
+          "QQQ": 0.12480103,
+          "SPY": 0.90136024
+        },
+        "effective_leverage": 1.02616127,
+        "fees": 11.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.81246028,
+        "gross_leg_delta": 1.19001076,
+        "insolvent": false,
+        "linear_es95": 0.02352275,
+        "linear_var95": 0.01609134,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 100477.34543049,
+        "net_delta": 1.02616127,
+        "positions": {
+          "MODEL_QQQ_CALL_HI": -1.0,
+          "MODEL_QQQ_CALL_LO": 1.0,
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 66929.66706323,
+        "slippage": 18.06023446,
+        "spendable": 9699.23385687,
+        "spread_cost": 55.09980969,
+        "unrealized_pnl": 476.1643375
+      },
+      {
+        "beta_to_spy": 1.0312956,
+        "borrow": 0.0,
+        "cash": 9700.03105417,
+        "cash_interest": 13.0045671,
+        "date": "2026-11-25",
+        "economic_exposure": {
+          "QQQ": 0.08822595,
+          "SPY": 0.90215363
+        },
+        "effective_leverage": 0.99037957,
+        "fees": 11.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.81388248,
+        "gross_leg_delta": 1.04126155,
+        "insolvent": false,
+        "linear_es95": 0.02236985,
+        "linear_var95": 0.01542293,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 100098.47414231,
+        "net_delta": 0.99037957,
+        "positions": {
+          "MODEL_QQQ_CALL_HI": -1.0,
+          "MODEL_QQQ_CALL_LO": 1.0,
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 63088.11246476,
+        "slippage": 18.06023446,
+        "spendable": 9700.03105417,
+        "spread_cost": 55.09980969,
+        "unrealized_pnl": 96.49585202
+      },
+      {
+        "beta_to_spy": 1.8360948,
+        "borrow": 0.0,
+        "cash": -54798.37442017,
+        "cash_interest": 14.59909276,
+        "date": "2026-11-27",
+        "economic_exposure": {
+          "QQQ": 0.63779437,
+          "SPY": 0.8990817
+        },
+        "effective_leverage": 1.53687607,
+        "fees": 11.02627681,
+        "financing": 0.0,
+        "funded_hhi": 1.21512956,
+        "gross_leg_delta": 1.53687607,
+        "insolvent": false,
+        "linear_es95": 0.04004426,
+        "linear_var95": 0.02684249,
+        "maintenance_required": 0.0,
+        "margin_call": true,
+        "margin_utilization": 0.0,
+        "nav": 102068.94552612,
+        "net_delta": 1.53687607,
+        "positions": {
+          "QQQ": 100.0,
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 120176.21566427,
+        "slippage": 18.06023446,
+        "spendable": -54798.37442017,
+        "spread_cost": 55.09980969,
+        "unrealized_pnl": 1505.55278455
+      },
+      {
+        "beta_to_spy": 0.0,
+        "borrow": 0.0,
+        "cash": 103208.76657393,
+        "cash_interest": 14.59909276,
+        "date": "2026-11-30",
+        "economic_exposure": {},
+        "effective_leverage": 0.0,
+        "fees": 26.83149902,
+        "financing": 29.27584387,
+        "funded_hhi": 0,
+        "gross_leg_delta": 0.0,
+        "insolvent": false,
+        "linear_es95": 0.0,
+        "linear_var95": 0.0,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 103208.76657393,
+        "net_delta": 0.0,
+        "positions": {},
+        "qqq_beta_dollars": 0.0,
+        "slippage": 49.67700222,
+        "spendable": -54827.65026404,
+        "spread_cost": 134.18126984,
+        "unrealized_pnl": 0
+      }
+    ],
+    "nav_difference_vs_no_trade": 1115.61801155,
+    "orders": [
+      {
+        "id": "defined_risk_option/common_inventory",
+        "reason": "",
+        "status": "filled"
+      },
+      {
+        "id": "defined_risk_option/entry",
+        "reason": "",
+        "status": "filled"
+      },
+      {
+        "id": "@risk/2026-11-30T21:00:00+00:00/QQQ",
+        "reason": "",
+        "status": "filled"
+      },
+      {
+        "id": "@risk/2026-11-30T21:00:00+00:00/SPY",
+        "reason": "",
+        "status": "filled"
+      }
+    ],
+    "realized_signal_hedge_beta_spy_to_qqq": 0.5946479,
+    "requested_legs": [
+      [
+        "MODEL_QQQ_CALL_LO",
+        1
+      ],
+      [
+        "MODEL_QQQ_CALL_HI",
+        -1
+      ]
+    ],
+    "requested_signed_qqq_beta_dollars": 10470.26590976,
+    "return_difference_vs_no_trade": 0.01116332,
+    "route": "defined_risk_option",
+    "settlement_or_forced_events": [
+      {
+        "at": "2026-11-27T18:00:00+00:00",
+        "cash": -64500.0,
+        "contracts": 1.0,
+        "delivered_quantity": 100.0,
+        "intrinsic": 5.98999023,
+        "kind": "contract_expiry",
+        "settlement": "physical",
+        "symbol": "MODEL_QQQ_CALL_LO"
+      },
+      {
+        "at": "2026-11-27T18:00:00+00:00",
+        "cash": -0.0,
+        "contracts": -1.0,
+        "delivered_quantity": 0.0,
+        "intrinsic": 0.0,
+        "kind": "contract_expiry",
+        "settlement": "physical",
+        "symbol": "MODEL_QQQ_CALL_HI"
+      },
+      {
+        "at": "2026-11-27T18:00:00+00:00",
+        "decision_id": "@risk/2026-11-27T18:00:00+00:00",
+        "kind": "reduction_due",
+        "opportunity_id": "@risk_reduction/2026-11-27T18:00:00+00:00",
+        "symbols": [
+          "QQQ",
+          "SPY"
+        ]
+      }
+    ],
+    "sizing_only_thousandth_share_control": {
+      "modeled_unit_precision": "whole contracts",
+      "signed_qqq_beta_dollars": 10470.26590976,
+      "units": [
+        [
+          "MODEL_QQQ_CALL_LO",
+          1
+        ],
+        [
+          "MODEL_QQQ_CALL_HI",
+          -1
+        ]
+      ]
+    },
+    "source_cutoff": "2026-11-19T16:00:00-05:00",
+    "start_cash": 9736.42476297,
+    "start_nav": 99936.04414774,
+    "target_qqq_beta_dollars": 19351.19934082,
+    "total_return_from_signal": 0.03274817
+  },
+  {
+    "eligible": "2026-11-20T16:00:00-05:00",
+    "entry_incremental_net_delta_dollars": 0.0,
+    "entry_incremental_qqq_beta_dollars": 0.0,
+    "entry_reason": "insufficient settled cash",
+    "entry_status": "rejected",
+    "fills": [
+      {
+        "at": "2026-11-19T21:00:00+00:00",
+        "fee": 9.02627681,
+        "order_id": "hedge/common_inventory",
+        "price": 716.3711757,
+        "quantity": 126,
+        "settlement_date": "2026-11-20",
+        "symbol": "SPY"
+      }
+    ],
+    "horizon_nav": 102093.14856238,
+    "inventory": 126,
+    "model": "funded simulated overlay on observed adjusted closes",
+    "monitored": [
+      {
+        "beta_to_spy": 0.90257344,
+        "borrow": 0.0,
+        "cash": 9736.42476297,
+        "cash_interest": 8.21917808,
+        "date": "2026-11-19",
+        "economic_exposure": {
+          "SPY": 0.90257344
+        },
+        "effective_leverage": 0.90257344,
+        "fees": 9.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.81463882,
+        "gross_leg_delta": 0.90257344,
+        "insolvent": false,
+        "linear_es95": 0.01809392,
+        "linear_var95": 0.01337643,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 99936.04414774,
+        "net_delta": 0.90257344,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 53637.01422319,
+        "slippage": 18.04894384,
+        "spendable": 9736.42476297,
+        "spread_cost": 45.09980969,
+        "unrealized_pnl": -63.14875353
+      },
+      {
+        "beta_to_spy": 0.89925614,
+        "borrow": 0.0,
+        "cash": 9737.22501706,
+        "cash_interest": 9.01943217,
+        "date": "2026-11-20",
+        "economic_exposure": {
+          "SPY": 0.89925614
+        },
+        "effective_leverage": 0.89925614,
+        "fees": 9.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.8086616,
+        "gross_leg_delta": 0.89925614,
+        "insolvent": false,
+        "linear_es95": 0.01954012,
+        "linear_var95": 0.01367831,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 96653.28470944,
+        "net_delta": 0.89925614,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 51961.84458901,
+        "slippage": 18.04894384,
+        "spendable": 9737.22501706,
+        "spread_cost": 45.09980969,
+        "unrealized_pnl": -3346.70844591
+      },
+      {
+        "beta_to_spy": 0.90332701,
+        "borrow": 0.0,
+        "cash": 9739.62597665,
+        "cash_interest": 11.42039177,
+        "date": "2026-11-23",
+        "economic_exposure": {
+          "SPY": 0.90332701
+        },
+        "effective_leverage": 0.90332701,
+        "fees": 9.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.81599969,
+        "gross_leg_delta": 0.90332701,
+        "insolvent": false,
+        "linear_es95": 0.01962612,
+        "linear_var95": 0.0133876,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 100748.1632081,
+        "net_delta": 0.90332701,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 54953.2398253,
+        "slippage": 18.04894384,
+        "spendable": 9739.62597665,
+        "spread_cost": 45.09980969,
+        "unrealized_pnl": 745.76909315
+      },
+      {
+        "beta_to_spy": 0.90289357,
+        "borrow": 0.0,
+        "cash": 9740.42649386,
+        "cash_interest": 12.22090897,
+        "date": "2026-11-24",
+        "economic_exposure": {
+          "SPY": 0.90289357
+        },
+        "effective_leverage": 0.90289357,
+        "fees": 9.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.8152168,
+        "gross_leg_delta": 0.90289357,
+        "insolvent": false,
+        "linear_es95": 0.0196167,
+        "linear_var95": 0.01338118,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 100306.71018526,
+        "net_delta": 0.90289357,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 54389.99057817,
+        "slippage": 18.04894384,
+        "spendable": 9740.42649386,
+        "spread_cost": 45.09980969,
+        "unrealized_pnl": 303.51555311
+      },
+      {
+        "beta_to_spy": 0.90263196,
+        "borrow": 0.0,
+        "cash": 9741.22707686,
+        "cash_interest": 13.02149197,
+        "date": "2026-11-25",
+        "economic_exposure": {
+          "SPY": 0.90263196
+        },
+        "effective_leverage": 0.90263196,
+        "fees": 9.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.81474446,
+        "gross_leg_delta": 0.90263196,
+        "insolvent": false,
+        "linear_es95": 0.01961102,
+        "linear_var95": 0.0133773,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 100045.42861494,
+        "net_delta": 0.90263196,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 54256.82997957,
+        "slippage": 18.04894384,
+        "spendable": 9741.22707686,
+        "spread_cost": 45.09980969,
+        "unrealized_pnl": 41.43339979
+      },
+      {
+        "beta_to_spy": 0.90402209,
+        "borrow": 0.0,
+        "cash": 9742.82837446,
+        "cash_interest": 14.62278957,
+        "date": "2026-11-27",
+        "economic_exposure": {
+          "SPY": 0.90402209
+        },
+        "effective_leverage": 0.90402209,
+        "fees": 9.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.81725593,
+        "gross_leg_delta": 0.90402209,
+        "insolvent": false,
+        "linear_es95": 0.01964122,
+        "linear_var95": 0.0133979,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 101511.14929731,
+        "net_delta": 0.90402209,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 55077.21664083,
+        "slippage": 18.04894384,
+        "spendable": 9742.82837446,
+        "spread_cost": 45.09980969,
+        "unrealized_pnl": 1505.55278455
+      },
+      {
+        "beta_to_spy": 0.90454569,
+        "borrow": 0.0,
+        "cash": 9745.2307157,
+        "cash_interest": 17.02513081,
+        "date": "2026-11-30",
+        "economic_exposure": {
+          "SPY": 0.90454569
+        },
+        "effective_leverage": 0.90454569,
+        "fees": 9.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.81820291,
+        "gross_leg_delta": 0.90454569,
+        "insolvent": false,
+        "linear_es95": 0.0196526,
+        "linear_var95": 0.01340566,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 102093.14856238,
+        "net_delta": 0.90454569,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 55396.67160558,
+        "slippage": 18.04894384,
+        "spendable": 9745.2307157,
+        "spread_cost": 45.09980969,
+        "unrealized_pnl": 2085.14970838
+      }
+    ],
+    "nav_difference_vs_no_trade": 0.0,
+    "orders": [
+      {
+        "id": "hedge/common_inventory",
+        "reason": "",
+        "status": "filled"
+      },
+      {
+        "id": "hedge/entry",
+        "reason": "insufficient settled cash",
+        "status": "rejected"
+      }
+    ],
+    "realized_signal_hedge_beta_spy_to_qqq": 0.5946479,
+    "requested_legs": [
+      [
+        "SH",
+        938
+      ]
+    ],
+    "requested_signed_qqq_beta_dollars": -19343.80120463,
+    "return_difference_vs_no_trade": 0.0,
+    "route": "hedge",
+    "settlement_or_forced_events": [],
+    "sizing_only_thousandth_share_control": {
+      "modeled_unit_precision": "0.001 shares",
+      "signed_qqq_beta_dollars": -19351.18402001,
+      "units": [
+        [
+          "SH",
+          938.358
+        ]
+      ]
+    },
+    "source_cutoff": "2026-11-19T16:00:00-05:00",
+    "start_cash": 9736.42476297,
+    "start_nav": 99936.04414774,
+    "target_qqq_beta_dollars": 19351.19934082,
+    "total_return_from_signal": 0.02158485
+  },
+  {
+    "eligible": "2026-11-20T16:00:00-05:00",
+    "entry_incremental_net_delta_dollars": 0.0,
+    "entry_incremental_qqq_beta_dollars": 0.0,
+    "entry_reason": "",
+    "entry_status": "no_trade",
+    "fills": [
+      {
+        "at": "2026-11-19T21:00:00+00:00",
+        "fee": 9.02627681,
+        "order_id": "no_trade/common_inventory",
+        "price": 716.3711757,
+        "quantity": 126,
+        "settlement_date": "2026-11-20",
+        "symbol": "SPY"
+      }
+    ],
+    "horizon_nav": 102093.14856238,
+    "inventory": 126,
+    "model": "funded simulated overlay on observed adjusted closes",
+    "monitored": [
+      {
+        "beta_to_spy": 0.90257344,
+        "borrow": 0.0,
+        "cash": 9736.42476297,
+        "cash_interest": 8.21917808,
+        "date": "2026-11-19",
+        "economic_exposure": {
+          "SPY": 0.90257344
+        },
+        "effective_leverage": 0.90257344,
+        "fees": 9.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.81463882,
+        "gross_leg_delta": 0.90257344,
+        "insolvent": false,
+        "linear_es95": 0.01809392,
+        "linear_var95": 0.01337643,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 99936.04414774,
+        "net_delta": 0.90257344,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 53637.01422319,
+        "slippage": 18.04894384,
+        "spendable": 9736.42476297,
+        "spread_cost": 45.09980969,
+        "unrealized_pnl": -63.14875353
+      },
+      {
+        "beta_to_spy": 0.89925614,
+        "borrow": 0.0,
+        "cash": 9737.22501706,
+        "cash_interest": 9.01943217,
+        "date": "2026-11-20",
+        "economic_exposure": {
+          "SPY": 0.89925614
+        },
+        "effective_leverage": 0.89925614,
+        "fees": 9.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.8086616,
+        "gross_leg_delta": 0.89925614,
+        "insolvent": false,
+        "linear_es95": 0.01954012,
+        "linear_var95": 0.01367831,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 96653.28470944,
+        "net_delta": 0.89925614,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 51961.84458901,
+        "slippage": 18.04894384,
+        "spendable": 9737.22501706,
+        "spread_cost": 45.09980969,
+        "unrealized_pnl": -3346.70844591
+      },
+      {
+        "beta_to_spy": 0.90332701,
+        "borrow": 0.0,
+        "cash": 9739.62597665,
+        "cash_interest": 11.42039177,
+        "date": "2026-11-23",
+        "economic_exposure": {
+          "SPY": 0.90332701
+        },
+        "effective_leverage": 0.90332701,
+        "fees": 9.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.81599969,
+        "gross_leg_delta": 0.90332701,
+        "insolvent": false,
+        "linear_es95": 0.01962612,
+        "linear_var95": 0.0133876,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 100748.1632081,
+        "net_delta": 0.90332701,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 54953.2398253,
+        "slippage": 18.04894384,
+        "spendable": 9739.62597665,
+        "spread_cost": 45.09980969,
+        "unrealized_pnl": 745.76909315
+      },
+      {
+        "beta_to_spy": 0.90289357,
+        "borrow": 0.0,
+        "cash": 9740.42649386,
+        "cash_interest": 12.22090897,
+        "date": "2026-11-24",
+        "economic_exposure": {
+          "SPY": 0.90289357
+        },
+        "effective_leverage": 0.90289357,
+        "fees": 9.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.8152168,
+        "gross_leg_delta": 0.90289357,
+        "insolvent": false,
+        "linear_es95": 0.0196167,
+        "linear_var95": 0.01338118,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 100306.71018526,
+        "net_delta": 0.90289357,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 54389.99057817,
+        "slippage": 18.04894384,
+        "spendable": 9740.42649386,
+        "spread_cost": 45.09980969,
+        "unrealized_pnl": 303.51555311
+      },
+      {
+        "beta_to_spy": 0.90263196,
+        "borrow": 0.0,
+        "cash": 9741.22707686,
+        "cash_interest": 13.02149197,
+        "date": "2026-11-25",
+        "economic_exposure": {
+          "SPY": 0.90263196
+        },
+        "effective_leverage": 0.90263196,
+        "fees": 9.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.81474446,
+        "gross_leg_delta": 0.90263196,
+        "insolvent": false,
+        "linear_es95": 0.01961102,
+        "linear_var95": 0.0133773,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 100045.42861494,
+        "net_delta": 0.90263196,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 54256.82997957,
+        "slippage": 18.04894384,
+        "spendable": 9741.22707686,
+        "spread_cost": 45.09980969,
+        "unrealized_pnl": 41.43339979
+      },
+      {
+        "beta_to_spy": 0.90402209,
+        "borrow": 0.0,
+        "cash": 9742.82837446,
+        "cash_interest": 14.62278957,
+        "date": "2026-11-27",
+        "economic_exposure": {
+          "SPY": 0.90402209
+        },
+        "effective_leverage": 0.90402209,
+        "fees": 9.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.81725593,
+        "gross_leg_delta": 0.90402209,
+        "insolvent": false,
+        "linear_es95": 0.01964122,
+        "linear_var95": 0.0133979,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 101511.14929731,
+        "net_delta": 0.90402209,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 55077.21664083,
+        "slippage": 18.04894384,
+        "spendable": 9742.82837446,
+        "spread_cost": 45.09980969,
+        "unrealized_pnl": 1505.55278455
+      },
+      {
+        "beta_to_spy": 0.90454569,
+        "borrow": 0.0,
+        "cash": 9745.2307157,
+        "cash_interest": 17.02513081,
+        "date": "2026-11-30",
+        "economic_exposure": {
+          "SPY": 0.90454569
+        },
+        "effective_leverage": 0.90454569,
+        "fees": 9.02627681,
+        "financing": 0.0,
+        "funded_hhi": 0.81820291,
+        "gross_leg_delta": 0.90454569,
+        "insolvent": false,
+        "linear_es95": 0.0196526,
+        "linear_var95": 0.01340566,
+        "maintenance_required": 0.0,
+        "margin_call": false,
+        "margin_utilization": 0.0,
+        "nav": 102093.14856238,
+        "net_delta": 0.90454569,
+        "positions": {
+          "SPY": 126.0
+        },
+        "qqq_beta_dollars": 55396.67160558,
+        "slippage": 18.04894384,
+        "spendable": 9745.2307157,
+        "spread_cost": 45.09980969,
+        "unrealized_pnl": 2085.14970838
+      }
+    ],
+    "nav_difference_vs_no_trade": 0.0,
+    "orders": [
+      {
+        "id": "no_trade/common_inventory",
+        "reason": "",
+        "status": "filled"
+      }
+    ],
+    "realized_signal_hedge_beta_spy_to_qqq": 0.5946479,
+    "requested_legs": [],
+    "requested_signed_qqq_beta_dollars": 0.0,
+    "return_difference_vs_no_trade": 0.0,
+    "route": "no_trade",
+    "settlement_or_forced_events": [],
+    "sizing_only_thousandth_share_control": {
+      "modeled_unit_precision": "0.001 shares",
+      "signed_qqq_beta_dollars": 0.0,
+      "units": []
+    },
+    "source_cutoff": "2026-11-19T16:00:00-05:00",
+    "start_cash": 9736.42476297,
+    "start_nav": 99936.04414774,
+    "target_qqq_beta_dollars": 19351.19934082,
+    "total_return_from_signal": 0.02158485
+  }
+]

@@ -1,0 +1,61 @@
+# Instrument comparisons, decision lifecycle and risk
+
+The live read-only bridge consumed fresh venue bid/ask evidence for five ETFs. The funded replay exercised all eight responses to a common QQQ opportunity, including leaving the existing portfolio alone. The existing four engines and five books retained their registered routing. The new comparisons are engineering diagnostics with zero prospective observations.
+
+## Authenticated input and execution evidence
+
+On December 2, 2026 at 21:12 UTC (16:12 New York), the authenticated Moomoo adapter supplied five ETF order books. Within five seconds of their venue timestamps, the bridge used the observed ask and midpoint to estimate a one-share entry friction with the frozen fee and slippage model. QQQ, TQQQ, SQQQ and SPY had two eligible venues each. SH had one. The probe occurred after regular hours. Prices, account values and proprietary quote payloads stayed out of the shared artifacts. The probe produced zero simulated fills and zero orders. At 21:18 UTC the broker adapter also used the authenticated two-leg response, matched legs and equal observed multipliers to calculate indicative expiry maximum gain, maximum loss and net delta per underlying share in memory. The leg marks then exceeded the 60-second freshness limit, and firm atomic execution was unverified. [In-memory bridge](live_diagnostic.py) · [Broker probe](../broker/evidence.json)
+
+| Response | Operational input and simulation capability | Evidence still needed for an account-specific simulation preflight |
+|---|---|---|
+| Shares | Authenticated venue spread; funded whole/fractional simulator | Regular-session firm book, account and quantity eligibility, order-specific all-in fee and permitted research retention |
+| Margin | Cash-funded and genuinely debit-funded books; settlement and interest | Account collateral, buying power, house initial and maintenance, actual debit rate, day count and liquidation terms |
+| Leveraged ETF | TQQQ venue spread and observed historical fund marks | Applicable fund permission, current size, issuer mapping, fee and dated terms |
+| Inverse ETF | SQQQ venue spread and observed historical fund marks | Applicable fund permission, signed daily multiple, size, fee and dated terms |
+| Direct short | Funded liability, borrow charge, recalls and forced covering | Confirmed available locate for intended units, fee, applicable collateral and buy-in terms at the decision clock |
+| Defined-risk option | Authenticated chain, option quote/Greek and combo discovery; atomic modeled verticals and contract settlement | Consistent whole-contract terms, firm atomic combo provenance, account permissions, all-in fee, current eligible market and retention rights |
+| Portfolio hedge | SH venue spread and funded hedge; actual holdings and estimated beta determine appropriate size | Current signed account exposures, applicable inverse-fund permission, size and compatible contemporaneous quotes |
+| No trade | Existing cash and holdings continue to accrue and revalue; zero incremental units | None for a portfolio with already valid marks |
+
+`decision_gate(opportunity, requests, reader, current_version=...)` verifies the frozen opportunity digest, signed side, current version, shared account/clock and native deadline. It returns a disposition for each of the eight route slots. A single original observation per field supplies both the source check and the funding calculation. Complete model inputs price only a simulated preflight. A set of correctly authenticated, timely, identity-bound receipts is required for a verified read-only preflight. Missing inputs return no entry economics. A sell-only instruction can only reduce its attributed inventory through the existing book. The analytical interface creates no orders. Full return values can contain private fields and belong in memory or an authorized private store. [Decision and receipt contract](preflight.py) · [Existing source requirements](../../phase_vi_hardening/broker/readiness.py)
+
+## Funded comparison on observed marks
+
+The illustration uses the last five completed trading intervals after entry in the frozen historical archive. Each arm starts with $100,000 and the same separately funded 80-share SPY inventory, established at the November 19 close. That evening’s modeled decision uses 30 QQQ shares of absolute target exposure ($19,351). All alternative orders have the same strictly subsequent November 20 execution clock and November 30 exit clock. The November 27 close is at 13:00 New York. A second common portfolio holds 126 SPY shares to test funding constraints. This is a retrospective diagnostic on known adjusted closing marks with assumed observation clocks. Its hypothetical QQQ opportunity is independent of the actual prospective decision registry. [Funded driver](matched.py) · [Frozen price provenance](../../phase_iv/execution/results/historical_inputs.json)
+
+| Alternative, 80 SPY opening shares | Signal QQQ beta dollars | Entry QQQ beta dollars | Terminal portfolio NAV | Difference vs no trade |
+|---|---:|---:|---:|---:|
+| QQQ ordinary, +30 shares | +19,351 | +18,254 | $102,810.59 | +$1,445.58 |
+| Margin-enabled QQQ, +30 shares | +19,351 | +18,254 | $102,810.59 | +$1,445.58 |
+| TQQQ, +131 shares | +19,261 | +16,192 | $102,552.24 | +$1,187.23 |
+| SQQQ, +130 shares | −19,274 | −22,460 | $99,611.46 | −$1,753.55 |
+| QQQ direct short, −30 shares | −19,351 | −18,254 | $99,832.56 | −$1,532.45 |
+| One modeled bull call vertical | +10,470 | +1,904 | $102,517.08 | +$1,152.07 |
+| SH hedge of existing SPY, +938 shares | −19,344 | −20,149 | $99,333.87 | −$2,031.14 |
+| No trade, retain SPY and cash | 0 | 0 | $101,365.01 | $0.00 |
+
+The two exposure columns show the incremental exposure, after subtracting the unchanged book at that same clock. The signal column measures the units chosen before the fill. The archive’s individual ETF prices determine entry and exit marks, including each fund’s own daily reset and tracking. Fractional-share sizing to 0.001 units is available as a signal-time sensitivity for each route. Contracts remain indivisible. SH hedges the held SPY and only indirectly offsets QQQ risk. SPY’s trailing, synchronously observed beta to QQQ was 0.595 at the signal. The hedge reduces broad exposure and introduces basis risk. Direction, gap, delta, unit precision and cost differences explain why the terminal dollar differences cannot establish instrument alpha. [Per-day positions, exposures, funding, orders and fills](results/matched.json)
+
+- **Funding.** QQQ used no debit in the 80-share opening book, so enabling margin changed neither costs nor results. With 126 opening SPY shares the cash-only QQQ request was rejected, while the otherwise identical margin route paid $15.20 financing and ended at $103,530.54. The tight-book no-trade NAV was $102,093.15. The SH request also exceeded available settled cash in the tight book. Both rejected rows retain their place in the comparison.
+- **Risks.** Direct short borrow cost $10.41 in each book. Shares use 5 basis points modeled half-spread, 2 basis points adverse slippage and 1 basis point commission with a one-cent minimum. Assumed cash/debit APRs are 3%/6.5%. Stock loan is 2% on an explicitly hypothetical available locate. Daily records include gross and signed exposure, maintenance, margin utilization, funded concentration, portfolio beta, delta-linear historical VaR and expected shortfall. Option tails require nonlinear revaluation. In the 80-share book, entry estimated one-day 95% expected shortfall was 1.23% for no trade, 1.82% for ordinary shares and 0.48% for the SH hedge.
+- **Expiration.** The modeled QQQ call spread was 645/655, physically settled with a 100-share multiplier. Both legs used an illustrative European interim model, 25% IV, modeled bid/ask and a $1-per-contract fee. No live chain supplied these historical prices. The November 27 close left the lower call in the money, delivering 100 shares against a $64,500 obligation. The cash account scheduled forced reduction of both QQQ and the original SPY inventory on November 30. Terminal NAV includes that closure and the delivered stock’s overnight exposure. Defined expiry payoff and post-delivery funding risk are distinct.
+
+## Decisions, capital and policy failures
+
+A separate deterministic case follows all four original engines from immutable source and opportunity through assessment, instrument comparison, allocation, eligibility, later fill, portfolio monitoring and dollar attribution. Eight simulated fills covered all five books and all four engines. The tactical book’s funded beta and falling SPY triggered a later SH hedge. An original intraday Equity limit acquired exactly two shares on an unchanged source. A pre-close hold canceled the same instruction in the paired branch. Rejection, deferral and no-action records remained identifiable. The maximum attribution identity error rounds to $0.00 in both branches. The journal test interrupts the transaction after the input is staged, verifies rollback and replays the same input exactly once. [Linked cases](results/lifecycle.json) · [Integration tests](test_strategy.py) · [Frozen five-book implementation](../../phase_vi/shadow/books.py)
+
+All seven registered exposure/threshold profiles have funded software implementations using fully paid ETF units. Across the 4,000 historical intervals, all seven fixed and all seven adaptive paths exceeded their stated drawdown thresholds. Adaptive maximum losses ranged from 20.1% for 1×/10% to 60.7% for 3×/50%. The inherited concentrated 1.8× financed gap stress lost 90.22% after deleveraging. A ten-unit depth limit kept the call open in the thin-exit case. The stand-alone short squeeze left NAV at −$10,262 after covering, and a sharply higher house requirement triggered a call even with unchanged marks. These outcomes fail a hard drawdown or guaranteed-capital-preservation requirement. Actual approved broker profiles and the owner’s acceptable loss remain undecided. [Fourteen profile evaluations and stress outcomes](results/risk.json) · [Full risk and capital efficiency evidence](../../phase_vi/risk/README.md)
+
+## Reproduction and prospective separation
+
+Run from the research checkout root. The three outputs use the frozen archive, hashed risk tables and deterministic synthetic lifecycle inputs.
+
+~~~sh
+python3 -m experiments.operational_integration.strategy.study --check
+python3 -m unittest -q experiments.operational_integration.strategy.test_strategy experiments.operational_integration.strategy.test_prospective
+~~~
+
+The existing QQQ/TQQQ matched control retains its original enrollment, $25,000 per arm, common $3,750 QQQ target and 1/5/20-close horizons. None of the eight-route historical outcomes, after-hours read-only diagnostics or synthetic cases enter its dataset or any frozen shadow book. Prospective implementation with different brokerage execution assumptions requires a separately registered version and its first subsequent eligible observation. [Existing control specification](../../phase_vi_hardening/controls/protocol.json) · [Five-book comparability and attribution](../../phase_vi_hardening/controls/README.md)
+
+
+A separate prospective entry-cost diagnostic was registered on December 2 at commit `b907917b`. The first possible session is December 3. It selects the preceding session’s post-registration, timely Engine C positive QQQ decision only when both C and D assessed the exact same sealed version. Between 15 and 10 minutes before the next regular close it compares one NASDAQ venue ask against the same midpoint plus the frozen 5 basis points, with the same slippage and fee. The preselected venue, side, size and cutoff are independent of the observed spread. The local worker may retain a numeric difference only after independently verified written rights to use and retain it. Today its reviewed-grant list is empty. An eligible slot therefore records a private status and zero economic observations. Missed slots and interrupted first attempts cannot be backfilled. The new registration does not alter the existing shadow family. [Sealed registration](quote_cost_registration.json) · [Scheduler callback](prospective.py) · [Admission, expiry and recovery tests](test_prospective.py)

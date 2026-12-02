@@ -1,0 +1,452 @@
+{
+  "invalidated_native": {
+    "attribution_error_usd": 0.0,
+    "books": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "closing_nav": {
+      "A": {
+        "daily": -0.00058983,
+        "nav": 24967.5210907
+      },
+      "B": {
+        "daily": 8.219e-05,
+        "nav": 25004.10975793
+      },
+      "C": {
+        "daily": -2.244e-05,
+        "nav": 24986.48329195
+      },
+      "D": {
+        "daily": 1.891e-05,
+        "nav": 24990.55949473
+      },
+      "E": {
+        "daily": 0.00147879,
+        "nav": 25024.87604642
+      }
+    },
+    "connected_fills": [
+      {
+        "allocation_profile": "A",
+        "book": "A",
+        "comparisons": 11,
+        "decision": "93d2bafe9793cc9d36588e72593e90d54667f8dc6397802e4360ef83e832ae73",
+        "direction": "bullish",
+        "engine": "A",
+        "filled": "2026-12-03T21:00:00+00:00",
+        "holding_sessions": 756,
+        "information_cutoff": "2026-12-02T23:00:00+00:00",
+        "opportunity": "fc8964ab7b2f93261837b777983111c9e24020f72a72e34cca12553098d2059d",
+        "order": "e891d3d450ed69869b25765d2a7029fa132f61a46994d83b208742f59d377358",
+        "reason": "registered_strategic_spy_control",
+        "side": "buy",
+        "source_digest": "029f4a4d6f3839bcbabf6c852f598c0566ebfd761493825d800d186bd7542fb5",
+        "symbol": "SPY",
+        "units": 247.0
+      },
+      {
+        "allocation_profile": "L100_D20",
+        "book": "C",
+        "comparisons": 11,
+        "decision": "cfca900d784fc609ca4957f28fd8de709438d5738e3f717b53e5bf19ff938eff",
+        "direction": "bullish",
+        "engine": "A",
+        "filled": "2026-12-03T21:00:00+00:00",
+        "holding_sessions": 756,
+        "information_cutoff": "2026-12-02T23:00:00+00:00",
+        "opportunity": "fc8964ab7b2f93261837b777983111c9e24020f72a72e34cca12553098d2059d",
+        "order": "557f1adcb09a7e7dfc3c61a8bc4e75c6ca685fc62661dd66afb33bb1e6151c20",
+        "reason": "registered_strategic_spy_control",
+        "side": "buy",
+        "source_digest": "029f4a4d6f3839bcbabf6c852f598c0566ebfd761493825d800d186bd7542fb5",
+        "symbol": "SPY",
+        "units": 150.0
+      },
+      {
+        "allocation_profile": "L100_D20",
+        "book": "C",
+        "comparisons": 11,
+        "decision": "b3d3a1fe1cd45f8acb79e3e9c015fe132d2881f214944d20f406164d631ef807",
+        "direction": "bullish",
+        "engine": "C",
+        "filled": "2026-12-03T21:00:00+00:00",
+        "holding_sessions": 1,
+        "information_cutoff": "2026-12-02T23:00:00+00:00",
+        "opportunity": "7f4a8a9319d360c0a557d6a7104c62b46b9fc8a398691a1b3efff30aa791440e",
+        "order": "b57cc24d0eca5736a66b6eb36d5232cf136c7591d595fd2ed74b92f73587460a",
+        "reason": "qqq_above_63_session_average",
+        "side": "buy",
+        "source_digest": "b1af77b312895cc964742c942daca9a40e85f66a8537de38992c0984120463e6",
+        "symbol": "QQQ",
+        "units": 37.0
+      },
+      {
+        "allocation_profile": "L150_D30",
+        "book": "D",
+        "comparisons": 11,
+        "decision": "b07bf5c0a26b23a140dc05aa863df3f4522665919b44524d1f359e46c1e5c692",
+        "direction": "bullish",
+        "engine": "C",
+        "filled": "2026-12-03T21:00:00+00:00",
+        "holding_sessions": 1,
+        "information_cutoff": "2026-12-02T23:00:00+00:00",
+        "opportunity": "7f4a8a9319d360c0a557d6a7104c62b46b9fc8a398691a1b3efff30aa791440e",
+        "order": "2c17466eb17eb48534b8daae29d851986bda1cfbd79a137cc318905850060e0b",
+        "reason": "qqq_above_63_session_average",
+        "side": "buy",
+        "source_digest": "b1af77b312895cc964742c942daca9a40e85f66a8537de38992c0984120463e6",
+        "symbol": "TQQQ",
+        "units": 12.0
+      },
+      {
+        "allocation_profile": "L150_D30",
+        "book": "D",
+        "comparisons": 11,
+        "decision": "b741a07f6ae7edaf636bcf5bbac66f37975216bee14443a034edf22d8faf1fb5",
+        "direction": "bullish",
+        "engine": "A",
+        "filled": "2026-12-03T21:00:00+00:00",
+        "holding_sessions": 756,
+        "information_cutoff": "2026-12-02T23:00:00+00:00",
+        "opportunity": "fc8964ab7b2f93261837b777983111c9e24020f72a72e34cca12553098d2059d",
+        "order": "dad3b7d367ebe25a8108171844efe1eb159befa8abdcd2686a2385c6bceb767b",
+        "reason": "registered_strategic_spy_control",
+        "side": "buy",
+        "source_digest": "029f4a4d6f3839bcbabf6c852f598c0566ebfd761493825d800d186bd7542fb5",
+        "symbol": "SPY",
+        "units": 137.0
+      },
+      {
+        "allocation_profile": "L125_D25",
+        "book": "E",
+        "comparisons": 11,
+        "decision": "c3e4bc88406bbd1a6a2d03d76cf45cd4a3f516f13387ee7bc1c65a199e8713c9",
+        "direction": "bullish",
+        "engine": "C",
+        "filled": "2026-12-03T21:00:00+00:00",
+        "holding_sessions": 1,
+        "information_cutoff": "2026-12-02T23:00:00+00:00",
+        "opportunity": "7f4a8a9319d360c0a557d6a7104c62b46b9fc8a398691a1b3efff30aa791440e",
+        "order": "fae79f2679fde560896048c93f18f3c26cb699c197aabf754fb90f861a3315b9",
+        "reason": "qqq_above_63_session_average",
+        "side": "buy",
+        "source_digest": "b1af77b312895cc964742c942daca9a40e85f66a8537de38992c0984120463e6",
+        "symbol": "QQQ",
+        "units": 175.0
+      },
+      {
+        "allocation_profile": "L125_D25",
+        "book": "E",
+        "comparisons": 11,
+        "decision": "80b5e87cfca0d891f81f47393d83ef33d486f0bd097eef4886642353c258a548",
+        "direction": "bearish_hedge",
+        "engine": "D",
+        "filled": "2026-12-04T21:00:00+00:00",
+        "holding_sessions": 1,
+        "information_cutoff": "2026-12-03T23:00:00+00:00",
+        "opportunity": "220d2929baff059e41c31439104c8da95092404b08a82b046e3b64c98383695c",
+        "order": "5d5e3d974d8ca22cfa3028e8342c55dd133730d7279b55ae49ffd8e0b9174cb5",
+        "reason": "conditional_beta_reduction",
+        "side": "buy",
+        "source_digest": "4f9fa9539c5af3216719feb072d03037591e76d390f1ff52b42ae0a80a8a3846",
+        "symbol": "SH",
+        "units": 12.0
+      }
+    ],
+    "dispositions": {
+      "DEFERRED": 2,
+      "NO_ACTION": 4,
+      "PROPOSED": 13,
+      "REJECTED": 2
+    },
+    "invalidations": [
+      {
+        "book": "B",
+        "decision_id": "1bb779d172738fc9743dcec2b8756a91dd3f7a5603c8dfc787324db25393f1f7",
+        "mark_decision_time": "2026-12-03T15:59:59.999999-05:00",
+        "order_id": "14dca41b505fe7d924ef5906b9b64be1f03b14d39c45c34ee666ad13c2fbf17e",
+        "reason": "original canonical draft no longer verified"
+      }
+    ],
+    "label": "synthetic_frozen_engine_replay",
+    "last_sleeve_attribution": {
+      "A": {
+        "A": -14.75508888,
+        "B": 0.0,
+        "C": 0.0,
+        "D": 0.0,
+        "cash_and_funding": 0.01969535,
+        "residual": 0.0
+      },
+      "B": {
+        "A": 0.0,
+        "B": 0.0,
+        "C": 0.0,
+        "D": 0.0,
+        "cash_and_funding": 2.05496341,
+        "residual": -0.0
+      },
+      "C": {
+        "A": -8.96058029,
+        "B": 0.0,
+        "C": 7.88811315,
+        "D": 0.0,
+        "cash_and_funding": 0.5118437,
+        "residual": 0.0
+      },
+      "D": {
+        "A": -8.18399666,
+        "B": 0.0,
+        "C": 7.83198812,
+        "D": 0.0,
+        "cash_and_funding": 0.82465724,
+        "residual": 0.0
+      },
+      "E": {
+        "A": 0.0,
+        "B": 0.0,
+        "C": 37.30864327,
+        "D": -0.95912162,
+        "cash_and_funding": 0.60233589,
+        "residual": 0.0
+      }
+    },
+    "no_action_marked_as_fill": false,
+    "sessions": 2
+  },
+  "retained_native": {
+    "attribution_error_usd": 0.0,
+    "books": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "closing_nav": {
+      "A": {
+        "daily": -0.00058983,
+        "nav": 24967.5210907
+      },
+      "B": {
+        "daily": 8.378e-05,
+        "nav": 25004.08205102
+      },
+      "C": {
+        "daily": -2.244e-05,
+        "nav": 24986.48329195
+      },
+      "D": {
+        "daily": 1.891e-05,
+        "nav": 24990.55949473
+      },
+      "E": {
+        "daily": 0.00147879,
+        "nav": 25024.87604642
+      }
+    },
+    "connected_fills": [
+      {
+        "allocation_profile": "A",
+        "book": "A",
+        "comparisons": 11,
+        "decision": "93d2bafe9793cc9d36588e72593e90d54667f8dc6397802e4360ef83e832ae73",
+        "direction": "bullish",
+        "engine": "A",
+        "filled": "2026-12-03T21:00:00+00:00",
+        "holding_sessions": 756,
+        "information_cutoff": "2026-12-02T23:00:00+00:00",
+        "opportunity": "fc8964ab7b2f93261837b777983111c9e24020f72a72e34cca12553098d2059d",
+        "order": "e891d3d450ed69869b25765d2a7029fa132f61a46994d83b208742f59d377358",
+        "reason": "registered_strategic_spy_control",
+        "side": "buy",
+        "source_digest": "029f4a4d6f3839bcbabf6c852f598c0566ebfd761493825d800d186bd7542fb5",
+        "symbol": "SPY",
+        "units": 247.0
+      },
+      {
+        "allocation_profile": "B",
+        "book": "B",
+        "comparisons": 11,
+        "decision": "1bb779d172738fc9743dcec2b8756a91dd3f7a5603c8dfc787324db25393f1f7",
+        "direction": "bullish",
+        "engine": "B",
+        "filled": "2026-12-03T21:00:00+00:00",
+        "holding_sessions": null,
+        "information_cutoff": "2026-12-03T16:00:00+00:00",
+        "opportunity": "3f53fe63d4bd5e2c243214df24db0416f180b0e6175af8f4c73f7c55d0bcb845",
+        "order": "14dca41b505fe7d924ef5906b9b64be1f03b14d39c45c34ee666ad13c2fbf17e",
+        "reason": "conditional_existing_equity_shadow_approximation",
+        "side": "buy",
+        "source_digest": "a0b01e048aff09e11c0eabeb015795a12fdfe282fcc5de161348f5795631798f",
+        "symbol": "EXM",
+        "units": 2
+      },
+      {
+        "allocation_profile": "L100_D20",
+        "book": "C",
+        "comparisons": 11,
+        "decision": "cfca900d784fc609ca4957f28fd8de709438d5738e3f717b53e5bf19ff938eff",
+        "direction": "bullish",
+        "engine": "A",
+        "filled": "2026-12-03T21:00:00+00:00",
+        "holding_sessions": 756,
+        "information_cutoff": "2026-12-02T23:00:00+00:00",
+        "opportunity": "fc8964ab7b2f93261837b777983111c9e24020f72a72e34cca12553098d2059d",
+        "order": "557f1adcb09a7e7dfc3c61a8bc4e75c6ca685fc62661dd66afb33bb1e6151c20",
+        "reason": "registered_strategic_spy_control",
+        "side": "buy",
+        "source_digest": "029f4a4d6f3839bcbabf6c852f598c0566ebfd761493825d800d186bd7542fb5",
+        "symbol": "SPY",
+        "units": 150.0
+      },
+      {
+        "allocation_profile": "L100_D20",
+        "book": "C",
+        "comparisons": 11,
+        "decision": "b3d3a1fe1cd45f8acb79e3e9c015fe132d2881f214944d20f406164d631ef807",
+        "direction": "bullish",
+        "engine": "C",
+        "filled": "2026-12-03T21:00:00+00:00",
+        "holding_sessions": 1,
+        "information_cutoff": "2026-12-02T23:00:00+00:00",
+        "opportunity": "7f4a8a9319d360c0a557d6a7104c62b46b9fc8a398691a1b3efff30aa791440e",
+        "order": "b57cc24d0eca5736a66b6eb36d5232cf136c7591d595fd2ed74b92f73587460a",
+        "reason": "qqq_above_63_session_average",
+        "side": "buy",
+        "source_digest": "b1af77b312895cc964742c942daca9a40e85f66a8537de38992c0984120463e6",
+        "symbol": "QQQ",
+        "units": 37.0
+      },
+      {
+        "allocation_profile": "L150_D30",
+        "book": "D",
+        "comparisons": 11,
+        "decision": "b07bf5c0a26b23a140dc05aa863df3f4522665919b44524d1f359e46c1e5c692",
+        "direction": "bullish",
+        "engine": "C",
+        "filled": "2026-12-03T21:00:00+00:00",
+        "holding_sessions": 1,
+        "information_cutoff": "2026-12-02T23:00:00+00:00",
+        "opportunity": "7f4a8a9319d360c0a557d6a7104c62b46b9fc8a398691a1b3efff30aa791440e",
+        "order": "2c17466eb17eb48534b8daae29d851986bda1cfbd79a137cc318905850060e0b",
+        "reason": "qqq_above_63_session_average",
+        "side": "buy",
+        "source_digest": "b1af77b312895cc964742c942daca9a40e85f66a8537de38992c0984120463e6",
+        "symbol": "TQQQ",
+        "units": 12.0
+      },
+      {
+        "allocation_profile": "L150_D30",
+        "book": "D",
+        "comparisons": 11,
+        "decision": "b741a07f6ae7edaf636bcf5bbac66f37975216bee14443a034edf22d8faf1fb5",
+        "direction": "bullish",
+        "engine": "A",
+        "filled": "2026-12-03T21:00:00+00:00",
+        "holding_sessions": 756,
+        "information_cutoff": "2026-12-02T23:00:00+00:00",
+        "opportunity": "fc8964ab7b2f93261837b777983111c9e24020f72a72e34cca12553098d2059d",
+        "order": "dad3b7d367ebe25a8108171844efe1eb159befa8abdcd2686a2385c6bceb767b",
+        "reason": "registered_strategic_spy_control",
+        "side": "buy",
+        "source_digest": "029f4a4d6f3839bcbabf6c852f598c0566ebfd761493825d800d186bd7542fb5",
+        "symbol": "SPY",
+        "units": 137.0
+      },
+      {
+        "allocation_profile": "L125_D25",
+        "book": "E",
+        "comparisons": 11,
+        "decision": "c3e4bc88406bbd1a6a2d03d76cf45cd4a3f516f13387ee7bc1c65a199e8713c9",
+        "direction": "bullish",
+        "engine": "C",
+        "filled": "2026-12-03T21:00:00+00:00",
+        "holding_sessions": 1,
+        "information_cutoff": "2026-12-02T23:00:00+00:00",
+        "opportunity": "7f4a8a9319d360c0a557d6a7104c62b46b9fc8a398691a1b3efff30aa791440e",
+        "order": "fae79f2679fde560896048c93f18f3c26cb699c197aabf754fb90f861a3315b9",
+        "reason": "qqq_above_63_session_average",
+        "side": "buy",
+        "source_digest": "b1af77b312895cc964742c942daca9a40e85f66a8537de38992c0984120463e6",
+        "symbol": "QQQ",
+        "units": 175.0
+      },
+      {
+        "allocation_profile": "L125_D25",
+        "book": "E",
+        "comparisons": 11,
+        "decision": "80b5e87cfca0d891f81f47393d83ef33d486f0bd097eef4886642353c258a548",
+        "direction": "bearish_hedge",
+        "engine": "D",
+        "filled": "2026-12-04T21:00:00+00:00",
+        "holding_sessions": 1,
+        "information_cutoff": "2026-12-03T23:00:00+00:00",
+        "opportunity": "220d2929baff059e41c31439104c8da95092404b08a82b046e3b64c98383695c",
+        "order": "5d5e3d974d8ca22cfa3028e8342c55dd133730d7279b55ae49ffd8e0b9174cb5",
+        "reason": "conditional_beta_reduction",
+        "side": "buy",
+        "source_digest": "4f9fa9539c5af3216719feb072d03037591e76d390f1ff52b42ae0a80a8a3846",
+        "symbol": "SH",
+        "units": 12.0
+      }
+    ],
+    "dispositions": {
+      "DEFERRED": 2,
+      "NO_ACTION": 4,
+      "PROPOSED": 13,
+      "REJECTED": 2
+    },
+    "invalidations": [],
+    "label": "synthetic_frozen_engine_replay",
+    "last_sleeve_attribution": {
+      "A": {
+        "A": -14.75508888,
+        "B": 0.0,
+        "C": 0.0,
+        "D": 0.0,
+        "cash_and_funding": 0.01969535,
+        "residual": 0.0
+      },
+      "B": {
+        "A": 0.0,
+        "B": 0.04637172,
+        "C": 0.0,
+        "D": 0.0,
+        "cash_and_funding": 2.04822601,
+        "residual": -0.0
+      },
+      "C": {
+        "A": -8.96058029,
+        "B": 0.0,
+        "C": 7.88811315,
+        "D": 0.0,
+        "cash_and_funding": 0.5118437,
+        "residual": 0.0
+      },
+      "D": {
+        "A": -8.18399666,
+        "B": 0.0,
+        "C": 7.83198812,
+        "D": 0.0,
+        "cash_and_funding": 0.82465724,
+        "residual": 0.0
+      },
+      "E": {
+        "A": 0.0,
+        "B": 0.0,
+        "C": 37.30864327,
+        "D": -0.95912162,
+        "cash_and_funding": 0.60233589,
+        "residual": 0.0
+      }
+    },
+    "no_action_marked_as_fill": false,
+    "sessions": 2
+  }
+}
