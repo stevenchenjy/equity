@@ -30,6 +30,16 @@ The service registered twelve cases across ten symbols at 17:11 Eastern. Nine we
 
 At 17:13 Eastern, the separate frozen Nasdaq ledger sealed its first session. The primary strategy recorded one simulated fill and its benchmarks recorded four. The independent copy matched the original record byte for byte. The five Phase VI shadow portfolios still had zero completed sessions and zero simulated fills at 17:17 Eastern.
 
+## Opportunity follow-up
+
+The private decision report opens with changes since the previous observation. The table lists the holding period and next check for each case. The company appendix records what was obtained, what still needs evidence, conditional valuation and downside, and the investment or implementation constraint behind the disposition. The first follow-up also retains the audit of the original twelve cases if a new screening lead enters the active list. The portfolio appendix remains the single checklist of missing Chase records.
+
+The separately registered observer assigns an opportunity ID to each symbol, purpose and horizon. A half-hour snapshot has its own event ID. Material evidence gets a thesis version. A change in disposition, qualifying terms or paper funding gets an investment decision ID. Reassessing a company can keep its existing decision ID. Public filings and observed leadership changes have distinct discovery events. The sealed JSON contains the current and cumulative counts. The Nasdaq and Phase VI order and fill references and Phase V completed outcome references identify their originating ledgers. Each source supplies its total and up to twelve recent references. [Registration](resolution/protocol.json)
+
+The existing half-hour callback groups material changes into one Codex review. The owner report links to the assessment, its recorded status and reported token usage. The tool-free analyst receives selected public evidence via the existing ChatGPT login. Routine observations use deterministic rules. The private research database reserves each review before invoking Codex. If the provider is unavailable or an interrupted request has unknown completion, its record displays the diagnostic. Identical snapshots cannot resubmit it. Each packet records public closing-price requests and cache hits, broker read counts, processing errors and the source of market-hours evidence.
+
+Regular-session validation starts with a genuine callback after 09:30 Eastern on December 3. The option comparison requires synchronized underlying and leg books, broker market states, source timestamps and the original five-second freshness check. An indicative spread can still lack a firm complex-order quote. Fixture coverage and actual market observations have separate status values. [Instrument operating guide](instruments/README.md)
+
 ## Verification
 
 The operational trial, installed revision, original publication checks, frozen collector counts and offline regression results are recorded in the [deployment evidence](evidence/verification.json). All private financial records and the actual decision reports are stored outside Git.
