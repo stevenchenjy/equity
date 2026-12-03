@@ -1,0 +1,105 @@
+{
+  "checked_at": "2026-12-03T00:09:13.053459+00:00",
+  "counterfactual": {
+    "cohorts": {
+      "pre_registration": 13,
+      "prospective": 1
+    },
+    "dispositions": {
+      "deferred": 11,
+      "no_action": 3
+    },
+    "earliest_anchor": "2026-12-03",
+    "earliest_one_session_endpoint": "2026-12-04",
+    "mature_outcomes": 0,
+    "measurement_after_eastern_hour": 18
+  },
+  "discovery": {
+    "broad_rank_session": "2026-11-30",
+    "covered_recent_native_filings": 3,
+    "current_dossiers_covered": 2,
+    "new_independently_reviewed_issuer": "FIVE",
+    "other_native_candidates_blocked": 5,
+    "requested_earnings_calendar_dates": 10,
+    "verified_earnings_calendar_dates": 0
+  },
+  "execution": {
+    "afterhours_authenticated": true,
+    "afterhours_failed_reads": {
+      "throttled": 2
+    },
+    "afterhours_read_attempts": 38,
+    "december_3_observations": 0,
+    "december_3_status": "pending_regular_open",
+    "firm_atomic_quotes": 0,
+    "historical_numeric_replay": "unavailable under existing retention scope",
+    "numeric_broker_quotes": "private and transient"
+  },
+  "experiments": {
+    "benchmark_fills": 4,
+    "nasdaq_fills_traced": 5,
+    "nasdaq_primary_fills": 1,
+    "nasdaq_sessions": 1,
+    "phase_v_decisions": 753,
+    "phase_v_mature_outcomes": 0,
+    "shadow_collector_issues": [],
+    "shadow_fills": 0,
+    "shadow_full_sessions": 0,
+    "shadow_order_rejections": 0,
+    "shadow_working_orders": 3
+  },
+  "external_deliveries_this_publisher": 0,
+  "household_coverage": "partial",
+  "installed_research_commit": "103f1ada0665439c7c8958e4360c60a83aa8509f",
+  "last_sealed_report": {
+    "local_links_verified": true,
+    "operating_audit_reports_verified": 9,
+    "prior_immutable_observation_rows": 49,
+    "prior_reports_verified": 8,
+    "prior_version_records": 13,
+    "sealed_at": "2026-12-03T00:06:55.786669+00:00",
+    "slot": "intelligence/2026-12-02/postmarket-1900"
+  },
+  "other_scheduled_jobs_unchanged": true,
+  "preexisting_production_paths": 4,
+  "production_commit": "0b68725d34e807b675cc9238f5659153eb0aed22",
+  "protected_account_inputs_unchanged": true,
+  "publisher": "org.equity.research.integration-reports-v1",
+  "regressions": {
+    "clean_checkout_byte_identical_replay": true,
+    "core_skips": 1,
+    "core_tests_run": 2255,
+    "failures": 0,
+    "hardening": 52,
+    "investment_intelligence": 76,
+    "operational_integration": 49
+  },
+  "research": {
+    "codex_review": "completed",
+    "eligibility_diagnostics": {
+      "control, mandate or market trigger": 4,
+      "payoff evidence incomplete": 6,
+      "quantified, testable investment uncertainty": 4
+    },
+    "material_changes": {
+      "CRM": [
+        "thesis_evidence"
+      ],
+      "FIVE": [
+        "new_opportunity"
+      ]
+    },
+    "original_subjects_preserved": 13,
+    "remaining_unchanged": 12,
+    "repeat_input_model_calls": 0,
+    "unique_subjects": 14
+  },
+  "service": {
+    "frozen_specs_and_historical_prefix_unchanged": true,
+    "health": "ok",
+    "issues": [],
+    "loaded": true,
+    "registered_original_jobs": 5,
+    "report_interval_seconds": 1800
+  }
+}

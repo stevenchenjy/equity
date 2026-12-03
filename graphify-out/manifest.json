@@ -5430,8 +5430,8 @@
     "semantic_hash": ""
   },
   "experiments/operational_integration/operations/sources.py": {
-    "mtime": 1796254446.2448924,
-    "ast_hash": "20bbf9e20bf83f6d8b0582bff90b6b84",
+    "mtime": 1796256234.788688,
+    "ast_hash": "48f388211981cbfee95d234d82c9510b",
     "semantic_hash": ""
   },
   "experiments/operational_integration/operations/test_operations.py": {
@@ -5590,8 +5590,8 @@
     "semantic_hash": ""
   },
   "experiments/investment_intelligence/instruments/display.py": {
-    "mtime": 1796254657.6365418,
-    "ast_hash": "07db33169cb9083b460f5e2af974123e",
+    "mtime": 1796256364.4186416,
+    "ast_hash": "957f1b342e100d40e0fd8c8290002a52",
     "semantic_hash": ""
   },
   "experiments/investment_intelligence/instruments/economics.py": {
@@ -5665,8 +5665,8 @@
     "semantic_hash": ""
   },
   "experiments/investment_intelligence/publisher.py": {
-    "mtime": 1796254901.1763163,
-    "ast_hash": "452a0b964d88e20e393e2f3a863ed5e7",
+    "mtime": 1796256402.485394,
+    "ast_hash": "c865b83003c3810dad22c1507bb27259",
     "semantic_hash": ""
   },
   "experiments/investment_intelligence/registration.json": {
@@ -5675,8 +5675,8 @@
     "semantic_hash": ""
   },
   "experiments/investment_intelligence/research/live_source.py": {
-    "mtime": 1796254854.2842429,
-    "ast_hash": "b81b3a15e7bbcdd08f3715ec0fb3f0b3",
+    "mtime": 1796256348.2650557,
+    "ast_hash": "8a84ddafbd5033a4ffadd9aecf05f2e6",
     "semantic_hash": ""
   },
   "experiments/investment_intelligence/research/native.py": {
@@ -5690,8 +5690,8 @@
     "semantic_hash": ""
   },
   "experiments/investment_intelligence/research/registry.py": {
-    "mtime": 1796254116.9618878,
-    "ast_hash": "23ccc9bdd98f3000b6a24cd732995475",
+    "mtime": 1796256239.4279716,
+    "ast_hash": "f9b2a87a4979c53ff17a051a1fc72c26",
     "semantic_hash": ""
   },
   "experiments/investment_intelligence/summary.py": {
@@ -5710,8 +5710,8 @@
     "semantic_hash": ""
   },
   "experiments/investment_intelligence/README.md": {
-    "mtime": 1796255107.7106369,
-    "ast_hash": "ee19eddff28f61881751b78e1f7f0fb2",
+    "mtime": 1796256366.6015067,
+    "ast_hash": "ad030993f4bb1b13c0d41e384ea90d6e",
     "semantic_hash": ""
   },
   "experiments/investment_intelligence/instruments/README.md": {
@@ -5745,13 +5745,13 @@
     "semantic_hash": ""
   },
   "experiments/investment_intelligence/instruments/market_hours.py": {
-    "mtime": 1796254657.6668148,
-    "ast_hash": "5f49673ea2b6eecfa0cae93f87e3f3bc",
+    "mtime": 1796256321.1291103,
+    "ast_hash": "3fe3d3c0f8dd654681ea82efb38e7025",
     "semantic_hash": ""
   },
   "experiments/investment_intelligence/instruments/test_market_hours.py": {
-    "mtime": 1796254657.6667168,
-    "ast_hash": "0993da42f5fc7a86bf0db3ef9815dd40",
+    "mtime": 1796256364.4186428,
+    "ast_hash": "40ba5975a8a0af14bacb15c6c8867164",
     "semantic_hash": ""
   },
   "experiments/investment_intelligence/resolution/case_notes.py": {
@@ -5765,13 +5765,13 @@
     "semantic_hash": ""
   },
   "experiments/investment_intelligence/resolution/cases.py": {
-    "mtime": 1796254872.0036833,
-    "ast_hash": "aa164dddfecadbce33e965654a70ddc2",
+    "mtime": 1796256348.2644286,
+    "ast_hash": "2aba46bfb24b18718af4d138d7bf77a9",
     "semantic_hash": ""
   },
   "experiments/investment_intelligence/resolution/issuers.py": {
-    "mtime": 1796254371.4524026,
-    "ast_hash": "6b32afb4099a36bb0c6aec1e81486eed",
+    "mtime": 1796256240.120901,
+    "ast_hash": "5ae54cb3a224c6848041afb8d669041c",
     "semantic_hash": ""
   },
   "experiments/investment_intelligence/resolution/protocol.json": {
@@ -5780,8 +5780,8 @@
     "semantic_hash": ""
   },
   "experiments/investment_intelligence/resolution/report.py": {
-    "mtime": 1796254961.1943882,
-    "ast_hash": "0d7bea976fbdd80cda4ad906856a8d2f",
+    "mtime": 1796256348.2649486,
+    "ast_hash": "850f39ccd12f7ce35072e9e6303945c8",
     "semantic_hash": ""
   },
   "experiments/investment_intelligence/resolution/reviews.py": {
@@ -5790,13 +5790,13 @@
     "semantic_hash": ""
   },
   "experiments/investment_intelligence/resolution/test_cases.py": {
-    "mtime": 1796254708.1153092,
-    "ast_hash": "2939b20379e86a848de4813e92216034",
+    "mtime": 1796256253.6059213,
+    "ast_hash": "af169f9b24a36593e414a7ee5a4922d3",
     "semantic_hash": ""
   },
   "experiments/investment_intelligence/resolution/test_issuers.py": {
-    "mtime": 1796254363.2109945,
-    "ast_hash": "6ed2173e0df917c66c9be4ab5272173a",
+    "mtime": 1796256240.097191,
+    "ast_hash": "a750e873754472521edbd9d467d8386c",
     "semantic_hash": ""
   },
   "experiments/investment_intelligence/resolution/test_versions.py": {
@@ -5822,6 +5822,51 @@
   "experiments/investment_intelligence/evidence/resolution-verification.json": {
     "mtime": 1796255107.6876585,
     "ast_hash": "39f85afdeb61953da25f99a76c4cd670",
+    "semantic_hash": ""
+  },
+  "experiments/investment_intelligence/resolution/counterfactual.py": {
+    "mtime": 1796256382.1341043,
+    "ast_hash": "45fd9ddcb0f28e482a6329c37b798a19",
+    "semantic_hash": ""
+  },
+  "experiments/investment_intelligence/resolution/counterfactual_marks.py": {
+    "mtime": 1796256378.3632233,
+    "ast_hash": "940c31e02caec7e869b6dc3095241024",
+    "semantic_hash": ""
+  },
+  "experiments/investment_intelligence/resolution/counterfactual_protocol.json": {
+    "mtime": 1796256040.136942,
+    "ast_hash": "32891bd51a0103f2d1e20b0ad3e7cc53",
+    "semantic_hash": ""
+  },
+  "experiments/investment_intelligence/resolution/eligibility.py": {
+    "mtime": 1796256348.2647095,
+    "ast_hash": "fbc243a2d1d126ed321cf83df47d6502",
+    "semantic_hash": ""
+  },
+  "experiments/investment_intelligence/resolution/five_below.py": {
+    "mtime": 1796256348.2646687,
+    "ast_hash": "d0cba51c3ddc788a7ac64fc2d0280d18",
+    "semantic_hash": ""
+  },
+  "experiments/investment_intelligence/resolution/session_evidence.py": {
+    "mtime": 1796256321.1291943,
+    "ast_hash": "fd4b1d6feac091cf252a8161393a528c",
+    "semantic_hash": ""
+  },
+  "experiments/investment_intelligence/resolution/test_continuous.py": {
+    "mtime": 1796256354.2525191,
+    "ast_hash": "4d92ee0b277ccc442318c2bfee4ec9f3",
+    "semantic_hash": ""
+  },
+  "experiments/investment_intelligence/resolution/test_counterfactual.py": {
+    "mtime": 1796256378.363223,
+    "ast_hash": "007af52f0d36739acae9786e49de20bf",
+    "semantic_hash": ""
+  },
+  "experiments/investment_intelligence/resolution/test_session_evidence.py": {
+    "mtime": 1796256321.1289127,
+    "ast_hash": "6aaf1ba3a8db1a99f028d025e14f2fd6",
     "semantic_hash": ""
   }
 }
