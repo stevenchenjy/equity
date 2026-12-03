@@ -485,16 +485,16 @@ def audit(verified_additional_labels=None):
         shared_primary_lock_on_takeover=True,
         used_takeover_at_last_run=latest["used_frozen_collector"],
     )
-    dec = json.loads(
-        call(sys.executable, str(REPO / "experiments/phase_v/evidence/operations.py"))
-    )
-    decision_program = Path(cfg["decisions"][0]["ProgramArguments"][1]).parent
-    files = [
-        x for x in sorted(decision_program.iterdir()) if x.suffix in (".py", ".json")
-    ]
-    reg = identified(
-        [(x, "experiments/phase_v/registry/" + x.name) for x in files],
-        dec["release_id"],
+    from experiments.operational_integration.registry.compatibility import operate
+
+    dec = operate("verify")
+    reg = dict(
+        release_id=dec["release_id"],
+        files_verified=dec["files_verified"],
+        matching_source_revision=dec.get("adapter_commit", dec["baseline_commit"]),
+        frozen_source_revision=dec["baseline_commit"],
+        input_adapter=dec["input_adapter"],
+        capture_sha256=dec["capture_sha256"],
     )
     reg.update(
         decisions=dec["decisions"],

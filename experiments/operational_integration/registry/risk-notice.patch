@@ -1,0 +1,41 @@
+--- a/registry/capture.py
++++ b/registry/capture.py
+@@ -230,6 +230,38 @@
+     generated = pub.get("generated_at")
+     if generated and aware(generated) > aware(receipt_time):
+         raise ValueError("publication precedes decision generation")
++    if pub.get("schema_version") == "equity_risk_review_delivery_v1":
++        # A standalone risk warning is a delivered operational notice. Only
++        # verified capital decisions belong in this recommendation registry.
++        fields = {
++            "schema_version", "cycle_date", "generated_at", "headline", "risk_review_alert",
++            "risk_delivery", "automatic_action_allowed", "trading_eligibility_granted",
++            "email_authorized", "decision_fingerprint",
++        }
++        delivery = pub["risk_delivery"]
++        alert = pub["risk_review_alert"]
++        markers = set(row["reason"].split(";"))
++        fingerprint = sha(json.dumps(
++            {k: v for k, v in pub.items() if k != "decision_fingerprint"},
++            ensure_ascii=False, sort_keys=True, separators=(",", ":"),
++        ).encode())
++        if not (
++            set(pub) == fields
++            and isinstance(alert, dict) and isinstance(delivery, dict)
++            and alert.get("schema_version") == "equity_risk_review_alert_v2"
++            and all(pub[k] is False and alert.get(k) is False for k in
++                    ("automatic_action_allowed", "trading_eligibility_granted", "email_authorized"))
++            and all(pub[k] == alert.get(k) for k in ("cycle_date", "generated_at", "headline"))
++            and generated and pub["cycle_date"] == row["cycle_date"]
++            and fingerprint == pub["decision_fingerprint"] == row["decision_fingerprint"]
++            and delivery.get("mode") == "risk_review_alert"
++            and delivery.get("purpose_key") == "risk-review:" + delivery["slot_id"]
++            and re.fullmatch("risk_review_v1=[0-9a-f]{64}", delivery["meaning_key"])
++            and {"delivery_mode=risk_review_alert", "publication_status=risk_review",
++                 "delivery_purpose_v1=" + delivery["purpose_key"], delivery["meaning_key"]} <= markers
++        ):
++            raise ValueError("risk notice and delivery receipt disagree")
++        return
+     yield (
+         "publication",
+         digest,
