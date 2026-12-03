@@ -137,10 +137,18 @@ def lock(name):
         raise Unavailable("unsafe_pilot_credential_directory")
     fd = os.open(AUTH_HOME / name, os.O_NOFOLLOW | os.O_RDWR | os.O_CREAT, 0o600)
     try:
-        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        # Token rotation is a short critical section shared by the read collector
+        # and the order monitor. Concurrent requests reopen the settled grant.
+        wait_until = time.monotonic() + (15 if name == "token.lock" else 0)
+        while True:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.monotonic() >= wait_until:
+                    raise Unavailable("another_authorization_in_progress") from None
+                time.sleep(0.025)
         yield
-    except BlockingIOError:
-        raise Unavailable("another_authorization_in_progress") from None
     finally:
         os.close(fd)
 

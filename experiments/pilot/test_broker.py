@@ -252,3 +252,34 @@ class PilotRESTTests(unittest.TestCase):
                     ),
                     original,
                 )
+
+
+class GrantLockTests(unittest.TestCase):
+    def test_parallel_grant_reader_waits_while_rotation_owns_the_lock(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Event
+        from unittest.mock import patch
+        from time import time
+
+        started = Event()
+
+        def reopen():
+            started.set()
+            return broker_auth.credential()["expires"]
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            expiry = time() + 300
+            with (
+                patch.object(broker_auth, "AUTH_HOME", root),
+                patch.object(
+                    broker_auth, "_keychain", return_value={"expires": expiry}
+                ),
+                ThreadPoolExecutor(max_workers=1) as pool,
+            ):
+                with broker_auth.lock("token.lock"):
+                    after = pool.submit(reopen)
+                    self.assertTrue(started.wait(2))
+                    with self.assertRaises(TimeoutError):
+                        after.result(0.08)
+                self.assertEqual(after.result(2), expiry)
