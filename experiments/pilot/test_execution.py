@@ -4,6 +4,10 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import json
+import subprocess
+import sys
+from textwrap import dedent
 from unittest import mock
 import unittest
 
@@ -190,6 +194,39 @@ class ExecutionTests(unittest.TestCase):
         self.assertEqual(again["orders"][0]["broker_id"], "SYN1")
         self.assertEqual(again["orders"][0]["status"], "filled")
 
+    def test_process_exit_after_broker_acceptance_reconciles_without_resubmission(self):
+        child = dedent("""
+            from datetime import datetime
+            import json, os, sys
+            from pathlib import Path
+            from experiments.pilot import execution
+            from experiments.pilot.test_execution import SimulatedBroker, decision
+            home, now = Path(sys.argv[1]), datetime.fromisoformat(sys.argv[2])
+            class InterruptedBroker(SimulatedBroker):
+                def submit_limit(self, ticket):
+                    super().submit_limit(ticket)
+                    (home / "modeled-broker.json").write_text(json.dumps(self.account))
+                    os._exit(23)
+            execution.cycle(home, InterruptedBroker(now), decision(now), {"A-only"}, (), lambda: now)
+        """)
+        run = subprocess.run(
+            [sys.executable, "-B", "-c", child, str(self.home), self.now.isoformat()],
+            cwd=Path(__file__).resolve().parents[2],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(run.returncode, 23, run.stderr)
+        self.assertEqual(
+            execution.status(self.home)["orders"][0]["status"], "dispatching"
+        )
+        self.b.account = json.loads((self.home / "modeled-broker.json").read_bytes())
+        self.b.fill(0, 2, 40, ".30")
+        recovered = self.run_cycle(decision(self.now))
+        self.assertFalse(self.b.sent)
+        self.assertEqual(recovered["orders"][0]["status"], "filled")
+        self.assertEqual(len(recovered["fills"]), 1)
+        self.assertEqual(recovered["positions"][0]["quantity"], "2")
+
     def test_cash_order_cap_and_pending_reservations(self):
         # Exactly five percent sets an immutable $100 allocation.
         self.b.account["nav"] = "2000"
@@ -225,7 +262,9 @@ class ExecutionTests(unittest.TestCase):
     def test_only_monitoring_reuses_current_authenticated_snapshot(self):
         good = self.b.snapshot().copy()
         stale = good | {"as_of": (self.now - timedelta(seconds=61)).isoformat()}
-        with mock.patch.object(self.b, "snapshot", wraps=self.b.snapshot) as account_read:
+        with mock.patch.object(
+            self.b, "snapshot", wraps=self.b.snapshot
+        ) as account_read:
             self.assertEqual(
                 self.run_cycle(monitor_snapshot=good)["last_check"]["status"],
                 "monitoring",

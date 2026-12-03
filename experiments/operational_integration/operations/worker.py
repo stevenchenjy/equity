@@ -232,6 +232,19 @@ def render(r):
                     + ".",
                     "",
                 ]
+            usage = intelligence.get("review_usage")
+            if usage:
+                highlights += [
+                    f"Material research has {usage['metered_completions']} metered completions, "
+                    f"{usage['input_tokens']:,} input tokens and {usage['output_tokens']:,} output tokens.",
+                    "",
+                ]
+                if usage["waiting"]:
+                    highlights += [
+                        f"{usage['waiting']} research requests await subscription allowance. "
+                        f"Earliest provider recheck {usage['retry_at'] or 'next scheduled review'}.",
+                        "",
+                    ]
             text[4:4] = highlights
         else:
             text += ["", link]

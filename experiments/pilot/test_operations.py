@@ -251,6 +251,16 @@ class PilotOperations(unittest.TestCase):
                 self.assertFalse(broker.sent)
                 self.assertEqual(failed["accelerated_pilot"]["dispatchable_intents"], 0)
             with patch.object(operations, "latest_research", return_value=(packet, [])):
+                paused = operations.evaluate(home, at, broker, True)
+                self.assertFalse(broker.sent)
+                self.assertEqual(
+                    paused["entry_review_blocks"],
+                    {ticket["decision_id"]: "missing_review"},
+                )
+                self.assertEqual(
+                    paused["execution"]["last_check"]["status"], "monitoring"
+                )
+                packet["live_entry_reviews"] = {ticket["decision_id"]: "completed"}
                 funded = operations.evaluate(home, at, broker, True)
             self.assertEqual(funded["eligible_strategies"], [])
             self.assertEqual(
@@ -263,6 +273,25 @@ class PilotOperations(unittest.TestCase):
             summary = reporting.summary(at, home)
             self.assertEqual(summary["accelerated"]["orders"], 1)
             self.assertEqual(summary["eligible"], [])
+
+    def test_pending_research_withdraws_only_the_affected_purchase_and_keeps_exit(self):
+        buy = dict(side="buy", strategy="one", decision_id="under_review")
+        other = dict(side="buy", strategy="two", decision_id="ready")
+        sell = dict(side="sell", strategy="one", decision_id="exit")
+        orders = [
+            dict(buy, status="working"),
+            dict(other, status="acknowledged"),
+            dict(sell, status="working"),
+            dict(buy, decision_id="historical", status="filled"),
+        ]
+        actions, issues, revoked = operations.reviewed_actions(
+            [buy, other, sell],
+            orders,
+            {"under_review": "waiting_for_allowance", "ready": "completed"},
+        )
+        self.assertEqual(actions, [other, sell])
+        self.assertEqual(issues, {"under_review": "waiting_for_allowance"})
+        self.assertEqual(revoked, {("one", "under_review")})
 
     def test_hashes_stale_time_and_future_source(self):
         at = datetime(2026, 12, 3, 15, tzinfo=UTC)

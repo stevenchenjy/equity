@@ -10,7 +10,8 @@ from tempfile import TemporaryDirectory
 
 from experiments.phase_vi_hardening.reporting import custody
 from experiments.operational_integration.operations.worker import written
-from ..journal import key
+from ..journal import key, stamp
+from . import allowance
 
 ROOT = Path(__file__).resolve().parents[3]
 FIELDS = ("material_change", "counterevidence", "next_check")
@@ -26,6 +27,12 @@ def initialize(db):
     db.execute("""CREATE TABLE IF NOT EXISTS opportunity_reviews(
         id TEXT PRIMARY KEY, slot TEXT NOT NULL, input TEXT NOT NULL, state TEXT NOT NULL,
         claimed_at TEXT, finished_at TEXT, result TEXT, usage TEXT, error TEXT, rendered_state TEXT)""")
+
+    db.execute("""CREATE TABLE IF NOT EXISTS review_subjects(
+        subject TEXT PRIMARY KEY, evidence TEXT NOT NULL, request TEXT NOT NULL)""")
+    db.execute("""CREATE TABLE IF NOT EXISTS review_deferrals(
+        request TEXT NOT NULL, observed TEXT NOT NULL, retry_at TEXT NOT NULL,
+        reason TEXT NOT NULL, PRIMARY KEY(request,observed))""")
 
     db.execute("""CREATE TABLE IF NOT EXISTS review_clarifications(
         seq INTEGER PRIMARY KEY, review_id TEXT NOT NULL, field TEXT NOT NULL, before_text TEXT NOT NULL,
@@ -59,63 +66,159 @@ def clarify(db, home, ident, field, before, after, source):
     render(db, home, ident)
 
 
+def case_fact(case, note, leads=()):
+    # The external model receives public issuer evidence only. The full packet,
+    # brokerage observations, holdings, allocation and local source paths stay private.
+    urls = []
+    for source in note.get("sources") or []:
+        url = source.get("url", "") if isinstance(source, dict) else ""
+        if url.startswith("https://") and "?" not in url:
+            urls.append(url)
+    financials = []
+    for metric, fact in (case.get("fundamentals") or {}).items():
+        if (
+            isinstance(fact, dict)
+            and str(fact.get("source", "")).startswith("https://www.sec.gov/Archives/")
+            and isinstance(fact.get("value"), (int, float))
+        ):
+            financials.append(
+                {
+                    k: fact[k]
+                    for k in ("label", "value", "period_end", "source")
+                    if k in fact
+                }
+            )
+    filings = [
+        str(accession)
+        for accession in case.get("material_filing_accessions", [])
+        if isinstance(accession, str)
+    ]
+    # An actionable native buy also depends on current issuer and macro discoveries.
+    # These public inputs can arrive before the ordinary case receives a new filing key.
+    catalysts = []
+    if (
+        case.get("eligible_for_simulated_entry")
+        and (case.get("native_terms") or {}).get("side") == "buy"
+    ):
+        for lead in leads:
+            kind = lead["kind"]
+            if kind == "macro_catalyst" or (
+                lead["symbol"] == case["symbol"]
+                and kind in {"material_filing", "issuer_catalyst"}
+            ):
+                catalysts.append(
+                    {
+                        "kind": kind,
+                        "evidence_key": lead["evidence_key"],
+                        "public_evidence": str(
+                            lead.get("public_review_evidence") or ""
+                        )[:500],
+                    }
+                )
+        catalysts.sort(key=lambda item: item["evidence_key"])
+    return {
+        "symbol": case["symbol"],
+        "horizon": case["horizon"],
+        "accepted_filing_accessions": sorted(filings),
+        "current_entry_catalysts": catalysts,
+        "dated_public_financial_metrics": financials[:5],
+        "public_evidence": [
+            str(x)[:700] for x in note.get("public_review_evidence", [])[:3]
+        ],
+        "public_sources": urls[:4],
+    }
+
+
+def public_key(fact):
+    # Event labels and their timestamps cannot make the same issuer evidence new.
+    return key({k: v for k, v in fact.items() if k not in ("reasons", "case_family")})
+
+
 def enqueue(db, packet):
     registry = packet["resolution_registry"]
-    facts = []
-    tokens = []
+    facts, tokens, changed = [], [], []
+    requirements = []
+    packet["entry_research"] = requirements
     for event, case, note in zip(
         registry["events"],
         packet["research"]["opportunities"],
         packet["resolution"]["cases"],
         strict=True,
     ):
-        if not event["reasons"]:
+        terms = case.get("native_terms") or {}
+        entry = case.get("eligible_for_simulated_entry") and terms.get("side") == "buy"
+        if not event["reasons"] and not entry:
+            continue
+        subject = event["opportunity_id"]
+        prior = db.execute(
+            "SELECT evidence,request FROM review_subjects WHERE subject=?", (subject,)
+        ).fetchone()
+        fact = case_fact(case, note, packet["resolution"]["discovery"].get("leads", []))
+        family = case.get("case_family")
+        evidence = public_key(fact)
+        # Adopted thesis changes and an actionable entry merit review. Ordinary
+        # mark-to-market, indicative spreads and household blocking states do not.
+        adopted = {
+            k: (v.get("assumptions"), v.get("target_price"), v.get("horizon"))
+            for k, v in (case.get("scenarios") or {}).items()
+            if isinstance(v, dict) and v.get("capital_comparison_eligible") is True
+        }
+        signature = key(
+            [
+                evidence,
+                case.get("thesis"),
+                case.get("invalidation"),
+                adopted,
+                bool(entry),
+            ]
+        )
+        needed = None
+        if entry:
+            needed = dict(
+                symbol=case["symbol"],
+                family=family,
+                horizon=case["horizon"],
+                decision_id=terms["instruction_id"],
+                evidence=evidence,
+                request=None,
+            )
+            requirements.append(needed)
+        if prior and prior[0] == signature:
+            if needed is not None:
+                needed["request"] = prior[1]
+            continue
+        if not entry and (
+            family in {"strategic_beta", "market_swing", "portfolio_hedge"}
+            or not prior
+            and event["reasons"] == ["instrument_economics"]
+        ):
+            continue
+        if not any(
+            fact[k]
+            for k in (
+                "public_evidence",
+                "dated_public_financial_metrics",
+                "accepted_filing_accessions",
+                "current_entry_catalysts",
+            )
+        ):
             continue
         tokens.append(event["event_id"])
-        # The external model receives public issuer evidence only. The full packet,
-        # brokerage observations, holdings, allocation and local source paths stay private.
-        urls = []
-        for source in note.get("sources") or []:
-            url = source.get("url", "") if isinstance(source, dict) else ""
-            if url.startswith("https://") and "?" not in url:
-                urls.append(url)
-        financials = []
-        for metric, fact in (case.get("fundamentals") or {}).items():
-            if (
-                isinstance(fact, dict)
-                and str(fact.get("source", "")).startswith(
-                    "https://www.sec.gov/Archives/"
-                )
-                and isinstance(fact.get("value"), (int, float))
-            ):
-                financials.append(
-                    {
-                        k: fact[k]
-                        for k in ("label", "value", "period_end", "source")
-                        if k in fact
-                    }
-                )
-        filings = [
-            str(accession)
-            for accession in case.get("material_filing_accessions", [])
-            if isinstance(accession, str)
-        ]
         facts.append(
-            {
-                "symbol": case["symbol"],
-                "accepted_filing_accessions": filings,
-                "dated_public_financial_metrics": financials[:5],
-                "horizon": case["horizon"],
-                "reasons": event["reasons"],
-                "public_evidence": [
-                    str(x)[:700] for x in note.get("public_review_evidence", [])[:3]
-                ],
-                "public_sources": urls[:4],
-            }
+            dict(
+                fact,
+                case_family=family,
+                reasons=event["reasons"] or ["entry_requires_review"],
+            )
         )
+        changed.append((subject, signature, needed))
     new = set(registry["discovery_events"])
     for lead in packet["resolution"]["discovery"].get("leads", []):
-        if lead["evidence_key"] in new:
+        if lead["evidence_key"] in new and lead["kind"] not in {
+            "ranked_stock",
+            "ranked_etf",
+            "sector_comparison",
+        }:
             tokens.append(registry["discovery_event_ids"][lead["evidence_key"]])
             facts.append(
                 {
@@ -133,7 +236,91 @@ def enqueue(db, packet):
         "INSERT OR IGNORE INTO opportunity_reviews(id,slot,input,state) VALUES(?,?,?,'queued')",
         (request, packet["slot"], json.dumps(facts, ensure_ascii=False)),
     )
+    for subject, signature, needed in changed:
+        db.execute(
+            "INSERT INTO review_subjects VALUES(?,?,?) ON CONFLICT(subject) DO UPDATE SET "
+            "evidence=excluded.evidence,request=excluded.request",
+            (subject, signature, request),
+        )
+        if needed is not None:
+            needed["request"] = request
     return request
+
+
+def entry_states(db, packet, asof):
+    """Check only current native purchases; unfinished research cannot disable monitoring or exits."""
+    outcomes = {}
+    expected = {}
+    notes = {
+        (n["symbol"], n["case_family"], n["horizon"]): n
+        for n in packet.get("resolution", {}).get("cases", [])
+    }
+    for case in packet["research"]["opportunities"]:
+        terms = case.get("native_terms") or {}
+        if case.get("eligible_for_simulated_entry") and terms.get("side") == "buy":
+            identity = (
+                terms["instruction_id"],
+                case["symbol"],
+                case["case_family"],
+                case["horizon"],
+            )
+            note = notes.get(identity[1:])
+            expected[identity] = (
+                public_key(
+                    case_fact(
+                        case, note, packet["resolution"]["discovery"].get("leads", [])
+                    )
+                )
+                if note
+                else None
+            )
+    for requirement in packet.get("entry_research", []):
+        ident = requirement["decision_id"]
+        identity = (
+            ident,
+            requirement["symbol"],
+            requirement["family"],
+            requirement["horizon"],
+        )
+        if (
+            expected.pop(identity, None) != requirement["evidence"]
+            or not requirement["evidence"]
+        ):
+            outcomes[ident] = "unverified_review"
+            continue
+        reference = requirement["request"]
+        row = db.execute(
+            "SELECT state,input,result,finished_at FROM opportunity_reviews WHERE id=?",
+            (reference,),
+        ).fetchone()
+        state = row[0] if row else "missing_review"
+        if state == "completed":
+            result = json.loads(row[2])
+            matches = [
+                f
+                for f in json.loads(row[1])
+                if (f.get("symbol"), f.get("case_family"), f.get("horizon"))
+                == (
+                    requirement["symbol"],
+                    requirement["family"],
+                    requirement["horizon"],
+                )
+                and public_key(f) == requirement["evidence"]
+            ]
+            if (
+                len(matches) != 1
+                or stamp(row[3]) > asof
+                or not all(
+                    isinstance(result.get(k), str) and result[k].strip() for k in FIELDS
+                )
+            ):
+                state = "unverified_review"
+        # Multiple cases supporting one order must all have completed.
+        if outcomes.get(ident, "completed") == "completed":
+            outcomes[ident] = state
+    for ident, *_ in expected:
+        outcomes[ident] = "missing_review"
+    return outcomes
 
 
 def analyze(facts):
@@ -174,6 +361,8 @@ def analyze(facts):
             "ChatGPT subscription session unavailable",
             failure_code="provider_auth_error",
         )
+    with TemporaryDirectory() as tmp:
+        allowance.check(executable, Path(tmp), minimal_codex_environment(Path(tmp)))
     role = config["roles"]["analyst"]
     response = provider.generate(
         role="analyst",
@@ -191,6 +380,20 @@ def analyze(facts):
         **response.payload,
         "_format": "source_linked_interpretation",
     }, response.metadata["authoritative_token_usage"]
+
+
+def usage_summary(db):
+    rows = list(db.execute("SELECT state,usage FROM opportunity_reviews"))
+    metered = [json.loads(u) for _, u in rows if u]
+    retry = db.execute("SELECT MAX(retry_at) FROM review_deferrals").fetchone()[0]
+    return dict(
+        requests=len(rows),
+        metered_completions=len(metered),
+        input_tokens=sum(u["input_tokens"] for u in metered),
+        output_tokens=sum(u["output_tokens"] for u in metered),
+        waiting=sum(state == "waiting_for_allowance" for state, _ in rows),
+        retry_at=retry if retry and stamp(retry) > datetime.now(UTC) else None,
+    )
 
 
 def status(db, ident):
@@ -292,6 +495,17 @@ def render(db, home, ident, *, verify=False):
                 f"The recorded diagnostic is `{error}`. The source research and decision are available in the original report.",
             ]
         )
+    deferred = db.execute(
+        "SELECT observed,retry_at,reason FROM review_deferrals WHERE request=? ORDER BY observed DESC LIMIT 1",
+        (ident,),
+    ).fetchone()
+    if deferred:
+        lines.extend(
+            [
+                "",
+                f"The provider check at {deferred[0]} recorded {deferred[2]}. Its earliest retry was scheduled for {deferred[1]}.",
+            ]
+        )
     if usage:
         u = json.loads(usage)
         lines.extend(
@@ -318,9 +532,9 @@ def render(db, home, ident, *, verify=False):
         )
 
 
-def dispatch(db, home, call=analyze):
+def dispatch(db, home, call=analyze, *, clock=lambda: datetime.now(UTC)):
     initialize(db)
-    now = datetime.now(UTC)
+    now = clock()
     with db:
         # Interrupted runs have unknown provider disposition. Preserve the reservation.
         stale = db.execute(
@@ -337,7 +551,11 @@ def dispatch(db, home, call=analyze):
     with db:
         db.execute("BEGIN IMMEDIATE")
         row = db.execute(
-            "SELECT id,input FROM opportunity_reviews WHERE state='queued' ORDER BY rowid LIMIT 1"
+            """SELECT id,input FROM opportunity_reviews WHERE state IN ('queued','waiting_for_allowance')
+               AND NOT EXISTS (SELECT 1 FROM review_deferrals WHERE retry_at>?)
+               AND NOT EXISTS (SELECT 1 FROM opportunity_reviews WHERE state='running')
+               ORDER BY rowid LIMIT 1""",
+            (now.isoformat(),),
         ).fetchone()
         if row:
             db.execute(
@@ -352,11 +570,20 @@ def dispatch(db, home, call=analyze):
             status, err = "completed", None
         except Exception as exc:
             result, usage = None, None
+            retry_at = getattr(exc, "retry_at", None) or (
+                clock() + timedelta(minutes=30)
+            )
             status, err = (
                 "unavailable",
                 getattr(exc, "failure_code", type(exc).__name__),
             )
         with db:
+            if err in ("provider_rate_limit", "allowance_unverified"):
+                status = "waiting_for_allowance"
+                db.execute(
+                    "INSERT INTO review_deferrals VALUES(?,?,?,?)",
+                    (ident, now.isoformat(), retry_at.isoformat(), err),
+                )
             db.execute(
                 "UPDATE opportunity_reviews SET state=?,finished_at=?,result=?,usage=?,error=? WHERE id=?",
                 (

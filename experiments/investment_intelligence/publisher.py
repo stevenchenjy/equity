@@ -245,6 +245,7 @@ def current(db, home, status):
                     if not event["reasons"]
                 ],
                 "codex_review": reviews.status(db, packet.get("codex_review")),
+                "review_usage": reviews.usage_summary(db),
             }
             if "resolution_registry" in packet
             else {}

@@ -26,7 +26,9 @@ Live evidence accumulates only when a qualified investment leads to an order. Th
 
 ## Proposed expansion of live capital
 
-The current authorizations continue at their existing limits. For any future increase, the proposed review would require one strategy to complete at least 60 prospective sessions and 20 independently reconciled simulated orders, retain positive net returns against its matched control, and keep prospective drawdown under 10%. The operational sleeve should also demonstrate at least five genuine filled live orders with verified final fees, observed versus expected slippage, reconciled positions, and zero unresolved order or accounting discrepancies. Before requesting more capital, compare measured costs and downside at the proposed new size against available cash. Only a new explicit owner allocation could raise a live limit.
+The December 3 proposal uses one Moomoo cash budget, a passive core and a tactical sleeve. It specifies evidence separately for passive exposure, execution reliability, tactical signals and unvalidated active selection. The earlier proposed universal expansion counts have been superseded. The signed original rules remain active. [Proposed mandate and decisions requiring owner approval](PROPOSED_MANDATE.md)
+
+The research publisher checks the signed-in subscription allowance before generating a material review. A verified exhausted window defers the request to the provider reset. Unavailable allowance evidence schedules a later check. The live monitor requires completed source-matched research for each native purchase and requests cancellation of any affected outstanding purchase. Accounting, order reconciliation, marking and verified exits run independently of the model.
 
 ## Operating controls
 
@@ -40,15 +42,4 @@ The stop and private status live under `~/Library/Application Support/EquityLive
 
 ## Proposed future authorizations
 
-These proposals reserve **$0 of live capital today**. All routes would retain the initial pilot's operating and accounting checks. Each proposed limit below would apply within a separately approved combined cap, with a separate prospective route cohort and matched cash-funded comparator. Session and trade floors are minimum evidence requirements.
-
-| Route | Minimum sessions / completed simulated trades | Additional evidence before requesting consent | Proposed experiment risk budget |
-|---|---|---|---|
-| Margin | 126 / 20 | Compare net returns after observed funding costs versus the cash strategy, verify changing collateral and forced-sale stress | Outstanding debit ≤$25 and gross leverage ≤1.10×. Suspend new borrowing at a $5 sleeve loss. |
-| Leveraged ETF | 60 / 15 | Daily reset and multi-day tracking error against a matched exposure, after-cost upside and downside across volatile days | Cash outlay ≤$25 and absolute target underlying exposure ≤$50. |
-| Inverse ETF | 60 / 15 | Daily reset, adverse rally and tracking difference versus a matched short-exposure control | Cash outlay ≤$25 and absolute underlying exposure ≤$25. |
-| Direct short | 126 / 25 | Borrow/recall and buy-in evidence, actual borrow fees, stress gaps, funded protective call covering every share throughout | Uncovered allocation $0. For a future protected structure, maximum contractual loss including costs ≤$10 per position. |
-| Defined-risk options | 126 / 20 completed spreads | At least two expiration cycles, executable net quotes, early assignment, settlement and closeout tests | Maximum loss including fees ≤$10 per structure and ≤$25 across all open structures. |
-| Portfolio hedge | 126 / 20 completed hedge cycles | Show lower after-cost drawdown versus the same unhedged positions using a fully measured Moomoo sleeve and pre-trade beta | Premium or funded instrument outlay ≤$15 in aggregate, with no net short household position assumed. |
-
-Every proposed candidate also needs a defined stop and verified finite funding under its own stress scenarios. Stops intended for monitoring cannot guarantee a loss ceiling. No threshold in this table can activate a live route automatically.
+Advanced instrument budgets and route-specific qualification evidence appear in the [proposed mandate](PROPOSED_MANDATE.md). Their current live allocation is zero.

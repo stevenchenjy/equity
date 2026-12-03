@@ -3,12 +3,14 @@
 from collections import Counter
 from contextlib import closing
 from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 import fcntl
 from hashlib import sha256
 import json
 import os
 import sqlite3
 
+from experiments.investment_intelligence.resolution import reviews
 from experiments.operational_integration.operations import deploy, sources
 from experiments.phase_vi.shadow.common import NY, session, close, stamp, written
 from experiments.phase_vi_hardening.reporting import custody
@@ -33,11 +35,17 @@ def latest_research(reports, at):
             "SELECT slot,body,sha FROM bundles WHERE published=1 AND slot LIKE 'intelligence/%' AND asof<=? ORDER BY rowid DESC LIMIT 1",
             (at.isoformat(),),
         ).fetchone()
-    if not row or sha256(row[1]).hexdigest() != row[2]:
-        raise ValueError("sealed research packet unavailable")
-    packet = json.loads(row[1])
-    if packet["slot"] != row[0] or stamp(packet["sealed_at"]) > at:
-        raise ValueError("research packet clock or slot mismatch")
+        if not row or sha256(row[1]).hexdigest() != row[2]:
+            raise ValueError("sealed research packet unavailable")
+        packet = json.loads(row[1])
+        if packet["slot"] != row[0] or stamp(packet["sealed_at"]) > at:
+            raise ValueError("research packet clock or slot mismatch")
+        if "research" in packet:
+            try:
+                states = reviews.entry_states(db, packet, at)
+            except (sqlite3.Error, ValueError, TypeError, KeyError, OSError):
+                states = {}
+            packet["live_entry_reviews"] = states
     return packet, list(json.loads(current)["issues"])
 
 
@@ -99,6 +107,25 @@ def gate_candidates(rows, native, controls, issues):
     return {r["strategy_id"] for r in rows if r["eligible"]}
 
 
+def reviewed_actions(actions, orders, states):
+    """Both native sleeves require matching completed research for new or outstanding buys."""
+    allowed, blocked, revoked = [], {}, set()
+    for order in [*actions, *orders]:
+        if order["side"] != "buy":
+            continue
+        if order.get("status") in execution.TERMINAL:
+            continue
+        ident = order["decision_id"]
+        state = states.get(ident, "missing_review")
+        if state != "completed":
+            blocked[ident] = state
+            revoked.add((order["strategy"], ident))
+    for intent in actions:
+        if intent["side"] == "sell" or intent["decision_id"] not in blocked:
+            allowed.append(intent)
+    return allowed, blocked, revoked
+
+
 def qualification_time(home, row, observed):
     """Seal when the paper thresholds first passed; the triggering paper order cannot be reused."""
     path = home / "qualification.json"
@@ -155,11 +182,19 @@ def markdown(report):
         f"Prospective cash DAY-limit observation: {report.get('native_forward_status') or 'pending'}.",
         "",
     ]
+    blocks = Counter(report.get("entry_review_blocks", {}).values())
+    lines.append(
+        "Research requirements blocking native purchases: "
+        + (", ".join(f"{n} {state}" for state, n in sorted(blocks.items())) or "none")
+        + "."
+    )
     account = report.get("account_evidence")
     if account:
         qty = (
             ", ".join(
-                f"{symbol} {units}" for symbol, units in account["positions"].items()
+                f"{symbol} {units}"
+                for symbol, units in account["positions"].items()
+                if Decimal(str(units)) != 0
             )
             or "none"
         )
@@ -168,6 +203,7 @@ def markdown(report):
             "",
             f"The broker snapshot at {account['as_of']} reported USD {account['nav']} in net assets, USD {account['cash_usd']} in cash, USD {account['cash_buying_power']} in cash buying power and USD {account['withdrawable_usd']} available for withdrawal.",
             f"Current positions were {qty}. Broker-reported open orders numbered {account['open_orders']}.",
+            f"The cash limit used by this monitor was USD {account.get('settled_cash', 'unverified')}. Basis: {account.get('settled_cash_basis') or 'broker funding check'}.",
             "",
         ]
     trial = report.get("accelerated_pilot")
@@ -355,6 +391,10 @@ def evaluate(home, at, broker, attested):
             ):
                 actions.append(i)
                 seen.add(i["decision_id"])
+    actions, blocked, revoked = reviewed_actions(
+        actions, prior["orders"], (packet or {}).get("live_entry_reviews", {})
+    )
+    invalidated.update(revoked)
     if not rth(datetime.now(UTC)) or issues:
         actions = []
     trial_check = {
@@ -421,6 +461,8 @@ def evaluate(home, at, broker, attested):
                     "cash_buying_power",
                     "withdrawable_usd",
                     "reported_settled_cash",
+                    "settled_cash",
+                    "settled_cash_basis",
                     "available_short_power",
                     "positions",
                 )
@@ -438,6 +480,7 @@ def evaluate(home, at, broker, attested):
         ),
         execution=state,
         issues=sorted(set(issues)),
+        entry_review_blocks=blocked,
         native_forward_status=(native or {}).get("status"),
         research_slot=packet["slot"] if packet else None,
     )

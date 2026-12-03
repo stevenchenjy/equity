@@ -60,7 +60,11 @@ class Versions(unittest.TestCase):
                     has_new_evidence=useful,
                     trigger="Check the next quarterly filing.",
                     sources=[],
-                    public_review_evidence=["Published sales grew 3%."],
+                    public_review_evidence=[
+                        "Published sales grew 3%."
+                        if signal == "version-a"
+                        else "Published revised sales grew 2%."
+                    ],
                     private_broker_secret="NEVER_FORWARD",
                 )
                 p["resolution"] = {
@@ -114,7 +118,7 @@ class Versions(unittest.TestCase):
         self.assertEqual(
             event(repeat)["opportunity_id"], event(changed)["opportunity_id"]
         )
-        self.assertEqual(len(self.calls), 3)
+        self.assertEqual(len(self.calls), 2)
         self.assertNotIn("NEVER_FORWARD", json.dumps(self.calls))
         self.assertEqual(
             repeat["resolution_registry"]["cumulative"],
@@ -162,7 +166,7 @@ class Versions(unittest.TestCase):
         self.assertNotEqual(
             a["discovery_event_ids"]["XLI"], d["discovery_event_ids"]["XLI"]
         )
-        self.assertEqual(len(self.calls), 3)
+        self.assertEqual(len(self.calls), 1)
         publisher.audit(self.db, self.home)
 
     def test_control_without_new_evidence_crosses_upgrade_as_monitor(self):
