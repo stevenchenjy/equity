@@ -186,6 +186,7 @@ def markdown(report):
             "",
             f"Latest observation: {trial['status']}. Active candidate decisions: {trial['candidates']}. Dispatchable instructions: {trial['dispatchable_intents']}.",
             f"Decision records in the source packet: {dispositions}.",
+            f"The source records these restrictions on its native instructions: {', '.join(trial['source_restrictions']) or 'none reported'}.",
             f"Restrictions or missing inputs: {reason}.",
             f"Opening capital allocated: {sleeve.get('capital_usd') or '0'} USD. Owned order records: {len(sleeve.get('orders', []))}. Actual fills: {len(sleeve.get('fills', []))}.",
             "",
@@ -365,6 +366,8 @@ def evaluate(home, at, broker, attested):
             for c in (packet or {}).get("research", {}).get("opportunities", [])
         )
     )
+    source = (packet or {}).get("research", {}).get("discovery_inputs", {})
+    trial_check["source_restrictions"] = source.get("global_native_blockers") or []
     trial_check["critical_issues"] = issues
     trial_check["dispatchable_intents"] = sum(
         i["strategy"] == accelerated.RULE for i in actions
