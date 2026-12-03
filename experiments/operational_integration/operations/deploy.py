@@ -114,7 +114,7 @@ def files():
             "01_policies/equity_display_names.json",
         )
     )
-    names.add("experiments/pilot/reporting.py")
+    names.update(("experiments/pilot/reporting.py", "experiments/pilot/simulation.py"))
     intelligence = REPO / "experiments/investment_intelligence"
     for folder in ("", "instruments", "portfolio", "research", "resolution"):
         for member in (intelligence / folder).glob("*"):

@@ -10,6 +10,8 @@ HOME = Path.home() / "Library/Application Support/EquityLivePilot"
 
 
 def summary(asof, home=HOME):
+    from . import simulation
+
     if not home.is_dir():
         return None
     try:
@@ -27,6 +29,7 @@ def summary(asof, home=HOME):
         sleeve = e.get("accelerated") or {}
         return dict(
             status="observed",
+            simulation=simulation.latest_verified(home, asof),
             at=value["at"],
             eligible=value["eligible_strategies"],
             orders=len(e["orders"]),
@@ -68,6 +71,24 @@ def lines(value):
             out.append(
                 f"The separate $20 execution pilot reported {trial['candidates']} candidate decisions, {trial['orders']} order records and {trial['fills']} actual fills. Its latest observation was {trial['status'].replace('_', ' ')}."
             )
+        simulation = value.get("simulation")
+        if simulation and simulation["status"] == "verified":
+            count = simulation["decision_entry_count"]
+            entry = (
+                "The decision-based simulation held $290 in cash."
+                if count == 0
+                else f"The source contained {count} eligible simulated entries."
+            )
+            out += [
+                "",
+                entry,
+                f"[Hypothetical $290 allocations, costs and scenario results](<{simulation['report_path']}>)",
+            ]
+        elif simulation:
+            out += [
+                "",
+                "The full-account simulation could not be verified at this cutoff.",
+            ]
     else:
         out.append(value["status"].capitalize() + ".")
     return out

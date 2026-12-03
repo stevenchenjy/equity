@@ -272,7 +272,17 @@ class PilotOperations(unittest.TestCase):
             self.assertIn("fees 0.38 USD", operations.markdown(note))
             self.assertIn("position value at fill 40 USD", operations.markdown(note))
             written(root / "current.json", json.dumps(note).encode())
-            self.assertEqual(reporting.summary(t, root)["fills"], 1)
+            view = reporting.summary(t, root)
+            self.assertEqual(view["fills"], 1)
+            self.assertIsNone(view["simulation"])
+            simulated = dict(
+                status="verified",
+                decision_entry_count=0,
+                report_path=str(root / "simulation.md"),
+            )
+            body = "\n".join(reporting.lines(dict(view, simulation=simulated)))
+            self.assertIn("held $290 in cash", body)
+            self.assertIn(str(root / "simulation.md"), body)
             self.assertIn(
                 "stale", reporting.summary(t + timedelta(hours=1), root)["status"]
             )
