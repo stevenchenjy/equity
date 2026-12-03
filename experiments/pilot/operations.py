@@ -143,6 +143,7 @@ def markdown(report):
         "## Execution and suspension",
         "",
         f"Broker trading grant verified: {report['broker_permissions']}. Current verified account evidence: {report['account_current']}. Emergency stop engaged: {state['emergency_stop']}.",
+        f"Broker-labeled settled USD cash: {report.get('settled_cash_field', 'pending')}.",
         f"Outstanding operating issues: {', '.join(report['issues']) or 'none detected'}.",
         "The pilot reserves at most the lesser of $250 or 5% of verified Moomoo NAV and caps a submitted order at $100. A 10% peak-to-trough pilot drawdown suspends purchases.",
         "",
@@ -189,6 +190,9 @@ def evaluate(home, at, broker, attested):
         account = broker.snapshot()
         execution.account_check(account, datetime.now(UTC), None)
         account_ok = True
+        if account.get("write_authorized") is not True:
+            granted = False
+            issues.append("broker_write_permission_unverified")
     except Exception as exc:
         account = None
         account_ok = False
@@ -290,6 +294,11 @@ def evaluate(home, at, broker, attested):
         eligible_strategies=sorted(eligible),
         broker_permissions=granted,
         account_current=account_ok,
+        settled_cash_field=(
+            "observed"
+            if account and account.get("reported_settled_cash") is not None
+            else "unavailable; instructions requiring an exact settled-funds balance are ineligible"
+        ),
         execution=state,
         issues=sorted(set(issues)),
         native_forward_status=(native or {}).get("status"),
