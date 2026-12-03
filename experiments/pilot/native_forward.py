@@ -131,7 +131,7 @@ def real_marks(home, symbols, day, now):
     return values
 
 
-def close_day(db, home, day, now, initial, loader):
+def close_day(db, home, day, now, initial, loader, clock):
     """Seal the close before observing any next-session entry."""
     val = facts(db, "valuation")
     prior = val[-1] if val else initial
@@ -147,6 +147,9 @@ def close_day(db, home, day, now, initial, loader):
     touched = {f["symbol"] for f in fills if f["day"] == str(day)}
     symbols = {"SPY", *owned, *touched}
     market_rows = loader(home, symbols, day, now)
+    received = stamp(clock())
+    if received < now:
+        raise ValueError("paper valuation clock moved backward")
     if set(market_rows) != symbols:
         raise ValueError("closing price coverage incomplete")
     for sym, r in market_rows.items():
@@ -154,6 +157,7 @@ def close_day(db, home, day, now, initial, loader):
             r["symbol"] != sym
             or r["session"] != str(day)
             or stamp(r["mark_asof"]) != close(day)
+            or not close(day) <= stamp(r["available_at"]) <= received
             or not readiness.number(r["mark"])
             or r["mark"] <= 0
         ):
@@ -202,7 +206,8 @@ def close_day(db, home, day, now, initial, loader):
         cash=str(cash),
         quantities=owned,
     )
-    record(db, "close/" + str(day), "valuation", now, result)
+    result["sealed_at"] = received.isoformat()
+    record(db, "close/" + str(day), "valuation", received, result)
 
 
 def candidate_rows(packet, now):
@@ -466,9 +471,13 @@ def observe(
             from experiments.phase_vi.shadow.common import last_due
 
             due = last_due(at)
-            while next_session(last) <= due:
+            for _ in range(2):
+                if next_session(last) > due:
+                    break
                 last = next_session(last)
-                close_day(db, home, last, at, initial, loader)
+                close_day(db, home, last, at, initial, loader, clock)
+            if next_session(last) <= due:
+                raise execution.Blocked("closing_evidence_catch_up_pending")
             try:
                 _, closing_bell = regular(at)
             except ValueError:
