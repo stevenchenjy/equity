@@ -261,7 +261,13 @@ def evaluate(home, at, broker, attested):
     if actions or account_ok or prior["orders"]:
         for intent in actions or [None]:
             state = execution.cycle(
-                home, broker, intent, eligible, issues, invalidated_orders=invalidated
+                home,
+                broker,
+                intent,
+                eligible,
+                issues,
+                invalidated_orders=invalidated,
+                monitor_snapshot=account if intent is None else None,
             )
             if (state.get("last_check") or {}).get("status") == "suspended":
                 break

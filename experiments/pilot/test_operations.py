@@ -6,6 +6,7 @@ from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from experiments.pilot import operations, reporting
 from experiments.phase_vi.shadow.common import written
@@ -100,6 +101,33 @@ class PilotOperations(unittest.TestCase):
                 operations.qualification_time(root, row, t + timedelta(days=3)),
                 (t + timedelta(days=3)).isoformat(),
             )
+
+    def test_after_hours_checks_the_new_release_and_fault_recovery(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            state = dict(orders=[], positions=[], emergency_stop=False)
+            value = dict(at=datetime.now(UTC).isoformat(), execution=state)
+            with (
+                patch.object(operations, "rth", return_value=False),
+                patch.object(operations, "evaluate", return_value=value) as evaluate,
+                patch.object(operations, "markdown", return_value="Evidence"),
+            ):
+                self.assertEqual(
+                    operations.scheduled(root, None, True, "a"), "evaluated"
+                )
+                self.assertEqual(
+                    operations.scheduled(root, None, True, "a"),
+                    "outside_hours_heartbeat_current",
+                )
+                self.assertEqual(
+                    operations.scheduled(root, None, True, "b"), "evaluated"
+                )
+                written(root / "fault.json", b"{}")
+                self.assertEqual(
+                    operations.scheduled(root, None, True, "b"), "evaluated"
+                )
+                self.assertEqual(evaluate.call_count, 3)
+                self.assertFalse((root / "fault.json").exists())
 
     def test_hashes_stale_time_and_future_source(self):
         at = datetime(2026, 12, 3, 15, tzinfo=UTC)
