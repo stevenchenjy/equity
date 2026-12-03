@@ -136,6 +136,21 @@ class AcceleratedPilotTests(unittest.TestCase):
         self.assertTrue(self.cycle()["emergency_stop"])
         self.assertIn(("synthetic", "SYN2"), self.b.cancelled)
 
+    def test_sale_cannot_create_cash_debit_after_price_decline(self):
+        self.cycle(self.ticket())
+        self.b.fill(0, 1, 10, ".50")
+        self.b.quotes["EXM"].update(bid=".5", ask=".51", fee_cap_usd="12")
+        state = self.cycle(self.ticket("exit", side="sell", limit_price=".5"))
+        self.assertEqual(
+            state["last_check"]["reason"],
+            "sale fee deficit exceeds available sleeve cash",
+        )
+        self.assertEqual(len(self.b.sent), 1)
+        self.b.quotes["EXM"]["fee_cap_usd"] = "1"
+        exit_state = self.cycle(self.ticket("exit", side="sell", limit_price=".5"))
+        self.assertEqual(exit_state["last_check"]["status"], "broker_acknowledged")
+        self.assertEqual(len(self.b.sent), 2)
+
     def test_original_cash_commitment_not_available_to_other_sleeve(self):
         self.b.account.update(settled_cash="15", cash_buying_power="15")
         self.cycle(self.ticket("original", strategy="A-only"))

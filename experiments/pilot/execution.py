@@ -581,17 +581,14 @@ def staged_cash_and_shares(db, accelerated=False):
             )
         ]
         remain = t["quantity"] - sum(number(f["quantity"]) for f in fills)
+        # balances() already deducts the bound when broker fees are pending.
+        fee = ZERO if any(f["fee_usd"] is None for f in fills) else number(r["fee_cap"])
+        notional = remain * number(t["limit_price"])
         if t["side"] == "buy":
-            # balances() already holds the complete order fee when any
-            # partial fill awaits its fee. Otherwise reserve it on the open order.
-            fee = (
-                ZERO
-                if any(f["fee_usd"] is None for f in fills)
-                else number(r["fee_cap"])
-            )
-            cash += remain * number(t["limit_price"]) + fee
+            cash += notional + fee
         else:
             reserved[(t["strategy"], t["symbol"])] += remain
+            cash += max(ZERO, fee - notional)
     return cash, reserved
 
 
@@ -896,6 +893,17 @@ def run(
             "limit order lacks executable bid or depth",
         )
         require(qty * max(ask, limit) + fee <= 100, "sale exceeds order cap")
+        available_for_fee = max(
+            ZERO,
+            min(
+                cash - unsettled_sale_proceeds(db, at, scope) - reserve,
+                liquid - total_reserved,
+            ),
+        )
+        require(
+            max(ZERO, fee - qty * limit) <= available_for_fee,
+            "sale fee deficit exceeds available sleeve cash",
+        )
         require(
             qty <= held.get((strategy, sym), ZERO) - sell_qty[(strategy, sym)],
             "sale exceeds reconciled pilot shares",
