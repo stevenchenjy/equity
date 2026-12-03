@@ -25,6 +25,8 @@ class Exchange:
         self.confirm = False
         self.bad_page = False
         self.cash = 200
+        self.bid = 39.9
+        self.ask = 40
 
     def request(self, path, method="GET", payload=None, query=None, token=None):
         at = Clock.now(UTC)
@@ -126,8 +128,8 @@ class Exchange:
                 order_volume_precision=0,
                 bid_flag=1,
                 ask_flag=1,
-                bid_list=[dict(price=39.9, volume=30)],
-                ask_list=[dict(price=40, volume=40)],
+                bid_list=[dict(price=self.bid, volume=30)],
+                ask_list=[dict(price=self.ask, volume=40)],
             )
             return quote([dict(code="US.EXM", books=[b])])
         raise AssertionError("unexpected endpoint " + path)
@@ -202,6 +204,43 @@ class PilotRESTTests(unittest.TestCase):
         self.assertEqual(
             r["last_check"]["status"], "original_order_filled", r["last_check"]
         )
+
+    def test_accelerated_cash_order_reaches_provider_and_reconciles_its_own_fees(self):
+        self.exchange.bid, self.exchange.ask = 9.97, 9.98
+        now = Clock.now(UTC)
+        intent = decision(
+            now, strategy=execution.ACCELERATED, quantity=1, limit_price="10"
+        )
+
+        def run():
+            return execution.cycle(
+                self.home, self.b, intent, [execution.ACCELERATED], now=lambda: now
+            )
+
+        state = run()
+        self.assertEqual(
+            state["last_check"]["status"], "broker_acknowledged", state["last_check"]
+        )
+        self.assertEqual(self.exchange.order["qty"], "1")
+        self.exchange.order.update(order_status="FILLED_ALL", dealt_qty="1")
+        self.exchange.fills.append(
+            dict(
+                order_id="222",
+                deal_id="5",
+                code="US.EXM",
+                qty="1",
+                price="9.98",
+                trd_side="BUY",
+                create_time=int(now.timestamp() * 1e6),
+            )
+        )
+        state = run()
+        self.assertIsNone(state["capital_usd"])
+        self.assertEqual(state["accelerated"]["capital_usd"], "20.00")
+        self.assertEqual(state["accelerated"]["cash_usd"], "9.64")
+        self.assertEqual(state["accelerated"]["fills"][0]["fee_usd"], "0.38")
+        self.assertEqual(state["accelerated"]["positions"][0]["quantity"], "1")
+        self.assertEqual(self.exchange.sends, 1)
 
     def test_reject_before_dispatch_and_do_not_retry_lost_ack(self):
         d = decision(Clock.now(UTC))

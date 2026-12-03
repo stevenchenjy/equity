@@ -12,6 +12,7 @@ import re
 import sqlite3
 from . import broker_auth as auth, broker_market
 from .broker_auth import Unavailable
+from .execution import ACCELERATED, ACCELERATED_LIMIT
 from experiments.phase_vi.shadow.common import close, NY, stamp
 from experiments.phase_vi_hardening.reporting import custody
 from experiments.phase_vi.shadow.market import atomic
@@ -357,6 +358,13 @@ class Broker:
             write_authorized=True,
             as_of=start.isoformat(),
             nav=str(amount(funds["total_assets"])),
+            cash_usd=str(amount(funds["us_cash"])),
+            withdrawable_usd=str(amount(funds["us_avl_withdrawal_cash"])),
+            available_short_power=(
+                str(amount(funds["max_power_short"]))
+                if funds.get("max_power_short") is not None
+                else None
+            ),
             reported_settled_cash=str(amount(funds["settled_cash"]))
             if funds.get("settled_cash") is not None
             else None,
@@ -507,6 +515,11 @@ class Broker:
         )
         now = datetime.now(UTC)
         q = self.market[sym]
+        if side == "buy" and ticket["strategy"] == ACCELERATED:
+            insist(
+                price * qty + amount(q["fee_cap_usd"]) <= ACCELERATED_LIMIT,
+                "accelerated_order_exceeds_cash_authorization",
+            )
         insist(
             self.checked
             and 0 <= (now - self.checked).total_seconds() <= 60

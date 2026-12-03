@@ -27,6 +27,8 @@ HOME = Path.home() / "Library/Application Support/EquityLivePilot"
 ZERO = Decimal(0)
 CENT = Decimal(".01")
 TERMINAL = {"filled", "cancelled", "rejected"}
+ACCELERATED = "accelerated-cash-execution"
+ACCELERATED_LIMIT = Decimal("20.00")
 
 
 class Blocked(ValueError):
@@ -293,10 +295,17 @@ def reconcile(db, a, now):
             )
 
 
-def balances(db):
-    cash = number(setting(db, "capital") or 0)
+def sleeve_key(accelerated, name):
+    return "accelerated_" + name if accelerated else name
+
+
+def balances(db, accelerated=False):
+    cash = number(setting(db, sleeve_key(accelerated, "capital")) or 0)
     owned = defaultdict(Decimal)
-    for r in db.execute("SELECT body FROM fills ORDER BY rowid"):
+    for r in db.execute(
+        "SELECT body FROM fills WHERE (json_extract(body,'$.strategy')=?)=? ORDER BY rowid",
+        (ACCELERATED, accelerated),
+    ):
         f = json.loads(r[0])
         signed = number(f["quantity"]) * (1 if f["side"] == "buy" else -1)
         cash -= signed * number(f["price"]) + number(f["fee_usd"])
@@ -320,32 +329,53 @@ def snapshot_report(db, home):
         json.loads(r[0]) for r in db.execute("SELECT body FROM fills ORDER BY rowid")
     ]
     fills.sort(key=lambda f: stamp(f["at"]))
-    running_cash = number(setting(db, "capital") or 0)
+    running_cash = {
+        scope: number(setting(db, sleeve_key(scope, "capital")) or 0)
+        for scope in (False, True)
+    }
     open_qty = defaultdict(Decimal)
     for f in fills:
         signed = number(f["quantity"]) * (1 if f["side"] == "buy" else -1)
         key = f["strategy"], f["symbol"]
         open_qty[key] += signed
-        running_cash -= signed * number(f["price"]) + number(f["fee_usd"])
+        scope = f["strategy"] == ACCELERATED
+        running_cash[scope] -= signed * number(f["price"]) + number(f["fee_usd"])
         f.update(
             position_shares_after_fill=str(open_qty[key]),
             position_value_at_fill_price_usd=str(open_qty[key] * number(f["price"])),
-            pilot_cash_after_fill_usd=str(running_cash),
+            pilot_cash_after_fill_usd=str(running_cash[scope]),
         )
-    cash, held = balances(db)
+    sleeves = {}
+    for scope in (False, True):
+        cash, held = balances(db, scope)
+        sleeves[scope] = dict(
+            capital_usd=setting(db, sleeve_key(scope, "capital")),
+            cash_usd=str(cash),
+            positions=[
+                dict(strategy=s, symbol=t, quantity=str(q))
+                for (s, t), q in held.items()
+            ],
+            mark=setting(db, sleeve_key(scope, "mark")),
+            purchase_suspension=setting(db, sleeve_key(scope, "drawdown_halt")),
+            orders=[o for o in orders if (o["strategy"] == ACCELERATED) == scope],
+            fills=[f for f in fills if (f["strategy"] == ACCELERATED) == scope],
+        )
     return dict(
-        capital_usd=setting(db, "capital"),
-        cash_usd=str(cash),
-        positions=[
-            dict(strategy=s, symbol=t, quantity=str(q)) for (s, t), q in held.items()
-        ],
-        mark=setting(db, "mark"),
-        purchase_suspension=setting(db, "drawdown_halt"),
+        **(
+            sleeves[False]
+            | dict(
+                positions=sleeves[False]["positions"] + sleeves[True]["positions"],
+                orders=orders,
+                fills=fills,
+            )
+        ),
+        accelerated=sleeves[True],
+        combined_capital_usd=str(
+            sum(number(v["capital_usd"] or 0) for v in sleeves.values())
+        ),
         accounting_suspension=setting(db, "accounting_halt"),
         emergency_stop=os.path.lexists(home / "STOP"),
         last_check=setting(db, "last_check"),
-        orders=orders,
-        fills=fills,
     )
 
 
@@ -422,6 +452,7 @@ def cancel_working(
     suspend_buys=False,
     stop_all=False,
     invalidated_orders=(),
+    suspended_sleeves=(),
     snapshot=None,
 ):
     """Withdraw only pinned pilot orders. Retries require fresh broker status."""
@@ -432,7 +463,12 @@ def cancel_working(
         ticket = json.loads(row["body"])
         expired = now >= stamp(ticket["expires_at"])
         disqualified = ticket["side"] == "buy" and (
-            suspend_buys or ticket["strategy"] not in eligible
+            suspend_buys
+            or ticket["strategy"] not in eligible
+            or (ticket["strategy"] == ACCELERATED) in suspended_sleeves
+            or setting(
+                db, sleeve_key(ticket["strategy"] == ACCELERATED, "drawdown_halt")
+            )
         )
         invalidated = (row["strategy"], row["decision_id"]) in invalidated_orders
         if row["cancel_sent"]:
@@ -471,23 +507,24 @@ def cancel_working(
         raise first_error
 
 
-def unsettled_sale_proceeds(db, at):
+def unsettled_sale_proceeds(db, at, accelerated=False):
     day = at.astimezone(NY).date()
     pending = ZERO
     for row in db.execute("SELECT body FROM fills"):
         f = json.loads(row[0])
-        if f["side"] != "sell":
+        if f["side"] != "sell" or (f["strategy"] == ACCELERATED) != accelerated:
             continue
         if settlement_date(stamp(f["at"]).astimezone(NY).date()) > day.isoformat():
             pending += number(f["price"]) * number(f["quantity"]) - number(f["fee_usd"])
     return max(pending, ZERO)
 
 
-def staged_cash_and_shares(db):
+def staged_cash_and_shares(db, accelerated=False):
     cash = ZERO
     reserved = defaultdict(Decimal)
     for r in db.execute(
-        "SELECT * FROM orders WHERE state NOT IN ('filled','cancelled','rejected')"
+        "SELECT * FROM orders WHERE state NOT IN ('filled','cancelled','rejected') AND (strategy=?)=?",
+        (ACCELERATED, accelerated),
     ):
         t = json.loads(r["body"])
         fills = [
@@ -504,7 +541,7 @@ def staged_cash_and_shares(db):
     return cash, reserved
 
 
-def observe(db, broker, a, held, cash, now):
+def observe(db, broker, a, held, cash, now, accelerated=False):
     """Use executable bid marks for inventory and retain high-water losses across restarts."""
     quotes = {symbol: broker.quote(symbol) for symbol in sorted({k[1] for k in held})}
     at = now()
@@ -516,16 +553,18 @@ def observe(db, broker, a, held, cash, now):
         )
         bid, _ = validate_quote(quotes[symbol], symbol, at)
         value += qty * bid
-    capital = setting(db, "capital")
+    capital = setting(db, sleeve_key(accelerated, "capital"))
     if capital is not None:
         equity = cash + value
-        peak = max(number(setting(db, "peak") or capital), equity)
+        peak = max(
+            number(setting(db, sleeve_key(accelerated, "peak")) or capital), equity
+        )
         drawdown = 1 - equity / peak
         with db:
-            save(db, "peak", str(peak))
+            save(db, sleeve_key(accelerated, "peak"), str(peak))
             save(
                 db,
-                "mark",
+                sleeve_key(accelerated, "mark"),
                 dict(
                     as_of=at.isoformat(),
                     equity_usd=str(equity),
@@ -535,7 +574,7 @@ def observe(db, broker, a, held, cash, now):
                 ),
             )
             if drawdown >= Decimal(".10"):
-                save(db, "drawdown_halt", True)
+                save(db, sleeve_key(accelerated, "drawdown_halt"), True)
     return quotes, value
 
 
@@ -606,14 +645,14 @@ def run(
         a["account_id"],
         at,
         eligible,
-        suspend_buys=bool(
-            issues or setting(db, "accounting_halt") or setting(db, "drawdown_halt")
-        ),
+        suspend_buys=bool(issues or setting(db, "accounting_halt")),
         stop_all=stopped,
         invalidated_orders=invalidated_orders,
         snapshot=a,
     )
-    cash, held = balances(db)
+    scope = bool(intent and intent["strategy"] == ACCELERATED)
+    ledgers = {s: balances(db, s) for s in (False, True)}
+    held = ledgers[False][1] | ledgers[True][1]
     owned_order_ids = {
         r[0]
         for r in db.execute("SELECT broker_id FROM orders WHERE broker_id IS NOT NULL")
@@ -633,7 +672,11 @@ def run(
                 "external fill overlaps pilot inventory",
             )
     try:
-        quotes, value = observe(db, broker, a, held, cash, now)
+        quotes = {}
+        values = {}
+        for s, (sleeve_cash, inventory) in ledgers.items():
+            observed, values[s] = observe(db, broker, a, inventory, sleeve_cash, now, s)
+            quotes.update(observed)
     except Exception:
         cancel_working(
             db,
@@ -646,32 +689,45 @@ def run(
             snapshot=a,
         )
         raise
-    cap = min(Decimal("250"), number(a["nav"]) * Decimal(".05")).quantize(
-        CENT, rounding=ROUND_DOWN
-    )
-    capital = setting(db, "capital")
-    if capital is None:
-        cap = min(
-            cap, number(a["settled_cash"]), number(a["cash_buying_power"])
-        ).quantize(CENT, rounding=ROUND_DOWN)
-    else:
-        cap = min(cap, number(capital))
-    reserve, sell_qty = staged_cash_and_shares(db)
-    if (
-        setting(db, "drawdown_halt")
-        or value + reserve > cap
-        or reserve > min(cash, number(a["settled_cash"]))
-    ):
+    liquid = min(number(a["settled_cash"]), number(a["cash_buying_power"]))
+    reserves = {s: staged_cash_and_shares(db, s) for s in ledgers}
+    limits = {
+        False: min(Decimal("250"), number(a["nav"]) * Decimal(".05")),
+        True: ACCELERATED_LIMIT,
+    }
+    for s in ledgers:
+        opening = setting(db, sleeve_key(s, "capital"))
+        if opening is None:
+            # Preserve all cash already assigned to the other sleeve, including
+            # reservations. The provider may have further reduced buying power.
+            other_cash = max(ZERO, ledgers[not s][0])
+            limits[s] = min(limits[s], max(ZERO, liquid - other_cash))
+        else:
+            limits[s] = min(limits[s], number(opening))
+        limits[s] = limits[s].quantize(CENT, rounding=ROUND_DOWN)
+    total_reserved = sum(r[0] for r in reserves.values())
+    exceeded = {
+        s
+        for s in ledgers
+        if setting(db, sleeve_key(s, "drawdown_halt"))
+        or values[s] + reserves[s][0] > limits[s]
+        or reserves[s][0] > ledgers[s][0]
+    }
+    if exceeded or total_reserved > liquid:
         cancel_working(
             db,
             broker,
             a["account_id"],
             now(),
             eligible,
-            suspend_buys=True,
+            suspended_sleeves=exceeded,
+            suspend_buys=total_reserved > liquid,
             invalidated_orders=invalidated_orders,
             snapshot=a,
         )
+    capital = setting(db, sleeve_key(scope, "capital"))
+    cap, value, cash = limits[scope], values[scope], ledgers[scope][0]
+    reserve, sell_qty = reserves[scope]
     if not intent:
         require(not stopped, "emergency stop")
         require(
@@ -684,6 +740,13 @@ def run(
     require(
         (strategy, intent["decision_id"]) not in invalidated_orders,
         "original strategy decision invalidated",
+    )
+    other_order = db.execute(
+        "SELECT 1 FROM orders WHERE decision_id=? AND (strategy=?)!=?",
+        (intent["decision_id"], ACCELERATED, scope),
+    ).fetchone()
+    require(
+        not other_order, "source decision already routed to a different pilot sleeve"
     )
     prev = db.execute(
         "SELECT state,body FROM orders WHERE strategy=? AND decision_id=?",
@@ -720,7 +783,10 @@ def run(
     )
     require(a["write_authorized"] is True, "broker trading permission required")
     require(side == "sell" or strategy in eligible, "strategy has not qualified")
-    require(side == "sell" or not setting(db, "drawdown_halt"), "drawdown suspension")
+    require(
+        side == "sell" or not setting(db, sleeve_key(scope, "drawdown_halt")),
+        "drawdown suspension",
+    )
     require(
         not any(s == sym and owner != strategy for owner, s in held),
         "symbol owned by another pilot strategy",
@@ -750,16 +816,14 @@ def run(
         require(
             not pending_cancel, "pending pilot cancellation requires reconciliation"
         )
-        cash -= unsettled_sale_proceeds(db, at)
+        cash -= unsettled_sale_proceeds(db, at, scope)
         cost = qty * limit + fee
         require(
             limit >= ask and qty <= number(q["ask_size"]),
             "limit order lacks executable ask or depth",
         )
         require(
-            cost <= 100
-            and cost + reserve <= min(cash, number(a["settled_cash"]))
-            and cost <= number(a["cash_buying_power"]),
+            cost <= 100 and cost + reserve <= cash and cost + total_reserved <= liquid,
             "cash or order cap insufficient after fee reserve",
         )
         require(cost + reserve + value <= cap, "pilot capital or leverage limit")
@@ -815,8 +879,8 @@ def run(
     )
     with db:
         if capital is None:
-            save(db, "capital", str(cap))
-            save(db, "peak", str(cap))
+            save(db, sleeve_key(scope, "capital"), str(cap))
+            save(db, sleeve_key(scope, "peak"), str(cap))
             save(db, "account", a["account_id"])
         db.execute(
             "INSERT INTO orders(client_id,strategy,decision_id,body,submitted,fee_cap,state) VALUES(?,?,?,?,?,?,'dispatching')",
