@@ -301,11 +301,11 @@ _FAMILIES = {
 }
 
 
-def memo(sym, family, horizon):
+def memo(sym, family, horizon, cutoff):
     if (
         sym == "ETN" and family in {"fundamental_compounder", "operating_conversion"}
     ) or (sym == "CRM" and family == "earnings_event"):
-        return issuer_case(sym, horizon)
+        return issuer_case(sym, horizon, as_of=cutoff)
     if _KNOWN.get(sym) == family:
         return {"as_of_utc": REVIEWED_AT, **NOTES[sym]}
     if _FAMILIES.get(family) == sym:
@@ -314,6 +314,7 @@ def memo(sym, family, horizon):
 
 
 _KNOWN_ACCESSIONS = {
+    "FIVE": {"000117760926000083"},
     "CRM": {"000110852426000258"},
     "SNOW": {"000164014726000046", "000162828026076732"},
 }
@@ -403,7 +404,7 @@ def blockers(case, source):
 def first_event_mark(case, cutoff, cache):
     """The single first regular close is reusable after later sessions advance."""
     sym = case["symbol"]
-    if case.get("case_family") != "earnings_event" or sym not in ("CRM", "SNOW"):
+    if case.get("case_family") != "earnings_event" or sym not in ("CRM", "SNOW", "FIVE"):
         return None
     d = date(2026, 12, 3)
     if cutoff < close(d):
@@ -423,8 +424,9 @@ def first_event_mark(case, cutoff, cache):
         mark = archived_closes(cutoff, d, [sym], cache=cache).get(sym)
     if not mark:
         return None
-    pre = {"CRM": 192.37, "SNOW": 298.75}[sym]
-    after = {"CRM": 171.1479, "SNOW": 319.7975}[sym]
+    pre = {"CRM": 192.37, "SNOW": 298.75, "FIVE": 207.2599945}[sym]
+    after = {"CRM": 171.1479, "SNOW": 319.7975, "FIVE": 222.89}[sym]
+    observed_clock = "18:36" if sym == "FIVE" else "18:29"
     px = mark["price"]
     return {
         "session": str(d),
@@ -432,7 +434,7 @@ def first_event_mark(case, cutoff, cache):
         "as_of": mark["as_of"],
         "source": mark["source"],
         "retrieved_at": mark["retrieved_at"],
-        "description": f"The first post-release regular close on December 3 was ${px:,.2f}, {100 * (px / pre - 1):+.2f}% versus the December 2 regular close and {100 * (px / after - 1):+.2f}% versus its 18:29 ET after-hours chart observation.",
+        "description": f"The first post-release regular close on December 3 was ${px:,.2f}, {100 * (px / pre - 1):+.2f}% versus the December 2 regular close and {100 * (px / after - 1):+.2f}% versus its {observed_clock} ET after-hours chart observation.",
     }
 
 
@@ -447,7 +449,7 @@ def resolve(research, as_of, *, cache=CACHE):
         if case.get("source_cutoff") and not timely(case["source_cutoff"], cutoff):
             continue
         sym, family, horizon = case["symbol"], case["case_family"], case["horizon"]
-        note = memo(sym, family, horizon)
+        note = memo(sym, family, horizon, cutoff)
         if note and not timely(note["as_of_utc"], cutoff):
             note = None
         newer = new_filings(case, stamp(note["as_of_utc"]), cutoff) if note else []

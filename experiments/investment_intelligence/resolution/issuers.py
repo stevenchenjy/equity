@@ -4,6 +4,8 @@ Scenario prices are conditional illustrations. None of these inputs changes a
 frozen instruction, creates an order, or estimates a probability-weighted return.
 """
 
+from ..journal import stamp
+
 
 def etn_scenarios(years):
     """FCF in USD millions, 389.6 million diluted shares held constant."""
@@ -144,9 +146,74 @@ ISSUERS = {
 }
 
 
-def issuer_case(symbol, horizon):
+# The first report remains reproducible for cutoffs before this source review.
+# Changing a routine market mark does not by itself adopt a new thesis version.
+CRM_GAIN_REVIEW = "2026-12-03T00:03:10+00:00"
+CRM_BRAZE = "https://www.salesforce.com/news/press-releases/2026/10/20/salesforce-signs-definitive-agreement-to-acquire-braze/"
+CRM_PROXY = "https://www.sec.gov/Archives/edgar/data/1676238/000114036126045933/ny20084397x2_defm14a.htm"
+CRM_SUBMISSIONS = "https://data.sec.gov/submissions/CIK0001108524.json"
+CRM_WEBCAST = "https://www.youtube.com/watch?v=7EN4csVvV2s"
+
+
+def salesforce_gain_review(original):
+    # The earnings footnote applied a US tax assumption to the investment gain.
+    # Spread the nine-month dollars across the *annual* guidance denominator.
+    full_year_diluted_shares_m = 830
+    gains_after_assumed_tax_m = 3653 * (1 - 0.235)
+    guidance_midpoint = (10.63 + 10.65) / 2
+    gain_per_annual_share = gains_after_assumed_tax_m / full_year_diluted_shares_m
+    excluding_gain = guidance_midpoint - gain_per_annual_share
+    observed = 171.58
+    scenarios = crm_event_scenarios()
+    for row in scenarios:
+        row["price_return_pct"] = round((row["price_usd"] / observed - 1) * 100, 2)
+    scenarios[1]["assumptions"] = (
+        "The December 2 18:30 ET post-release reference holds."
+    )
+    return {
+        **original,
+        "as_of_utc": CRM_GAIN_REVIEW,
+        "summary": (
+            "Salesforce's Q3 GAAP EPS rose 13%. Removing disclosed strategic investment gains "
+            "from both periods gives $2.02 versus $1.98, about 2% growth. The 19:00 ET "
+            f"price implied {observed / excluding_gain:.1f}× FY27 earnings under the same adjustment."
+        ),
+        "evidence": [
+            "The October earnings exhibit attributes $0.45 of $2.47 in Q3 GAAP diluted EPS to investment gains, versus $0.21 of $2.19 a year earlier. Q3 operating income grew 21.4% to $2.657B. Interest expense rose to $467M from $67M.",
+            "Removing disclosed Informatica sales gives 8.8% Q3 revenue growth versus 6.4% in Q2, still including FX and other acquisitions. Nine-month FCF was $9.120B, up 0.5%. Meeting full-year cash guidance requires $5.858B–$6.002B in Q4.",
+            "Salesforce agreed to pay $47.50 per Braze share in cash, announcing $5.66B of enterprise value. Braze schedules the shareholder vote for January 12 at 08:30 ET. The event lies beyond the 1–20-session window. Closing, financing mix and future cash contributions remain uncertain.",
+            "Nasdaq's December 2 19:00 ET after-hours indication was $171.58 versus its $192.14 regular close, −10.70%. This was $0.31 above its 18:30 ET indication. The October 10-Q was absent from SEC submissions checked at 19:00 ET. The issuer webcast ended at 18:17 ET. Its transcript was unavailable for this review, so financial figures are taken from the filed exhibit.",
+        ],
+        "valuation": (
+            f"At the $171.58 indicative mark, FY27 GAAP EPS guidance midpoint of $10.64 implies {observed / guidance_midpoint:.1f}×. "
+            f"Removing $3.653B of nine-month strategic investment gains after the issuer's 23.5% tax assumption "
+            f"across its 830M guided annual diluted shares subtracts ${gain_per_annual_share:.2f}/share, leaving ${excluding_gain:.2f} "
+            f"and {observed / excluding_gain:.1f}×. The calculation assumes zero further gains, consistent with guidance. It isolates one item. "
+            "For the original event horizon, repricing the unchanged $150.40/$171.27/$192.14 stress levels at $171.58 gives "
+            "−12.34%/−0.18%/+11.98% before costs. No scenario probabilities or expected return have been established. "
+            "Cash keeps the full event risk uncommitted. Shares take the whole gap. A call limits loss to premium but adds volatility-crush and expiry risk. "
+            "A call spread caps recovery and requires a verified contemporaneous two-leg market before comparing executable cost."
+        ),
+        "scenarios": scenarios,
+        "missing": "The next regular-session reaction, an adopted event-entry valuation and comparable executable instrument quotes remain outstanding. Reconcile Q4 collections, acquisition contributions and dilution when the October 10-Q or updated guidance supplies them.",
+        "confirmation": "Test the December 3 regular close against the pre-release and extended-hours references, and then Q4 FCF against the $5.858B floor. Reconcile any new strategic gains and dilution before interpreting EPS growth.",
+        "invalidation": "A December 3 close below $171.27 fails the immediate stabilization test. Q4 FCF below $5.858B misses the implied FY27 cash-growth floor. A guidance cut or additional acquisition financing cost would weaken the cash-conversion case.",
+        "trigger": "Reassess once on the first December 3 regular close, the October 10-Q, or revised guidance. Revisit Braze terms on a financing disclosure or the January 12 shareholder vote.",
+        "sources": [
+            *original["sources"],
+            source("Salesforce October 20 Braze transaction announcement", CRM_BRAZE),
+            source("Braze definitive merger proxy and meeting date", CRM_PROXY),
+            source("SEC Salesforce filing chronology", CRM_SUBMISSIONS),
+            source("Salesforce FY27 Q3 webcast", CRM_WEBCAST),
+        ],
+    }
+
+
+def issuer_case(symbol, horizon, *, as_of=None):
     """Select the horizon of the original opportunity without changing its rules."""
     row = dict(ISSUERS[symbol])
+    if symbol == "CRM" and as_of is not None and stamp(as_of) >= stamp(CRM_GAIN_REVIEW):
+        return salesforce_gain_review(row)
     if symbol == "ETN" and "quarter" in horizon.lower():
         row.update(
             valuation="For the next reporting cycle, apply 25×/30×/35× to $3.9B/$4.1B/$4.3B FY26 FCF with 389.6M diluted shares. The December 2 close of $352.11 implied 33.5× midpoint FCF. Outcomes assume an earnings-date revaluation at those multiples and exclude dividends, costs and any Mobility distribution. No calibrated weights or expected total return are available.",

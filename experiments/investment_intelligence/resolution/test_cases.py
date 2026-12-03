@@ -70,11 +70,11 @@ class Followup(unittest.TestCase):
 
     def test_economic_revision_not_a_quote_refresh(self):
         r = research(case())
-        a = resolve(r, NOW)[0]
-        r["opportunities"][0].update(
-            price={"value": 171.99}, source_cutoff=NOW.isoformat()
-        )
-        self.assertEqual(a["evidence_key"], resolve(r, NOW)[0]["evidence_key"])
+        # Both sides of the price-only comparison include the evening issuer review.
+        morning = "2026-12-03T14:59:00Z"
+        a = resolve(r, morning)[0]
+        r["opportunities"][0].update(price={"value": 171.99}, source_cutoff=morning)
+        self.assertEqual(a["evidence_key"], resolve(r, morning)[0]["evidence_key"])
         doc = "https://www.sec.gov/Archives/edgar/data/123/000123456/quarter.htm"
         r["opportunities"][0]["citations"] = [
             {"title": "10-Q", "available_at": "2026-12-03T15:00:00Z", "url": doc}
@@ -105,7 +105,7 @@ class Followup(unittest.TestCase):
         }
         with TemporaryDirectory() as tmp:
             cache = Path(tmp).resolve() / "nonexistent"
-            original = resolve(r, NOW, cache=cache)[0]
+            original = resolve(r, "2026-12-03T20:59:00Z", cache=cache)[0]
             r["opportunities"][0]["latest_independent_close"] = mark
             self.assertEqual(
                 original["evidence_key"],
