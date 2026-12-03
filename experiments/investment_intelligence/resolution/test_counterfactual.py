@@ -168,6 +168,11 @@ class Counterfactual(unittest.TestCase):
         self.assertEqual(
             final["by_horizon"]["5"]["pre_registration"]["calendar_matured"], 0
         )
+        custody = cf.verify_sources(
+            self.db, self.home, END, registry_home=self.home / "missing"
+        )
+        self.assertGreater(custody["public_links_verified"], 0)
+        self.assertGreater(custody["public_payloads_verified"], 0)
         cf.verify(self.db, p)
         cf.initialize(self.db)
         self.assertEqual(cf.summary(self.db, ENROLL), before)

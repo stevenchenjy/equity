@@ -1,6 +1,6 @@
 """Immutable counterfactual outcomes for distinct sealed abstention decisions."""
 
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import date
 from functools import lru_cache
 import hashlib
@@ -482,3 +482,52 @@ def verify(db, packet):
             c, n, dates(c["anchor"], c["ends"][str(n)]), available, o["component"]
         ):
             raise ValueError("counterfactual outcome differs from original marks")
+
+
+def verify_sources(db, home, asof, *, registry_home=REG):
+    """Reopen original Phase V marks or retained independent raw bar files, once per full audit."""
+    cutoff = stamp(asof)
+    frozen = {}
+    files = defaultdict(dict)
+    for k, stored, raw in db.execute(
+        "SELECT id,stored,body FROM cf_marks WHERE stored<=?", (cutoff.isoformat(),)
+    ):
+        m = json.loads(raw)
+        marks.check(k, m)
+        if stamp(m["source_available_at"]) > stamp(stored):
+            raise ValueError("counterfactual source link arrived after custody")
+        if m["source"] == "frozen_phase_v":
+            frozen[k] = m
+        elif m["source"] == "public_adjusted_bars":
+            files[(m["symbol"], m["receipt_file"])][k] = m
+        else:
+            raise ValueError("unknown counterfactual mark provider")
+    if frozen != marks.read_frozen(registry_home, frozen, cutoff):
+        raise ValueError("counterfactual mark differs from original Phase V ledger")
+    count = 0
+    root = Path(home)
+    for (sym, receipt), expected in files.items():
+        p = Path(receipt)
+        if (
+            p.is_absolute()
+            or len(p.parts) != 3
+            or p.parts[0] != "counterfactual-prices"
+            or ".." in p.parts
+        ):
+            raise ValueError("invalid counterfactual receipt location")
+        from experiments.phase_vi_hardening.reporting import custody
+
+        folder = custody.private_directory(root, root / p.parent)
+        if folder is None:
+            raise ValueError("counterfactual receipt directory missing")
+        needs = [(k, sym, m["previous"], m["date"]) for k, m in expected.items()]
+        if expected != marks.receipt_links(folder / p.name, sym, needs):
+            raise ValueError(
+                "counterfactual market link differs from archived quote bytes"
+            )
+        count += len(expected)
+    return {
+        "phase_v_links_verified": len(frozen),
+        "public_links_verified": count,
+        "public_payloads_verified": len(files),
+    }

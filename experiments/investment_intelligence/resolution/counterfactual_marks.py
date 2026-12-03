@@ -248,15 +248,21 @@ def fallback(symbol, needs, home, through, loader, now):
         for p in custody.private_directory(home, d).glob(f"{symbol}.*.json")
     )
     for path in archived:
-        rows = receipt_links(path, symbol, [r for r in needs if r[0] not in got])
-        got.update(
-            {k: m for k, m in rows.items() if stamp(m["source_available_at"]) <= at}
-        )
-        if len(got) == len(needs):
-            return got
-    if target in archived:
+        rows = receipt_links(path, symbol, needs)
+        for ident, m in rows.items():
+            received = stamp(m["source_available_at"])
+            if received <= at and (
+                ident not in got or received < stamp(got[ident]["source_available_at"])
+            ):
+                got[ident] = m
+    if len(got) == len(needs) or target in archived:
         return got
-    raw, available = loader(symbol, first, through)
+    try:
+        raw, available = loader(symbol, first, through)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        if not got:
+            raise
+        return got
     data = {
         "symbol": symbol,
         "first": first,
@@ -295,7 +301,12 @@ def stage(requested, registry_home, home, cutoff, *, loader=fetch):
     def one(item):
         sym, rows = item
         try:
-            return sym, fallback(sym, rows, home, cutoff_day(now), loader, now), None
+            retained = fallback(sym, rows, home, cutoff_day(now), loader, now)
+            return (
+                sym,
+                retained,
+                ("incomplete_dated_bars" if len(retained) < len(rows) else None),
+            )
         except (
             OSError,
             ValueError,
