@@ -13,6 +13,8 @@ import sqlite3
 from . import broker_auth as auth, broker_market
 from .broker_auth import Unavailable
 from experiments.phase_vi.shadow.common import close, NY, stamp
+from experiments.phase_vi_hardening.reporting import custody
+from experiments.phase_vi.shadow.market import atomic
 from experiments.phase_vi.execution.calendar_clock import regular
 from experiments.phase_vi_hardening.broker.source import top_of_book
 
@@ -146,7 +148,51 @@ class Broker:
             insist(cursor and cursor not in seen, "incomplete_broker_pagination")
             seen.add(cursor)
 
+    def _daily_cache(self, label, at, binding, load):
+        # Historical receipts are reopened once per Eastern date. Current orders,
+        # buying power, open positions and recent fills always come from live reads.
+        root = custody.private_directory(
+            self.home, self.home / "broker-history", create=True
+        )
+        file = root / label
+        context = [self.account, at.astimezone(NY).date().isoformat(), binding]
+        raw = custody.read(file, private=True, missing=True)
+        if raw:
+            saved = json.loads(raw)
+            payload = json.dumps(
+                [saved["context"], saved["value"]], sort_keys=True
+            ).encode()
+            insist(
+                saved["sha256"] == hashlib.sha256(payload).hexdigest(),
+                "private_broker_receipt_mismatch",
+            )
+            if saved["context"] == context:
+                return saved["value"]
+        value = load()
+        digest = hashlib.sha256(
+            json.dumps([context, value], sort_keys=True).encode()
+        ).hexdigest()
+        atomic(
+            file, json.dumps(dict(context=context, value=value, sha256=digest)).encode()
+        )
+        return value
+
     def _history(self, path, key, start, end):
+        boundary = datetime.combine(
+            end.astimezone(NY).date() - timedelta(days=1), datetime.min.time(), NY
+        ).astimezone(UTC)
+        if start < boundary:
+            previous_end = boundary - timedelta(microseconds=1)
+            yield from self._daily_cache(
+                path + ".json",
+                end,
+                [start.isoformat(), previous_end.isoformat()],
+                lambda: list(self._history_pages(path, key, start, previous_end)),
+            )
+            start = boundary
+        yield from self._history_pages(path, key, start, end)
+
+    def _history_pages(self, path, key, start, end):
         while start <= end:
             stop = min(start + timedelta(days=29), end)
             yield from self._pages(
@@ -269,7 +315,20 @@ class Broker:
                     for r in rows:
                         r["fee_usd"] = None
                 else:
-                    fees = self._account("orders/" + oid + "/fees")
+
+                    def fetch_fee():
+                        return self._account("orders/" + oid + "/fees")
+
+                    if max(stamp(r["at"]) for r in rows) < start - timedelta(days=2):
+                        insist(oid.isdigit(), "invalid_order_id")
+                        fees = self._daily_cache(
+                            "fees-" + oid + ".json",
+                            start,
+                            sorted(r["fill_id"] for r in rows),
+                            fetch_fee,
+                        )
+                    else:
+                        fees = fetch_fee()
                     insist(
                         str(fees["order_id"]) == oid
                         and fees["currency"] == "USD"
