@@ -8,6 +8,36 @@ from experiments.pilot import simulation as sim
 from experiments.pilot.simulation_observation import public_symbol
 
 
+def write_simulation(path, observed):
+    e = dict(
+        completed_at=observed,
+        started_at=observed,
+        hypothetical_cash_usd=290,
+        decision=dict(
+            slot="observed",
+            cases=2,
+            status="no entries",
+            eligible_entries=[],
+            sealed_at=observed,
+        ),
+        broker=dict(
+            account=dict(type="test", nav="0", cash_power="0", settled_field="unknown"),
+            stocks={},
+            options={},
+            us_quote_entitlements={},
+        ),
+        public_equities={},
+        public_options={},
+    )
+    r = sim.calculate(e)
+    custody.publish(
+        path / "simulation.json",
+        json.dumps(dict(evidence=e, result=r)).encode(),
+        private=True,
+    )
+    custody.publish(path / "simulation.md", sim.display(e, r).encode(), private=True)
+
+
 class CashStartSimulationTests(unittest.TestCase):
     def test_latest_verified_is_local_past_only_and_fails_closed_on_damaged_report(
         self,
@@ -22,37 +52,7 @@ class CashStartSimulationTests(unittest.TestCase):
                 create=True,
             )
             observed = "2026-12-03T20:12:00.000000+00:00"
-            e = dict(
-                completed_at=observed,
-                started_at=observed,
-                hypothetical_cash_usd=290,
-                decision=dict(
-                    slot="observed",
-                    cases=2,
-                    status="no entries",
-                    eligible_entries=[],
-                    sealed_at=observed,
-                ),
-                broker=dict(
-                    account=dict(
-                        type="test", nav="0", cash_power="0", settled_field="unknown"
-                    ),
-                    stocks={},
-                    options={},
-                    us_quote_entitlements={},
-                ),
-                public_equities={},
-                public_options={},
-            )
-            r = sim.calculate(e)
-            custody.publish(
-                path / "simulation.json",
-                json.dumps(dict(evidence=e, result=r)).encode(),
-                private=True,
-            )
-            custody.publish(
-                path / "simulation.md", sim.display(e, r).encode(), private=True
-            )
+            write_simulation(path, observed)
             custody.private_directory(
                 home, path.parent / "21-00-00.000000", create=True
             )
@@ -69,6 +69,38 @@ class CashStartSimulationTests(unittest.TestCase):
             )
             (path / "simulation.md").write_bytes(b"modified")
             self.assertEqual(sim.latest_verified(home, at)["status"], "unavailable")
+
+    def test_cutoff_across_utc_and_eastern_midnights(self):
+        with TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+
+            def recorded(day, hour):
+                stamp = f"{day}T{hour}:00:00.000000+00:00"
+                sub = custody.private_directory(
+                    home,
+                    home / "simulations" / day / (hour + "-00-00.000000"),
+                    create=True,
+                )
+                write_simulation(sub, stamp)
+                return str(sub / "simulation.md")
+
+            previous_eastern = recorded("2026-12-03", "02")
+            before_utc = recorded("2026-12-03", "23")
+            after_utc = recorded("2026-12-04", "02")
+            self.assertEqual(
+                sim.latest_verified(home, "2026-12-02T22:30:00-05:00")["report_path"],
+                previous_eastern,
+            )
+            self.assertIsNone(sim.latest_verified(home, "2026-12-03T10:00:00-05:00"))
+            self.assertEqual(
+                sim.latest_verified(home, "2026-12-03T19:01:00-05:00")["report_path"],
+                before_utc,
+            )
+            self.assertEqual(
+                sim.latest_verified(home, "2026-12-03T21:30:00-05:00")["report_path"],
+                after_utc,
+            )
+            self.assertIsNone(sim.latest_verified(home, "2026-12-04T00:00:00-05:00"))
 
     def test_share_sizing_includes_costs_and_floors(self):
         q = sim.largest_qty(D(290), D("28.50"), False)

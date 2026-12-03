@@ -1,6 +1,7 @@
 """Owner-private $290 cash-start alternative portfolios. This module has no order interface."""
 
 import argparse
+from datetime import UTC, datetime
 from decimal import Decimal as D, ROUND_CEILING, ROUND_FLOOR
 import itertools
 from math import prod
@@ -361,25 +362,29 @@ def latest_verified(home, asof):
     """Return today's most recent complete simulation at the publisher cutoff. Never collect."""
     try:
         cutoff = stamp(asof)
-        day = str(cutoff.astimezone(NY).date())
-        folder = custody.private_directory(home, Path(home) / "simulations" / day)
-        if folder is None:
+        local = cutoff.astimezone(NY)
+        start = local.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(UTC)
+        latest = None
+        # The producer names storage in UTC. An Eastern calendar day spans two UTC directories.
+        for utc_day in sorted({start.date(), cutoff.date()}):
+            folder = custody.private_directory(
+                home, Path(home) / "simulations" / str(utc_day)
+            )
+            if folder is None:
+                continue
+            for candidate in folder.iterdir():
+                if not re.fullmatch(r"\d{2}-\d{2}-\d{2}\.\d{6}", candidate.name):
+                    continue
+                clock = datetime.strptime(candidate.name, "%H-%M-%S.%f").time()
+                instant = datetime.combine(utc_day, clock, UTC)
+                if start <= instant <= cutoff and (
+                    latest is None or instant > latest[0]
+                ):
+                    latest = instant, candidate
+        if latest is None:
             return None
-        # Producers label directories by actual UTC observation completion. Ignore unrelated evidence files.
-        cutoff_name = (
-            cutoff.strftime("%H-%M-%S.%f")
-            if day == str(cutoff.date())
-            else "23-59-59.999999"
-        )
-        names = [
-            p.name
-            for p in folder.iterdir()
-            if re.fullmatch(r"\d{2}-\d{2}-\d{2}\.\d{6}", p.name)
-            and p.name <= cutoff_name
-        ]
-        if not names:
-            return None
-        receipt = custody.private_directory(home, folder / max(names))
+        instant, candidate = latest
+        receipt = custody.private_directory(home, candidate)
         source = receipt / "simulation.json"
         evidence, result = replay(source)
         finished = stamp(evidence["completed_at"])
@@ -387,9 +392,7 @@ def latest_verified(home, asof):
         cash = result["scenarios"][0]
         entries = decision["eligible_entries"]
         if (
-            finished > cutoff
-            or str(finished.astimezone(NY).date()) != day
-            or finished.strftime("%H-%M-%S.%f") != receipt.name
+            finished != instant
             or stamp(evidence["started_at"]) > finished
             or stamp(decision["sealed_at"]) > finished
             or type(evidence["hypothetical_cash_usd"]) not in (int, float)
