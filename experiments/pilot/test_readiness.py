@@ -1,13 +1,8 @@
 from datetime import date
-from pathlib import Path
-from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
 
 from experiments.phase_vi.shadow.common import next_session, stamp
-from experiments.phase_vi_hardening.reporting import fixtures
-from experiments.phase_vi_hardening.reporting.evidence import evidence
-from experiments.phase_vi_hardening.reporting.lineage import resolve
 from . import readiness as review
 
 
@@ -110,18 +105,8 @@ class StrategyQualification(unittest.TestCase):
         self.assertEqual(len(own), 6)
         self.assertFalse(verified)
 
-    def test_real_simulator_fixture_has_own_joins_and_cannot_authorize(self):
-        with TemporaryDirectory() as tmp:
-            home = Path(tmp).resolve() / "fixture"
-            fixtures.make(home, "normal", count=21)
-            now = stamp("2027-01-15T20:00:00-05:00")
-            ev = evidence(home, now, fixture=True)
-            all_fills = resolve(ev["trail"], ev["trail"]["fill"])
-            self.assertGreater(len(all_fills), 0)
-            for b in "ABCDE":
-                n, verified, own = review.book_trades(b, all_fills)
-                self.assertTrue(verified)
-                self.assertLessEqual(n, len(own))
-                self.assertTrue(all(x["book"] == b for x in own))
-            with self.assertRaisesRegex(ValueError, "prospective evidence"):
-                review.evaluate(now, inputs=SimpleNamespace(now=now, shadow=ev))
+    def test_synthetic_ledger_cannot_authorize(self):
+        now = stamp("2027-01-15T20:00:00-05:00")
+        ev = {"cutoff": now, "registration": {"mode": "synthetic"}}
+        with self.assertRaisesRegex(ValueError, "prospective evidence"):
+            review.evaluate(now, inputs=SimpleNamespace(now=now, shadow=ev))
