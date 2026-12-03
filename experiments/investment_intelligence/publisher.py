@@ -423,6 +423,7 @@ def audit(db, home):
     )
     packets, observed, decisions = 0, 0, set()
     resolution_total = None
+    counterfactual_cutoff = None
     previous = {}
     for slot, raw in rows:
         packet = json.loads(raw)
@@ -485,6 +486,7 @@ def audit(db, home):
             versions.verify(db, packet)
             if "counterfactual" in packet:
                 counterfactual.verify(db, packet)
+                counterfactual_cutoff = packet["sealed_at"]
             if (
                 "regular_session_evidence" in packet
                 and session_evidence.daily(db, packet)
@@ -506,6 +508,15 @@ def audit(db, home):
                 "material_reviews": reviews.audit(db, home),
             }
             if resolution_total
+            else {}
+        ),
+        **(
+            {
+                "counterfactual_sources": counterfactual.verify_sources(
+                    db, home, counterfactual_cutoff
+                )
+            }
+            if counterfactual_cutoff
             else {}
         ),
         "reports": packets,
