@@ -385,19 +385,60 @@ def validate_quote(q, symbol, now):
     return bid, ask
 
 
+def retryable_cancel(db, row, snapshot, now):
+    if not snapshot:
+        return False
+    previous = db.execute(
+        "SELECT at FROM events WHERE kind='cancellation_requested' "
+        "AND json_extract(body,'$.client_id')=? ORDER BY sequence DESC LIMIT 1",
+        (row["client_id"],),
+    ).fetchone()
+    if not previous:
+        return False
+    # A later authenticated observation must still show the exact original
+    # order open and cancellable. A delayed or ambiguous reply cannot prove this.
+    observed = stamp(snapshot["as_of"])
+    if (
+        observed < stamp(previous[0]) + timedelta(seconds=60)
+        or not 0 <= (now - observed).total_seconds() <= 60
+    ):
+        return False
+    matching = [o for o in snapshot["orders"] if o.get("order_id") == row["broker_id"]]
+    return (
+        len(matching) == 1
+        and matching[0].get("client_id") == row["client_id"]
+        and matching[0]["status"] == "working"
+        and matching[0].get("cancellable") is True
+    )
+
+
 def cancel_working(
-    db, broker, account, now, eligible, *, suspend_buys=False, stop_all=False
+    db,
+    broker,
+    account,
+    now,
+    eligible,
+    *,
+    suspend_buys=False,
+    stop_all=False,
+    invalidated_orders=(),
+    snapshot=None,
 ):
-    """Never cancel an unverified or external order, and never blindly repeat a cancellation."""
+    """Withdraw only pinned pilot orders. Retries require fresh broker status."""
+    first_error = None
     for row in db.execute(
-        "SELECT * FROM orders WHERE state IN ('acknowledged','working') AND broker_id IS NOT NULL AND cancel_sent=0"
+        "SELECT * FROM orders WHERE state IN ('acknowledged','working') AND broker_id IS NOT NULL"
     ).fetchall():
         ticket = json.loads(row["body"])
         expired = now >= stamp(ticket["expires_at"])
         disqualified = ticket["side"] == "buy" and (
             suspend_buys or ticket["strategy"] not in eligible
         )
-        if not (expired or disqualified or stop_all):
+        invalidated = (row["strategy"], row["decision_id"]) in invalidated_orders
+        if row["cancel_sent"]:
+            if not retryable_cancel(db, row, snapshot, now):
+                continue
+        elif not (expired or disqualified or stop_all or invalidated):
             continue
         with db:
             db.execute(
@@ -407,9 +448,27 @@ def cancel_working(
                 db,
                 now,
                 "cancellation_requested",
-                dict(client_id=row["client_id"], order_id=row["broker_id"]),
+                dict(
+                    client_id=row["client_id"],
+                    order_id=row["broker_id"],
+                    retry=bool(row["cancel_sent"]),
+                    decision_invalidated=invalidated,
+                ),
             )
-        broker.cancel_order(account, row["broker_id"])
+        try:
+            broker.cancel_order(account, row["broker_id"])
+        except Exception as exc:
+            with db:
+                event(
+                    db,
+                    now,
+                    "cancellation_awaiting_reconciliation",
+                    dict(client_id=row["client_id"], error=type(exc).__name__),
+                )
+            if first_error is None:
+                first_error = exc
+    if first_error is not None:
+        raise first_error
 
 
 def unsettled_sale_proceeds(db, at):
@@ -503,19 +562,41 @@ def order_terms(intent, now):
     return symbol, side, qty, limit
 
 
-def run(db, home, broker, intent, eligible, issues, now):
+def run(
+    db,
+    home,
+    broker,
+    intent,
+    eligible,
+    issues,
+    now,
+    invalidated_orders=(),
+    monitor_snapshot=None,
+):
     pinned = setting(db, "account")
     stopped = os.path.lexists(home / "STOP")
+    authenticated_snapshot = None
     try:
-        a = broker.snapshot()
+        a = monitor_snapshot if intent is None else None
+        if a is None or (now() - stamp(a["as_of"])).total_seconds() > 60:
+            a = broker.snapshot()
         at = now()
         account_check(a, at, pinned)
+        authenticated_snapshot = a
         with db:
             reconcile(db, a, at)
     except Exception:
         if pinned:
             cancel_working(
-                db, broker, pinned, now(), eligible, suspend_buys=True, stop_all=stopped
+                db,
+                broker,
+                pinned,
+                now(),
+                eligible,
+                suspend_buys=True,
+                stop_all=stopped,
+                invalidated_orders=invalidated_orders,
+                snapshot=authenticated_snapshot,
             )
         raise
     issues = list(issues)
@@ -529,6 +610,8 @@ def run(db, home, broker, intent, eligible, issues, now):
             issues or setting(db, "accounting_halt") or setting(db, "drawdown_halt")
         ),
         stop_all=stopped,
+        invalidated_orders=invalidated_orders,
+        snapshot=a,
     )
     cash, held = balances(db)
     owned_order_ids = {
@@ -552,13 +635,26 @@ def run(db, home, broker, intent, eligible, issues, now):
     try:
         quotes, value = observe(db, broker, a, held, cash, now)
     except Exception:
-        cancel_working(db, broker, a["account_id"], now(), eligible, suspend_buys=True)
+        cancel_working(
+            db,
+            broker,
+            a["account_id"],
+            now(),
+            eligible,
+            suspend_buys=True,
+            invalidated_orders=invalidated_orders,
+            snapshot=a,
+        )
         raise
     cap = min(Decimal("250"), number(a["nav"]) * Decimal(".05")).quantize(
         CENT, rounding=ROUND_DOWN
     )
     capital = setting(db, "capital")
-    if capital is not None:
+    if capital is None:
+        cap = min(
+            cap, number(a["settled_cash"]), number(a["cash_buying_power"])
+        ).quantize(CENT, rounding=ROUND_DOWN)
+    else:
         cap = min(cap, number(capital))
     reserve, sell_qty = staged_cash_and_shares(db)
     if (
@@ -566,7 +662,16 @@ def run(db, home, broker, intent, eligible, issues, now):
         or value + reserve > cap
         or reserve > min(cash, number(a["settled_cash"]))
     ):
-        cancel_working(db, broker, a["account_id"], now(), eligible, suspend_buys=True)
+        cancel_working(
+            db,
+            broker,
+            a["account_id"],
+            now(),
+            eligible,
+            suspend_buys=True,
+            invalidated_orders=invalidated_orders,
+            snapshot=a,
+        )
     if not intent:
         require(not stopped, "emergency stop")
         require(
@@ -576,6 +681,10 @@ def run(db, home, broker, intent, eligible, issues, now):
         return "drawdown_suspension" if setting(db, "drawdown_halt") else "monitoring"
     sym, side, qty, limit = order_terms(intent, now())
     strategy = intent["strategy"]
+    require(
+        (strategy, intent["decision_id"]) not in invalidated_orders,
+        "original strategy decision invalidated",
+    )
     prev = db.execute(
         "SELECT state,body FROM orders WHERE strategy=? AND decision_id=?",
         (strategy, intent["decision_id"]),
@@ -775,14 +884,30 @@ def run(db, home, broker, intent, eligible, issues, now):
 
 
 def cycle(
-    home, broker, intent=None, eligible_strategies=(), critical_issues=(), now=None
+    home,
+    broker,
+    intent=None,
+    eligible_strategies=(),
+    critical_issues=(),
+    now=None,
+    *,
+    invalidated_orders=(),
+    monitor_snapshot=None,
 ):
     now = now or (lambda: datetime.now(UTC))
     home = root_dir(home)
     with locked(home), closing(open_db(home)) as db:
         try:
             result = run(
-                db, home, broker, intent, eligible_strategies, critical_issues, now
+                db,
+                home,
+                broker,
+                intent,
+                eligible_strategies,
+                critical_issues,
+                now,
+                invalidated_orders,
+                monitor_snapshot,
             )
             reason = None
         except Exception as exc:

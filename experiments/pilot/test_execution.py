@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest import mock
 import unittest
 
 from . import execution
@@ -129,9 +130,23 @@ class ExecutionTests(unittest.TestCase):
         self.now = datetime(2026, 12, 3, 16, tzinfo=UTC)
         self.b = SimulatedBroker(self.now)
 
-    def run_cycle(self, intent=None, eligible=("A-only",), issues=()):
+    def run_cycle(
+        self,
+        intent=None,
+        eligible=("A-only",),
+        issues=(),
+        invalidated=(),
+        monitor_snapshot=None,
+    ):
         return execution.cycle(
-            self.home, self.b, intent, eligible, issues, lambda: self.now
+            self.home,
+            self.b,
+            intent,
+            eligible,
+            issues,
+            lambda: self.now,
+            invalidated_orders=invalidated,
+            monitor_snapshot=monitor_snapshot,
         )
 
     def test_real_entrypoint_partial_fill_fees_dedup_and_reducing_exit(self):
@@ -194,6 +209,45 @@ class ExecutionTests(unittest.TestCase):
         again = self.run_cycle(decision(self.now, "four", "YYY", quantity=1))
         self.assertEqual(again["last_check"]["status"], "suspended")
         self.assertEqual(len(self.b.sent), 1)
+
+    def test_opening_allocation_limited_to_available_cash_and_never_raised(self):
+        self.b.account.update(settled_cash="125.00", cash_buying_power="120.999")
+        result = self.run_cycle(decision(self.now))
+        self.assertEqual(result["capital_usd"], "120.99")
+        self.b.fill(0, 2, 40, ".20")
+        self.b.account.update(settled_cash="3000", cash_buying_power="3000")
+        result = self.run_cycle(decision(self.now, "two", "YYY"))
+        self.assertEqual(result["last_check"]["status"], "suspended")
+        self.assertEqual(result["capital_usd"], "120.99")
+        self.assertEqual(result["cash_usd"], "40.79")
+        self.assertEqual(len(self.b.sent), 1)
+
+    def test_only_monitoring_reuses_current_authenticated_snapshot(self):
+        good = self.b.snapshot().copy()
+        stale = good | {"as_of": (self.now - timedelta(seconds=61)).isoformat()}
+        with mock.patch.object(self.b, "snapshot", wraps=self.b.snapshot) as account_read:
+            self.assertEqual(
+                self.run_cycle(monitor_snapshot=good)["last_check"]["status"],
+                "monitoring",
+            )
+            account_read.assert_not_called()
+            invalid = good | {"verified": False}
+            self.assertEqual(
+                self.run_cycle(monitor_snapshot=invalid)["last_check"]["status"],
+                "suspended",
+            )
+            self.assertEqual(
+                self.run_cycle(monitor_snapshot=stale)["last_check"]["status"],
+                "monitoring",
+            )
+            account_read.assert_called_once()
+            self.b.account["write_authorized"] = False
+            check = self.run_cycle(decision(self.now), monitor_snapshot=good)[
+                "last_check"
+            ]
+            self.assertEqual(check["reason"], "broker trading permission required")
+            self.assertEqual(account_read.call_count, 2)
+            self.assertFalse(self.b.sent)
 
     def test_purchase_drawdown_latch_cancel_and_risk_reducing_exit(self):
         self.run_cycle(decision(self.now))
@@ -290,6 +344,49 @@ class ExecutionTests(unittest.TestCase):
         self.b.account["as_of"] = self.now.isoformat()
         self.run_cycle()
         self.assertTrue(("synthetic", "SYN2") in self.b.cancelled)
+
+    def test_withdraw_only_specified_strategy_decision(self):
+        first = decision(self.now)
+        self.run_cycle(first)
+        self.run_cycle(decision(self.now, "two", "YYY"))
+        self.b.account["orders"].append(
+            dict(order_id="external", client_id=None, status="working", symbol="ZZZ")
+        )
+        invalid = {("A-only", "one"), ("B-only", "two")}
+        self.run_cycle(invalidated=invalid)
+        self.assertEqual(self.b.cancelled, [("synthetic", "SYN1")])
+        self.run_cycle(invalidated=invalid)
+        self.assertEqual(self.b.cancelled, [("synthetic", "SYN1")])
+        first["decision_id"] = "never-opened"
+        result = self.run_cycle(first, invalidated={("A-only", "never-opened")})
+        self.assertEqual(result["last_check"]["status"], "suspended")
+        self.assertEqual(len(self.b.sent), 2)
+
+    def test_retry_cancel_after_fresh_authenticated_cancellable_observation(self):
+        self.run_cycle(decision(self.now))
+
+        def temporary_failure(account, oid):
+            self.b.cancelled.append((account, oid))
+            raise TimeoutError()
+
+        original = self.b.cancel_order
+        self.b.cancel_order = temporary_failure
+        self.b.account["orders"][0]["cancellable"] = True
+        self.run_cycle(invalidated={("A-only", "one")})
+        self.b.cancel_order = original
+        self.run_cycle()
+        self.assertEqual(len(self.b.cancelled), 1)
+        self.now += timedelta(seconds=61)
+        self.run_cycle()
+        self.assertEqual(len(self.b.cancelled), 1)
+        self.b.account["as_of"] = self.now.isoformat()
+        self.b.account["orders"][0]["cancellable"] = False
+        self.run_cycle()
+        self.assertEqual(len(self.b.cancelled), 1)
+        self.b.account["orders"][0]["cancellable"] = True
+        self.run_cycle()
+        self.run_cycle()
+        self.assertEqual(self.b.cancelled, [("synthetic", "SYN1")] * 2)
 
     def test_source_expiry_must_cover_venue_duration(self):
         d = decision(self.now, expires_at=(self.now + timedelta(minutes=1)).isoformat())

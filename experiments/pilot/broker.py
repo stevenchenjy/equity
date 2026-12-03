@@ -93,6 +93,8 @@ def normalize_order(row):
         limit_price=str(amount(row["price"])),
         filled_quantity=str(amount(row["dealt_qty"])),
         status=status,
+        cancellable=(row.get("order_status") or row.get("status", "")).upper()
+        in {"SUBMITTED", "FILLED_PART"},
     )
 
 
