@@ -41,6 +41,8 @@ class PilotOperations(unittest.TestCase):
             )
         )
         native["strategy"]["gates"]["completed_trades_5"] = True
+        self.assertFalse(operations.gate_candidates([], deepcopy(native), controls, []))
+        native["strategy"]["gates"] = dict.fromkeys(operations.LIVE_GATES, True)
         self.assertEqual(
             operations.gate_candidates(
                 [deepcopy(frozen)], deepcopy(native), controls, []

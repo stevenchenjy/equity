@@ -47,6 +47,19 @@ def rth(at):
     )
 
 
+LIVE_GATES = (
+    "sessions_20",
+    "completed_trades_5",
+    "positive_after_costs",
+    "risk_matched_performance",
+    "drawdown_below_10pct",
+    "source_integrity",
+    "authorized_instruments",
+    "execution_route_verified",
+    *readiness.EXTERNAL_GATES,
+)
+
+
 def gate_candidates(rows, native, controls, issues):
     """Only the separately measured RTH limit pathway has a matching broker order."""
     for row in rows:
@@ -75,6 +88,8 @@ def gate_candidates(rows, native, controls, issues):
     for row in rows:
         if issues:
             row["gates"]["critical_clear"] = False
+        for name in LIVE_GATES:
+            row["gates"].setdefault(name, False)
         row["eligible"] = all(v is True for v in row["gates"].values())
         row["reasons"] = [k for k, v in row["gates"].items() if v is not True]
     return {r["strategy_id"] for r in rows if r["eligible"]}
