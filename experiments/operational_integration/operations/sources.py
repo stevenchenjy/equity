@@ -152,7 +152,7 @@ def nasdaq_execution_trace(records):
     }
 
 
-def nasdaq(asof):
+def nasdaq(asof, *, history=None):
     home = SUPPORT / "EquityNasdaqShadow" / "state"
     with (home / "collector.lock").open("rb") as lock:
         read_lock(lock)
@@ -203,6 +203,20 @@ def nasdaq(asof):
                 sealed_at=r["sealed_utc"],
                 accounts={k: a["checkpoint"] for k, a in r["accounts"].items()},
             )
+    if history is not None:
+        history.extend(
+            {
+                "day": r["session"],
+                "timely": r["observed_timely"],
+                "nav": r["accounts"]["nasdaq_126"]["state"]["equity"],
+                "benchmark_nav": r["accounts"]["static_scaled_qqq"]["state"]["equity"],
+                "risk_failure": any(
+                    r["accounts"]["nasdaq_126"]["state"].get(k)
+                    for k in ("insolvent", "liquidation", "margin_breach")
+                ),
+            }
+            for r in items
+        )
     last = items[-1] if items else {}
     status = older(source_json(home / "status.json"), asof, "as_of")
     att = older(
@@ -404,9 +418,9 @@ def issues(view, now):
     return sorted(set(pending))
 
 
-def nasdaq_view(at):
+def nasdaq_view(at, *, history=None):
     try:
-        return nasdaq(at)
+        return nasdaq(at, history=history)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         return dict(
             sessions=None,
@@ -529,7 +543,8 @@ class Inputs:
 
         self.now = now
         self.shadow = evidence(SHADOW, now)
-        self.nasdaq = nasdaq_view(now)
+        self.nasdaq_history = []
+        self.nasdaq = nasdaq_view(now, history=self.nasdaq_history)
         self.registry = decision_view(now)
         self.live = {
             key: subprocess.run(
