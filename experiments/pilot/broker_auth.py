@@ -29,6 +29,10 @@ class Unavailable(RuntimeError):
     """Diagnostic safe for publication without broker or credential values."""
 
 
+class OwnerConfirmationRequired(Unavailable):
+    """The brokerage requests an additional owner action."""
+
+
 class BeforeSubmission(Unavailable):
     """Checks failed before any order request was sent."""
 

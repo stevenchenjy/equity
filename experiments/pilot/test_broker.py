@@ -18,6 +18,7 @@ class Exchange:
 
     def __init__(self):
         self.order = None
+        self.order_key = "SyntheticOrdA12"
         self.fills = []
         self.sends = 0
         self.cancellations = []
@@ -67,7 +68,7 @@ class Exchange:
         if path.endswith("/orders") and method == "POST":
             self.sends += 1
             self.order = dict(
-                order_id="222",
+                order_id=self.order_key,
                 code=payload["code"],
                 side=payload["side"],
                 price=payload["price"],
@@ -81,9 +82,13 @@ class Exchange:
             return (
                 ok(dict(need_order_confirm=True))
                 if self.confirm
-                else ok(dict(order_id="222"))
+                else ok(dict(order_id=self.order_key))
             )
-        if path.endswith("/orders/222") and method == "DELETE" and self.order:
+        if (
+            path.endswith("/orders/" + self.order_key)
+            and method == "DELETE"
+            and self.order
+        ):
             self.cancellations.append(dict(payload))
             self.order.update(order_status="CANCELLED_ALL")
             return ok({"order_id": "222"})
@@ -94,7 +99,7 @@ class Exchange:
         if path.endswith("/fees"):
             if not self.fees_ready:
                 return {"s": "error"}
-            return ok(dict(order_id="222", currency="USD", total_fee=".38"))
+            return ok(dict(order_id=self.order_key, currency="USD", total_fee=".38"))
         if path.endswith("/acctradinginfo"):
             return ok(dict(max_cash_buy=str(self.cash_qty), max_position_sell=2))
         if path.endswith("/stock-basicinfo"):
@@ -191,7 +196,7 @@ class PilotRESTTests(unittest.TestCase):
         for i in range(2):
             self.exchange.fills.append(
                 dict(
-                    order_id="222",
+                    order_id=self.exchange.order_key,
                     deal_id=str(i + 5),
                     code="US.EXM",
                     qty="1",
@@ -233,7 +238,7 @@ class PilotRESTTests(unittest.TestCase):
         self.exchange.order.update(order_status="FILLED_ALL", dealt_qty="1")
         self.exchange.fills.append(
             dict(
-                order_id="222",
+                order_id=self.exchange.order_key,
                 deal_id="5",
                 code="US.EXM",
                 qty="1",
@@ -269,7 +274,7 @@ class PilotRESTTests(unittest.TestCase):
         def fill(n):
             self.exchange.fills.append(
                 dict(
-                    order_id="222",
+                    order_id=self.exchange.order_key,
                     deal_id=str(n),
                     code="US.EXM",
                     qty="1",
@@ -346,6 +351,55 @@ class PilotRESTTests(unittest.TestCase):
         r = self.run_cycle(decision(Clock.now(UTC)))
         self.assertEqual(self.exchange.sends, 1)
         self.assertEqual(r["last_check"]["status"], "suspended")
+        self.assertEqual(r["orders"][0]["status"], "awaiting_owner_confirmation")
+        self.exchange.order = None
+        next_check = self.run_cycle(decision(Clock.now(UTC)))
+        self.assertEqual(
+            next_check["last_check"]["reason"], "broker_owner_confirmation_required"
+        )
+        self.assertEqual(
+            next_check["orders"][0]["status"], "awaiting_owner_confirmation"
+        )
+        self.assertEqual(self.exchange.sends, 1)
+
+    def test_confirmation_hints_are_disclosed_without_retaining_a_callback(self):
+        for record in (
+            {"jump_url": "https://example.invalid/private"},
+            {"confirm_id": "fixture-confirmation"},
+        ):
+            for envelope in (record, {"s": "ok", "d": record}):
+                with (
+                    self.subTest(keys=list(envelope)),
+                    self.assertRaises(broker_auth.OwnerConfirmationRequired) as raised,
+                ):
+                    broker.data(envelope)
+                self.assertEqual(
+                    str(raised.exception), "broker_owner_confirmation_required"
+                )
+
+    def test_opaque_broker_order_ids_remain_single_path_segments(self):
+        for value in (
+            None,
+            "",
+            0,
+            "000",
+            "a/b",
+            "../a",
+            "with space",
+            "a?b",
+            "a#b",
+            "a%2Fb",
+            "１２",
+            "x" * 129,
+            True,
+        ):
+            with (
+                self.subTest(value=value),
+                self.assertRaisesRegex(broker.Unavailable, "invalid_broker_order_id"),
+            ):
+                broker.order_key(value)
+        for key in (123, "FH1D5B797DAC864000", "a0"):
+            self.assertEqual(broker.order_key(key), str(key))
 
     def test_funding_excludes_credit_and_credential_scope_requires_trade_write(self):
         self.exchange.cash = 0

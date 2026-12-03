@@ -54,12 +54,13 @@ def amount(value):
 
 
 def data(raw):
-    if (
-        raw.get("need_order_confirm")
-        or (isinstance(raw.get("d"), dict) and raw["d"].get("need_order_confirm"))
-        or raw.get("confirm_id")
+    records = (raw, raw.get("d"), raw.get("data"))
+    if any(
+        isinstance(record, dict)
+        and any(record.get(k) for k in ("need_order_confirm", "confirm_id", "jump_url"))
+        for record in records
     ):
-        raise Unavailable("broker_owner_confirmation_required")
+        raise auth.OwnerConfirmationRequired("broker_owner_confirmation_required")
     if raw.get("s") == "ok" and not raw.get("errcode"):
         return raw["d"]
     if type(raw.get("ret_code")) is int and raw["ret_code"] == 0:
@@ -81,12 +82,24 @@ def symbol_for(code):
     return code[3:]
 
 
+def order_key(value):
+    # REST order IDs are opaque alphanumeric strings, including the ID used in
+    # the service documentation. Validate each before using it as a path segment.
+    insist(type(value) in (int, str), "invalid_broker_order_id")
+    key = str(value)
+    insist(
+        re.fullmatch(r"[A-Za-z0-9]{1,128}", key) and key.strip("0"),
+        "invalid_broker_order_id",
+    )
+    return key
+
+
 def normalize_order(row):
     status = STATUS.get((row.get("order_status") or row.get("status", "")).upper())
     side = (row.get("trd_side") or row.get("side", "")).lower()
     insist(status and side, "unknown_broker_order_status")
     return dict(
-        order_id=str(row["order_id"]),
+        order_id=order_key(row["order_id"]),
         client_id=row.get("remark") or None,
         symbol=symbol_for(row["code"]),
         side=side,
@@ -265,7 +278,7 @@ class Broker:
         known = self._ledger_ids()
         orders = {}
         for row in [*history, *working]:
-            oid = str(row["order_id"])
+            oid = order_key(row["order_id"])
             is_pilot = oid in known or str(row.get("remark", "")).startswith(PREFIX)
             if is_pilot or row in working:
                 orders[oid] = normalize_order(row)
@@ -285,7 +298,7 @@ class Broker:
                 *self._history("fills_history", "order_fills", origin, start),
                 *self._pages("order_fills", "order_fills", {"trd_market": "US"}),
             ]:
-                oid = str(f["order_id"])
+                oid = order_key(f["order_id"])
                 if (
                     oid not in pilot
                     and str(f.get("code", "")).removeprefix("US.")
@@ -329,7 +342,6 @@ class Broker:
                         if max(stamp(r["at"]) for r in rows) < start - timedelta(
                             days=2
                         ):
-                            insist(oid.isdigit(), "invalid_order_id")
                             fees = self._daily_cache(
                                 "fees-" + oid + ".json",
                                 start,
@@ -340,6 +352,8 @@ class Broker:
                             fees = fetch_fee()
                         if fees.get("total_fee") is None:
                             raise Unavailable("broker_fee_not_posted")
+                    except auth.OwnerConfirmationRequired:
+                        raise
                     except Unavailable:
                         # The broker can publish executions before its final fee.
                         # Keep the genuine fill identity and retry fees next cycle.
@@ -582,15 +596,12 @@ class Broker:
                 token=token,
             )
         )
-        oid = str(result.get("order_id") or "")
-        insist(oid.isdigit() and int(oid) > 0, "broker_order_acknowledgment_unverified")
-        return oid
+        return order_key(result.get("order_id"))
 
     def cancel_order(self, account_id, order_id):
+        order_id = order_key(order_id)
         insist(
-            account_id == self.account
-            and order_id in self.working
-            and str(order_id).isdigit(),
+            account_id == self.account and order_id in self.working,
             "cancellation_not_owned_by_pilot",
         )
         rid = hashlib.sha256(

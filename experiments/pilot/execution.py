@@ -21,7 +21,7 @@ from experiments.phase_vi.execution.calendar_clock import (
 )
 from experiments.phase_vi.shadow.common import close
 from experiments.phase_vi_hardening.reporting import custody
-from .broker_auth import BeforeSubmission, Unavailable
+from .broker_auth import BeforeSubmission, OwnerConfirmationRequired, Unavailable
 
 HOME = Path.home() / "Library/Application Support/EquityLivePilot"
 ZERO = Decimal(0)
@@ -174,6 +174,8 @@ def reconcile(db, a, now):
             if o.get("client_id") == row["client_id"]
             or (row["broker_id"] is not None and o.get("order_id") == row["broker_id"])
         ]
+        if not matches and row["state"] == "awaiting_owner_confirmation":
+            raise Blocked("broker_owner_confirmation_required")
         require(len(matches) == 1, "pilot order absent or ambiguous in broker history")
         o = matches[0]
         oid = o["order_id"]
@@ -984,6 +986,16 @@ def run(
         raise
     try:
         oid = broker.submit_limit(ticket)
+    except OwnerConfirmationRequired:
+        # A funded request was sent. Preserve its reservation and the broker's
+        # required owner action until verified order history resolves the outcome.
+        with db:
+            db.execute(
+                "UPDATE orders SET state='awaiting_owner_confirmation' WHERE client_id=?",
+                (client_id,),
+            )
+            event(db, now(), "broker_confirmation_required", dict(client_id=client_id))
+        raise
     except BeforeSubmission as exc:
         # Only the transport can prove a preflight stopped before its write request.
         with db:
