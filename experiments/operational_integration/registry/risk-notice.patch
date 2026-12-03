@@ -57,7 +57,7 @@
 +        if not (
 +            set(pub) == fields
 +            and isinstance(alert, dict) and isinstance(delivery, dict)
-+            and alert.get("schema_version") == "equity_risk_review_alert_v2"
++            and alert.get("schema_version") in {"equity_risk_review_alert_v1", "equity_risk_review_alert_v2"}
 +            and all(pub[k] is False and alert.get(k) is False for k in
 +                    ("automatic_action_allowed", "trading_eligibility_granted", "email_authorized"))
 +            and all(pub[k] == alert.get(k) for k in ("cycle_date", "generated_at", "headline"))

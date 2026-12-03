@@ -50,6 +50,6 @@ Tests exercise a real process exit after SQLite commit and partial file publicat
 
 ## Recommendation source compatibility
 
-The recommendation job reads the production delivery ledger, which includes signed risk-review notices. Its December 3 adapter verifies each notice against its content hash, fingerprint, delivery purpose, risk-only fields and receipt before excluding it from the recommendation history. Ordinary recommendations keep the archived parser. Malformed or unidentified evidence still sets the collector to partial. The registered protocol, decisions ledger and check-point horizons use their original identities.
+The recommendation job reads the production delivery ledger, which includes standalone risk-review notices and mandatory status-only briefs. Its December 3 adapter verifies each notice against its content hash, fingerprint, delivery purpose, fields and receipt before excluding it from the recommendation history. Ordinary recommendations keep the archived parser. Malformed or unidentified evidence still sets the collector to partial. The registered protocol, decisions ledger and check-point horizons use their original identities.
 
 Run `python3.13 -B -m experiments.operational_integration.registry.compatibility verify` from the current research worktree to attest the installed collector against the frozen source and committed input adapter. The same command with `install` registers the compatibility release on the existing 15-minute job. The host audit includes its authoritative receipt.
