@@ -1,5 +1,7 @@
 """Minute pilot callback. Research sources, real order state and forward evidence have distinct owners."""
 
+from collections import Counter
+from contextlib import closing
 from datetime import UTC, datetime, timedelta
 import fcntl
 from hashlib import sha256
@@ -22,8 +24,10 @@ def latest_research(reports, at):
     current = custody.read(reports / "current.json", private=True)
     if sha256(current).hexdigest() != last["current_json_sha256"]:
         raise ValueError("research publisher changed while reading")
-    with sqlite3.connect(
-        (reports / "deliveries.sqlite3").as_uri() + "?mode=ro", uri=True
+    with closing(
+        sqlite3.connect(
+            (reports / "deliveries.sqlite3").as_uri() + "?mode=ro", uri=True
+        )
     ) as db:
         row = db.execute(
             "SELECT slot,body,sha FROM bundles WHERE published=1 AND slot LIKE 'intelligence/%' AND asof<=? ORDER BY rowid DESC LIMIT 1",
@@ -145,14 +149,48 @@ def markdown(report):
         f"Broker trading grant verified: {report['broker_permissions']}. Current verified account evidence: {report['account_current']}. Emergency stop engaged: {state['emergency_stop']}.",
         f"Broker-labeled settled USD cash: {report.get('settled_cash_field', 'pending')}.",
         f"Outstanding operating issues: {', '.join(report['issues']) or 'none detected'}.",
-        "The pilot reserves at most the lesser of $250 or 5% of verified Moomoo NAV and caps a submitted order at $100. A 10% peak-to-trough pilot drawdown suspends purchases.",
+        "The original strategy pilot can allocate the least of $250, 5% of verified Moomoo net assets and available cash, with a $100 order cap. The accelerated pilot has its own $20 cash limit. Both suspend purchases at a 10% drawdown.",
         "",
         f"Last execution check: {check.get('status', 'pending')}. {check.get('reason') or ''}".rstrip(),
         f"Prospective cash DAY-limit observation: {report.get('native_forward_status') or 'pending'}.",
         "",
-        "## Pilot orders and fills",
-        "",
     ]
+    account = report.get("account_evidence")
+    if account:
+        qty = (
+            ", ".join(
+                f"{symbol} {units}" for symbol, units in account["positions"].items()
+            )
+            or "none"
+        )
+        lines += [
+            "## Verified Moomoo account",
+            "",
+            f"The broker snapshot at {account['as_of']} reported USD {account['nav']} in net assets, USD {account['cash_usd']} in cash, USD {account['cash_buying_power']} in cash buying power and USD {account['withdrawable_usd']} available for withdrawal.",
+            f"Current positions were {qty}. Broker-reported open orders numbered {account['open_orders']}.",
+            "",
+        ]
+    trial = report.get("accelerated_pilot")
+    if trial:
+        sleeve = state.get("accelerated") or {}
+        reason = ", ".join([*trial["critical_issues"], *trial["reasons"]]) or "none"
+        dispositions = (
+            ", ".join(
+                f"{count} {key.replace('_', ' ')}"
+                for key, count in sorted(trial["decision_dispositions"].items())
+            )
+            or "unavailable"
+        )
+        lines += [
+            "## Accelerated $20 execution pilot",
+            "",
+            f"Latest observation: {trial['status']}. Active candidate decisions: {trial['candidates']}. Dispatchable instructions: {trial['dispatchable_intents']}.",
+            f"Decision records in the source packet: {dispositions}.",
+            f"Restrictions or missing inputs: {reason}.",
+            f"Opening capital allocated: {sleeve.get('capital_usd') or '0'} USD. Owned order records: {len(sleeve.get('orders', []))}. Actual fills: {len(sleeve.get('fills', []))}.",
+            "",
+        ]
+    lines += ["## Pilot orders and fills", ""]
     orders = {o["broker_id"]: o for o in state["orders"] if o.get("broker_id")}
     for o in state["orders"]:
         lines.append(
@@ -168,14 +206,25 @@ def markdown(report):
     lines += [
         "",
         f"Resulting pilot positions: {state['positions'] or 'none'}.",
-        f"Latest marked exposure: {(state.get('mark') or {}).get('exposure_usd', 'awaiting pilot funding')} USD.",
         "",
     ]
+    for name, sleeve in (
+        ("Original", state),
+        ("Accelerated", state.get("accelerated") or {}),
+    ):
+        exposure = (sleeve.get("mark") or {}).get("exposure_usd")
+        if exposure is None:
+            display = (
+                "valuation pending" if sleeve.get("capital_usd") else "zero allocated"
+            )
+        else:
+            display = f"{exposure} USD"
+        lines.append(f"{name} sleeve exposure: {display}.")
     return "\n".join(lines)
 
 
 def evaluate(home, at, broker, attested):
-    from . import broker_auth, native_forward
+    from . import accelerated, broker_auth, native_forward
 
     issues = []
     prior = execution.status(home)
@@ -253,8 +302,6 @@ def evaluate(home, at, broker, attested):
         or i["side"] == "buy"
         and i["strategy"] in eligible
     ]
-    if not rth(datetime.now(UTC)):
-        actions = []
     invalidated = (
         native_forward.invalidated_orders(
             prior["orders"], packet, account, datetime.now(UTC)
@@ -262,13 +309,73 @@ def evaluate(home, at, broker, attested):
         if any(o.get("status") in {"acknowledged", "working"} for o in prior["orders"])
         else set()
     )
+    try:
+        trial = accelerated.assess(
+            home, packet, account, prior, datetime.now(UTC), broker.quote
+        )
+    except Exception as exc:
+        trial = dict(
+            status="assessment_unavailable",
+            candidates=0,
+            intents=[],
+            limit_usd="20.00",
+            reasons=[type(exc).__name__],
+            controls_valid=False,
+            invalidated_orders={
+                (accelerated.RULE, o["decision_id"])
+                for o in prior["orders"]
+                if o["strategy"] == accelerated.RULE
+                and o["status"] not in execution.TERMINAL
+            },
+        )
+    issues = sorted(set(issues))
+    invalidated.update(trial["invalidated_orders"])
+    authorized = set(eligible)
+    trial_clear = (
+        trial["controls_valid"] is True
+        and attested
+        and account_ok
+        and granted
+        and not issues
+        and rth(datetime.now(UTC))
+    )
+    if trial_clear:
+        if not (prior.get("accelerated") or {}).get("purchase_suspension"):
+            authorized.add(accelerated.RULE)
+        seen = {i["decision_id"] for i in actions}
+        for i in trial["intents"]:
+            if (
+                i["strategy"] == accelerated.RULE
+                and i["decision_id"] not in seen
+                and (i["side"] == "sell" or accelerated.RULE in authorized)
+            ):
+                actions.append(i)
+                seen.add(i["decision_id"])
+    if not rth(datetime.now(UTC)) or issues:
+        actions = []
+    trial_check = {
+        k: trial[k]
+        for k in ("status", "candidates", "limit_usd", "reasons", "controls_valid")
+    }
+    trial_check["decision_dispositions"] = dict(
+        Counter(
+            c.get("status", "unclassified")
+            for c in (packet or {}).get("research", {}).get("opportunities", [])
+        )
+    )
+    trial_check["critical_issues"] = issues
+    trial_check["dispatchable_intents"] = sum(
+        i["strategy"] == accelerated.RULE for i in actions
+    )
+    last_action_strategy = None
     if actions or account_ok or prior["orders"]:
         for intent in actions or [None]:
+            last_action_strategy = intent["strategy"] if intent else None
             state = execution.cycle(
                 home,
                 broker,
                 intent,
-                eligible,
+                authorized,
                 issues,
                 invalidated_orders=invalidated,
                 monitor_snapshot=account if intent is None else None,
@@ -281,7 +388,10 @@ def evaluate(home, at, broker, attested):
         state.get("purchase_suspension")
         or state.get("accounting_suspension")
         or state["emergency_stop"]
-        or (state.get("last_check") or {}).get("status") == "suspended"
+        or (
+            last_action_strategy != accelerated.RULE
+            and (state.get("last_check") or {}).get("status") == "suspended"
+        )
     ):
         eligible.clear()
         for row in rows:
@@ -292,8 +402,29 @@ def evaluate(home, at, broker, attested):
         at=datetime.now(UTC).isoformat(),
         strategies=rows,
         eligible_strategies=sorted(eligible),
+        accelerated_pilot=trial_check,
         broker_permissions=granted,
         account_current=account_ok,
+        account_evidence={
+            **{
+                k: account.get(k)
+                for k in (
+                    "as_of",
+                    "nav",
+                    "cash_usd",
+                    "cash_buying_power",
+                    "withdrawable_usd",
+                    "reported_settled_cash",
+                    "available_short_power",
+                    "positions",
+                )
+            },
+            "open_orders": sum(
+                o["status"] not in execution.TERMINAL for o in account["orders"]
+            ),
+        }
+        if account_ok
+        else None,
         settled_cash_field=(
             "observed"
             if account and account.get("reported_settled_cash") is not None

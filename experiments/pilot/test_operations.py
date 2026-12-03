@@ -129,6 +129,82 @@ class PilotOperations(unittest.TestCase):
                 self.assertEqual(evaluate.call_count, 3)
                 self.assertFalse((root / "fault.json").exists())
 
+    def test_accelerated_dispatch_and_report_leave_strategy_qualification_independent(
+        self,
+    ):
+        from contextlib import ExitStack
+        from . import accelerated, broker_auth, execution, native_forward
+        from .test_execution import SimulatedBroker, decision
+
+        at = datetime(2026, 12, 3, 17, tzinfo=UTC)
+
+        class FixedClock(datetime):
+            @classmethod
+            def now(cls, tz=UTC):
+                return at.astimezone(tz)
+
+        with TemporaryDirectory() as tmp, ExitStack() as stack:
+            home = Path(tmp).resolve()
+            broker = SimulatedBroker(at)
+            broker.quotes["EXM"] = dict(bid="8.49", ask="8.50")
+            broker.account.update(cash_usd="85", withdrawable_usd="85")
+            ticket = decision(
+                at, strategy=accelerated.RULE, quantity=1, limit_price="8.50"
+            )
+            trial = dict(
+                status="current_authorizable_native_decision",
+                candidates=1,
+                intents=[ticket],
+                limit_usd="20.00",
+                reasons=[],
+                controls_valid=True,
+                invalidated_orders=set(),
+            )
+            for obj, name, value in (
+                (broker_auth, "credential", {}),
+                (operations.sources, "issues", []),
+                (operations.sources, "Inputs", unittest.mock.MagicMock()),
+                (native_forward, "observe", None),
+                (accelerated, "assess", trial),
+            ):
+                stack.enter_context(patch.object(obj, name, return_value=value))
+            stack.enter_context(patch.object(operations, "datetime", FixedClock))
+            stack.enter_context(patch.object(execution, "datetime", FixedClock))
+            stack.enter_context(
+                patch.object(
+                    operations.readiness,
+                    "evaluate",
+                    side_effect=lambda *a, **k: {
+                        "strategies": [{"strategy_id": "frozen", "gates": {}}]
+                    },
+                )
+            )
+            packet = {
+                "slot": "example",
+                "research": {"opportunities": [{"status": "eligible"}]},
+            }
+            with patch.object(
+                operations,
+                "latest_research",
+                return_value=(packet, ["accounting_failure"]),
+            ):
+                failed = operations.evaluate(home, at, broker, True)
+                self.assertFalse(broker.sent)
+                self.assertEqual(failed["accelerated_pilot"]["dispatchable_intents"], 0)
+            with patch.object(operations, "latest_research", return_value=(packet, [])):
+                funded = operations.evaluate(home, at, broker, True)
+            self.assertEqual(funded["eligible_strategies"], [])
+            self.assertEqual(
+                [r["strategy_id"] for r in funded["strategies"]], ["frozen"]
+            )
+            self.assertEqual(funded["accelerated_pilot"]["dispatchable_intents"], 1)
+            self.assertEqual(len(broker.sent), 1)
+            self.assertEqual(funded["execution"]["accelerated"]["capital_usd"], "20.00")
+            written(home / "current.json", json.dumps(funded).encode())
+            summary = reporting.summary(at, home)
+            self.assertEqual(summary["accelerated"]["orders"], 1)
+            self.assertEqual(summary["eligible"], [])
+
     def test_hashes_stale_time_and_future_source(self):
         at = datetime(2026, 12, 3, 15, tzinfo=UTC)
         with TemporaryDirectory() as tmp:

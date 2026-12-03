@@ -81,6 +81,7 @@ def install(home=execution.HOME):
         "test_broker",
         "test_operations",
         "test_native_forward",
+        "test_accelerated",
     ):
         if "experiments.pilot." + name not in evidence["modules"]:
             raise ValueError("missing installed regression module " + name)

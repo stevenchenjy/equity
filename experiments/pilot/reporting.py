@@ -23,6 +23,8 @@ def summary(asof, home=HOME):
         if not timedelta() <= age <= timedelta(minutes=45):
             return {"status": "pilot observation stale or outside report cutoff"}
         e = value["execution"]
+        trial = value.get("accelerated_pilot")
+        sleeve = e.get("accelerated") or {}
         return dict(
             status="observed",
             at=value["at"],
@@ -31,6 +33,16 @@ def summary(asof, home=HOME):
             fills=len(e["fills"]),
             issues=value["issues"],
             mark=e["mark"],
+            accelerated=(
+                dict(
+                    status=trial["status"],
+                    candidates=trial["candidates"],
+                    orders=len(sleeve.get("orders", [])),
+                    fills=len(sleeve.get("fills", [])),
+                )
+                if trial
+                else None
+            ),
             emergency_stop=e["emergency_stop"],
             location=str(home / "readiness.md"),
         )
@@ -51,6 +63,11 @@ def lines(value):
                 f"[Live pilot report](<{value['location']}>)",
             ]
         )
+        trial = value.get("accelerated")
+        if trial:
+            out.append(
+                f"The separate $20 execution pilot reported {trial['candidates']} candidate decisions, {trial['orders']} order records and {trial['fills']} actual fills. Its latest observation was {trial['status'].replace('_', ' ')}."
+            )
     else:
         out.append(value["status"].capitalize() + ".")
     return out
