@@ -31,7 +31,7 @@ def source(commit, path):
     )
 
 
-def prepare(root, *, compatible=True):
+def prepare(root, *, revision="HEAD"):
     for folder, names in (
         ("registry", (*FILES, "install.py")),
         ("evidence", ("operations.py",)),
@@ -42,11 +42,11 @@ def prepare(root, *, compatible=True):
             (dest / name).write_bytes(
                 source(BASE, f"experiments/phase_v/{folder}/{name}")
             )
-    if compatible:
+    if revision:
         # A dependency update requires an explicit new, reproducible release.
         subprocess.run(
             ["git", "apply", "--whitespace=error-all", "-"],
-            input=source("HEAD", PATCH),
+            input=source(revision, PATCH),
             cwd=root,
             check=True,
         )
@@ -74,43 +74,51 @@ def operate(action):
     release = installed()
     with tempfile.TemporaryDirectory() as temp:
         root = Path(temp).resolve()
-        legacy_capture = source(BASE, "experiments/phase_v/registry/capture.py")
-        legacy = (release / "capture.py").read_bytes() == legacy_capture
-        build = prepare(root, compatible=(action == "install" or not legacy))
+        current = root / "current"
+        current.mkdir()
+        latest = prepare(current)
+        actual_capture = (release / "capture.py").read_bytes()
+        tip = subprocess.check_output(
+            ["git", "-C", str(ROOT), "log", "--format=%H", "--", PATCH], text=True
+        ).splitlines()
+        if actual_capture == (latest / "capture.py").read_bytes():
+            revision, verified = tip[0], latest
+        else:
+            for revision in [None, *tip[1:]]:
+                previous = root / (revision or "original")
+                previous.mkdir()
+                verified = prepare(previous, revision=revision)
+                if actual_capture == (verified / "capture.py").read_bytes():
+                    break
+            else:
+                raise ValueError("unknown registered decision reader")
         if {f.name for f in release.iterdir() if f.is_file()} != set(FILES):
             raise ValueError("decision release has an unexpected member")
         for name in FILES:
             actual = (release / name).read_bytes()
-            expected = (
-                source(BASE, "experiments/phase_v/registry/" + name)
-                if legacy
-                else (build / name).read_bytes()
-            )
+            expected = (verified / name).read_bytes()
             if actual != expected or (release / name).is_symlink():
                 raise ValueError("installed decision release differs: " + name)
         if action == "install":
             subprocess.run(
-                [sys.executable, "-B", str(build / "install.py")], check=True
+                [sys.executable, "-B", str(latest / "install.py")], check=True
             )
             return
         receipt = json.loads(
             subprocess.check_output(
-                [sys.executable, "-B", str(root / "evidence/operations.py")]
+                [sys.executable, "-B", str(verified.parent / "evidence/operations.py")]
             )
         )
         receipt["input_adapter"] = (
-            "original" if legacy else "verified standalone risk notices"
+            "verified non-decision notice adapter" if revision else "original"
         )
         receipt["baseline_commit"] = BASE
         receipt["files_verified"] = len(FILES)
         receipt["capture_sha256"] = hashlib.sha256(
             (release / "capture.py").read_bytes()
         ).hexdigest()
-        if not legacy:
-            receipt["adapter_commit"] = subprocess.check_output(
-                ["git", "-C", str(ROOT), "log", "-1", "--format=%H", "--", PATCH],
-                text=True,
-            ).strip()
+        if revision:
+            receipt["adapter_commit"] = revision
         return receipt
 
 

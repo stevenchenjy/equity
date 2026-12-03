@@ -1,9 +1,44 @@
 --- a/registry/capture.py
 +++ b/registry/capture.py
-@@ -230,6 +230,38 @@
+@@ -230,6 +230,73 @@
      generated = pub.get("generated_at")
      if generated and aware(generated) > aware(receipt_time):
          raise ValueError("publication precedes decision generation")
++    if pub.get("schema_version") == "equity_mandatory_status_brief_v1":
++        # An authenticated mandatory status brief reports the absence of a
++        # current capital decision. It cannot become a recommendation when
++        # a later generation repairs that absence.
++        fields = {
++            "schema_version", "cycle_date", "generated_at", "scheduled_slot", "headline",
++            "failure_reason", "status", "status_summary", "observed_source",
++            "refresh_observation", "assessment_delivery_policy", "verification_scope",
++            "automatic_action_allowed", "boundaries", "decision_fingerprint",
++        }
++        boundaries = {"broker_connected", "broker_account_read", "order_code_created", "trade_placed"}
++        slot = pub["scheduled_slot"]
++        markers = set(row["reason"].split(";"))
++        publication_markers = {m for m in markers if m.startswith("publication_status=")}
++        fingerprint = sha(json.dumps(
++            {k: v for k, v in pub.items() if k not in ("generated_at", "decision_fingerprint")},
++            ensure_ascii=False, sort_keys=True, separators=(",", ":"),
++        ).encode())
++        if not (
++            set(pub) in (fields, fields | {"household_planning"})
++            and pub.get("automatic_action_allowed") is False
++            and set(pub["boundaries"]) == boundaries
++            and all(pub["boundaries"][k] is False for k in boundaries)
++            and pub.get("headline") == "Research status — no current trading instruction"
++            and pub.get("status") in {"missing_current_window_handoff", "current_refresh_pending",
++                                      "current_refresh_failed", "current_publication_unverified"}
++            and slot in {"morning", "afternoon"} and generated
++            and row["cycle_date"] == pub["cycle_date"]
++            and pub["decision_fingerprint"] == row["decision_fingerprint"] == fingerprint
++            and {"delivery_mode=scheduled_brief", "scheduled_slot=" + slot,
++                 "delivery_purpose_v1=brief:" + pub["cycle_date"] + ":" + slot} <= markers
++            and publication_markers <= {"publication_status=status_only"}
++        ):
++            raise ValueError("status-only brief and delivery receipt disagree")
++        return
 +    if pub.get("schema_version") == "equity_risk_review_delivery_v1":
 +        # A standalone risk warning is a delivered operational notice. Only
 +        # verified capital decisions belong in this recommendation registry.
