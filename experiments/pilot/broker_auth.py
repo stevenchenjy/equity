@@ -155,6 +155,14 @@ def checked_token(raw, previous):
     financial = {s for s in scope if not s.startswith("accid:")}
     if financial != SCOPES:
         raise Unavailable("pilot_grant_scope_mismatch")
+    accounts = scope - financial
+    if len(accounts) != 1 or not next(iter(accounts)).removeprefix("accid:").isdigit():
+        raise Unavailable("one_specific_account_consent_required")
+    prior_accounts = {
+        s for s in previous.get("scope", "").split() if s.startswith("accid:")
+    }
+    if prior_accounts and prior_accounts != accounts:
+        raise Unavailable("renewal_account_changed")
     return {
         **previous,
         "scope": " ".join(sorted(scope)),

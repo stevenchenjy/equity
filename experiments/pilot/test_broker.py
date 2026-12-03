@@ -238,3 +238,17 @@ class PilotRESTTests(unittest.TestCase):
                 ),
                 {},
             )
+
+    def test_refresh_cannot_expand_or_switch_the_consented_account(self):
+        original = {"scope": "trade:read quote:read trade:write accid:123"}
+        for suffix in ("accid:*", "accid:124", "accid:123 accid:124"):
+            with self.subTest(suffix=suffix), self.assertRaises(broker.Unavailable):
+                broker_auth.checked_token(
+                    dict(
+                        access_token="fixture",
+                        token_type="bearer",
+                        scope="quote:read trade:read trade:write " + suffix,
+                        expires_in=120,
+                    ),
+                    original,
+                )
