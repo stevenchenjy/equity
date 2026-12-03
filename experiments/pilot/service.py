@@ -75,7 +75,13 @@ def install(home=execution.HOME):
         arguments(release, "selftest"), check=True, capture_output=True, text=True
     )
     evidence = json.loads(sub.stdout)
-    for name in ("test_execution", "test_readiness", "test_broker", "test_operations"):
+    for name in (
+        "test_execution",
+        "test_readiness",
+        "test_broker",
+        "test_operations",
+        "test_native_forward",
+    ):
         if "experiments.pilot." + name not in evidence["modules"]:
             raise ValueError("missing installed regression module " + name)
     dest = receipt_path(home, release)
@@ -177,7 +183,9 @@ def main():
             from experiments.pilot.operations import scheduled
 
             out = {
-                "status": scheduled(home, Broker(home), verify_tests(home, ROOT)),
+                "status": scheduled(
+                    home, Broker(home), verify_tests(home, ROOT), ROOT.name
+                ),
                 "finished_at": datetime.now(UTC).isoformat(),
             }
     print(json.dumps(out, sort_keys=True))

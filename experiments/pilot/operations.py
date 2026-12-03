@@ -5,7 +5,6 @@ import fcntl
 from hashlib import sha256
 import json
 import os
-from pathlib import Path
 import sqlite3
 
 from experiments.operational_integration.operations import deploy, sources
@@ -109,6 +108,7 @@ def qualification_time(home, row, observed):
 def markdown(report):
     fmt = lambda v: "pending" if v is None else f"{v:.3%}"
     state = report["execution"]
+    check = state.get("last_check") or {}
     lines = [
         "# Equity limited live pilot",
         "",
@@ -131,7 +131,8 @@ def markdown(report):
         f"Outstanding operating issues: {', '.join(report['issues']) or 'none detected'}.",
         "The pilot reserves at most the lesser of $250 or 5% of verified Moomoo NAV and caps a submitted order at $100. A 10% peak-to-trough pilot drawdown suspends purchases.",
         "",
-        f"Last execution check: {(state.get('last_check') or {}).get('status', 'pending')}.",
+        f"Last execution check: {check.get('status', 'pending')}. {check.get('reason') or ''}".rstrip(),
+        f"Prospective cash DAY-limit observation: {report.get('native_forward_status') or 'pending'}.",
         "",
         "## Pilot orders and fills",
         "",
@@ -235,9 +236,18 @@ def evaluate(home, at, broker, attested):
     ]
     if not rth(datetime.now(UTC)):
         actions = []
+    invalidated = (
+        native_forward.invalidated_orders(
+            prior["orders"], packet, account, datetime.now(UTC)
+        )
+        if any(o.get("status") in {"acknowledged", "working"} for o in prior["orders"])
+        else set()
+    )
     if actions or account_ok or prior["orders"]:
         for intent in actions or [None]:
-            state = execution.cycle(home, broker, intent, eligible, issues)
+            state = execution.cycle(
+                home, broker, intent, eligible, issues, invalidated_orders=invalidated
+            )
             if (state.get("last_check") or {}).get("status") == "suspended":
                 break
     else:
@@ -266,7 +276,7 @@ def evaluate(home, at, broker, attested):
     )
 
 
-def scheduled(home, broker, attested):
+def scheduled(home, broker, attested, release_id=None):
     home = execution.root_dir(home)
     at = datetime.now(UTC)
     fd = os.open(home / "monitor.lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
@@ -280,7 +290,9 @@ def scheduled(home, broker, attested):
         if last:
             prior = json.loads(last)
             if (
-                not rth(at)
+                prior.get("service_release") == release_id
+                and not os.path.lexists(home / "fault.json")
+                and not rth(at)
                 and not prior["execution"]["positions"]
                 and not prior["execution"]["orders"]
                 and timedelta() <= at - stamp(prior["at"]) < timedelta(minutes=30)
@@ -290,6 +302,7 @@ def scheduled(home, broker, attested):
                 return "outside_hours_heartbeat_current"
         try:
             report = evaluate(home, at, broker, attested)
+            report["service_release"] = release_id
         except Exception as exc:
             # Continue reconciliation and suspend outstanding purchases on upstream failures.
             execution.cycle(

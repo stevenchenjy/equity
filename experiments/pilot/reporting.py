@@ -48,7 +48,7 @@ def lines(value):
                 f"{len(value['eligible'])} eligible strategies, {value['orders']} pilot order records and {value['fills']} actual fills as of {value['at']}.",
                 "Readiness, rationale, costs and resulting exposure appear in the owner's local report.",
                 "",
-                f"[Live pilot report](<{Path(value['location']).as_uri()}>)",
+                f"[Live pilot report](<{value['location']}>)",
             ]
         )
     else:
