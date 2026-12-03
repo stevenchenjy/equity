@@ -3,6 +3,8 @@
 import argparse
 from decimal import Decimal as D, ROUND_CEILING, ROUND_FLOOR
 import itertools
+from math import prod
+import re
 import json
 from pathlib import Path
 
@@ -10,6 +12,7 @@ from experiments.investment_intelligence.instruments.economics import (
     payoff,
     reset_return,
 )
+from experiments.phase_vi.shadow.common import NY, stamp
 from experiments.phase_vi_hardening.reporting import custody
 
 BUDGET = D("290")
@@ -70,9 +73,12 @@ def best_integer_lots(prices):
         return {}
     others, remainder = names[:-1], names[-1]
     best, result = (D(0), D(0)), {}
-    for sizes in itertools.product(
-        *(range(int(largest_qty(BUDGET, prices[k], False)) + 1) for k in others)
-    ):
+    sizes_by_symbol = [
+        range(int(largest_qty(BUDGET, prices[k], False)) + 1) for k in others
+    ]
+    if prod(r.stop for r in sizes_by_symbol) > 50000:
+        raise ValueError("integer allocation exceeds bounded scenario search")
+    for sizes in itertools.product(*sizes_by_symbol):
         lots = {k: D(q) for k, q in zip(others, sizes) if q}
         cost = sum(equity_cost(q, prices[k]) for k, q in lots.items())
         if cost > BUDGET:
@@ -339,6 +345,90 @@ def display(evidence, result):
     return "\n".join(lines) + "\n"
 
 
+def replay(path):
+    doc = json.loads(custody.read(path, private=True))
+    evidence, result = doc["evidence"], doc["result"]
+    if calculate(evidence) != result:
+        raise ValueError("scenario replay differs")
+    if display(evidence, result).encode() != custody.read(
+        path.with_name("simulation.md"), private=True
+    ):
+        raise ValueError("rendered simulation differs")
+    return evidence, result
+
+
+def latest_verified(home, asof):
+    """Return today's most recent complete simulation at the publisher cutoff. Never collect."""
+    try:
+        cutoff = stamp(asof)
+        day = str(cutoff.astimezone(NY).date())
+        folder = custody.private_directory(home, Path(home) / "simulations" / day)
+        if folder is None:
+            return None
+        # Producers label directories by actual UTC observation completion. Ignore unrelated evidence files.
+        cutoff_name = (
+            cutoff.strftime("%H-%M-%S.%f")
+            if day == str(cutoff.date())
+            else "23-59-59.999999"
+        )
+        names = [
+            p.name
+            for p in folder.iterdir()
+            if re.fullmatch(r"\d{2}-\d{2}-\d{2}\.\d{6}", p.name)
+            and p.name <= cutoff_name
+        ]
+        if not names:
+            return None
+        receipt = custody.private_directory(home, folder / max(names))
+        source = receipt / "simulation.json"
+        evidence, result = replay(source)
+        finished = stamp(evidence["completed_at"])
+        decision = evidence["decision"]
+        cash = result["scenarios"][0]
+        entries = decision["eligible_entries"]
+        if (
+            finished > cutoff
+            or str(finished.astimezone(NY).date()) != day
+            or finished.strftime("%H-%M-%S.%f") != receipt.name
+            or stamp(evidence["started_at"]) > finished
+            or stamp(decision["sealed_at"]) > finished
+            or type(evidence["hypothetical_cash_usd"]) not in (int, float)
+            or evidence["hypothetical_cash_usd"] != BUDGET
+            or type(decision["cases"]) is not int
+            or not isinstance(entries, list)
+            or len(entries) > decision["cases"]
+            or cash["route"] != "cash"
+            or cash["holdings"]
+            or cash["committed_usd"] != 0
+            or cash["cash_left_usd"] != BUDGET
+        ):
+            raise ValueError("simulation cutoff or cash account mismatch")
+        return dict(
+            status="verified",
+            report_path=str(source.with_suffix(".md")),
+            completed_at=evidence["completed_at"],
+            decision_entry_count=len(entries),
+            cases=decision["cases"],
+            hypothetical_cash_usd=int(BUDGET),
+            cash_held=int(BUDGET) if not entries else None,
+        )
+    except (
+        ValueError,
+        OSError,
+        UnicodeError,
+        TypeError,
+        KeyError,
+        IndexError,
+        ArithmeticError,
+        AttributeError,
+        OverflowError,
+    ):
+        return {
+            "status": "unavailable",
+            "reason": "local simulation evidence failed verification",
+        }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
@@ -369,14 +459,8 @@ def main():
         )
         print(folder)
     else:
-        doc = json.loads(custody.read(args.replay, private=True))
-        if calculate(doc["evidence"]) != doc["result"]:
-            raise ValueError("scenario replay differs")
-        if display(doc["evidence"], doc["result"]).encode() != custody.read(
-            args.replay.with_name("simulation.md"), private=True
-        ):
-            raise ValueError("rendered simulation differs")
-        print(f"Verified {len(doc['result']['scenarios'])} portfolio scenarios.")
+        _, result = replay(args.replay)
+        print(f"Verified {len(result['scenarios'])} portfolio scenarios.")
 
 
 if __name__ == "__main__":

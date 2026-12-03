@@ -1,10 +1,75 @@
 from decimal import Decimal as D
 import unittest
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from experiments.phase_vi_hardening.reporting import custody
 from experiments.pilot import simulation as sim
 from experiments.pilot.simulation_observation import public_symbol
 
 
 class CashStartSimulationTests(unittest.TestCase):
+    def test_latest_verified_is_local_past_only_and_fails_closed_on_damaged_report(
+        self,
+    ):
+        with TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+            at = "2026-12-03T20:13:00.000000+00:00"
+            self.assertIsNone(sim.latest_verified(home, at))
+            path = custody.private_directory(
+                home,
+                home / "simulations" / "2026-12-03" / "20-12-00.000000",
+                create=True,
+            )
+            observed = "2026-12-03T20:12:00.000000+00:00"
+            e = dict(
+                completed_at=observed,
+                started_at=observed,
+                hypothetical_cash_usd=290,
+                decision=dict(
+                    slot="observed",
+                    cases=2,
+                    status="no entries",
+                    eligible_entries=[],
+                    sealed_at=observed,
+                ),
+                broker=dict(
+                    account=dict(
+                        type="test", nav="0", cash_power="0", settled_field="unknown"
+                    ),
+                    stocks={},
+                    options={},
+                    us_quote_entitlements={},
+                ),
+                public_equities={},
+                public_options={},
+            )
+            r = sim.calculate(e)
+            custody.publish(
+                path / "simulation.json",
+                json.dumps(dict(evidence=e, result=r)).encode(),
+                private=True,
+            )
+            custody.publish(
+                path / "simulation.md", sim.display(e, r).encode(), private=True
+            )
+            custody.private_directory(
+                home, path.parent / "21-00-00.000000", create=True
+            )
+            status = sim.latest_verified(home, at)
+            self.assertEqual(
+                (status["status"], status["decision_entry_count"], status["cash_held"]),
+                ("verified", 0, 290),
+            )
+            self.assertEqual(status["report_path"], str(path / "simulation.md"))
+            self.assertIsNone(sim.latest_verified(home, "2026-12-03T20:11:59+00:00"))
+            self.assertEqual(
+                sim.latest_verified(home, "2026-12-04T01:00:00+00:00")["status"],
+                "unavailable",
+            )
+            (path / "simulation.md").write_bytes(b"modified")
+            self.assertEqual(sim.latest_verified(home, at)["status"], "unavailable")
+
     def test_share_sizing_includes_costs_and_floors(self):
         q = sim.largest_qty(D(290), D("28.50"), False)
         self.assertEqual(q, 10)
