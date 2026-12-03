@@ -1,0 +1,20 @@
+{
+  "protocol": "abstention-counterfactual-v1",
+  "registered_at": "2026-12-03T00:00:40.136491+00:00",
+  "unit": "One original, sealed, distinct investment decision with research disposition deferred, rejected or no_action. Include version-one originals and later unique resolution decision IDs once. A monitoring event or a thesis change without a new decision cannot create a formation. Link original subject, decision, thesis version, reason and cutoff exactly.",
+  "cohorts": "Before registration, label each existing sealed decision pre-registration decision (historical enrollment). Decisions first sealed after registration form the prospective decision cohort. Each mark retains its actual availability time. No earlier receipt or outcome is manufactured for historical enrollment.",
+  "anchor": "First frozen US regular session strictly after the New York calendar date of decision sealing. Evaluate the 1,5,10,20,60,126 following sessions at 18:00 Eastern or later. Preserve exact trading dates over holidays. Checkpoints are common measurement horizons and do not extend an original holding mandate.",
+  "horizons": [
+    1,
+    5,
+    10,
+    20,
+    60,
+    126
+  ],
+  "benchmarks": "Security and SPY adjusted closing marks on the same full path and pre-frozen Phase V sector comparator when defined. Absence of sector coverage is explicit. An unavailable sector observation does not prevent measuring stock and SPY. Excursions use closing observations.",
+  "economics": "Long equity and a listed inverse hedge are measured on the instrument itself. A declined direct short uses the negative of the security adjusted return as an equal-initial-notional directional proxy, with a negative-SPY comparator. A hedge ETF mark is an instrument-only observation, and SPY is a benchmark control. No-action is a disposition rather than the economic direction of a trade. For generic abstention measure asset performance only. No net trade, tax, financing, borrow, slippage, option premium, hedged portfolio impact, or realized account P&L is inferred. Missing economics remain null.",
+  "quality": "Retain original reason and dated trigger; attach later publicly verifiable evidence as separately dated observations when available. Relative upside after passing is an opportunity-cost observation and relative downside can be a loss avoided on the proxy; neither proves the original decision correct or incorrect.",
+  "marks": "Prefer original validated Phase V market_mark evidence with original seal <= current measurement cutoff. Any uncovered symbol uses separately retained independent public same-vintage adjacent adjusted-close returns on its named dates. Persist the first valid anchored and adjacent link per symbol. Missing bars do not roll a date. Later historical recovery uses its receipt time and is labeled. A checkpoint is immutable, no fill is implied. Only locally observed records available by each cutoff enter reports.",
+  "authority": "Separate owner-private observational ledger in the existing publisher. No mutation of the five portfolios, Nasdaq experiment, production strategy, original registry or real accounts."
+}
