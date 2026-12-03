@@ -13,6 +13,65 @@ from experiments.phase_vi.shadow.common import written
 
 
 class PilotOperations(unittest.TestCase):
+    def test_current_sources_retry_only_when_an_authoritative_receipt_crosses_the_cutoff(
+        self,
+    ):
+        from unittest.mock import Mock
+        from experiments.operational_integration.operations import sources
+
+        start = datetime(2026, 12, 3, 20, 28, 26, tzinfo=UTC)
+        end = start + timedelta(seconds=3)
+        view = dict(
+            decisions={"checked_at": None, "status": None},
+            nasdaq={"collector_checked_at": start, "witness_checked_at": start},
+        )
+        received = {
+            "finished_utc": (end - timedelta(seconds=1)).isoformat(),
+            "status": "ok",
+            "input_and_price_errors": 0,
+        }
+        old, newer = Mock(), Mock()
+        old.overview.return_value = view
+        newer.overview.return_value = {"new": True}
+        with TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            (home / "EquityDecisionResearch").mkdir()
+            path = home / "EquityDecisionResearch/last_attempt.json"
+            for fields, current, repeat in [
+                (received, end, True),
+                ({**received, "status": "partial"}, end, False),
+                ({**received, "input_and_price_errors": 1}, end, False),
+                ({**received, "finished_utc": start.isoformat()}, end, False),
+                (
+                    {
+                        **received,
+                        "finished_utc": (end + timedelta(seconds=1)).isoformat(),
+                    },
+                    end,
+                    False,
+                ),
+                (received, end + timedelta(hours=1), False),
+            ]:
+                written(path, json.dumps(fields).encode())
+                load = Mock(side_effect=[old, newer])
+                with patch.object(
+                    sources,
+                    "issues",
+                    return_value=[
+                        "broker_health_stale",
+                        "decision_registry_stale_or_missing",
+                    ],
+                ):
+                    at, data, v, retained = sources.current_inputs(
+                        start, load, lambda: current, support=home
+                    )
+                self.assertEqual(load.call_count, 2 if repeat else 1)
+                self.assertEqual(
+                    (at, data, v),
+                    (end, newer, {"new": True}) if repeat else (start, old, view),
+                )
+                self.assertEqual(retained, {"broker_health_stale"} if repeat else set())
+
     def test_routes_require_independent_evidence_and_clear_controls(self):
         frozen = dict(
             strategy_id="vi-B-equity-control-1",

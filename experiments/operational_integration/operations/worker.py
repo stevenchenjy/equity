@@ -17,7 +17,7 @@ from experiments.phase_vi_hardening.reporting import custody
 from experiments.phase_vi_hardening.reporting.render import (
     markdown as portfolio_markdown,
 )
-from .sources import Inputs, issues, SUPPORT, authorization, window
+from .sources import Inputs, issues, SUPPORT, authorization, current_inputs, window
 from .account_cadence import capture_accounts
 from .close_account import refresh as refresh_account_close
 
@@ -469,8 +469,12 @@ def run(
                     status="account_report_unavailable", error_class=type(exc).__name__
                 )
             now = clock()
-            data = inputs(now)
-            view = data.overview()
+            retained = set()
+            if inputs is Inputs:
+                now, data, view, retained = current_inputs(now, inputs, clock)
+            else:
+                data = inputs(now)
+                view = data.overview()
             if Path(home) == HOME:
                 from experiments.pilot import reporting
 
@@ -490,7 +494,7 @@ def run(
                 analysis = current(db, home, "research_cycle_unavailable")
                 analysis["error_class"] = type(exc).__name__
             view["investment_intelligence"] = analysis
-            view["issues"] = issues(view, now)
+            view["issues"] = sorted(retained | set(issues(view, now)))
             if analysis["status"] == "research_cycle_unavailable":
                 view["issues"].append(analysis["status"])
             if observation["status"] in (

@@ -418,6 +418,73 @@ def issues(view, now):
     return sorted(set(pending))
 
 
+def current_inputs(cutoff, inputs, clock, *, support=SUPPORT):
+    """Acquire current evidence. A healthy handoff may justify one newer as-of snapshot."""
+    data = inputs(cutoff)
+    view = data.overview()
+    possible = []
+    dec, nas = view["decisions"], view["nasdaq"]
+    if dec["checked_at"] is None and dec["status"] is None:
+        possible.append(
+            (
+                "decision_registry",
+                "EquityDecisionResearch/last_attempt.json",
+                "finished_utc",
+                lambda r: (
+                    r.get("status") == "ok" and r.get("input_and_price_errors") == 0
+                ),
+            )
+        )
+    if nas.get("collector_checked_at") is None and not nas.get("source_error"):
+        possible.append(
+            (
+                "nasdaq_collector",
+                "EquityNasdaqShadow/state/status.json",
+                "as_of",
+                lambda r: (
+                    r.get("spec_sha256")
+                    == hashlib.sha256(SPEC_FILE.read_bytes()).hexdigest()
+                    and r.get("record_count", 0) > 0
+                ),
+            )
+        )
+    if nas.get("witness_checked_at") is None and not nas.get("source_error"):
+        possible.append(
+            (
+                "nasdaq_witness",
+                "EquityNasdaqShadowWitness/last_scheduled.json",
+                "checked_utc",
+                lambda r: (
+                    r.get("mode") == "scheduled"
+                    and r.get("gui_job_loaded") is True
+                    and bool(r.get("head"))
+                ),
+            )
+        )
+    observed = []
+    for name, relative, key, healthy in possible:
+        try:
+            receipt = source_json(support / relative)
+            if receipt and healthy(receipt):
+                observed.append((name, stamp(receipt[key])))
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+    if observed:
+        newer = clock()
+        allowed = {
+            role + "_stale_or_missing"
+            for role, read_at in observed
+            if cutoff < read_at <= newer
+        }
+        if allowed and newer - cutoff <= timedelta(seconds=60):
+            # Only freshness exceptions directly explained by the overlap can clear.
+            # Keep unrelated failures, even if they disappeared during this read.
+            persistent = set(issues(view, cutoff)) - allowed
+            data = inputs(newer)
+            return newer, data, data.overview(), persistent
+    return cutoff, data, view, set()
+
+
 def nasdaq_view(at, *, history=None):
     try:
         return nasdaq(at, history=history)

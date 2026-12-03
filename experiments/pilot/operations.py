@@ -259,9 +259,10 @@ def evaluate(home, at, broker, attested):
         issues.append("pilot_suspension")
     if not attested:
         issues.append("installed_simulation_tests_missing")
-    data = sources.Inputs(at)
-    overview = data.overview()
-    issues.extend(sources.issues(overview, at))
+    at, data, overview, retained = sources.current_inputs(
+        datetime.now(UTC), sources.Inputs, lambda: datetime.now(UTC)
+    )
+    issues.extend(retained | set(sources.issues(overview, at)))
     controls = dict(
         critical_clear=not issues,
         broker_permissions=granted,
