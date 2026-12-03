@@ -38,3 +38,16 @@ At 21:54:53 the existing public-market collector finished a single bounded refre
 A separate calendar scan finished at 15:32:34. It recorded ten non-rate-limit HTTP failures for the ten December 2–15 dates and verified zero days. An independent request to the official December 3 calendar endpoint at 21:52 received HTTP 403. A check of the registered provider policy, both read-only broker adapters and all 153 archived calendar scans found a single configured exchange-calendar source. All 208 archived observations intersecting the ten target dates were recorded as failed. Existing issuer filings and current dossiers remain available for specific companies. Full calendar coverage awaits acceptable responses from the provider on a subsequent scheduled public refresh. The last December 2 instrument report has zero genuine regular-session samples for the pending December 3 window.
 
 The older production labels for daily brief, weekly conviction, weekly catch-up and production LLM shadow are retired. Superseded launchers are archived separately; the optional evaluation-only shadow label above remains disabled. The private integration publisher is the sole scheduled producer of the current daily, weekly and monthly shadow reports. [Production active-state policy](../../00_project_control/active_state_policy.md) · [Report registration and publication](../operational_integration/operations/README.md)
+
+## Live installation and reporting handoff
+
+The independent pilot monitor was added after the inventory above. The existing integration publisher was updated in place. Both loaded releases came from commit `808b2458`. This brings the active inventory to twelve launchd jobs and the independent Nasdaq cron witness. The optional LLM evaluation remains disabled.
+
+| Job | Frequency | Last successful callback at handoff, Eastern | Next estimated callback, Eastern |
+|---|---|---|---|
+| Pilot qualification, risk suspension, order supervision and reconciliation · `org.equity.pilot.cash-monitor-v1` | Every minute. Flat after-hours accounts receive a full evaluation every 30 minutes. | Dec 02 21:59:05 | ~Dec 02 22:00:05 |
+| Existing integration publisher · `org.equity.research.integration-reports-v1` | Every 30 minutes, plus 12:46 and 15:46 | Dec 02 21:57:40 | ~Dec 02 22:27:40 |
+
+The full pilot evaluation at Dec 02 21:57:04 verified the live grant and current account. The updated publisher included its zero eligible strategies, zero orders and zero fills in the current report. All ten previously sealed reports still matched their receipts. The next daily intelligence window opens December 3 at 07:00 Eastern. Regular-hours quote and book evidence, and the five portfolios’ first full close, are pending their actual observations.
+
+[Operational verification](VERIFICATION.md)
