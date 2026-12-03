@@ -5155,8 +5155,8 @@
     "semantic_hash": ""
   },
   "experiments/phase_vi_hardening/operations/audit.py": {
-    "mtime": 1796254117.5678806,
-    "ast_hash": "7be80171e0d72eea9567900de97c8707",
+    "mtime": 1796328953.0756054,
+    "ast_hash": "62cce73a7b1370af41f0c6034a3c6497",
     "semantic_hash": ""
   },
   "experiments/phase_vi_hardening/operations/boundary.py": {
@@ -5410,8 +5410,8 @@
     "semantic_hash": ""
   },
   "experiments/operational_integration/host.py": {
-    "mtime": 1796254117.063764,
-    "ast_hash": "d50db231ded5e5def677f88de791a622",
+    "mtime": 1796329130.8250892,
+    "ast_hash": "79098148cde66135e3801b9ec74f879c",
     "semantic_hash": ""
   },
   "experiments/operational_integration/operations/account_cadence.py": {
@@ -5420,8 +5420,8 @@
     "semantic_hash": ""
   },
   "experiments/operational_integration/operations/deploy.py": {
-    "mtime": 1796265772.404178,
-    "ast_hash": "aba72e698d65b182c066220fd3eb5bb3",
+    "mtime": 1796329551.5779102,
+    "ast_hash": "83e7a90093820360790bd3251e3a6c26",
     "semantic_hash": ""
   },
   "experiments/operational_integration/operations/evidence.json": {
@@ -5430,18 +5430,18 @@
     "semantic_hash": ""
   },
   "experiments/operational_integration/operations/sources.py": {
-    "mtime": 1796265401.7794907,
-    "ast_hash": "d2a6dfea6c010e8a3f9eeddc43f4d6fb",
+    "mtime": 1796329855.167457,
+    "ast_hash": "cc50916aaf462492928b5d17f6692ed5",
     "semantic_hash": ""
   },
   "experiments/operational_integration/operations/test_operations.py": {
-    "mtime": 1796254117.0661464,
-    "ast_hash": "bb563e56795746d2eebe9f7820386b17",
+    "mtime": 1796329130.8250825,
+    "ast_hash": "c43cd5fb9745871d7e04cc7838650da8",
     "semantic_hash": ""
   },
   "experiments/operational_integration/operations/worker.py": {
-    "mtime": 1796265984.615088,
-    "ast_hash": "54b92032a9e04b73284cdff0e5a8a84e",
+    "mtime": 1796329836.822583,
+    "ast_hash": "428a831ad88e1f2c123f1eaaf3e021d2",
     "semantic_hash": ""
   },
   "experiments/operational_integration/strategy/lifecycle.py": {
@@ -5530,8 +5530,8 @@
     "semantic_hash": ""
   },
   "experiments/operational_integration/operations/README.md": {
-    "mtime": 1796254117.0641165,
-    "ast_hash": "24f13656d7782b82e744f5403817856f",
+    "mtime": 1796329692.1931767,
+    "ast_hash": "c54ae6d3413b3c298063ca688e7999b9",
     "semantic_hash": ""
   },
   "experiments/operational_integration/strategy/README.md": {
@@ -5875,13 +5875,13 @@
     "semantic_hash": ""
   },
   "experiments/pilot/broker.py": {
-    "mtime": 1796266451.414444,
-    "ast_hash": "80597c8d174a12ce2385a16a2c5b0a76",
+    "mtime": 1796329384.1224282,
+    "ast_hash": "a8708bf25869d58563c0eec6253d0667",
     "semantic_hash": ""
   },
   "experiments/pilot/broker_auth.py": {
-    "mtime": 1796266123.1666408,
-    "ast_hash": "a19940c4e9843a413ac0286540bb121b",
+    "mtime": 1796329355.5312302,
+    "ast_hash": "b2911bbb7f5debd55b08e7e7648313bc",
     "semantic_hash": ""
   },
   "experiments/pilot/broker_market.py": {
@@ -5890,8 +5890,8 @@
     "semantic_hash": ""
   },
   "experiments/pilot/execution.py": {
-    "mtime": 1796266578.4426334,
-    "ast_hash": "0b933e39c5fcc6f99e470a2f66476420",
+    "mtime": 1796329433.2776217,
+    "ast_hash": "0b4d53bb9ba06b752662e21ac52137d6",
     "semantic_hash": ""
   },
   "experiments/pilot/native_forward.py": {
@@ -5905,8 +5905,8 @@
     "semantic_hash": ""
   },
   "experiments/pilot/operations.py": {
-    "mtime": 1796266602.998802,
-    "ast_hash": "041bddd8f54f5587db8804bb19169c5c",
+    "mtime": 1796329836.8218105,
+    "ast_hash": "f3f9c500b71dc1f2d19422cfd725d1df",
     "semantic_hash": ""
   },
   "experiments/pilot/readiness.py": {
@@ -5915,18 +5915,18 @@
     "semantic_hash": ""
   },
   "experiments/pilot/reporting.py": {
-    "mtime": 1796266359.4468586,
-    "ast_hash": "a81e776258b100eae022d4ef4008d543",
+    "mtime": 1796329551.743012,
+    "ast_hash": "5d9758df97c8be2fa30b43f3604d342e",
     "semantic_hash": ""
   },
   "experiments/pilot/service.py": {
-    "mtime": 1796266359.592892,
-    "ast_hash": "522172962b97fc20ce64c5ee01e78aab",
+    "mtime": 1796329559.4677927,
+    "ast_hash": "8bd100f6775ccf9c597d8a8468da6514",
     "semantic_hash": ""
   },
   "experiments/pilot/test_broker.py": {
-    "mtime": 1796266123.1666405,
-    "ast_hash": "8015c6e88e65747a82cec1b3be25238f",
+    "mtime": 1796329384.1224282,
+    "ast_hash": "aa106c4e5e8af90955b9888a05218b41",
     "semantic_hash": ""
   },
   "experiments/pilot/test_execution.py": {
@@ -5940,8 +5940,8 @@
     "semantic_hash": ""
   },
   "experiments/pilot/test_operations.py": {
-    "mtime": 1796266579.374011,
-    "ast_hash": "47bd92c981239ed036714507e132805d",
+    "mtime": 1796329855.1669652,
+    "ast_hash": "b4982fbf6b46cc5e64a9a0e856cdb41c",
     "semantic_hash": ""
   },
   "experiments/pilot/test_readiness.py": {
@@ -5950,13 +5950,58 @@
     "semantic_hash": ""
   },
   "experiments/pilot/README.md": {
-    "mtime": 1796266560.139006,
-    "ast_hash": "fac14f7c75e881d4f65890202b67358b",
+    "mtime": 1796329201.163878,
+    "ast_hash": "a758607b07ecb4db85cd091a00e72843",
     "semantic_hash": ""
   },
   "experiments/pilot/SCHEDULES.md": {
-    "mtime": 1796266574.3768008,
-    "ast_hash": "980e666d9df79010f6db839008c81110",
+    "mtime": 1796266789.5289004,
+    "ast_hash": "2ee853ee39fa68156f4711806c1e1ae5",
+    "semantic_hash": ""
+  },
+  "experiments/operational_integration/registry/compatibility.py": {
+    "mtime": 1796329648.2916424,
+    "ast_hash": "2c5332c052e5517b7046ecbc1dea55d6",
+    "semantic_hash": ""
+  },
+  "experiments/operational_integration/registry/test_compatibility.py": {
+    "mtime": 1796329692.221913,
+    "ast_hash": "a67d3d0536a31c86af39909b9659349f",
+    "semantic_hash": ""
+  },
+  "experiments/pilot/accelerated.py": {
+    "mtime": 1796329061.0094442,
+    "ast_hash": "c678aeb548d2aafdc5c8709f4c65f880",
+    "semantic_hash": ""
+  },
+  "experiments/pilot/simulation.py": {
+    "mtime": 1796329675.3179278,
+    "ast_hash": "7a1652b9cf59f783f55c5bb23f3642c6",
+    "semantic_hash": ""
+  },
+  "experiments/pilot/simulation_observation.py": {
+    "mtime": 1796329211.412694,
+    "ast_hash": "89fc2ed8d635c3e226ab6973284cf67d",
+    "semantic_hash": ""
+  },
+  "experiments/pilot/test_accelerated.py": {
+    "mtime": 1796329433.2770815,
+    "ast_hash": "77ceb79942e40c50b757301fa50cd252",
+    "semantic_hash": ""
+  },
+  "experiments/pilot/test_simulation.py": {
+    "mtime": 1796329675.3178077,
+    "ast_hash": "8c5428d139ceaf442d95707af5fd2fbb",
+    "semantic_hash": ""
+  },
+  "experiments/pilot/DEC3_OPERATIONS.md": {
+    "mtime": 1796329994.32348,
+    "ast_hash": "f199b9836efc366f2d2d2cc1bcfd2f85",
+    "semantic_hash": ""
+  },
+  "experiments/pilot/VERIFICATION.md": {
+    "mtime": 1796266789.536824,
+    "ast_hash": "454dc3f016c57498dc67b93d055bc7c8",
     "semantic_hash": ""
   }
 }
