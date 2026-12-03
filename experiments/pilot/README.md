@@ -14,6 +14,8 @@ The minute monitor reconciles working orders, refreshes marks and checks suspens
 
 The broker sign-in uses the owner's Moomoo consent page, one selected live account, and macOS Keychain. The live grant requests quote reads, account reads and trade writes. Any additional broker-mandated human authorization is handled through Moomoo. [Moomoo authorization](https://open.moomoo.com/mcp-docs/authentication) · [Moomoo order API](https://open.moomoo.com/api/trading/trade/place-order)
 
+The native pilot counts a full prospective session when verified callbacks cover the regular open, every intervening interval and the regular or early close within five minutes. The scheduler runs each minute. Any recorded monitoring failure or closing valuation received at or after the next session's open leaves the session unscored. The private journal keeps the net return, maximum callback gap and first and last observation times for that session.
+
 ## Operating controls
 
 From this Equity worktree, run the following command to activate the independent stop. It creates the owner-only STOP file even when the broker or scheduler is offline.

@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 from contextlib import closing
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal as D, ROUND_DOWN
 from hashlib import sha256
 import gzip
@@ -13,7 +13,11 @@ import sqlite3
 from statistics import covariance, variance
 
 from experiments.investment_intelligence.research import live_source, registry
-from experiments.phase_vi.execution.calendar_clock import regular, settlement_date
+from experiments.phase_vi.execution.calendar_clock import (
+    regular,
+    session,
+    settlement_date,
+)
 from experiments.phase_vi.shadow import market
 from experiments.phase_vi.shadow.common import (
     HOME as SHADOW,
@@ -31,6 +35,7 @@ REGISTERED = stamp("2026-12-02T21:41:14-05:00")  # actual specification commit t
 PROTOCOL = "c7c804b79e515293e17e38ab1a99069d6b4cd7c7367a34fa5d2d97fe1c36fa83"
 LIMIT = D("100")
 ZERO = D("0")
+MAX_CALLBACK_GAP = timedelta(minutes=5)
 
 
 def store(home):
@@ -48,6 +53,7 @@ def store(home):
     db = sqlite3.connect(path, timeout=30)
     db.executescript("""
       CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY, kind TEXT NOT NULL, at TEXT NOT NULL, body TEXT NOT NULL);
+      CREATE INDEX IF NOT EXISTS event_kind_at ON events(kind,at);
       CREATE TRIGGER IF NOT EXISTS forward_no_update BEFORE UPDATE ON events BEGIN SELECT RAISE(ABORT,'immutable'); END;
       CREATE TRIGGER IF NOT EXISTS forward_no_delete BEFORE DELETE ON events BEGIN SELECT RAISE(ABORT,'immutable'); END;
     """)
@@ -57,7 +63,7 @@ def store(home):
 def record(db, key, kind, at, body):
     db.execute(
         "INSERT INTO events VALUES(?,?,?,?)",
-        (key, kind, at.isoformat(), execution.encode(body)),
+        (key, kind, stamp(at).isoformat(), execution.encode(body)),
     )
 
 
@@ -131,19 +137,49 @@ def real_marks(home, symbols, day, now):
     return values
 
 
+def session_coverage(db, day, received):
+    """Check both session edges and every gap between actual owner-verified polls."""
+    if not session(day):
+        return dict(status="non_trading_day", complete=False, observations=0)
+    end = close(day)
+    start = end.replace(hour=9, minute=30)
+    next_open = close(next_session(day)).replace(hour=9, minute=30)
+    bounds = (stamp(start).isoformat(), stamp(end).isoformat())
+    # Older stores may have one visit for a day. Its actual time is still evidence.
+    visits = [
+        stamp(v)
+        for (v,) in db.execute(
+            "SELECT at FROM events WHERE kind='visit' AND at>=? AND at<? ORDER BY at",
+            bounds,
+        )
+    ]
+    faults = db.execute(
+        "SELECT count(*) FROM events WHERE kind='gap' AND at>=? AND at<?", bounds
+    ).fetchone()[0]
+    times = [start, *visits, end]
+    gap = max(b - a for a, b in zip(times, times[1:]))
+    complete = bool(
+        visits and not faults and gap <= MAX_CALLBACK_GAP and received < next_open
+    )
+    return dict(
+        complete=complete,
+        status="complete" if complete else "incomplete",
+        observations=len(visits),
+        gap_seconds=gap.total_seconds(),
+        permitted_gap_seconds=MAX_CALLBACK_GAP.total_seconds(),
+        first=visits[0].isoformat() if visits else None,
+        last=visits[-1].isoformat() if visits else None,
+        observed_failures=faults,
+        close_sealed_before_next_open=received < next_open,
+    )
+
+
 def close_day(db, home, day, now, initial, loader, clock):
     """Seal the close before observing any next-session entry."""
     val = facts(db, "valuation")
     prior = val[-1] if val else initial
     fills = [f for f in facts(db, "fill") if f["day"] <= str(day)]
     cash, _, owned = balances(initial["capital"], fills, str(day))
-    tick = db.execute(
-        "SELECT 1 FROM events WHERE id=?", ("visit/" + str(day),)
-    ).fetchone()
-    bad = db.execute(
-        "SELECT 1 FROM events WHERE kind='gap' AND id LIKE ?",
-        ("gap/" + str(day) + "/%",),
-    ).fetchone()
     touched = {f["symbol"] for f in fills if f["day"] == str(day)}
     symbols = {"SPY", *owned, *touched}
     market_rows = loader(home, symbols, day, now)
@@ -189,17 +225,14 @@ def close_day(db, home, day, now, initial, loader, clock):
             if any(not readiness.number(x) for x in returns):
                 raise ValueError("incomplete issuer beta window")
             next_beta += v / nav * D(str(covariance(returns, spy) / variance(spy)))
+    coverage = session_coverage(db, day, received)
     result = dict(
         day=str(day),
         nav=float(nav),
         benchmark_nav=float(bench),
         beta=float(next_beta),
-        timely=bool(tick)
-        and not bad
-        and now
-        < datetime.combine(next_session(day), datetime.min.time(), NY).replace(
-            hour=9, minute=30
-        ),
+        timely=coverage["complete"],
+        coverage=coverage,
         risk_failure=False,
         public_receipts={s: r["sha256"] for s, r in market_rows.items()},
         closing_marks={s: market_rows[s]["mark"] for s in owned},
@@ -405,6 +438,8 @@ def assess(db, initial, market_ok, source_ok):
         executed_symbols=sorted({f["symbol"] for f in fills}),
         execution_methods=["cash DAY limit"],
         source_registration="c2d15942",
+        latest_session_coverage=vals[-1].get("coverage") if vals else None,
+        unscored_session_count=sum(not v["timely"] for v in vals),
         last_simulated_fill=fills[-1]["instruction_id"] if fills else None,
     )
     return row
@@ -491,10 +526,16 @@ def observe(
                 or not 0 <= (at - stamp(packet["sealed_at"])).total_seconds() <= 35 * 60
             ):
                 raise execution.Blocked("current_research_packet_pending")
-            if not db.execute(
-                "SELECT 1 FROM events WHERE id=?", ("visit/" + str(day),)
-            ).fetchone():
-                record(db, "visit/" + str(day), "visit", at, {"day": str(day)})
+            minute = at.replace(second=0, microsecond=0).isoformat()
+            db.execute(
+                "INSERT OR IGNORE INTO events VALUES (?,?,?,?)",
+                (
+                    "visit/" + minute,
+                    "visit",
+                    at.isoformat(),
+                    execution.encode({"day": str(day)}),
+                ),
+            )
             status = "no_actionable_native_signal"
             for c in candidate_rows(packet, at):
                 t = c["native_terms"]

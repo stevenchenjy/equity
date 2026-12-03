@@ -161,7 +161,9 @@ class Forward(unittest.TestCase):
         self.assertEqual(r["strategy"]["sessions"], 0)
         self.assertFalse(r["strategy"]["eligible"])
         r = self.obs(end, packet=False, loader=bars)
-        self.assertEqual(r["strategy"]["sessions"], 1)
+        self.assertEqual(r["strategy"]["sessions"], 0)
+        self.assertEqual(r["strategy"]["observed_sessions"], 1)
+        self.assertEqual(r["strategy"]["latest_session_coverage"]["observations"], 1)
         self.assertAlmostEqual(r["strategy"]["net_return"], (4 * 2 - 0.05) / 250)
         self.assertEqual(r["strategy"]["benchmark_return"], 0)
         self.assertEqual(r["strategy"]["completed_trades"], 1)
@@ -273,3 +275,47 @@ class Forward(unittest.TestCase):
             f.invalidated_orders([ticket | {"side": "sell"}], self.packet, a, self.now),
             {(f.RULE, "ordered")},
         )
+
+    def test_session_coverage_checks_edges_all_gaps_and_true_arrival(self):
+        from datetime import date
+        from contextlib import closing
+
+        with closing(f.store(self.home)) as db, db:
+            for day in [date(2026, 12, 3), date(2026, 12, 24)]:
+                end = close(day)
+                start = end.replace(hour=9, minute=30)
+                received = end + timedelta(hours=2)
+                late = end - timedelta(minutes=1)
+                f.record(db, "last/" + str(day), "visit", late, {"day": str(day)})
+                self.assertFalse(f.session_coverage(db, day, received)["complete"])
+                now = start + timedelta(minutes=1)
+                missing = start + timedelta(minutes=46)
+                while now < end:
+                    if now != missing:
+                        f.record(
+                            db,
+                            "poll/" + now.isoformat(),
+                            "visit",
+                            now,
+                            {"day": str(day)},
+                        )
+                    now += timedelta(minutes=5)
+                self.assertFalse(f.session_coverage(db, day, received)["complete"])
+                f.record(
+                    db, "restored/" + str(day), "visit", missing, {"day": str(day)}
+                )
+                self.assertTrue(f.session_coverage(db, day, received)["complete"])
+                arrived = close(f.next_session(day)).replace(hour=9, minute=30)
+                self.assertFalse(f.session_coverage(db, day, arrived)["complete"])
+                f.record(
+                    db,
+                    "gap/" + str(day),
+                    "gap",
+                    missing,
+                    {"status": "critical_feed_failure"},
+                )
+                self.assertFalse(f.session_coverage(db, day, received)["complete"])
+            holiday = date(2026, 12, 25)
+            self.assertEqual(
+                f.session_coverage(db, holiday, self.now)["status"], "non_trading_day"
+            )
