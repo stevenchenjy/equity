@@ -16,6 +16,18 @@ The broker sign-in uses the owner's Moomoo consent page, one selected live accou
 
 The native pilot counts a full prospective session when verified callbacks cover the regular open, every intervening interval and the regular or early close within five minutes. The scheduler runs each minute. Any recorded monitoring failure or closing valuation received at or after the next session's open leaves the session unscored. The private journal keeps the net return, maximum callback gap and first and last observation times for that session.
 
+## Separate $20 operational pilot
+
+On December 3 the owner authorized up to **$20** for an independent cash-funded execution pilot. The existing minute monitor checks it alongside the seven prospective strategies. A genuine current native decision must supply the symbol, direction, limit, quantity bound, rationale and expiration. The monitor reopens the original source and checks its withdrawal conditions. The broker must confirm the ordinary US stock or unleveraged ETF, market state, executable two-sided price, displayed size and available cash. Execution uses whole-share regular-session DAY limits. Fractional sizing is evaluated in the hypothetical account.
+
+The accelerated sleeve can allocate at most $20 including buy-side fees and working purchases. It has its own cash, positions, high-water mark and 10% drawdown suspension. The original pilot keeps its 5% of verified NAV and $250 ceiling. Both share one account-level order journal, cash reservation checks and emergency stop. Each source decision can fund only one sleeve. External holdings and the other sleeve's positions cannot be sold. A lower available balance reduces opening capital. Later deposits cannot increase it automatically.
+
+Live evidence accumulates only when a qualified investment leads to an order. The monitor retains the decision, broker order, actual fills and actual final fees. Source withdrawal, expiry and risk controls can cancel an unfilled order. Operational testing supplies no investment-performance history to the seven registered strategies.
+
+## Proposed expansion of live capital
+
+The current authorizations continue at their existing limits. For any future increase, the proposed review would require one strategy to complete at least 60 prospective sessions and 20 independently reconciled simulated orders, retain positive net returns against its matched control, and keep prospective drawdown under 10%. The operational sleeve should also demonstrate at least five genuine filled live orders with verified final fees, observed versus expected slippage, reconciled positions, and zero unresolved order or accounting discrepancies. Before requesting more capital, compare measured costs and downside at the proposed new size against available cash. Only a new explicit owner allocation could raise a live limit.
+
 ## Operating controls
 
 From this Equity worktree, run the following command to activate the independent stop. It creates the owner-only STOP file even when the broker or scheduler is offline.

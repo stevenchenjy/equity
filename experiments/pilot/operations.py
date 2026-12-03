@@ -198,8 +198,10 @@ def markdown(report):
         )
     for fill in state["fills"]:
         o = orders.get(fill.get("order_id"), {})
+        fee = fill.get("fee_usd")
+        fee_label = f"fees {fee} USD" if fee is not None else "broker fee pending"
         lines.append(
-            f"- {fill.get('at')} · {fill.get('symbol')} · {fill.get('quantity')} shares at {fill.get('price')} USD · fees {fill.get('fee_usd')} USD · {fill.get('rationale') or o.get('rationale', 'see order record')} · resulting shares {fill.get('position_shares_after_fill')} · position value at fill {fill.get('position_value_at_fill_price_usd')} USD"
+            f"- {fill.get('at')} · {fill.get('symbol')} · {fill.get('quantity')} shares at {fill.get('price')} USD · {fee_label} · {fill.get('rationale') or o.get('rationale', 'see order record')} · resulting shares {fill.get('position_shares_after_fill')} · position value at fill {fill.get('position_value_at_fill_price_usd')} USD"
         )
     if not state["fills"]:
         lines.append("The live pilot ledger has zero fills.")
