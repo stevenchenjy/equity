@@ -45,3 +45,11 @@ The December 2 follow-up, sealed at 18:39 Eastern, recorded ten revised theses a
 ## Verification
 
 The operational trial, installed revision, original publication checks, frozen collector counts and offline regression results are recorded in the [deployment evidence](evidence/verification.json). All private financial records and the actual decision reports are stored outside Git.
+
+## Continuous research operations
+
+The report follows the 13 economic subjects in the December 2 18:30 slot even if a subsequent publication changes the shortlist. Each subject retains its symbol, strategy and holding horizon. New dated leads enter alongside that cohort. The two ranked companies and QQQ continue to receive instrument comparisons on the existing callback. Each market-hours check has its own source clocks. Subsequent reports link back to the regular-session evidence, including incomplete observations.
+
+The existing eligibility label groups together companies with quantified downside and companies that still lack a usable payoff estimate. The proposed research triage records whether dated issuer evidence, a three-case sensitivity and a specific operating test exist. It also identifies benchmark, hedge and market-trigger cases where a mandate or observable trigger is the relevant constraint. A company may have manageable business uncertainty while its financing, borrow or entry evidence remains insufficient. These annotations are descriptive. They confer no entry eligibility and establish no probabilities, valuation hurdles or funding authority.
+
+Each unique deferred, rejected or no-action decision now has counterfactual checkpoints at 1, 5, 10, 20, 60 and 126 sessions after its next-session closing anchor. The report distinguishes decisions enrolled from older sealed records and newly observed decisions. It measures adjusted security and SPY paths, with sector comparison where available. The original decision and measured direction control which cases can support missed-upside and avoided-loss estimates. A benchmark control or an uncalibrated hedge can still have a measurable instrument return. See the [dated measurement specification](resolution/counterfactual_protocol.json).

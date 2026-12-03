@@ -215,6 +215,8 @@ def summarize(events, cutoff):
         for _ in range(n):
             previous = next_session(previous)
             days.append(str(previous))
+        # The original evaluator uses its standalone registry import path.
+        from experiments.phase_vi.shadow import market as _frozen_market  # noqa: F401
         from experiments.phase_v.registry.evaluate import markout
 
         outcome_seal = stamp(seal)

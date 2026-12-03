@@ -302,6 +302,10 @@ _FAMILIES = {
 
 
 def memo(sym, family, horizon, cutoff):
+    if sym == "FIVE" and family == "earnings_event":
+        from .five_below import REVIEWED, review
+
+        return review() if timely(REVIEWED, cutoff) else None
     if (
         sym == "ETN" and family in {"fundamental_compounder", "operating_conversion"}
     ) or (sym == "CRM" and family == "earnings_event"):
@@ -404,7 +408,11 @@ def blockers(case, source):
 def first_event_mark(case, cutoff, cache):
     """The single first regular close is reusable after later sessions advance."""
     sym = case["symbol"]
-    if case.get("case_family") != "earnings_event" or sym not in ("CRM", "SNOW", "FIVE"):
+    if case.get("case_family") != "earnings_event" or sym not in (
+        "CRM",
+        "SNOW",
+        "FIVE",
+    ):
         return None
     d = date(2026, 12, 3)
     if cutoff < close(d):

@@ -229,6 +229,103 @@ def markdown(packet):
             "",
         ]
     )
+    activity = f.get("shadow_activity") or {}
+    if activity:
+        orders = activity["books"]
+        lines += [
+            "| Shadow portfolio | Working simulated orders | Rejected orders | Simulated fills |",
+            "|---|---:|---:|---:|",
+        ]
+        for book, v in sorted(orders.items()):
+            lines.append(
+                f"| {book} | {v['open_simulated_orders']} | {v['order_states'].get('rejected', 0)} | {v['simulated_fills']} |"
+            )
+        state = activity["collector_outcomes"]
+        lines += [
+            "",
+            f"The first eligible full close is {clock(activity['first_eligible_full_close'])}. "
+            f"The collector lists {len(state.get('missed_sessions') or [])} missed sessions and "
+            f"{len(state.get('issues') or [])} current issues.",
+            "",
+        ]
+    execution = f.get("nasdaq_execution")
+    if execution:
+        lines += [
+            f"Execution lineage covers {execution['primary_fills']} Nasdaq strategy fills and "
+            f"{execution['benchmark_fills']} benchmark fills. Each trace links the original order, signal, close and source receipt. "
+            + execution["order_rejection_tracking"],
+            "",
+        ]
+    regular = packet.get("regular_session_evidence", {}).get("december_3_validation")
+    if regular:
+        lines += [
+            "## December 3 market-hours verification",
+            "",
+            f"**{phrase(regular['status']).capitalize()}.** {regular['authenticated_regular_samples']} authenticated regular-session samples, "
+            f"{regular['complete_book_sets']} complete book sets and {regular['firm_atomic_quotes']} firm multi-leg quotes. "
+            f"The registered market window opens {clock(regular['scheduled_open'])}.",
+            "",
+        ]
+        if regular.get("latest_verified_sample"):
+            ref = posixpath.relpath(
+                regular["latest_verified_sample"]["slot"] + "/instruments.md",
+                packet["slot"],
+            )
+            lines += [
+                f"[Latest verified regular-session instrument observations]({ref})",
+                "",
+            ]
+    cf = packet.get("counterfactual")
+    if cf:
+        lines += [
+            "## Outcomes after passing on an opportunity",
+            "",
+            f"{cf['unique_decisions']} distinct decisions are enrolled, including {cf['cohorts'].get('prospective', 0)} first recorded after registration. "
+            f"{cf['outcome_checkpoints']} decision checkpoints have measured returns. "
+            "The fixed horizons are 1, 5, 10, 20, 60 and 126 sessions.",
+            "",
+        ]
+        if cf.get("next_unresolved_endpoint"):
+            lines += [
+                f"The earliest unmeasured endpoint is {cf['next_unresolved_endpoint']} at or after 18:00 Eastern. "
+                "Missing dated prices leave a checkpoint pending.",
+                "",
+            ]
+        if cf["outcome_checkpoints"]:
+            lines += [
+                "| Sessions | Cohort | Observed | Awaiting data | Directional comparisons | Mean missed upside | Mean avoided loss |",
+                "|---:|---|---:|---:|---:|---:|---:|",
+            ]
+            for h, groups in cf["by_horizon"].items():
+                for cohort, v in groups.items():
+                    if v["calendar_matured"]:
+                        values = [
+                            "—" if v[k] is None else f"{v[k]:.2%}"
+                            for k in ("mean_missed_upside", "mean_avoided_loss")
+                        ]
+                        lines += [
+                            f"| {h} | {phrase(cohort)} | {v['observed']} | {v['awaiting_data']} | {v['directional_comparisons']} | {values[0]} | {values[1]} |"
+                        ]
+            lines += ["", cf["measurement"], ""]
+    review = res.get("eligibility_review")
+    if review:
+        lines += [
+            "## Eligibility review",
+            "",
+            "The proposed distinction applies to research triage. "
+            "The registered dispositions above govern the simulations.",
+            "",
+        ]
+        for category, count in sorted(review["counts"].items()):
+            names = [
+                r["symbol"] + " " + r["horizon"]
+                for r in review["cases"]
+                if r["interpretation"] == category
+            ]
+            lines += [
+                f"- **{category.capitalize()} ({count})** · " + ", ".join(names) + "."
+            ]
+        lines += ["", review["proposal"], ""]
     original = res.get("original_review_slot")
     if original and original != packet["slot"]:
         target = posixpath.relpath(original + "/company-research.md", packet["slot"])

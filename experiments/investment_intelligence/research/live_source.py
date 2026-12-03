@@ -337,7 +337,7 @@ def case(sym, family, horizon, context):
     item = inc.get(sym, {})
     if not eligible(item.get("retrieved_at"), asof):
         item = {}
-    filing = files.get(sym, []) if daily else []
+    filing = files.get(sym, [])
     events = [
         dict(f)
         for f in filing
@@ -375,7 +375,9 @@ def case(sym, family, horizon, context):
             )
     for ev in events:
         matched = ev.get("accession_number") == item.get("latest_material_accession")
-        when = item.get("latest_material_published_at") if matched else None
+        when = ev.get("accepted_at") or (
+            item.get("latest_material_published_at") if matched else None
+        )
         if when and not eligible(when, asof):
             continue
         cites.append(
@@ -656,10 +658,17 @@ def filed_event(case_row, runtime, cutoff):
 
 
 def build(
-    as_of, symbols=(), *, runtime=RUNTIME, registry_home=registry.REG, cache=CACHE
+    as_of,
+    symbols=(),
+    *,
+    runtime=RUNTIME,
+    registry_home=registry.REG,
+    cache=CACHE,
+    tracked_cases=(),
 ):
     from ..resolution.cases import extra_candidates, source_inputs
     from ..resolution.breadth import grouped_view
+    from ..resolution import five_below
 
     cutoff = stamp(as_of)
     daily, capital, published = publication(runtime, cutoff)
@@ -747,6 +756,15 @@ def build(
         )
     )
     names.extend(extra_candidates(discovery_inputs, names))
+    if five_below.active(cutoff):
+        if "FIVE" not in recent:
+            recent.append("FIVE")
+        events = files.setdefault("FIVE", [])
+        if not any(e["accession_number"] == five_below.ACCESSION for e in events):
+            events.append(five_below.event())
+    names = list(
+        dict.fromkeys([*names, *recent, *(sym for sym, _, _ in tracked_cases)])
+    )
     prices = load_public_closes(cutoff, names, cache=cache)
     mk = refresh_market(
         market_data(runtime, cutoff, market_rows, prices), cutoff, cache=cache
@@ -783,6 +801,10 @@ def build(
             else ("fundamental_compounder", "1–3 years")
         )
         row = case(s, family, horizon, context)
+        if s == "FIVE" and family == "earnings_event" and five_below.active(cutoff):
+            row["source_cutoff"] = max(
+                stamp(row["source_cutoff"]), stamp(five_below.REVIEWED)
+            ).isoformat()
         filed_event(row, runtime, cutoff)
         original = native.get(s)
         distinct_native = (
@@ -819,6 +841,18 @@ def build(
             ).isoformat()
         cases.append(row)
     cases.extend(horizon_reviews(cases, context, runtime))
+    present = {(r["symbol"], r["case_family"], r["horizon"]) for r in cases}
+    for sym, family, horizon in tracked_cases:
+        if (sym, family, horizon) in present:
+            continue
+        # Re-evaluate the original economic subject with today's available sources.
+        # A different ranked opportunity cannot supply its native instruction.
+        row = case(sym, family, horizon, context)
+        row["uncertainty"] += (
+            " Original monitoring cohort. A current same-horizon decision is required."
+        )
+        cases.append(row)
+        present.add((sym, family, horizon))
     return {
         "as_of": cutoff.isoformat(),
         "market": mk,

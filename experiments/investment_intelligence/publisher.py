@@ -9,7 +9,14 @@ import posixpath
 from experiments.operational_integration.operations import worker
 from experiments.phase_vi_hardening.reporting import custody
 from . import journal
-from .resolution import report as followup_report, reviews, versions
+from .resolution import (
+    counterfactual,
+    eligibility,
+    report as followup_report,
+    reviews,
+    session_evidence,
+    versions,
+)
 
 DETAILS = ("company-research.md", "instruments.md", "portfolio.md")
 
@@ -52,7 +59,9 @@ def held_names(portfolio):
 def collect(start, view):
     portfolio, instruments, live = deps()
     account = portfolio.build(start)
-    research = live.build(start, symbols=held_names(account))
+    research = live.build(
+        start, symbols=held_names(account), tracked_cases=view.get("tracked_cases", ())
+    )
     targets = selected_symbols(research)
     # Only closes published and actually retrieved before their separate analysis cutoff are eligible.
     # Research cases retain their earlier source cutoffs even if new market data arrives.
@@ -131,6 +140,8 @@ def collect(start, view):
             "nasdaq_fills": view["nasdaq"]["simulated_primary_fills"],
             "registry_decisions": view["decisions"]["decisions"],
             "sealed_outcomes": view["decisions"]["outcomes"],
+            "shadow_activity": view.get("shadow_activity"),
+            "nasdaq_execution": view["nasdaq"].get("execution_trace"),
         },
     )
     if versions.eligible(start):
@@ -150,6 +161,9 @@ def collect(start, view):
                 },
             },
         }
+        result["resolution"]["eligibility_review"] = eligibility.assess(
+            result["resolution"]["cases"]
+        )
         result["resolution"]["telemetry"] = followup_report.telemetry(result)
         result["detail_markdown"]["company-research.md"] = (
             followup_report.detail(result["resolution"]["cases"], research)
@@ -241,6 +255,28 @@ def current(db, home, status):
     }
 
 
+def tracking_cohort(db, start):
+    slot = "intelligence/2026-12-02/postmarket-1830"
+    row = db.execute(
+        "SELECT body,sha FROM bundles WHERE published=1 AND slot=? AND asof<=?",
+        (slot, journal.stamp(start).isoformat()),
+    ).fetchone()
+    if not row:
+        return ()
+    body, digest = row
+    if worker.digest(body) != digest:
+        raise ValueError("original monitoring cohort digest differs")
+    packet = json.loads(body)
+    if packet["slot"] != slot or journal.stamp(packet["sealed_at"]) > journal.stamp(
+        start
+    ):
+        raise ValueError("monitoring cohort publication clock mismatch")
+    return tuple(
+        (c["symbol"], c["case_family"], c["horizon"])
+        for c in packet["research"]["opportunities"]
+    )
+
+
 def scheduled(
     db,
     home,
@@ -262,7 +298,13 @@ def scheduled(
     if db.execute("SELECT 1 FROM bundles WHERE slot=?", (slot,)).fetchone():
         reviews.dispatch(db, home, reviewer)
         return current(db, home, "already_published")
-    packet = collector(start, view)
+    packet = collector(start, {**view, "tracked_cases": tracking_cohort(db, start)})
+    track_outcomes = "resolution" in packet and journal.stamp(start) >= journal.stamp(
+        counterfactual.protocol()["registered_at"]
+    )
+    if track_outcomes:
+        counterfactual.initialize(db)
+        prepared = counterfactual.prepare(db, home, start)
     end = journal.stamp(clock())
     if end < journal.stamp(start):
         raise ValueError("report clock reversed")
@@ -308,6 +350,11 @@ def scheduled(
             if not first:
                 attach_original_cases(db, packet, end)
             packet["resolution_registry"] = versions.record(db, packet)
+            if track_outcomes:
+                packet["counterfactual"] = counterfactual.update(
+                    db, packet, end, prepared
+                )
+                packet["regular_session_evidence"] = session_evidence.daily(db, packet)
             packet["codex_review"] = reviews.enqueue(db, packet)
         body = worker.encoded(packet)
         md = (
@@ -436,6 +483,14 @@ def audit(db, home):
             observed += 1
         if "resolution_registry" in packet:
             versions.verify(db, packet)
+            if "counterfactual" in packet:
+                counterfactual.verify(db, packet)
+            if (
+                "regular_session_evidence" in packet
+                and session_evidence.daily(db, packet)
+                != packet["regular_session_evidence"]
+            ):
+                raise ValueError("sealed market-hours evidence differs")
             resolution_total = packet["resolution_registry"]["cumulative"]
         packets += 1
     if (
