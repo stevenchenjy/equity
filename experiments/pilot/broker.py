@@ -355,7 +355,17 @@ class Broker:
             write_authorized=True,
             as_of=start.isoformat(),
             nav=str(amount(funds["total_assets"])),
-            settled_cash=str(cash),
+            reported_settled_cash=str(amount(funds["settled_cash"]))
+            if funds.get("settled_cash") is not None
+            else None,
+            reported_settled_cash_source="Moomoo USD account funds"
+            if funds.get("settled_cash") is not None
+            else "Moomoo USD funds did not return a labeled settled-cash balance",
+            settled_cash=str(
+                min(cash, max(D(0), amount(funds["settled_cash"])))
+                if funds.get("settled_cash") is not None
+                else cash
+            ),
             settled_cash_basis="lower bound from positive US cash, US cash-only power and US withdrawable cash",
             cash_buying_power=str(max(D(0), power)),
             positions=positions,
