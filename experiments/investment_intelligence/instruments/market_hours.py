@@ -163,6 +163,52 @@ def session_evidence(record, snapshot, end):
     }
 
 
+def missing_leg_fields(leg):
+    """Field names only. A valid zero in a Greek, volume or interest is an observation."""
+    leg = leg or {}
+    missing = []
+    for field in (
+        "code",
+        "underlying",
+        "kind",
+        "expiry",
+        "style",
+        "strike",
+        "multiplier",
+        "bid",
+        "ask",
+        "bid_size",
+        "ask_size",
+        "asof",
+        "received_at",
+        "snapshot_asof",
+        "snapshot_received_at",
+        "delta",
+        "gamma",
+        "theta",
+        "vega",
+        "iv_decimal",
+        "volume",
+        "open_interest",
+    ):
+        value = leg.get(field)
+        if value is None or value == "":
+            missing.append(field)
+        elif field in {
+            "strike",
+            "multiplier",
+            "bid",
+            "ask",
+            "bid_size",
+            "ask_size",
+            "iv_decimal",
+        } and (number(value) is None or number(value) <= 0):
+            missing.append(field)
+    if not leg.get("firm_size_source"):
+        missing.append("timestamped_two_sided_provider_book")
+    return missing
+
+
 def subject_check(sym, market, end, live_eligible):
     asset = market["assets"].get(sym, {})
     opt = market["options"].get(sym, {})
@@ -217,6 +263,9 @@ def subject_check(sym, market, end, live_eligible):
         "underlying_book": underlying,
         "leg_books": books,
         "snapshot_update_times": {k: v.get("snapshot_asof") for k, v in quoted.items()},
+        "missing_fields_by_leg": {
+            role: missing_leg_fields(legs.get(role)) for role in ROLES
+        },
         "complete_standard_contract_terms": set(quoted) == set(ROLES)
         and all(
             v.get("standard")

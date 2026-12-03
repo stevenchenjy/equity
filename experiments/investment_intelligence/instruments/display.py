@@ -52,6 +52,12 @@ def render(report):
             out.append(
                 f"The broker reported {session_name} for the underlying. At the sample cutoff its provider book was {check['underlying_book']['status'].replace('_', ' ')}. Option book checks returned {states}. Vertical pricing used {check['vertical_price_evidence'].replace('_', ' ')}."
             )
+            missing = check.get("missing_fields_by_leg") or {}
+            for role, fields in missing.items():
+                if fields:
+                    out.append(
+                        f"Missing {role.replace('_', ' ')} fields include {', '.join(name.replace('_', ' ') for name in fields)}."
+                    )
             out.append("")
         public = item.get("public_illustration")
         if retained:

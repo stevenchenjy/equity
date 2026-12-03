@@ -6,6 +6,7 @@ from datetime import date, timedelta
 import fcntl
 import hashlib
 import json
+from math import isclose
 from pathlib import Path
 import shutil
 import sqlite3
@@ -13,7 +14,13 @@ import tempfile
 from statistics import mean
 
 from experiments.phase_v.registry.engine import canonical
-from experiments.phase_vi.shadow.common import HOME as SHADOW, NY, stamp
+from experiments.phase_vi.shadow.common import (
+    HOME as SHADOW,
+    NY,
+    POLICY,
+    close as market_close,
+    stamp,
+)
 from experiments.phase_vi_hardening.calendar.settlement_review import (
     REVIEW_DATE,
     DECISION_BY,
@@ -21,6 +28,7 @@ from experiments.phase_vi_hardening.calendar.settlement_review import (
 from experiments.phase_vi_hardening.reporting import custody
 from experiments.phase_vi_hardening.reporting.evidence import evidence, fixed_source
 from experiments.phase_vi_hardening.reporting.measures import assemble
+from experiments.phase_vi_hardening.reporting.lineage import resolve
 from experiments.phase_vi_hardening.reporting.evidence import window
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -61,6 +69,87 @@ def read_lock(file, timeout=15):
             if time.monotonic() >= until:
                 raise TimeoutError("research source writer is busy")
             time.sleep(0.1)
+
+
+def nasdaq_execution_trace(records):
+    """Join each strategy and benchmark execution to its preceding sealed signal, order and mark."""
+    previous = None
+    fills, orders = [], 0
+    counts = dict.fromkeys(["nasdaq_126", *SPEC["benchmarks"]], 0)
+    for record in records:
+        accounts = record["accounts"]
+        if set(accounts) != set(counts):
+            raise ValueError("unexpected registered Nasdaq account set")
+        for name, account in accounts.items():
+            orders += len(account["orders"])
+            earlier = previous["accounts"][name] if previous else {}
+            pending = {o["id"]: o for o in earlier.get("orders", [])}
+            for index, fill in enumerate(account["executions"]):
+                symbol, oid = fill["symbol"], fill["order_id"]
+                origin = pending.get(oid)
+                source = record["sources"].get(symbol)
+                if not (
+                    previous
+                    and origin
+                    and isinstance(earlier.get("signal"), dict)
+                    and symbol in earlier["signal"]
+                    and source
+                    and origin["symbol"] == symbol
+                    and fill["signal_date"] == previous["session"]
+                    and origin["eligible_close"] == fill["date"] == record["session"]
+                    and stamp(previous["sealed_utc"])
+                    < market_close(date.fromisoformat(record["session"]))
+                    <= stamp(source["observed_utc"])
+                    <= stamp(record["sealed_utc"])
+                    and isclose(fill["mark"], record["marks"][symbol], rel_tol=1e-12)
+                    and isclose(
+                        fill["notional"],
+                        abs(fill["units"] * fill["mark"]),
+                        rel_tol=1e-10,
+                        abs_tol=1e-8,
+                    )
+                    and isclose(
+                        fill["transaction_cost"],
+                        sum(
+                            fill[k]
+                            for k in ("spread_cost", "slippage_cost", "commission")
+                        ),
+                        rel_tol=1e-10,
+                        abs_tol=1e-8,
+                    )
+                ):
+                    raise ValueError(
+                        "Nasdaq execution lacks its original signal, prior order, matching mark or costs"
+                    )
+                counts[name] += 1
+                label = "primary" if name == "nasdaq_126" else "benchmark/" + name
+                fills.append(
+                    {
+                        "book": name,
+                        "fill_id": f"nasdaq/{label}/fill/{record['session']}/{index}",
+                        "original_order_id": oid,
+                        "symbol": symbol,
+                        "side": fill["side"],
+                        "signal_session": fill["signal_date"],
+                        "decision_and_order_sealed_at": previous["sealed_utc"],
+                        "eligible_close": origin["eligible_close"],
+                        "simulated_fill_session": record["session"],
+                        "mark_source_observed_at": source["observed_utc"],
+                        "mark_source_sha256": source["sha256"],
+                        "fill_sealed_at": record["sealed_utc"],
+                        "timeliness": fill["observation_quality"],
+                    }
+                )
+        previous = record
+    return {
+        "orders": orders,
+        "all_fills": len(fills),
+        "fills_by_book": counts,
+        "primary_fills": counts["nasdaq_126"],
+        "benchmark_fills": sum(counts.values()) - counts["nasdaq_126"],
+        "traces": fills,
+        "order_rejection_tracking": "The frozen Nasdaq ledger records precommitted targets, orders and resulting executions; separate order-rejection events are unavailable.",
+    }
 
 
 def nasdaq(asof):
@@ -128,6 +217,7 @@ def nasdaq(asof):
         last_session=last.get("session"),
         latest_seal=last.get("sealed_utc"),
         simulated_primary_fills=fills,
+        execution_trace=nasdaq_execution_trace(items),
         source_lineage={
             "orders": {
                 "count": len(simulated_orders),
@@ -347,6 +437,92 @@ def decision_view(at, start=None, end=None):
         )
 
 
+def shadow_activity(ev):
+    """Book-level outcomes and eligibility at the as-of cutoff, including the anchor."""
+    trail = ev["trail"]
+    states = {}
+    for kind in ("order", "order_outcome"):
+        for row in trail[kind]:
+            b = row["body"]
+            key = (b["book"], b["request"]["id"])
+            if key not in states or stamp(row["sealed_at"]) >= stamp(
+                states[key]["sealed_at"]
+            ):
+                states[key] = row
+    recorded = ev["collector"].get("receipt") or {}
+    traces = resolve(trail, trail["fill"]) if trail["fill"] else []
+    first = date.fromisoformat(POLICY["first_full_session"])
+    books = {}
+    for book in ev["registration"]["portfolios"]:
+        orders = [r["body"] for (owner, _), r in states.items() if owner == book]
+        live = [
+            r
+            for r in orders
+            if r["status"]
+            not in {"filled", "rejected", "canceled", "expired", "unfilled"}
+        ]
+        assessment = Counter(
+            r["body"]["status"]
+            for r in trail["assessment"]
+            if r["body"]["book"] == book
+        )
+        books[book] = {
+            "assessments": dict(assessment),
+            "orders": len(orders),
+            "order_states": dict(Counter(str(o["status"]) for o in orders)),
+            "open_simulated_orders": len(live),
+            "next_order_eligible_at": min(
+                (o["request"]["eligible_at"] for o in live), key=stamp, default=None
+            ),
+            "simulated_fills": sum(r["body"]["book"] == book for r in trail["fill"]),
+        }
+    return {
+        "registered_at": ev["registration"]["registered_at"],
+        "registered_anchor": POLICY["anchor"],
+        "first_full_session": first.isoformat(),
+        "first_eligible_full_close": market_close(first).isoformat(),
+        "recorded_valuations": len(trail["valuation"]),
+        "books": books,
+        "collector_outcomes": {
+            k: recorded.get(k)
+            for k in (
+                "checked_at",
+                "last_collector_attempt",
+                "next_required_close",
+                "missed_sessions",
+                "late_reconstructed_closes",
+                "pending_sessions",
+                "issues",
+            )
+        },
+        "fill_traces": [
+            {
+                k: r.get(k)
+                for k in (
+                    "day",
+                    "book",
+                    "fill_id",
+                    "order_id",
+                    "order_event",
+                    "decision_id",
+                    "decision_event",
+                    "decision_sealed_at",
+                    "decision_packet",
+                    "opportunity_id",
+                    "allocation_event",
+                    "comparison_event",
+                    "position_event",
+                    "fill_quote_verified",
+                    "resolved",
+                    "fill_sealed_at",
+                    "issues",
+                )
+            }
+            for r in traces
+        ],
+    }
+
+
 class Inputs:
     def __init__(self, now):
         import os, subprocess
@@ -374,6 +550,7 @@ class Inputs:
             registry_registered_at=ev["registration"]["registered_at"],
             shadow_head=ev["head"],
             shadow_events=ev["events"],
+            shadow_activity=shadow_activity(ev),
             simulated_source_lineage={
                 kind: {
                     "count": len(ev["trail"][kind]),
