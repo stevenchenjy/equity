@@ -5,6 +5,12 @@ def fmt(value, places=2):
     return "unknown" if value is None else f"{value:,.{places}f}"
 
 
+def observed_fields(row, keys):
+    return " / ".join(
+        str(row[k]) if row.get(k) is not None else "unavailable" for k in keys
+    )
+
+
 def render(report):
     retained = report["scope"] == "private_retained"
     out = [
@@ -119,9 +125,21 @@ def render(report):
             )
         for leg in legs.values():
             out.append(
-                f"| {leg['code']} ({leg['style']}, {leg['expiry']}, ×{leg['multiplier']}) | {fmt(leg['strike'])} | {fmt(leg['bid'])}/{fmt(leg['ask'])} | {fmt(leg['bid_size'], 0)}/{fmt(leg['ask_size'], 0)} | {fmt(leg['volume'], 0)}/{fmt(leg['open_interest'], 0)} | {fmt(leg['option_implied_volatility'])} | {fmt(leg['delta'], 3)} / {fmt(leg['gamma'], 3)} / {fmt(leg['theta'], 3)} / {fmt(leg['vega'], 3)} | {leg['asof']} ({leg['venue']}) |"
+                f"| {leg['code']} ({leg['style']}, {leg['expiry']}, ×{leg['multiplier']}) | {leg['strike']} "
+                f"| {observed_fields(leg, ('bid', 'ask'))} | {observed_fields(leg, ('bid_size', 'ask_size'))} "
+                f"| {observed_fields(leg, ('volume', 'open_interest'))} | {observed_fields(leg, ('option_implied_volatility',))} "
+                f"| {observed_fields(leg, ('delta', 'gamma', 'theta', 'vega'))} | {leg['asof']} ({leg['venue']}) |"
             )
         out.append("")
+        combo = opts.get("combo")
+        if combo:
+            out.append(
+                f"Provider vertical indication for one long call and one higher-strike short call. "
+                f"Bid / ask {observed_fields(combo, ('bid', 'ask'))} and displayed sizes "
+                f"{observed_fields(combo, ('bid_size', 'ask_size'))}. Received {combo.get('received_at') or 'at an unavailable time'}. "
+                "The provider supplies no exchange timestamp or verified firm atomic quote for this package."
+            )
+            out.append("")
         byid = {r["id"]: r for r in item["routes"]}
         packages = [
             *byid["long_options"].get("alternatives", {}).items(),

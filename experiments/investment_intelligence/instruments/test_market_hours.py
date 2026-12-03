@@ -347,6 +347,33 @@ class SessionValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(BrokerError, "market_state_symbol_binding_failed"):
             provider_sessions(TimedReader(connection(entry, [row, row])), ["QQQ"])
 
+    def test_owner_terminal_preserves_supplied_precision_and_raw_spread_is_transient(
+        self,
+    ):
+        from datetime import UTC
+        from . import build, persistable, render
+
+        sample = fixture()
+        sample["options"]["QQQ"]["combo"].update(
+            bid=3.456789, ask=3.666677, bid_size=19, ask_size=21
+        )
+        sample["options"]["QQQ"]["legs"]["call"]["vega"] = 0.000461231
+        with (
+            patch("experiments.investment_intelligence.instruments.CodexMCP") as conn,
+            patch(
+                "experiments.investment_intelligence.instruments.collect",
+                return_value=sample,
+            ),
+        ):
+            conn.return_value.__enter__.return_value.auth_status = "authenticated"
+            built = build(datetime.now(UTC), ["QQQ"])
+        live = render(built)
+        stored = persistable(built)
+        for value in ("3.456789", "3.666677", "0.000461231"):
+            self.assertIn(value, live)
+            self.assertNotIn(value, render(stored))
+            self.assertNotIn(value, json.dumps(stored))
+
     def test_retries_are_metered_and_short_circuited_deadline_is_not_a_request(self):
         class RetryOnce:
             tools = {"quote_market_snapshot"}
