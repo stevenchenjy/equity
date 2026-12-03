@@ -210,3 +210,66 @@ class Forward(unittest.TestCase):
         self.assertEqual(
             f.balances("100", fs, "2026-12-04"), (D("60.98"), D("39.99"), {"F": 2})
         )
+
+    def test_source_revocation_is_specific_to_one_working_order_even_with_same_strategy(
+        self,
+    ):
+        a = self.account(self.now, 100)
+        ticket = dict(
+            strategy=f.RULE,
+            decision_id="ordered",
+            side="buy",
+            symbol="FOO",
+            quantity=1,
+            account_id="fixture",
+            client_id="our-client",
+            broker_id="broker-1",
+            limit_price="20",
+            expires_at=self.t["expires_at"],
+            status="working",
+        )
+        other = {
+            **ticket,
+            "decision_id": "withdrawn",
+            "broker_id": "broker-2",
+            "client_id": "other-client",
+        }
+        a["orders"] = [
+            {
+                "client_id": "our-client",
+                "order_id": "broker-1",
+                "symbol": "FOO",
+                "status": "working",
+            },
+            {
+                "client_id": "other-client",
+                "order_id": "broker-2",
+                "symbol": "OTHER",
+                "status": "working",
+            },
+        ]
+
+        def verify(c, packet, at, remaining):
+            self.assertEqual([o["symbol"] for o in remaining["orders"]], ["OTHER"])
+            return True
+
+        out = f.invalidated_orders(
+            [ticket, other], self.packet, a, self.now, confirm=verify
+        )
+        self.assertEqual(out, {(f.RULE, "withdrawn")})
+        self.assertEqual(
+            f.invalidated_orders([ticket, other], None, a, self.now),
+            {(f.RULE, "ordered"), (f.RULE, "withdrawn")},
+        )
+        self.assertEqual(
+            f.invalidated_orders([ticket], self.packet, None, self.now),
+            {(f.RULE, "ordered")},
+        )
+        self.assertEqual(
+            f.invalidated_orders([ticket | {"status": "filled"}], None, None, self.now),
+            set(),
+        )
+        self.assertEqual(
+            f.invalidated_orders([ticket | {"side": "sell"}], self.packet, a, self.now),
+            {(f.RULE, "ordered")},
+        )

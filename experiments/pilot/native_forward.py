@@ -688,3 +688,70 @@ def observe(
             source_ok = False
         row = assess(db, initial, market_ok, source_ok)
     return dict(strategy=row, intents=intents, status=status)
+
+
+def invalidated_orders(prior_orders, packet, account, at, *, confirm=confirm_native):
+    """Return only owned decision identities whose remaining DAY order lost its source."""
+    at = stamp(at)
+    working = [
+        o
+        for o in prior_orders
+        if o.get("strategy") == RULE
+        and o.get("status") in ("acknowledged", "working")
+        and o.get("broker_id")
+    ]
+    if not working:
+        return set()
+    invalid = {(RULE, o["decision_id"]) for o in working}
+    try:
+        if not packet or not account:
+            return invalid
+        execution.account_check(account, at, None)
+        candidates = {
+            c["native_terms"]["instruction_id"]: c for c in candidate_rows(packet, at)
+        }
+    except (KeyError, ValueError, TypeError, RuntimeError, OSError, ArithmeticError):
+        return invalid
+    for order in working:
+        c = candidates.get(order["decision_id"])
+        if c is None:
+            continue
+        try:
+            t = c["native_terms"]
+            if (
+                order["account_id"] != account["account_id"]
+                or order["symbol"] != t["symbol"]
+                or order["side"] != t["side"]
+                or D(str(order["limit_price"])) != D(str(t["limit_price"]))
+                or execution.shares(order["quantity"])
+                > execution.shares(t["max_quantity"])
+                or stamp(order["expires_at"]) != stamp(t["expires_at"])
+            ):
+                continue
+            # Its own outstanding order consumes buying power. Other orders remain
+            # visible to original conflict checks. Only a broker-matched order can be excluded.
+            same = [r for r in account["orders"] if r["order_id"] == order["broker_id"]]
+            if (
+                len(same) != 1
+                or same[0].get("client_id") != order["client_id"]
+                or same[0].get("symbol") != order["symbol"]
+            ):
+                continue
+            state = {
+                **account,
+                "orders": [
+                    r for r in account["orders"] if r["order_id"] != order["broker_id"]
+                ],
+            }
+            if confirm(c, packet, at, state):
+                invalid.discard((RULE, order["decision_id"]))
+        except (
+            KeyError,
+            ValueError,
+            TypeError,
+            RuntimeError,
+            OSError,
+            ArithmeticError,
+        ):
+            continue
+    return invalid
