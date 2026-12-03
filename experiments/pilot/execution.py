@@ -218,7 +218,7 @@ def reconcile(db, a, now):
             qty, price, fee = (
                 number(f["quantity"]),
                 number(f["price"]),
-                number(f["fee_usd"]),
+                number(f["fee_usd"]) if f["fee_usd"] is not None else None,
             )
             limit = number(ticket["limit_price"])
             require(
@@ -234,7 +234,7 @@ def reconcile(db, a, now):
                 symbol=f["symbol"],
                 quantity=str(qty.normalize()),
                 price=str(price.normalize()),
-                fee_usd=str(fee.normalize()),
+                fee_usd=str(fee.normalize()) if fee is not None else None,
                 at=t.isoformat(),
                 strategy=row["strategy"],
                 decision_id=row["decision_id"],
@@ -244,11 +244,29 @@ def reconcile(db, a, now):
                 "SELECT client_id,body FROM fills WHERE id=?", (fid,)
             ).fetchone()
             if old:
+                previous = json.loads(old["body"])
+                final_fee_arrived = previous["fee_usd"] is None and fee is not None
+                if final_fee_arrived:
+                    previous["fee_usd"] = item["fee_usd"]
+                elif previous["fee_usd"] is not None and fee is None:
+                    # A temporary fee-endpoint outage cannot erase a previously
+                    # confirmed fee. All other fill attributes must still agree.
+                    item["fee_usd"] = previous["fee_usd"]
+                    fee = number(previous["fee_usd"])
                 require(
-                    old["client_id"] == row["client_id"]
-                    and old["body"] == encode(item),
+                    old["client_id"] == row["client_id"] and previous == item,
                     "broker fill differs from original reconciliation",
                 )
+                if final_fee_arrived:
+                    db.execute(
+                        "UPDATE fills SET body=? WHERE id=?", (encode(item), fid)
+                    )
+                    event(
+                        db,
+                        now,
+                        "broker_fee_finalized",
+                        dict(fill_id=fid, fee_usd=item["fee_usd"]),
+                    )
             else:
                 db.execute(
                     "INSERT INTO fills VALUES(?,?,?)",
@@ -256,7 +274,7 @@ def reconcile(db, a, now):
                 )
                 event(db, now, "reconciled_fill", item)
             filled += qty
-            fees += fee
+            fees += fee or ZERO
         require(
             {
                 v[0]
@@ -299,8 +317,28 @@ def sleeve_key(accelerated, name):
     return "accelerated_" + name if accelerated else name
 
 
+def pending_fees(db, accelerated):
+    """One whole-order fee reserve until Moomoo posts its actual order total."""
+    pending = {}
+    for order in db.execute(
+        "SELECT DISTINCT o.client_id,o.broker_id,o.fee_cap FROM orders o JOIN fills f "
+        "ON o.client_id=f.client_id WHERE (o.strategy=?)=? AND json_extract(f.body,'$.fee_usd') IS NULL",
+        (ACCELERATED, accelerated),
+    ):
+        fees = sum(
+            number(json.loads(r[0])["fee_usd"] or 0)
+            for r in db.execute(
+                "SELECT body FROM fills WHERE client_id=?", (order["client_id"],)
+            )
+        )
+        pending[order["broker_id"]] = max(ZERO, number(order["fee_cap"]) - fees)
+    return pending
+
+
 def balances(db, accelerated=False):
-    cash = number(setting(db, sleeve_key(accelerated, "capital")) or 0)
+    cash = number(setting(db, sleeve_key(accelerated, "capital")) or 0) - sum(
+        pending_fees(db, accelerated).values()
+    )
     owned = defaultdict(Decimal)
     for r in db.execute(
         "SELECT body FROM fills WHERE (json_extract(body,'$.strategy')=?)=? ORDER BY rowid",
@@ -308,7 +346,7 @@ def balances(db, accelerated=False):
     ):
         f = json.loads(r[0])
         signed = number(f["quantity"]) * (1 if f["side"] == "buy" else -1)
-        cash -= signed * number(f["price"]) + number(f["fee_usd"])
+        cash -= signed * number(f["price"]) + number(f["fee_usd"] or 0)
         owned[(f["strategy"], f["symbol"])] += signed
     require(all(v >= 0 for v in owned.values()), "negative pilot share balance")
     return cash, {k: v for k, v in owned.items() if v}
@@ -333,14 +371,18 @@ def snapshot_report(db, home):
         scope: number(setting(db, sleeve_key(scope, "capital")) or 0)
         for scope in (False, True)
     }
+    provisional = pending_fees(db, False) | pending_fees(db, True)
     open_qty = defaultdict(Decimal)
     for f in fills:
         signed = number(f["quantity"]) * (1 if f["side"] == "buy" else -1)
         key = f["strategy"], f["symbol"]
         open_qty[key] += signed
         scope = f["strategy"] == ACCELERATED
-        running_cash[scope] -= signed * number(f["price"]) + number(f["fee_usd"])
+        running_cash[scope] -= signed * number(f["price"]) + number(f["fee_usd"] or 0)
+        if f["fee_usd"] is None:
+            running_cash[scope] -= provisional.pop(f["order_id"], ZERO)
         f.update(
+            fee_status="awaiting_broker_total" if f["fee_usd"] is None else "confirmed",
             position_shares_after_fill=str(open_qty[key]),
             position_value_at_fill_price_usd=str(open_qty[key] * number(f["price"])),
             pilot_cash_after_fill_usd=str(running_cash[scope]),
@@ -351,6 +393,7 @@ def snapshot_report(db, home):
         sleeves[scope] = dict(
             capital_usd=setting(db, sleeve_key(scope, "capital")),
             cash_usd=str(cash),
+            pending_fee_reserve_usd=str(sum(pending_fees(db, scope).values())),
             positions=[
                 dict(strategy=s, symbol=t, quantity=str(q))
                 for (s, t), q in held.items()
@@ -515,7 +558,9 @@ def unsettled_sale_proceeds(db, at, accelerated=False):
         if f["side"] != "sell" or (f["strategy"] == ACCELERATED) != accelerated:
             continue
         if settlement_date(stamp(f["at"]).astimezone(NY).date()) > day.isoformat():
-            pending += number(f["price"]) * number(f["quantity"]) - number(f["fee_usd"])
+            pending += number(f["price"]) * number(f["quantity"]) - number(
+                f["fee_usd"] or 0
+            )
     return max(pending, ZERO)
 
 
@@ -535,7 +580,14 @@ def staged_cash_and_shares(db, accelerated=False):
         ]
         remain = t["quantity"] - sum(number(f["quantity"]) for f in fills)
         if t["side"] == "buy":
-            cash += remain * number(t["limit_price"]) + number(r["fee_cap"])
+            # balances() already holds the complete order fee when any
+            # partial fill awaits its fee. Otherwise reserve it on the open order.
+            fee = (
+                ZERO
+                if any(f["fee_usd"] is None for f in fills)
+                else number(r["fee_cap"])
+            )
+            cash += remain * number(t["limit_price"]) + fee
         else:
             reserved[(t["strategy"], t["symbol"])] += remain
     return cash, reserved
@@ -560,6 +612,8 @@ def observe(db, broker, a, held, cash, now, accelerated=False):
             number(setting(db, sleeve_key(accelerated, "peak")) or capital), equity
         )
         drawdown = 1 - equity / peak
+        provisional = pending_fees(db, accelerated)
+        reserved_fee = sum(provisional.values())
         with db:
             save(db, sleeve_key(accelerated, "peak"), str(peak))
             save(
@@ -571,9 +625,10 @@ def observe(db, broker, a, held, cash, now, accelerated=False):
                     exposure_usd=str(value),
                     peak_usd=str(peak),
                     drawdown=str(drawdown),
+                    pending_fee_reserve_usd=str(reserved_fee),
                 ),
             )
-            if drawdown >= Decimal(".10"):
+            if 1 - (equity + reserved_fee) / peak >= Decimal(".10"):
                 save(db, sleeve_key(accelerated, "drawdown_halt"), True)
     return quotes, value
 
@@ -734,6 +789,8 @@ def run(
             not issues and not setting(db, "accounting_halt"),
             "critical operational or accounting failure",
         )
+        if any(pending_fees(db, s) for s in ledgers):
+            return "monitoring_pending_broker_fees"
         return "drawdown_suspension" if setting(db, "drawdown_halt") else "monitoring"
     sym, side, qty, limit = order_terms(intent, now())
     strategy = intent["strategy"]
@@ -783,6 +840,10 @@ def run(
     )
     require(a["write_authorized"] is True, "broker trading permission required")
     require(side == "sell" or strategy in eligible, "strategy has not qualified")
+    require(
+        side == "sell" or not any(pending_fees(db, s) for s in ledgers),
+        "new purchases paused until broker posts actual fill fees",
+    )
     require(
         side == "sell" or not setting(db, sleeve_key(scope, "drawdown_halt")),
         "drawdown suspension",

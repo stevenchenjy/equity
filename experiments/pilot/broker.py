@@ -320,18 +320,33 @@ class Broker:
                 else:
 
                     def fetch_fee():
-                        return self._account("orders/" + oid + "/fees")
+                        value = self._account("orders/" + oid + "/fees")
+                        if value.get("total_fee") is None:
+                            raise Unavailable("broker_fee_not_posted")
+                        return value
 
-                    if max(stamp(r["at"]) for r in rows) < start - timedelta(days=2):
-                        insist(oid.isdigit(), "invalid_order_id")
-                        fees = self._daily_cache(
-                            "fees-" + oid + ".json",
-                            start,
-                            sorted(r["fill_id"] for r in rows),
-                            fetch_fee,
-                        )
-                    else:
-                        fees = fetch_fee()
+                    try:
+                        if max(stamp(r["at"]) for r in rows) < start - timedelta(
+                            days=2
+                        ):
+                            insist(oid.isdigit(), "invalid_order_id")
+                            fees = self._daily_cache(
+                                "fees-" + oid + ".json",
+                                start,
+                                sorted(r["fill_id"] for r in rows),
+                                fetch_fee,
+                            )
+                        else:
+                            fees = fetch_fee()
+                        if fees.get("total_fee") is None:
+                            raise Unavailable("broker_fee_not_posted")
+                    except Unavailable:
+                        # The broker can publish executions before its final fee.
+                        # Keep the genuine fill identity and retry fees next cycle.
+                        for r in rows:
+                            r["fee_usd"] = None
+                        fills.extend(rows)
+                        continue
                     insist(
                         str(fees["order_id"]) == oid
                         and fees["currency"] == "USD"

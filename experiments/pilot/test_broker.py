@@ -20,6 +20,7 @@ class Exchange:
         self.order = None
         self.fills = []
         self.sends = 0
+        self.cancellations = []
         self.cash_qty = 10
         self.lost = False
         self.confirm = False
@@ -27,6 +28,7 @@ class Exchange:
         self.cash = 200
         self.bid = 39.9
         self.ask = 40
+        self.fees_ready = True
 
     def request(self, path, method="GET", payload=None, query=None, token=None):
         at = Clock.now(UTC)
@@ -81,11 +83,17 @@ class Exchange:
                 if self.confirm
                 else ok(dict(order_id="222"))
             )
+        if path.endswith("/orders/222") and method == "DELETE" and self.order:
+            self.cancellations.append(dict(payload))
+            self.order.update(order_status="CANCELLED_ALL")
+            return ok({"order_id": "222"})
         if path.endswith(("/orders_history", "/orders")):
             return page("orders", [self.order] if self.order else [])
         if path.endswith(("/order_fills", "/fills_history")):
             return page("order_fills", self.fills)
         if path.endswith("/fees"):
+            if not self.fees_ready:
+                return {"s": "error"}
             return ok(dict(order_id="222", currency="USD", total_fee=".38"))
         if path.endswith("/acctradinginfo"):
             return ok(dict(max_cash_buy=str(self.cash_qty), max_position_sell=2))
@@ -234,13 +242,88 @@ class PilotRESTTests(unittest.TestCase):
                 create_time=int(now.timestamp() * 1e6),
             )
         )
+        self.exchange.fees_ready = False
         state = run()
+        self.assertEqual(state["accelerated"]["positions"][0]["quantity"], "1")
+        self.assertIsNone(state["accelerated"]["fills"][0]["fee_usd"])
+        self.assertEqual(
+            state["accelerated"]["fills"][0]["fee_status"], "awaiting_broker_total"
+        )
+        self.assertGreater(broker.D(state["accelerated"]["pending_fee_reserve_usd"]), 0)
+        self.exchange.fees_ready = True
+        state = run()
+        self.assertEqual(state["accelerated"]["pending_fee_reserve_usd"], "0")
         self.assertIsNone(state["capital_usd"])
         self.assertEqual(state["accelerated"]["capital_usd"], "20.00")
         self.assertEqual(state["accelerated"]["cash_usd"], "9.64")
         self.assertEqual(state["accelerated"]["fills"][0]["fee_usd"], "0.38")
         self.assertEqual(state["accelerated"]["positions"][0]["quantity"], "1")
         self.assertEqual(self.exchange.sends, 1)
+
+    def test_working_partial_fill_before_broker_fee_is_charged_once(self):
+        now = Clock.now(UTC)
+        intent = decision(now)
+        self.run_cycle(intent)
+        self.exchange.order.update(order_status="FILLED_PART", dealt_qty="1")
+
+        def fill(n):
+            self.exchange.fills.append(
+                dict(
+                    order_id="222",
+                    deal_id=str(n),
+                    code="US.EXM",
+                    qty="1",
+                    price="39.99",
+                    trd_side="BUY",
+                    create_time=int(now.timestamp() * 1e6),
+                )
+            )
+
+        fill(6)
+        state = self.run_cycle(None)
+        self.assertEqual(state["orders"][0]["status"], "working")
+        self.assertEqual(state["positions"][0]["quantity"], "1")
+        self.assertIsNone(state["fills"][0]["fee_usd"])
+        reserve = broker.D(state["pending_fee_reserve_usd"])
+        self.assertGreater(reserve, 0)
+        self.assertEqual(broker.D(state["cash_usd"]), broker.D("160.01") - reserve)
+        check = self.run_cycle(decision(now, "new", "YYY"))["last_check"]
+        self.assertEqual(
+            check["reason"], "new purchases paused until broker posts actual fill fees"
+        )
+        self.assertEqual(self.exchange.sends, 1)
+        self.exchange.order.update(order_status="FILLED_ALL", dealt_qty="2")
+        fill(7)
+        state = self.run_cycle(None)
+        self.assertEqual(state["positions"][0]["quantity"], "2")
+        self.assertEqual(state["pending_fee_reserve_usd"], "0")
+        self.assertEqual(state["cash_usd"], "119.64")
+        self.assertTrue(all(f["fee_status"] == "confirmed" for f in state["fills"]))
+        self.exchange.fees_ready = False
+        self.assertEqual(self.run_cycle(None)["cash_usd"], "119.64")
+
+    def test_accelerated_stop_cancels_working_order_and_confirms_terminal_state(self):
+        self.exchange.bid, self.exchange.ask = 4.9, 5
+        now = Clock.now(UTC)
+
+        def run(intent=None):
+            return execution.cycle(
+                self.home, self.b, intent, [execution.ACCELERATED], now=lambda: now
+            )
+
+        state = run(
+            decision(now, strategy=execution.ACCELERATED, quantity=1, limit_price="5")
+        )
+        self.assertEqual(state["last_check"]["status"], "broker_acknowledged")
+        execution.stop(self.home)
+        first = run()
+        self.assertTrue(first["accelerated"]["orders"][0]["cancellation_requested"])
+        self.assertEqual(len(self.exchange.cancellations), 1)
+        final = run()
+        self.assertEqual(final["accelerated"]["orders"][0]["status"], "cancelled")
+        self.assertEqual(len(self.exchange.cancellations), 1)
+        self.assertEqual(final["accelerated"]["cash_usd"], "20.00")
+        self.assertFalse(final["fills"])
 
     def test_reject_before_dispatch_and_do_not_retry_lost_ack(self):
         d = decision(Clock.now(UTC))
