@@ -20,8 +20,23 @@ PYTHON = "/Library/Frameworks/Python.framework/Versions/3.13/bin/python3.13"
 ENTRY = "experiments/operational_integration/operations/deploy.py"
 REPO = Path(__file__).resolve().parents[3]
 DOMAIN = f"gui/{os.getuid()}"
-WALL_CLOCKS = ((12, 46), (15, 46))
-# Only the initial, committed interval-only publication is eligible for in-place migration.
+SPECIAL_CLOCKS = ((12, 46), (15, 46))
+# Calendar wakes reset launchd's interval. An explicit next half hour prevents
+# a 12:46 same-slot check from delaying the first 13:00 decision until 13:16.
+WALL_CLOCKS = tuple(
+    sorted((*SPECIAL_CLOCKS, *(divmod(m, 60) for m in range(570, 961, 30))))
+)
+# Exact pre-alignment deploy.py blobs shipped with the two supplemental clocks.
+TWO_CLOCK_RELEASES = frozenset(
+    {
+        "8c66531af3ec2e1c734483e66790813607fe65167c1f91f9cbfdd3cdeb1b4b13",
+        "8cb5d9a7d128ada886cf71649caaaf667944f01913cee3705db3566ff19354d6",
+        "62e32201093aa70cf1b7408ce7bc7a6310d197145378fbebd22f89626ccaf863",
+        "95fa2c9588f18dc39fc3af5194513f7770710d2dc16791eac66b57b09cd3bba1",
+        "c5e2238ce14e1c89f468fa5f9f9747101b02e952e84bc4424a4ad00a3b75c6a9",
+        "e00d4aa29e791a28b6a8d352bf627b3545537e7c678a158fb65ba630a4306a77",
+    }
+)
 INITIAL_DEPLOY_SHA = "2b5169d770a80d110a439f8a0784665ab89cc40458ae8f412d1137d3482f0922"
 
 
@@ -178,19 +193,23 @@ def stage(home, *, extra_files=()):
     return release
 
 
-def job(home, release):
-    return dict(
+def job(home, release, deploy_hash=None):
+    clocks = SPECIAL_CLOCKS if deploy_hash in TWO_CLOCK_RELEASES else WALL_CLOCKS
+    spec = dict(
         Label=LABEL,
         ProgramArguments=args(release),
         WorkingDirectory=str(release),
         StartInterval=1800,
-        StartCalendarInterval=[dict(Hour=h, Minute=m) for h, m in WALL_CLOCKS],
+        StartCalendarInterval=[dict(Hour=h, Minute=m) for h, m in clocks],
         RunAtLoad=True,
         Umask=0o077,
         ProcessType="Background",
         StandardOutPath=str(home / "logs/publisher.log"),
         StandardErrorPath=str(home / "logs/errors.log"),
     )
+    if deploy_hash == INITIAL_DEPLOY_SHA:
+        spec.pop("StartCalendarInterval")
+    return spec
 
 
 def ctl(*a):
@@ -215,9 +234,7 @@ def inspect(home, agents):
         if rel.parent != home / "releases":
             raise ValueError("unexpected registered release root")
         manifest = verify(rel)
-        expected = job(home, rel)
-        if manifest["files"].get(ENTRY) == INITIAL_DEPLOY_SHA:
-            expected.pop("StartCalendarInterval")
+        expected = job(home, rel, manifest["files"][ENTRY])
         if actual != expected:
             raise ValueError("unsafe agent ownership")
     if loaded.returncode == 0 and (

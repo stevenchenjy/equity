@@ -273,16 +273,33 @@ class Operations(unittest.TestCase):
             worker.broker_cycle(db, NOW, call)
             self.assertEqual(calls.count(["quotes", "--symbol", "US.QQQ"]), 1)
 
-    def test_calendar_trigger_pair_and_initial_migration(self):
+    def test_market_session_alignment_and_authenticated_legacy_migration(self):
         config = deploy.job(self.store, self.store / "releases" / ("a" * 64))
         self.assertEqual(
             config["StartCalendarInterval"],
-            [{"Hour": 12, "Minute": 46}, {"Hour": 15, "Minute": 46}],
+            [dict(Hour=h, Minute=m) for h, m in deploy.WALL_CLOCKS],
+        )
+        observed = [(t["Hour"], t["Minute"]) for t in config["StartCalendarInterval"]]
+        self.assertEqual(len(observed), len(set(observed)))
+        self.assertEqual(
+            set(observed),
+            {*[(m // 60, m % 60) for m in range(570, 961, 30)], (12, 46), (15, 46)},
+        )
+        previous = deploy.job(
+            self.store, self.store, next(iter(deploy.TWO_CLOCK_RELEASES))
+        )
+        self.assertEqual(
+            previous["StartCalendarInterval"],
+            [dict(Hour=h, Minute=m) for h, m in deploy.SPECIAL_CLOCKS],
+        )
+        self.assertNotIn(
+            "StartCalendarInterval",
+            deploy.job(self.store, self.store, deploy.INITIAL_DEPLOY_SHA),
         )
         self.assertEqual(config["StartInterval"], 1800)
         trigger = '\nstream = com.apple.launchd.calendarinterval\nmonitor = UserEventAgent\ndescriptor = {\n"Minute" => 46\n"Hour" => %s\n}\n'
         self.assertEqual(
-            deploy.loaded_clocks(trigger % 15 + trigger % 12), deploy.WALL_CLOCKS
+            deploy.loaded_clocks(trigger % 15 + trigger % 12), deploy.SPECIAL_CLOCKS
         )
         with self.assertRaisesRegex(ValueError, "trigger fields"):
             deploy.loaded_clocks((trigger % 15).replace('"Hour"', '"Weekday"'))

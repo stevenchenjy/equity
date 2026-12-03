@@ -47,7 +47,7 @@ def report_service():
     cfg = plistlib.loads(path.read_bytes())
     release = Path(cfg["WorkingDirectory"])
     m = deploy.verify(release)
-    if cfg != deploy.job(deploy.HOME, release):
+    if cfg != deploy.job(deploy.HOME, release, m["files"][deploy.ENTRY]):
         raise ValueError("report service config differs from release")
     proc = subprocess.run(
         ["launchctl", "print", f"gui/{os.getuid()}/{label}"],
@@ -58,7 +58,8 @@ def report_service():
     if (
         inherited.loaded_arguments(proc.stdout) != cfg["ProgramArguments"]
         or "run interval = 1800 seconds" not in proc.stdout
-        or deploy.loaded_clocks(proc.stdout) != ((12, 46), (15, 46))
+        or deploy.loaded_clocks(proc.stdout)
+        != tuple((c["Hour"], c["Minute"]) for c in cfg.get("StartCalendarInterval", []))
     ):
         raise ValueError("loaded reporter command or clock differs")
     for name, expected in m["files"].items():
@@ -134,4 +135,6 @@ if __name__ == "__main__":
     )
     receipt = run(p.parse_args().starting_witnesses)
     print(json.dumps(receipt, indent=2, sort_keys=True))
-    raise SystemExit(int(any(v is False for v in receipt.get("production", {}).values())))
+    raise SystemExit(
+        int(any(v is False for v in receipt.get("production", {}).values()))
+    )
