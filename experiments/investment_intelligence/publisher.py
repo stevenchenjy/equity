@@ -144,6 +144,8 @@ def collect(start, view):
             "nasdaq_execution": view["nasdaq"].get("execution_trace"),
         },
     )
+    if view.get("live_pilot"):
+        result["live_pilot"] = view["live_pilot"]
     if versions.eligible(start):
         from .resolution import cases as followup
 

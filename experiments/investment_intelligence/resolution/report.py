@@ -336,4 +336,7 @@ def markdown(packet):
             "",
         ]
     )
+    from experiments.pilot import reporting
+
+    lines.extend(reporting.lines(packet.get("live_pilot")))
     return "\n".join(lines)

@@ -99,6 +99,7 @@ def files():
             "01_policies/equity_display_names.json",
         )
     )
+    names.add("experiments/pilot/reporting.py")
     intelligence = REPO / "experiments/investment_intelligence"
     for folder in ("", "instruments", "portfolio", "research", "resolution"):
         for member in (intelligence / folder).glob("*"):
@@ -146,13 +147,13 @@ def args(release, command="_run"):
     return [PYTHON, "-I", "-B", str(release / ENTRY), command]
 
 
-def stage(home):
+def stage(home, *, extra_files=()):
     from experiments.phase_vi_hardening.reporting import custody
 
     releases = custody.private_directory(home, home / "releases", create=True)
     commit = git("rev-parse", "--verify", "HEAD^{commit}").decode().strip()
     data = {}
-    for name in files():
+    for name in sorted(set(files()) | set(extra_files)):
         source = REPO / name
         if source.is_symlink() or not source.is_file():
             raise ValueError("missing runtime file: " + name)

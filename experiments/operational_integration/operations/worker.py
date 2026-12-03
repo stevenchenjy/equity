@@ -246,6 +246,11 @@ def render(r):
             "",
             f"Observed {h['observed_at']}. Broker discovery was {h['broker_auth_status']}. Open exceptions: {', '.join(h['issues']) or 'none observed'}.",
         ]
+    from experiments.pilot import reporting
+
+    text += reporting.lines(
+        r.get("live_pilot") or r.get("publication_health", {}).get("live_pilot")
+    )
     return ("\n".join(text) + "\n").encode()
 
 
@@ -466,6 +471,10 @@ def run(
             now = clock()
             data = inputs(now)
             view = data.overview()
+            if Path(home) == HOME:
+                from experiments.pilot import reporting
+
+                view["live_pilot"] = reporting.summary(now)
             view["broker_poll"] = broker
             view["quote_cost_diagnostic"] = observation
             view["actual_account_report"] = actual_account
@@ -537,6 +546,8 @@ def run(
                     investment_intelligence=analysis,
                     calendar=view["calendar"],
                 )
+                if view.get("live_pilot"):
+                    packet["publication_health"]["live_pilot"] = view["live_pilot"]
                 packet["created_at"] = now.isoformat()
                 body = encoded(packet)
                 md = render(packet)

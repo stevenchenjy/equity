@@ -1,0 +1,174 @@
+from copy import deepcopy
+from datetime import UTC, datetime, timedelta
+from hashlib import sha256
+import json
+from pathlib import Path
+import sqlite3
+from tempfile import TemporaryDirectory
+import unittest
+
+from experiments.pilot import operations, reporting
+from experiments.phase_vi.shadow.common import written
+
+
+class PilotOperations(unittest.TestCase):
+    def test_routes_require_independent_evidence_and_clear_controls(self):
+        frozen = dict(
+            strategy_id="vi-B-equity-control-1",
+            gates={"sessions_20": True, "completed_trades_5": True},
+        )
+        native = dict(
+            strategy=dict(
+                strategy_id="native-cash-limit-rth",
+                gates=dict(
+                    sessions_20=True,
+                    completed_trades_5=False,
+                    simulation_reconciled=True,
+                    market_executable=True,
+                ),
+            ),
+            status="observed",
+        )
+        controls = dict(
+            critical_clear=True,
+            account_current=True,
+            broker_permissions=True,
+            simulation_reconciled=True,
+        )
+        self.assertFalse(
+            operations.gate_candidates(
+                [deepcopy(frozen)], deepcopy(native), controls, []
+            )
+        )
+        native["strategy"]["gates"]["completed_trades_5"] = True
+        self.assertEqual(
+            operations.gate_candidates(
+                [deepcopy(frozen)], deepcopy(native), controls, []
+            ),
+            {"native-cash-limit-rth"},
+        )
+        self.assertFalse(
+            operations.gate_candidates(
+                [deepcopy(frozen)],
+                deepcopy(native),
+                controls,
+                ["unresolved_accounting"],
+            )
+        )
+        self.assertFalse(
+            operations.gate_candidates(
+                [deepcopy(frozen)],
+                deepcopy(native),
+                {**controls, "account_current": False},
+                [],
+            )
+        )
+
+    def test_prior_paper_fill_cannot_enable_own_live_order(self):
+        t = datetime(2026, 12, 3, 15, tzinfo=UTC)
+        row = dict(
+            strategy_id="native-cash-limit-rth",
+            gates=dict.fromkeys(
+                (
+                    "sessions_20",
+                    "completed_trades_5",
+                    "positive_after_costs",
+                    "risk_matched_performance",
+                    "drawdown_below_10pct",
+                    "source_integrity",
+                    "authorized_instruments",
+                    "simulation_reconciled",
+                ),
+                True,
+            ),
+        )
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            self.assertEqual(operations.qualification_time(root, row, t), t.isoformat())
+            self.assertEqual(
+                operations.qualification_time(root, row, t + timedelta(days=1)),
+                t.isoformat(),
+            )
+            row["gates"]["positive_after_costs"] = False
+            self.assertIsNone(
+                operations.qualification_time(root, row, t + timedelta(days=2))
+            )
+            row["gates"]["positive_after_costs"] = True
+            self.assertEqual(
+                operations.qualification_time(root, row, t + timedelta(days=3)),
+                (t + timedelta(days=3)).isoformat(),
+            )
+
+    def test_hashes_stale_time_and_future_source(self):
+        at = datetime(2026, 12, 3, 15, tzinfo=UTC)
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            item = dict(
+                slot="intelligence/2026-12-03/regular-1000", sealed_at=at.isoformat()
+            )
+            current = json.dumps({"issues": []}).encode()
+            written(root / "current.json", current)
+            written(
+                root / "last_attempt.json",
+                json.dumps(
+                    {
+                        "finished_at": at.isoformat(),
+                        "status": "ok",
+                        "current_json_sha256": sha256(current).hexdigest(),
+                    }
+                ).encode(),
+            )
+            with sqlite3.connect(root / "deliveries.sqlite3") as db:
+                db.execute("CREATE TABLE bundles (slot,body,sha,asof,published)")
+                body = json.dumps(item).encode()
+                db.execute(
+                    "INSERT INTO bundles VALUES(?,?,?,?,1)",
+                    (item["slot"], body, sha256(body).hexdigest(), at.isoformat()),
+                )
+            self.assertEqual(operations.latest_research(root, at), (item, []))
+            with self.assertRaises(ValueError):
+                operations.latest_research(root, at + timedelta(hours=2))
+            written(root / "current.json", b"{}")
+            with self.assertRaises(ValueError):
+                operations.latest_research(root, at)
+
+    def test_owner_report_shows_real_fees_exposure_and_stale_health(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            t = datetime(2026, 12, 3, 15, tzinfo=UTC)
+            state = dict(
+                orders=[],
+                fills=[
+                    dict(
+                        at=t.isoformat(),
+                        symbol="XYZ",
+                        quantity="2",
+                        fee_usd="0.38",
+                        price="20",
+                        position_shares_after_fill="2",
+                        position_value_at_fill_price_usd="40",
+                        rationale="sealed limit",
+                    )
+                ],
+                positions=[],
+                mark=None,
+                emergency_stop=False,
+            )
+            note = dict(
+                at=t.isoformat(),
+                strategies=[],
+                eligible_strategies=[],
+                execution=state,
+                broker_permissions=True,
+                account_current=True,
+                issues=[],
+            )
+            self.assertIn("fees 0.38 USD", operations.markdown(note))
+            self.assertIn("position value at fill 40 USD", operations.markdown(note))
+            written(root / "current.json", json.dumps(note).encode())
+            self.assertEqual(reporting.summary(t, root)["fills"], 1)
+            self.assertIn(
+                "stale", reporting.summary(t + timedelta(hours=1), root)["status"]
+            )
+            written(root / "fault.json", b"{}")
+            self.assertIn("failed", reporting.summary(t, root)["status"])

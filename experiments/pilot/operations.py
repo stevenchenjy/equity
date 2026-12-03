@@ -1,0 +1,314 @@
+"""Minute pilot callback. Research sources, real order state and forward evidence have distinct owners."""
+
+from datetime import UTC, datetime, timedelta
+import fcntl
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import sqlite3
+
+from experiments.operational_integration.operations import deploy, sources
+from experiments.phase_vi.shadow.common import NY, session, close, stamp, written
+from experiments.phase_vi_hardening.reporting import custody
+from . import execution, readiness
+
+
+def latest_research(reports, at):
+    """Verify the live publisher's health receipt and its last immutable packet."""
+    last = json.loads(custody.read(reports / "last_attempt.json", private=True))
+    age = (at - stamp(last["finished_at"])).total_seconds()
+    if last["status"] != "ok" or not 0 <= age <= 5400:
+        raise ValueError("research publisher unavailable or stale")
+    current = custody.read(reports / "current.json", private=True)
+    if sha256(current).hexdigest() != last["current_json_sha256"]:
+        raise ValueError("research publisher changed while reading")
+    with sqlite3.connect(
+        (reports / "deliveries.sqlite3").as_uri() + "?mode=ro", uri=True
+    ) as db:
+        row = db.execute(
+            "SELECT slot,body,sha FROM bundles WHERE published=1 AND slot LIKE 'intelligence/%' AND asof<=? ORDER BY rowid DESC LIMIT 1",
+            (at.isoformat(),),
+        ).fetchone()
+    if not row or sha256(row[1]).hexdigest() != row[2]:
+        raise ValueError("sealed research packet unavailable")
+    packet = json.loads(row[1])
+    if packet["slot"] != row[0] or stamp(packet["sealed_at"]) > at:
+        raise ValueError("research packet clock or slot mismatch")
+    return packet, list(json.loads(current)["issues"])
+
+
+def rth(at):
+    local = at.astimezone(NY)
+    day = local.date()
+    return (
+        session(day)
+        and local >= local.replace(hour=9, minute=30, second=0, microsecond=0)
+        and local < close(day)
+    )
+
+
+def gate_candidates(rows, native, controls, issues):
+    """Only the separately measured RTH limit pathway has a matching broker order."""
+    for row in rows:
+        row["gates"]["execution_route_verified"] = False
+        row["execution_route_status"] = (
+            "Frozen US regular closing observation. This broker adapter supports regular-session limit orders. Closing-auction execution is unverified."
+        )
+    if native:
+        row = native["strategy"]
+        if row["strategy_id"] != "native-cash-limit-rth":
+            raise ValueError("unrecognized prospective strategy identity")
+        row["gates"].update(
+            {
+                k: v
+                for k, v in controls.items()
+                if k in ("critical_clear", "account_current", "broker_permissions")
+            }
+        )
+        row["gates"]["simulation_reconciled"] = (
+            row["gates"].get("simulation_reconciled") is True
+            and controls["simulation_reconciled"]
+        )
+        row["gates"]["execution_route_verified"] = controls["simulation_reconciled"]
+        row["execution_route_status"] = native["status"]
+        rows.append(row)
+    for row in rows:
+        if issues:
+            row["gates"]["critical_clear"] = False
+        row["eligible"] = all(v is True for v in row["gates"].values())
+        row["reasons"] = [k for k, v in row["gates"].items() if v is not True]
+    return {r["strategy_id"] for r in rows if r["eligible"]}
+
+
+def qualification_time(home, row, observed):
+    """Seal when the paper thresholds first passed; the triggering paper order cannot be reused."""
+    path = home / "qualification.json"
+    historical = custody.read(path, private=True, missing=True)
+    saved = json.loads(historical) if historical else {}
+    keys = (
+        "sessions_20",
+        "completed_trades_5",
+        "positive_after_costs",
+        "risk_matched_performance",
+        "drawdown_below_10pct",
+        "source_integrity",
+        "authorized_instruments",
+        "simulation_reconciled",
+    )
+    valid = all(row["gates"].get(k) is True for k in keys)
+    since = saved.get(row["strategy_id"]) if valid else None
+    if valid and not since:
+        since = observed.isoformat()
+    if saved.get(row["strategy_id"]) != since:
+        saved[row["strategy_id"]] = since
+        written(path, json.dumps(saved, sort_keys=True).encode())
+    return since
+
+
+def markdown(report):
+    fmt = lambda v: "pending" if v is None else f"{v:.3%}"
+    state = report["execution"]
+    lines = [
+        "# Equity limited live pilot",
+        "",
+        f"Evaluated {stamp(report['at']).astimezone(NY).isoformat()}. "
+        f"{len(report['eligible_strategies'])} strategies qualify. {len(state['orders'])} pilot order records and {len(state['fills'])} actual fills.",
+        "",
+        "| Strategy | Sessions / 20 | Completed orders / 5 | Net return | Matched benchmark | Max drawdown | Open gates |",
+        "|---|---:|---:|---:|---:|---:|---|",
+    ]
+    for row in report["strategies"]:
+        reasons = ", ".join(s.replace("_", " ") for s in row["reasons"])
+        lines.append(
+            f"| {row['strategy_id']} | {row['sessions']} | {row['completed_trades']} | {fmt(row['net_return'])} | {fmt(row['benchmark_return'])} | {fmt(row['max_drawdown'])} | {reasons or 'All passed'} |"
+        )
+    lines += [
+        "",
+        "## Execution and suspension",
+        "",
+        f"Broker trading grant verified: {report['broker_permissions']}. Current verified account evidence: {report['account_current']}. Emergency stop engaged: {state['emergency_stop']}.",
+        f"Outstanding operating issues: {', '.join(report['issues']) or 'none detected'}.",
+        "The pilot reserves at most the lesser of $250 or 5% of verified Moomoo NAV and caps a submitted order at $100. A 10% peak-to-trough pilot drawdown suspends purchases.",
+        "",
+        f"Last execution check: {(state.get('last_check') or {}).get('status', 'pending')}.",
+        "",
+        "## Pilot orders and fills",
+        "",
+    ]
+    orders = {o["broker_id"]: o for o in state["orders"] if o.get("broker_id")}
+    for o in state["orders"]:
+        lines.append(
+            f"- {o.get('submitted_at')} · {o.get('strategy')} · {o['side']} {o.get('quantity')} {o['symbol']} · {o['status']} · {o.get('rationale')}"
+        )
+    for fill in state["fills"]:
+        o = orders.get(fill.get("order_id"), {})
+        lines.append(
+            f"- {fill.get('at')} · {fill.get('symbol')} · {fill.get('quantity')} shares at {fill.get('price')} USD · fees {fill.get('fee_usd')} USD · {fill.get('rationale') or o.get('rationale', 'see order record')} · resulting shares {fill.get('position_shares_after_fill')} · position value at fill {fill.get('position_value_at_fill_price_usd')} USD"
+        )
+    if not state["fills"]:
+        lines.append("The live pilot ledger has zero fills.")
+    lines += [
+        "",
+        f"Resulting pilot positions: {state['positions'] or 'none'}.",
+        f"Latest marked exposure: {(state.get('mark') or {}).get('exposure_usd', 'awaiting pilot funding')} USD.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def evaluate(home, at, broker, attested):
+    from . import broker_auth, native_forward
+
+    issues = []
+    prior = execution.status(home)
+    account = None
+    try:
+        broker_auth.credential()
+        granted = True
+    except Exception:
+        granted = False
+        issues.append("pilot_oauth_unavailable")
+    try:
+        account = broker.snapshot()
+        execution.account_check(account, datetime.now(UTC), None)
+        account_ok = True
+    except Exception as exc:
+        account = None
+        account_ok = False
+        issues.append("pilot_account_" + type(exc).__name__)
+    try:
+        packet, operating = latest_research(deploy.HOME, datetime.now(UTC))
+        issues += operating
+    except Exception as exc:
+        packet = None
+        issues.append("research_receipt_" + type(exc).__name__)
+    if prior.get("accounting_suspension") or prior.get("emergency_stop"):
+        issues.append("pilot_suspension")
+    if not attested:
+        issues.append("installed_simulation_tests_missing")
+    data = sources.Inputs(at)
+    overview = data.overview()
+    issues.extend(sources.issues(overview, at))
+    controls = dict(
+        critical_clear=not issues,
+        broker_permissions=granted,
+        account_current=account_ok,
+        market_executable=False,
+        simulation_reconciled=attested,
+    )
+    ids = [c["id"] for c in readiness.POLICY["portfolios"].values()] + ["nasdaq_126"]
+    measured = readiness.evaluate(
+        at, inputs=data, controls={sid: controls for sid in ids}
+    )
+    try:
+        native = native_forward.observe(
+            home, datetime.now(UTC), packet, account, broker.quote
+        )
+    except Exception as exc:
+        native = None
+        issues.append("native_limit_observation_" + type(exc).__name__)
+    rows = measured["strategies"]
+    eligible = gate_candidates(rows, native, controls, issues)
+    since = (
+        qualification_time(home, native["strategy"], datetime.now(UTC))
+        if native
+        else None
+    )
+    intents = [
+        i
+        for i in (native or {}).get("intents", [])
+        if i["strategy"] == "native-cash-limit-rth"
+        and (i["side"] == "sell" or since and stamp(i["decided_at"]) > stamp(since))
+    ]
+    # Only actual, prospectively sealed native limits reach this adapter.
+    actions = [
+        i
+        for i in intents
+        if i["side"] == "sell"
+        and any(
+            pos["strategy"] == i["strategy"] and pos["symbol"] == i["symbol"]
+            for pos in prior["positions"]
+        )
+        or i["side"] == "buy"
+        and i["strategy"] in eligible
+    ]
+    if not rth(datetime.now(UTC)):
+        actions = []
+    if actions or account_ok or prior["orders"]:
+        for intent in actions or [None]:
+            state = execution.cycle(home, broker, intent, eligible, issues)
+            if (state.get("last_check") or {}).get("status") == "suspended":
+                break
+    else:
+        state = prior
+    if (
+        state.get("purchase_suspension")
+        or state.get("accounting_suspension")
+        or state["emergency_stop"]
+        or (state.get("last_check") or {}).get("status") == "suspended"
+    ):
+        eligible.clear()
+        for row in rows:
+            row["eligible"] = False
+            row["gates"]["pilot_risk_clear"] = False
+            row["reasons"].append("pilot_risk_clear")
+    return dict(
+        at=datetime.now(UTC).isoformat(),
+        strategies=rows,
+        eligible_strategies=sorted(eligible),
+        broker_permissions=granted,
+        account_current=account_ok,
+        execution=state,
+        issues=sorted(set(issues)),
+        native_forward_status=(native or {}).get("status"),
+        research_slot=packet["slot"] if packet else None,
+    )
+
+
+def scheduled(home, broker, attested):
+    home = execution.root_dir(home)
+    at = datetime.now(UTC)
+    fd = os.open(home / "monitor.lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "w") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return "already_running"
+        # launchd wakes every minute. Outside trading hours a flat account needs a half-hour heartbeat.
+        last = custody.read(home / "current.json", private=True, missing=True)
+        if last:
+            prior = json.loads(last)
+            if (
+                not rth(at)
+                and not prior["execution"]["positions"]
+                and not prior["execution"]["orders"]
+                and timedelta() <= at - stamp(prior["at"]) < timedelta(minutes=30)
+                and prior["execution"]["emergency_stop"]
+                == os.path.lexists(home / "STOP")
+            ):
+                return "outside_hours_heartbeat_current"
+        try:
+            report = evaluate(home, at, broker, attested)
+        except Exception as exc:
+            # Continue reconciliation and suspend outstanding purchases on upstream failures.
+            execution.cycle(
+                home, broker, critical_issues=["readiness_evaluation_failed"]
+            )
+            written(
+                home / "fault.json",
+                json.dumps(dict(at=at.isoformat(), error=type(exc).__name__)).encode(),
+            )
+            raise
+        for file, raw in (
+            (
+                "current.json",
+                json.dumps(report, indent=2, sort_keys=True, allow_nan=False),
+            ),
+            ("readiness.md", markdown(report)),
+        ):
+            written(home / file, raw.encode())
+        fault = home / "fault.json"
+        if fault.exists():
+            fault.unlink()
+        return "evaluated"
