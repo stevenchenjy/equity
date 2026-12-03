@@ -21,7 +21,7 @@ from experiments.phase_vi.execution.calendar_clock import (
 )
 from experiments.phase_vi.shadow.common import close
 from experiments.phase_vi_hardening.reporting import custody
-from .broker_auth import Unavailable
+from .broker_auth import BeforeSubmission, Unavailable
 
 HOME = Path.home() / "Library/Application Support/EquityLivePilot"
 ZERO = Decimal(0)
@@ -748,7 +748,22 @@ def run(db, home, broker, intent, eligible, issues, now):
             db.execute("DELETE FROM orders WHERE client_id=?", (client_id,))
             event(db, now(), "stopped_before_dispatch", dict(client_id=client_id))
         raise
-    oid = broker.submit_limit(ticket)
+    try:
+        oid = broker.submit_limit(ticket)
+    except BeforeSubmission as exc:
+        # Only the transport can prove a preflight stopped before its write request.
+        with db:
+            db.execute(
+                "DELETE FROM orders WHERE client_id=? AND state='dispatching'",
+                (client_id,),
+            )
+            event(
+                db,
+                now(),
+                "broker_preflight_stopped_before_submission",
+                dict(client_id=client_id, reason=str(exc)),
+            )
+        raise
     require(isinstance(oid, str) and oid.strip(), "missing broker acknowledgement")
     with db:
         db.execute(
