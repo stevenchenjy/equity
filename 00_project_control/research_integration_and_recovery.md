@@ -20,7 +20,7 @@ Names starting with `Equity` in the table are under `~/Library/Application Suppo
 - Frozen specifications and archived research results remain versioned. Preserve their original input vintages and receipt hashes. Use a new register entry for a new research configuration.
 - Keep private broker/account evidence, local SQLite files, account settings, OAuth material and generated runtime reports outside versioned source.
 - Git already contains reproducible historical research artifacts and the maintained Graphify navigation files. Keep raw replay caches, vendor ZIPs, and background logs in their existing private storage. Review retention rules before compressing or deduplicating published evidence.
-- The older unique risk diagnostics and retained-history compression branches need independent review before integration. The November 30 CI date fix has the same patch in the maintained history at `db3964b2`.
+- The integrated workflow evaluation includes the dated issuer-risk diagnostics from `225cb33b`. The retained-history writers use verified macOS filesystem compression for eligible JSON receipts of at least 1 MiB. They preserve the existing paths and readable bytes. If compression is unavailable or fails verification, the writers publish the ordinary bytes.
 
 ## Local recovery
 

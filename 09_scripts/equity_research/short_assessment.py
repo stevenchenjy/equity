@@ -6,6 +6,7 @@ sessions and busy refresh locks never start a second full research pipeline.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import subprocess
@@ -18,7 +19,7 @@ from typing import Any, Callable
 
 from daily_common import (ET, ROOT, ExclusiveFileLock, atomic_write_json,
                           canonical_sha256, is_us_market_session_date,
-                          read_json, sha256_file)
+                          read_json, sha256_file, write_retained_history_exclusive)
 from investment_plans import CALENDAR_SOURCE, regular_close
 from decision_publication import DECISION, TEXT, HTML, MEMBERS, snapshot_paths
 from account_access import ACCOUNT_INPUTS
@@ -276,16 +277,16 @@ def _retain_journal_basis(root: Path) -> dict | None:
     if not path.exists():
         return None
     raw = _inside(root, OPPORTUNITY_JOURNAL).read_bytes()
-    digest = sha256_file(path)
+    digest = hashlib.sha256(raw).hexdigest()
     relative = RECEIPTS_REL / "inputs" / (digest + ".json")
     retained = root / relative
-    if retained.exists():
-        if sha256_file(retained) != digest:
-            raise ValueError("short_assessment_journal_basis_corrupt")
-    else:
-        retained.parent.mkdir(parents=True, exist_ok=True)
-        with retained.open("xb") as stream:
-            stream.write(raw)
+    try:
+        if not retained.exists():
+            write_retained_history_exclusive(retained, raw, root=root)
+    except FileExistsError:
+        pass  # A concurrent publisher must have retained the same bytes.
+    if sha256_file(retained) != digest:
+        raise ValueError("short_assessment_journal_basis_corrupt")
     return {"path": str(relative), "sha256": digest}
 
 
