@@ -70,11 +70,15 @@ def verify_fee_schedules(day):
     return True
 
 
-def fee_reserve(bid, day):
+def fee_reserve(bid, day, order_limit=100, held=0):
     # Bound both US-resident and nonresident individual schedules and non-retail
     # commission. One chargeable fill per whole share maximizes rounded regulatory fees.
     verify_fee_schedules(day)
-    shares = max(D(1), (D(100) / D(str(bid))).to_integral_value(rounding=ROUND_CEILING))
+    shares = max(
+        D(1),
+        D(str(held)),
+        (D(order_limit) / D(str(bid))).to_integral_value(rounding=ROUND_CEILING),
+    )
     commission = max(D("0.99"), shares * D("0.0049"))
     platform = max(D("1"), shares * D("0.01"))
     return (commission + platform + shares * D("0.05") + D("0.03")).quantize(
@@ -98,7 +102,16 @@ def exchange_list(day):
 
 # Mandates independently identified in the State Street and Invesco prospectuses.
 # No leveraged, inverse or alternative-structure ETF receives a class from its name.
+RESET_ETFS = {
+    "TQQQ": (3, False),
+    "SQQQ": (3, True),
+    "SH": (1, True),
+    "NVDL": (2, False),
+    "CONL": (2, False),
+}
+
 PASSIVE_ETFS = {
+    "SCHB": "https://www.schwabassetmanagement.com/products/schb",
     "SPY": "https://www.ssga.com/us/en/intermediary/etfs/spdr-sp-500-etf-trust-spy",
     "QQQ": "https://www.invesco.com/qqq-etf/en/home.html",
 }
@@ -128,4 +141,6 @@ def eligibility(symbol, basic, at):
         and symbol in PASSIVE_ETFS
     ):
         return "unleveraged_etf"
-    raise Unavailable("ordinary_share_or_unleveraged_fund_unverified")
+    if listing["ETF"] == "Y" and basic["stock_type"] == "ETF" and symbol in RESET_ETFS:
+        return "inverse_etf" if RESET_ETFS[symbol][1] else "leveraged_etf"
+    raise Unavailable("eligible_exchange_traded_product_unverified")

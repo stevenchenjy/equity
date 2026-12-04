@@ -1,5 +1,7 @@
 # Proposed Moomoo cash mandate
 
+Historical daytime proposal. The owner subsequently adopted the separate USD 290 experimental mandate documented in the [current pilot guide](README.md).
+
 **Awaiting explicit owner approval.** This document has no executable configuration. The existing two live authorizations and the seven registered prospective evaluations continue under their original specifications. A new live mandate would replace the two cash ceilings with one aggregate limit. An order, fill or observation from a different strategy supplies no performance evidence to a frozen experiment.
 
 ## Capital and loss rules for approval

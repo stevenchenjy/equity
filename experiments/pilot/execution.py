@@ -17,18 +17,25 @@ from experiments.phase_vi.execution.calendar_clock import (
     NY,
     regular,
     settlement_date,
+    session,
     stamp,
 )
 from experiments.phase_vi.shadow.common import close
 from experiments.phase_vi_hardening.reporting import custody
-from .broker_auth import BeforeSubmission, OwnerConfirmationRequired, Unavailable
+from .broker_auth import (
+    BeforeSubmission,
+    OrderRejected,
+    OwnerConfirmationRequired,
+    Unavailable,
+)
 
 HOME = Path.home() / "Library/Application Support/EquityLivePilot"
 ZERO = Decimal(0)
 CENT = Decimal(".01")
 TERMINAL = {"filled", "cancelled", "rejected"}
 ACCELERATED = "accelerated-cash-execution"
-ACCELERATED_LIMIT = Decimal("20.00")
+ACCELERATED_LIMIT = Decimal("290.00")
+FORMAL_ORDER_LIMIT = Decimal("100.00")
 
 
 class Blocked(ValueError):
@@ -174,6 +181,9 @@ def reconcile(db, a, now):
             if o.get("client_id") == row["client_id"]
             or (row["broker_id"] is not None and o.get("order_id") == row["broker_id"])
         ]
+        if row["state"] == "rejected" and row["broker_id"] is None:
+            require(not matches, "broker history conflicts with definitive rejection")
+            continue
         if not matches and row["state"] == "awaiting_owner_confirmation":
             raise Blocked("broker_owner_confirmation_required")
         require(len(matches) == 1, "pilot order absent or ambiguous in broker history")
@@ -415,6 +425,7 @@ def snapshot_report(db, home):
             )
         ),
         accelerated=sleeves[True],
+        experimental_close_marks=setting(db, "experimental_close_marks") or {},
         combined_capital_usd=str(
             sum(number(v["capital_usd"] or 0) for v in sleeves.values())
         ),
@@ -430,7 +441,7 @@ def status(home=HOME):
         return snapshot_report(db, home)
 
 
-def validate_quote(q, symbol, now):
+def validate_quote(q, symbol, now, *, experimental=False):
     require(
         q["verified"] is True
         and q["regular_session"] is True
@@ -440,9 +451,23 @@ def validate_quote(q, symbol, now):
     require(
         q["symbol"] == symbol
         and q["currency"] == "USD"
-        and q["kind"] in ("ordinary_stock", "unleveraged_etf")
-        and q["inverse"] is False
-        and number(q["leverage"]) == 1,
+        and (
+            (
+                q["kind"] in ("ordinary_stock", "unleveraged_etf")
+                and q["inverse"] is False
+                and number(q["leverage"]) == 1
+            )
+            or (
+                experimental
+                and (q["kind"], q["leverage"], q["inverse"])
+                in {
+                    ("leveraged_etf", 2, False),
+                    ("leveraged_etf", 3, False),
+                    ("inverse_etf", 1, True),
+                    ("inverse_etf", 3, True),
+                }
+            )
+        ),
         "instrument outside pilot authority",
     )
     day, at_close = regular(now)
@@ -592,9 +617,24 @@ def staged_cash_and_shares(db, accelerated=False):
     return cash, reserved
 
 
+def benchmark(broker, now):
+    try:
+        q = broker.quote("SPY")
+        bid, ask = validate_quote(q, "SPY", now())
+        return dict(as_of=q["as_of"], bid=str(bid), ask=str(ask))
+    except (ValueError, TypeError, KeyError, RuntimeError, OSError, ArithmeticError):
+        return None
+
+
 def observe(db, broker, a, held, cash, now, accelerated=False):
     """Use executable bid marks for inventory and retain high-water losses across restarts."""
-    quotes = {symbol: broker.quote(symbol) for symbol in sorted({k[1] for k in held})}
+    passive = benchmark(broker, now) if accelerated and held else None
+    quote = (
+        getattr(broker, "experimental_quote", broker.quote)
+        if accelerated
+        else broker.quote
+    )
+    quotes = {symbol: quote(symbol) for symbol in sorted({k[1] for k in held})}
     at = now()
     value = ZERO
     for (strategy, symbol), qty in held.items():
@@ -602,7 +642,7 @@ def observe(db, broker, a, held, cash, now, accelerated=False):
             number(a["positions"].get(symbol, 0)) == qty,
             "broker holdings and isolated pilot balance differ",
         )
-        bid, _ = validate_quote(quotes[symbol], symbol, at)
+        bid, _ = validate_quote(quotes[symbol], symbol, at, experimental=accelerated)
         value += qty * bid
     capital = setting(db, sleeve_key(accelerated, "capital"))
     if capital is not None:
@@ -622,11 +662,31 @@ def observe(db, broker, a, held, cash, now, accelerated=False):
                     as_of=at.isoformat(),
                     equity_usd=str(equity),
                     exposure_usd=str(value),
+                    bids={s: str(q["bid"]) for s, q in quotes.items()},
+                    benchmark=passive
+                    if passive
+                    and 0 <= (at - stamp(passive["as_of"])).total_seconds() <= 5
+                    else None,
                     peak_usd=str(peak),
                     drawdown=str(drawdown),
                     pending_fee_reserve_usd=str(reserved_fee),
                 ),
             )
+            day = at.astimezone(NY).date()
+            if (
+                accelerated
+                and not provisional
+                and session(day)
+                and 0 < (close(day) - at).total_seconds() <= 90
+                and not db.execute(
+                    "SELECT 1 FROM orders WHERE strategy=? AND state NOT IN ('filled','cancelled','rejected')",
+                    (ACCELERATED,),
+                ).fetchone()
+            ):
+                mark = dict(day=str(day), at=at.isoformat(), nav=str(equity))
+                history = setting(db, "experimental_close_marks") or {}
+                history[str(day)] = mark
+                save(db, "experimental_close_marks", history)
             if 1 - (equity + reserved_fee) / peak >= Decimal(".10"):
                 save(db, sleeve_key(accelerated, "drawdown_halt"), True)
     return quotes, value
@@ -649,8 +709,17 @@ def order_terms(intent, now):
         "decision expired or unavailable",
     )
     qty, limit = shares(intent["quantity"]), number(intent["limit_price"])
+    ceiling = (
+        ACCELERATED_LIMIT if intent["strategy"] == ACCELERATED else FORMAL_ORDER_LIMIT
+    )
     require(
-        limit > 0 and qty * limit <= 100, "order exceeds USD 100 or has invalid limit"
+        limit > 0
+        and (
+            side == "sell"
+            and intent["strategy"] == ACCELERATED
+            or qty * limit <= ceiling
+        ),
+        "order exceeds USD " + str(int(ceiling)) + " or has invalid limit",
     )
     return symbol, side, qty, limit
 
@@ -693,6 +762,16 @@ def run(
             )
         raise
     issues = list(issues)
+    local_ids = {
+        r[0]
+        for r in db.execute("SELECT broker_id FROM orders WHERE broker_id IS NOT NULL")
+    }
+    external_commitment = any(
+        o["status"] not in TERMINAL
+        and o.get("order_id") not in local_ids
+        and o.get("side") != "sell"
+        for o in a["orders"]
+    )
     cancel_working(
         db,
         broker,
@@ -700,6 +779,7 @@ def run(
         at,
         eligible,
         suspend_buys=bool(issues or setting(db, "accounting_halt")),
+        suspended_sleeves={True} if external_commitment else (),
         stop_all=stopped,
         invalidated_orders=invalidated_orders,
         snapshot=a,
@@ -725,6 +805,23 @@ def run(
                 or stamp(f["at"]) < first,
                 "external fill overlaps pilot inventory",
             )
+    if held and intent is None:
+        try:
+            _, closed = regular(at)
+        except ValueError:
+            closed = True
+        if closed:
+            for (_, symbol), qty in held.items():
+                require(
+                    number(a["positions"].get(symbol, 0)) == qty,
+                    "broker holdings and isolated pilot balance differ",
+                )
+            require(not stopped, "emergency stop")
+            require(
+                not issues and not setting(db, "accounting_halt"),
+                "critical operational or accounting failure",
+            )
+            return "outside_regular_market_reconciled_last_bid_mark_retained"
     try:
         quotes = {}
         values = {}
@@ -755,7 +852,13 @@ def run(
             # Preserve all cash already assigned to the other sleeve, including
             # reservations. The provider may have further reduced buying power.
             other_cash = max(ZERO, ledgers[not s][0])
-            limits[s] = min(limits[s], max(ZERO, liquid - other_cash))
+            other_capital = number(setting(db, sleeve_key(not s, "capital")) or 0)
+            limits[s] = min(
+                limits[s],
+                max(ZERO, liquid - other_cash),
+                max(ZERO, ACCELERATED_LIMIT - other_capital),
+                number(a["nav"]),
+            )
         else:
             limits[s] = min(limits[s], number(opening))
         limits[s] = limits[s].quantize(CENT, rounding=ROUND_DOWN)
@@ -767,7 +870,8 @@ def run(
         or values[s] + reserves[s][0] > limits[s]
         or reserves[s][0] > ledgers[s][0]
     }
-    if exceeded or total_reserved > liquid:
+    aggregate_exposure = sum(values.values()) + total_reserved
+    if exceeded or total_reserved > liquid or aggregate_exposure > ACCELERATED_LIMIT:
         cancel_working(
             db,
             broker,
@@ -775,7 +879,8 @@ def run(
             now(),
             eligible,
             suspended_sleeves=exceeded,
-            suspend_buys=total_reserved > liquid,
+            suspend_buys=total_reserved > liquid
+            or aggregate_exposure > ACCELERATED_LIMIT,
             invalidated_orders=invalidated_orders,
             snapshot=a,
         )
@@ -858,9 +963,13 @@ def run(
     for o in a["orders"]:
         if o["symbol"] == sym and o["status"] not in TERMINAL:
             raise Blocked("existing working order on symbol")
-    q = quotes[sym] if sym in quotes else broker.quote(sym)
+    passive = benchmark(broker, now) if scope else None
+    quote = (
+        getattr(broker, "experimental_quote", broker.quote) if scope else broker.quote
+    )
+    q = quotes[sym] if sym in quotes else quote(sym)
     at = now()
-    bid, ask = validate_quote(q, sym, at)
+    bid, ask = validate_quote(q, sym, at, experimental=scope)
     require(
         stamp(intent["expires_at"]) >= stamp(q["session_close_at"]),
         "source expires before the broker DAY limit; shorter venue order duration unverified",
@@ -870,6 +979,10 @@ def run(
         require(side == "buy" and cap > 0, "pilot funding unavailable")
         cash = cap
     if side == "buy":
+        require(
+            not (scope and external_commitment),
+            "external working order can consume experimental cash",
+        )
         pending_cancel = db.execute(
             "SELECT 1 FROM orders WHERE state IN ('working','acknowledged') AND cancel_sent=1 LIMIT 1"
         ).fetchone()
@@ -883,16 +996,29 @@ def run(
             "limit order lacks executable ask or depth",
         )
         require(
-            cost <= 100 and cost + reserve <= cash and cost + total_reserved <= liquid,
+            cost <= (ACCELERATED_LIMIT if scope else FORMAL_ORDER_LIMIT)
+            and cost + reserve <= cash
+            and cost + total_reserved <= liquid,
             "cash or order cap insufficient after fee reserve",
         )
-        require(cost + reserve + value <= cap, "pilot capital or leverage limit")
+        require(
+            cost + reserve + value <= cap
+            and cost + aggregate_exposure <= ACCELERATED_LIMIT,
+            "pilot capital or leverage limit",
+        )
+        if scope:
+            require(
+                (ask - bid) / ask <= Decimal(".01"), "spread exceeds experimental limit"
+            )
     else:
         require(
             limit <= bid and qty <= number(q["bid_size"]),
             "limit order lacks executable bid or depth",
         )
-        require(qty * max(ask, limit) + fee <= 100, "sale exceeds order cap")
+        require(
+            scope or qty * max(ask, limit) + fee <= FORMAL_ORDER_LIMIT,
+            "sale exceeds order cap",
+        )
         available_for_fee = max(
             ZERO,
             min(
@@ -937,13 +1063,23 @@ def run(
                 for obs in [q, *quotes.values()]
             ),
         ).isoformat(),
+        instrument=q["kind"],
+        **(
+            {"native_payoff": intent["native_payoff"]}
+            if scope and intent.get("native_payoff")
+            else {}
+        ),
+        benchmark=passive,
+        **({"signal": intent["signal"]} if scope and intent.get("signal") else {}),
         rationale=intent["rationale"],
         decided_at=stamp(intent["decided_at"]).isoformat(),
         expires_at=stamp(intent["expires_at"]).isoformat(),
     )
     fresh(a["as_of"], at, 60, "account")
     for held_sym, held_quote in quotes.items():
-        validate_quote(held_quote, held_sym, at)
+        validate_quote(
+            held_quote, held_sym, at, experimental=(ACCELERATED, held_sym) in held
+        )
     require(
         not os.path.lexists(home / "STOP") and at < stamp(ticket["expires_at"]),
         "emergency stop or expired decision",
@@ -983,10 +1119,15 @@ def run(
             dispatch_at < stamp(ticket["expires_at"]),
             "decision expired before dispatch",
         )
-        validate_quote(q, sym, dispatch_at)
+        validate_quote(q, sym, dispatch_at, experimental=scope)
         fresh(a["as_of"], dispatch_at, 60, "account")
         for held_sym, held_quote in quotes.items():
-            validate_quote(held_quote, held_sym, dispatch_at)
+            validate_quote(
+                held_quote,
+                held_sym,
+                dispatch_at,
+                experimental=(ACCELERATED, held_sym) in held,
+            )
     except Exception:
         with db:
             db.execute("DELETE FROM orders WHERE client_id=?", (client_id,))
@@ -1004,6 +1145,15 @@ def run(
             )
             event(db, now(), "broker_confirmation_required", dict(client_id=client_id))
         raise
+    except OrderRejected as exc:
+        with db:
+            db.execute(
+                "UPDATE orders SET state='rejected' WHERE client_id=?", (client_id,)
+            )
+            event(
+                db, now(), "broker_rejected", dict(client_id=client_id, reason=str(exc))
+            )
+        return "broker_rejected"
     except BeforeSubmission as exc:
         # Only the transport can prove a preflight stopped before its write request.
         with db:

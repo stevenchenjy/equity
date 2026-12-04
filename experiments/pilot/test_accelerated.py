@@ -18,7 +18,7 @@ class AcceleratedPilotTests(unittest.TestCase):
         self.now = stamp("2026-12-03T20:00:00+00:00")
         self.b = SimulatedBroker(self.now)
         self.b.account.update(
-            nav="317.00", settled_cash="80.00", cash_buying_power="80.00"
+            nav="317.00", settled_cash="20.00", cash_buying_power="20.00"
         )
         self.rules = {"A-only", accelerated.RULE}
         for symbol in ("EXM", "YYY", "ZZZ"):
@@ -38,6 +38,14 @@ class AcceleratedPilotTests(unittest.TestCase):
             symbol="EXM",
             case_family="earnings",
             horizon="1d",
+            scenarios={
+                k: dict(
+                    target_price=px,
+                    horizon="one session",
+                    capital_comparison_eligible=True,
+                )
+                for k, px in (("base", 14), ("bear", 9))
+            },
             native_terms=self.terms,
             eligible_for_simulated_entry=True,
             thesis="Sealed original investment decision",
@@ -97,6 +105,7 @@ class AcceleratedPilotTests(unittest.TestCase):
         duplicate = self.cycle(self.ticket("native1", strategy="A-only"))
         self.assertIn("different pilot sleeve", duplicate["last_check"]["reason"])
         self.assertFalse(self.assess()["intents"])
+        self.b.account.update(settled_cash="80", cash_buying_power="80")
         regular = self.cycle(self.ticket("original", "YYY", strategy="A-only"))
         self.assertEqual(regular["capital_usd"], "15.85")
         self.assertEqual(regular["combined_capital_usd"], "35.85")
@@ -125,6 +134,7 @@ class AcceleratedPilotTests(unittest.TestCase):
         result = self.cycle()
         self.assertTrue(result["accelerated"]["purchase_suspension"])
         self.assertFalse(result["purchase_suspension"])
+        self.b.account.update(settled_cash="80", cash_buying_power="80")
         self.cycle(self.ticket("original", "YYY", strategy="A-only"))
         self.assertEqual(len(self.b.sent), 2)
         self.cycle(self.ticket("exit", side="sell", limit_price="7.50"))
@@ -135,6 +145,12 @@ class AcceleratedPilotTests(unittest.TestCase):
         execution.stop(self.home)
         self.assertTrue(self.cycle()["emergency_stop"])
         self.assertIn(("synthetic", "SYN2"), self.b.cancelled)
+
+    def test_missing_or_illustrative_payoff_cannot_authorize_expanded_native_buy(self):
+        self.case["scenarios"]["base"]["capital_comparison_eligible"] = False
+        checked = self.assess()
+        self.assertFalse(checked["intents"])
+        self.assertIn("adopted_base_and_downside", checked["reasons"][0])
 
     def test_sale_cannot_create_cash_debit_after_price_decline(self):
         self.cycle(self.ticket())
@@ -166,7 +182,7 @@ class AcceleratedPilotTests(unittest.TestCase):
         self.case["eligible_for_simulated_entry"] = True
         self.b.quotes["EXM"]["as_of"] = (self.now - timedelta(seconds=6)).isoformat()
         self.assertFalse(self.assess()["intents"])
-        self.terms["limit_price"] = "20"
+        self.terms["limit_price"] = "290"
         self.assertIn("whole_share", self.assess()["reasons"][0])
         self.terms["limit_price"] = "10"
         self.b.quotes["EXM"].pop("as_of")

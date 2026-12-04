@@ -14,7 +14,7 @@ from experiments.investment_intelligence.resolution import reviews
 from experiments.operational_integration.operations import deploy, sources
 from experiments.phase_vi.shadow.common import NY, session, close, stamp, written
 from experiments.phase_vi_hardening.reporting import custody
-from . import execution, readiness
+from . import execution, readiness, reporting
 
 
 def latest_research(reports, at):
@@ -111,7 +111,9 @@ def reviewed_actions(actions, orders, states):
     """Both native sleeves require matching completed research for new or outstanding buys."""
     allowed, blocked, revoked = [], {}, set()
     for order in [*actions, *orders]:
-        if order["side"] != "buy":
+        if order["side"] != "buy" or (
+            order.get("strategy") == execution.ACCELERATED and order.get("signal")
+        ):
             continue
         if order.get("status") in execution.TERMINAL:
             continue
@@ -151,6 +153,38 @@ def qualification_time(home, row, observed):
     return since
 
 
+def record_opportunity_changes(home, at, scanner, native, blocked, issues):
+    """Retain the evidence for a changed disposition once in the private pilot journal."""
+    status = dict(
+        day=str(at.astimezone(NY).date()),
+        scanner=scanner["status"],
+        candidates=[s["id"] for s in scanner["candidates"]],
+        reasons=scanner["reasons"],
+        native=native["status"],
+        native_reasons=native["reasons"],
+        reviews=blocked,
+        issues=issues,
+        dispatchable=scanner.get("dispatchable_intents", 0),
+    )
+    with execution.locked(home), closing(execution.open_db(home)) as db, db:
+        if execution.setting(db, "last_opportunity_disposition") != status:
+            execution.event(
+                db,
+                at,
+                "experimental_opportunity_review",
+                dict(
+                    disposition=status,
+                    estimates=scanner["candidates"],
+                    native_sources=native["source_restrictions"],
+                ),
+            )
+            execution.save(db, "last_opportunity_disposition", status)
+        rows = db.execute(
+            "SELECT at,body FROM events WHERE kind='experimental_opportunity_review' ORDER BY sequence DESC LIMIT 6"
+        )
+        return [dict(at=when, **json.loads(raw)["disposition"]) for when, raw in rows]
+
+
 def markdown(report):
     fmt = lambda v: "pending" if v is None else f"{v:.3%}"
     state = report["execution"]
@@ -176,7 +210,7 @@ def markdown(report):
         f"Broker trading grant verified: {report['broker_permissions']}. Current verified account evidence: {report['account_current']}. Emergency stop engaged: {state['emergency_stop']}.",
         f"Broker-labeled settled USD cash: {report.get('settled_cash_field', 'pending')}.",
         f"Outstanding operating issues: {', '.join(report['issues']) or 'none detected'}.",
-        "The original strategy pilot can allocate the least of $250, 5% of verified Moomoo net assets and available cash, with a $100 order cap. The accelerated pilot has its own $20 cash limit. Both suspend purchases at a 10% drawdown.",
+        "The original strategy pilot can allocate the least of $250, 5% of verified Moomoo net assets and available cash, with a $100 order cap. Both sleeves share a $290 account ceiling inclusive of fees and working buys. Experimental decisions require no minimum number of sessions or simulated trades. Both suspend purchases at a 10% drawdown.",
         "",
         f"Last execution check: {check.get('status', 'pending')}. {check.get('reason') or ''}".rstrip(),
         f"Prospective cash DAY-limit observation: {report.get('native_forward_status') or 'pending'}.",
@@ -218,15 +252,59 @@ def markdown(report):
             or "unavailable"
         )
         lines += [
-            "## Accelerated $20 execution pilot",
+            "## Experimental cash pilot",
             "",
-            f"Latest observation: {trial['status']}. Active candidate decisions: {trial['candidates']}. Dispatchable instructions: {trial['dispatchable_intents']}.",
+            f"Latest observation: {trial['status']}. Native candidate decisions: {trial['candidates']}. Dispatchable native instructions: {trial['dispatchable_intents']}.",
             f"Decision records in the source packet: {dispositions}.",
             f"The source records these restrictions on its native instructions: {', '.join(trial['source_restrictions']) or 'none reported'}.",
             f"Restrictions or missing inputs: {reason}.",
             f"Opening capital allocated: {sleeve.get('capital_usd') or '0'} USD. Owned order records: {len(sleeve.get('orders', []))}. Actual fills: {len(sleeve.get('fills', []))}.",
             "",
         ]
+    scanner = report.get("scanner_pilot")
+    if scanner:
+        lines += [
+            "## Registered scanner decisions",
+            "",
+            scanner["status"].replace("_", " ").capitalize() + ".",
+        ]
+        for c in scanner["candidates"]:
+            lines.append(
+                f"- {c['symbol']} · {c['profile']} · {c['hold']}-session horizon · model gross {c['gross']:.2%}, standard error {c['se']:.2%}, adverse return {c['downside']:.2%}. Net payoff at live costs (USD): {c.get('expected_net_usd', 'pending executable quote')}."
+            )
+        lines.extend("- " + reason for reason in scanner["reasons"])
+        lines.append("")
+    recent = report.get("recent_opportunity_changes") or []
+    exceptions = [
+        r
+        for r in recent
+        if r["reasons"] or r["native_reasons"] or r["issues"] or r["reviews"]
+    ]
+    if exceptions:
+        lines += ["## Recent opportunity decisions", ""]
+        for row in exceptions:
+            reasons = (
+                list(row["reasons"])
+                + list(row["native_reasons"])
+                + row["issues"]
+                + list(row["reviews"].values())
+            )
+            lines.append(f"- {row['at']} · {', '.join(reasons)}.")
+        lines.append("")
+    perf = report.get("experimental_performance")
+    if perf:
+        lines += [
+            "## Experimental live performance",
+            "",
+            f"Realized USD {perf['realized_usd']}. Unrealized USD {perf['unrealized_usd']}. Confirmed fees USD {perf['fees_usd']}. Fills awaiting final fees: {perf['pending_fee_fills']}.",
+            f"Last portfolio mark: {(state['accelerated'].get('mark') or {}).get('as_of', 'no funded exposure')}.",
+            "SPY comparison uses price returns at matched fill times and the same invested dollars. Uninvested USD earns zero in the cash comparison.",
+        ]
+        for row in perf["attribution"]:
+            lines.append(
+                f"- {row['symbol']} · {row['profile']} · {row['instrument']} · realized USD {row['realized_usd']}, unrealized USD {row['unrealized_usd']}, fees USD {row['fees_usd']}, matched SPY USD {row['matched_spy_price_pnl_usd'] if row['matched_spy_price_pnl_usd'] is not None else 'unavailable'}."
+            )
+        lines.append("")
     lines += ["## Pilot orders and fills", ""]
     orders = {o["broker_id"]: o for o in state["orders"] if o.get("broker_id")}
     for o in state["orders"]:
@@ -263,7 +341,7 @@ def markdown(report):
 
 
 def evaluate(home, at, broker, attested):
-    from . import accelerated, broker_auth, native_forward
+    from . import accelerated, broker_auth, native_forward, signals
 
     issues = []
     prior = execution.status(home)
@@ -351,14 +429,19 @@ def evaluate(home, at, broker, attested):
     )
     try:
         trial = accelerated.assess(
-            home, packet, account, prior, datetime.now(UTC), broker.quote
+            home,
+            packet,
+            account,
+            prior,
+            datetime.now(UTC),
+            getattr(broker, "experimental_quote", broker.quote),
         )
     except Exception as exc:
         trial = dict(
             status="assessment_unavailable",
             candidates=0,
             intents=[],
-            limit_usd="20.00",
+            limit_usd=str(execution.ACCELERATED_LIMIT),
             reasons=[type(exc).__name__],
             controls_valid=False,
             invalidated_orders={
@@ -368,6 +451,15 @@ def evaluate(home, at, broker, attested):
                 and o["status"] not in execution.TERMINAL
             },
         )
+    systematic = signals.assess(
+        deploy.HOME,
+        account,
+        prior,
+        datetime.now(UTC),
+        getattr(broker, "experimental_quote", broker.quote),
+    )
+    invalidated.update(systematic.pop("invalid"))
+    quant_intents = systematic.pop("intents")
     issues = sorted(set(issues))
     invalidated.update(trial["invalidated_orders"])
     authorized = set(eligible)
@@ -391,6 +483,17 @@ def evaluate(home, at, broker, attested):
             ):
                 actions.append(i)
                 seen.add(i["decision_id"])
+    if attested and account_ok and granted and not issues and rth(datetime.now(UTC)):
+        if systematic["current"] and not (prior.get("accelerated") or {}).get(
+            "purchase_suspension"
+        ):
+            authorized.add(accelerated.RULE)
+        if quant_intents:
+            exit_orders = [i for i in quant_intents if i["side"] == "sell"]
+            if exit_orders:
+                actions = exit_orders
+            elif not actions and accelerated.RULE in authorized:
+                actions.extend(quant_intents)
     actions, blocked, revoked = reviewed_actions(
         actions, prior["orders"], (packet or {}).get("live_entry_reviews", {})
     )
@@ -411,8 +514,9 @@ def evaluate(home, at, broker, attested):
     trial_check["source_restrictions"] = source.get("global_native_blockers") or []
     trial_check["critical_issues"] = issues
     trial_check["dispatchable_intents"] = sum(
-        i["strategy"] == accelerated.RULE for i in actions
+        i["strategy"] == accelerated.RULE and not i.get("signal") for i in actions
     )
+    systematic["dispatchable_intents"] = sum(bool(i.get("signal")) for i in actions)
     last_action_strategy = None
     if actions or account_ok or prior["orders"]:
         for intent in actions or [None]:
@@ -449,6 +553,16 @@ def evaluate(home, at, broker, attested):
         strategies=rows,
         eligible_strategies=sorted(eligible),
         accelerated_pilot=trial_check,
+        scanner_pilot=systematic,
+        recent_opportunity_changes=record_opportunity_changes(
+            home, datetime.now(UTC), systematic, trial_check, blocked, issues
+        ),
+        experimental_shadow_comparison=reporting.shadow_comparison(state, data),
+        experimental_performance=reporting.performance(
+            state["accelerated"]["orders"],
+            state["accelerated"]["fills"],
+            state["accelerated"]["mark"],
+        ),
         broker_permissions=granted,
         account_current=account_ok,
         account_evidence={

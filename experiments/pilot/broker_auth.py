@@ -33,6 +33,10 @@ class OwnerConfirmationRequired(Unavailable):
     """The brokerage requests an additional owner action."""
 
 
+class OrderRejected(Unavailable):
+    """The broker definitively refused this request without creating an order."""
+
+
 class BeforeSubmission(Unavailable):
     """Checks failed before any order request was sent."""
 

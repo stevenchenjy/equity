@@ -214,7 +214,7 @@ class PilotOperations(unittest.TestCase):
                 status="current_authorizable_native_decision",
                 candidates=1,
                 intents=[ticket],
-                limit_usd="20.00",
+                limit_usd="290.00",
                 reasons=[],
                 controls_valid=True,
                 invalidated_orders=set(),
@@ -268,7 +268,9 @@ class PilotOperations(unittest.TestCase):
             )
             self.assertEqual(funded["accelerated_pilot"]["dispatchable_intents"], 1)
             self.assertEqual(len(broker.sent), 1)
-            self.assertEqual(funded["execution"]["accelerated"]["capital_usd"], "20.00")
+            self.assertEqual(
+                funded["execution"]["accelerated"]["capital_usd"], "290.00"
+            )
             written(home / "current.json", json.dumps(funded).encode())
             summary = reporting.summary(at, home)
             self.assertEqual(summary["accelerated"]["orders"], 1)

@@ -1,14 +1,42 @@
-"""Review current native decisions for the independent $20 cash execution pilot."""
+"""Review current native decisions for the experimental cash execution pilot."""
 
 from collections import Counter
-from datetime import UTC, datetime
 from decimal import Decimal
+from datetime import UTC, datetime
 
 from experiments.phase_vi.execution.calendar_clock import regular, stamp
 from . import execution, native_forward
 
 RULE = execution.ACCELERATED
 LIMIT = execution.ACCELERATED_LIMIT
+
+
+def valuation_payoff(case, q, quantity, limit):
+    scenarios = case.get("scenarios") or {}
+    targets = [scenarios.get(name) or {} for name in ("base", "bear")]
+    if (
+        not all(
+            v.get("capital_comparison_eligible") is True
+            and v.get("horizon")
+            and v.get("target_price") is not None
+            for v in targets
+        )
+        or targets[0]["horizon"] != targets[1]["horizon"]
+    ):
+        raise execution.Blocked("adopted_base_and_downside_payoff_pending")
+    base, bear = [execution.number(v["target_price"]) for v in targets]
+    fee = execution.number(q["fee_cap_usd"])
+    bid = execution.number(q["bid"])
+    costs = 2 * fee + quantity * (limit - min(bid, limit) + limit * Decimal(".002"))
+    net = (base - limit) * quantity - costs
+    adverse = (bear - limit) * quantity - costs
+    execution.require(bear <= base and net > 0, "base_payoff_does_not_cover_costs")
+    return dict(
+        base_net_usd=str(net),
+        adverse_usd=str(adverse),
+        horizon=targets[0]["horizon"],
+        modeled_cost_usd=str(costs),
+    )
 
 
 def revoked(orders, packet, account, at, confirm, quote, clock):
@@ -18,6 +46,7 @@ def revoked(orders, packet, account, at, confirm, quote, clock):
         dict(o, strategy=native_forward.RULE)
         for o in orders
         if o["strategy"] == RULE
+        and not o.get("signal")
         and o.get("status") in {"working", "acknowledged"}
         and o.get("broker_id")
     ]
@@ -33,7 +62,18 @@ def revoked(orders, packet, account, at, confirm, quote, clock):
             continue
         try:
             symbol = order["symbol"]
-            execution.validate_quote(quote(symbol), symbol, stamp(clock()))
+            q = quote(symbol)
+            execution.validate_quote(q, symbol, stamp(clock()), experimental=True)
+            if order["side"] == "buy":
+                case = next(
+                    c
+                    for c in packet["research"]["opportunities"]
+                    if (c.get("native_terms") or {}).get("instruction_id")
+                    == order["decision_id"]
+                )
+                valuation_payoff(
+                    case, q, order["quantity"], execution.number(order["limit_price"])
+                )
         except (
             ValueError,
             RuntimeError,
@@ -104,6 +144,21 @@ def assess(home, packet, account, prior, at, quote, *, clock=None, confirm=None)
                 for p in owned.get("positions", [])
                 if p["symbol"] == symbol
             )
+            if units:
+                fill_orders = {f["order_id"] for f in owned.get("fills", [])}
+                last_buy = next(
+                    (
+                        o
+                        for o in reversed(owned.get("orders", []))
+                        if o["symbol"] == symbol
+                        and o["side"] == "buy"
+                        and o.get("broker_id") in fill_orders
+                    ),
+                    {},
+                )
+                if last_buy.get("signal"):
+                    reasons["position_managed_by_registered_scanner"] += 1
+                    continue
             if execution.number(account["positions"].get(symbol, 0)) != units:
                 reasons["existing_broker_position_outside_accelerated_sleeve"] += 1
                 continue
@@ -119,7 +174,9 @@ def assess(home, packet, account, prior, at, quote, *, clock=None, confirm=None)
             try:
                 q = quote(symbol)
                 observed = stamp(clock())
-                bid, ask = execution.validate_quote(q, symbol, observed)
+                bid, ask = execution.validate_quote(
+                    q, symbol, observed, experimental=True
+                )
                 execution.account_check(account, observed, None)
                 fee = execution.number(q["fee_cap_usd"])
             except (
@@ -165,13 +222,21 @@ def assess(home, packet, account, prior, at, quote, *, clock=None, confirm=None)
                 )
                 qty = min(qty, int((bound - fee) / px))
             else:
-                qty = min(qty, int(units), int((Decimal(100) - fee) / max(ask, px)))
+                qty = min(qty, int(units))
             if qty < 1:
                 reasons["insufficient_cash_depth_or_owned_quantity_after_fees"] += 1
                 continue
+            payoff = None
+            if side == "buy":
+                try:
+                    payoff = valuation_payoff(case, q, qty, px)
+                except execution.Blocked as exc:
+                    reasons[str(exc)] += 1
+                    continue
             result["intents"].append(
                 dict(
                     strategy=RULE,
+                    native_payoff=payoff,
                     decision_id=ident,
                     symbol=symbol,
                     side=side,
