@@ -36,6 +36,12 @@ def payload(ticker, start, end):
 
 
 class MarketBackupTests(unittest.TestCase):
+    def test_sqqq_uses_etf_history_without_becoming_a_candidate(self):
+        universe = b2.read_csv(b2.UNIVERSE_PATH)
+
+        self.assertNotIn("SQQQ", {row["ticker"] for row in universe})
+        self.assertEqual(b2.backup_asset_classes(b2.ROOT, universe, ["SQQQ"]), {"SQQQ": "etf"})
+
     def baseline(self, root, tickers):
         value=bundle(tickers)
         atomic_write_json(root/backup.CURRENT,backup.pointer_for(root,value,'a'*64))
