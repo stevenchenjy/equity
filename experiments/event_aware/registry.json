@@ -1,0 +1,14 @@
+{
+  "version": "event-aware-1",
+  "capital": 290,
+  "profiles": ["volume_one", "conditional_mean", "conditional_uncertainty", "conditional_instrument"],
+  "minimum_observations": 30,
+  "minimum_months": 6,
+  "distribution_shrinkage": 30,
+  "uncertainty_multiplier": 1,
+  "stop_drawdown": 0.25,
+  "maximum_spread": 0.01,
+  "maximum_quote_age_seconds": 120,
+  "retire_after_sessions": 126,
+  "retire_after_exits": 30
+}
