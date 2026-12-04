@@ -82,6 +82,7 @@ def install(home=execution.HOME):
         "test_operations",
         "test_native_forward",
         "test_accelerated",
+        "test_experimental_mandate",
         "test_simulation",
     ):
         if "experiments.pilot." + name not in evidence["modules"]:

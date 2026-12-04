@@ -133,6 +133,7 @@ class Broker:
         self.account = None
         self.checked = None
         self.market = {}
+        self.positions = {}
         self.working = {}
 
     def _request(self, path, **kwargs):
@@ -376,6 +377,7 @@ class Broker:
                 power, amount(funds["us_cash"]), amount(funds["us_avl_withdrawal_cash"])
             ),
         )
+        self.positions = positions
         self.checked = start
         return dict(
             account_id=self.account,
@@ -415,7 +417,63 @@ class Broker:
     def _quote_data(self, path, payload):
         return data(self._request("quote/" + path, method="POST", payload=payload))
 
-    def quote(self, symbol):
+    def comparable_fees(self, at):
+        """Retain finalized US cash-equity fee observations from this consented account."""
+
+        def collect():
+            rows = []
+            start = at - timedelta(days=90)
+            for r in self._history_pages("orders_history", "orders", start, at):
+                side = (r.get("trd_side") or r.get("side") or "").lower()
+                if r.get("order_status") != "FILLED_ALL" or side not in ("buy", "sell"):
+                    continue
+                sym = symbol_for(r["code"])
+                qty = amount(r["dealt_qty"])
+                if (
+                    not qty
+                    or qty != qty.to_integral_value()
+                    or not r.get("dealt_avg_price")
+                ):
+                    continue
+                basic = one(
+                    self._quote_data("stock-basicinfo", {"code_list": [r["code"]]})[
+                        "basic_list"
+                    ],
+                    r["code"],
+                )
+                try:
+                    kind = broker_market.eligibility(sym, basic, at)
+                except Unavailable:
+                    continue
+                oid = order_key(r["order_id"])
+                f = self._account("orders/" + oid + "/fees")
+                if (
+                    str(f.get("order_id")) != oid
+                    or f.get("currency") != "USD"
+                    or f.get("total_fee") is None
+                ):
+                    continue
+                fee, px = amount(f["total_fee"]), amount(r["dealt_avg_price"])
+                if fee >= 0 and px > 0:
+                    rows.append(
+                        dict(
+                            side=side,
+                            quantity=str(qty),
+                            price=str(px),
+                            fee=str(fee),
+                            kind=kind,
+                        )
+                    )
+            return rows
+
+        return self._daily_cache(
+            "cash-fee-observations.json", at, "final-us-equity-90d-v1", collect
+        )
+
+    def experimental_quote(self, symbol):
+        return self.quote(symbol, experimental=True)
+
+    def quote(self, symbol, *, experimental=False):
         insist(SYMBOL.fullmatch(symbol), "invalid_us_symbol")
         now = datetime.now(UTC)
         day = now.astimezone(NY).date()
@@ -429,7 +487,19 @@ class Broker:
             code,
         )
         kind = broker_market.eligibility(symbol, basic, now)
+        insist(
+            experimental
+            or kind == "ordinary_stock"
+            or (kind == "unleveraged_etf" and symbol in {"SPY", "QQQ"}),
+            "outside_formal_instrument_authority",
+        )
         broker_market.verify_fee_schedules(day)
+        fee_samples = []
+        if experimental:
+            try:
+                fee_samples = self.comparable_fees(now)
+            except (Unavailable, ValueError, KeyError, OSError, ArithmeticError):
+                pass
         state = one(
             self._quote_data(
                 "market-state", {"code_list": [code], "is_contain_ba": True}
@@ -482,11 +552,20 @@ class Broker:
             bid_size=b["bid_size"],
             ask_size=b["ask_size"],
             session_close_at=close(day).isoformat(),
-            fee_cap_usd=str(broker_market.fee_reserve(b["bid"], day)),
-            leverage=1,
-            inverse=False,
+            fee_cap_usd=str(
+                broker_market.fee_reserve(
+                    b["bid"],
+                    day,
+                    ACCELERATED_LIMIT if experimental else 100,
+                    self.positions.get(symbol, 0) if experimental else 0,
+                )
+            ),
+            leverage=broker_market.RESET_ETFS.get(symbol, (1, False))[0],
+            inverse=broker_market.RESET_ETFS.get(symbol, (1, False))[1],
             currency="USD",
         )
+        if experimental:
+            q["fee_samples"] = fee_samples
         self.market[symbol] = q
         return q
 
@@ -520,7 +599,12 @@ class Broker:
             and SYMBOL.fullmatch(sym)
             and type(qty) is int
             and qty >= 1
-            and D(0) < price * qty <= 100
+            and price > 0
+            and (
+                ticket["strategy"] == ACCELERATED
+                and (side == "sell" or price * qty <= ACCELERATED_LIMIT)
+                or price * qty <= 100
+            )
             and ticket["cash_only"] is True
             and ticket["time_in_force"] == "DAY"
             and ticket["session"] == "regular",
@@ -545,6 +629,14 @@ class Broker:
         now = datetime.now(UTC)
         q = self.market[sym]
         if side == "buy" and ticket["strategy"] == ACCELERATED:
+            if ticket.get("signal"):
+                from .signals import validate_buy
+
+                validate_buy(ticket["signal"], q, now, qty, price)
+            insist(
+                (amount(q["ask"]) - amount(q["bid"])) / amount(q["ask"]) <= D(".01"),
+                "spread_exceeds_experimental_limit",
+            )
             insist(
                 price * qty + amount(q["fee_cap_usd"]) <= ACCELERATED_LIMIT,
                 "accelerated_order_exceeds_cash_authorization",
@@ -588,14 +680,25 @@ class Broker:
                 str(exc) if isinstance(exc, Unavailable) else "invalid_pilot_preflight"
             ) from None
         # From this point a lost reply has ambiguous acceptance. Never retry a write here.
-        result = data(
-            auth.request(
-                "/api/v1.0/accounts/" + self.account + "/orders",
-                method="POST",
-                payload=payload,
-                token=token,
-            )
+        raw = auth.request(
+            "/api/v1.0/accounts/" + self.account + "/orders",
+            method="POST",
+            payload=payload,
+            token=token,
         )
+        try:
+            result = data(raw)
+        except auth.OwnerConfirmationRequired:
+            raise
+        except Unavailable:
+            if (
+                raw.get("s") == "error"
+                and raw.get("errcode") == 344
+                and raw.get("need_order_confirm") is False
+                and not raw.get("d")
+            ):
+                raise auth.OrderRejected("broker_market_not_activated_344") from None
+            raise
         return order_key(result.get("order_id"))
 
     def cancel_order(self, account_id, order_id):

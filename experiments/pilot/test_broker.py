@@ -259,11 +259,40 @@ class PilotRESTTests(unittest.TestCase):
         state = run()
         self.assertEqual(state["accelerated"]["pending_fee_reserve_usd"], "0")
         self.assertIsNone(state["capital_usd"])
-        self.assertEqual(state["accelerated"]["capital_usd"], "20.00")
-        self.assertEqual(state["accelerated"]["cash_usd"], "9.64")
+        self.assertEqual(state["accelerated"]["capital_usd"], "200.00")
+        self.assertEqual(state["accelerated"]["cash_usd"], "189.64")
         self.assertEqual(state["accelerated"]["fills"][0]["fee_usd"], "0.38")
         self.assertEqual(state["accelerated"]["positions"][0]["quantity"], "1")
         self.assertEqual(self.exchange.sends, 1)
+
+    def test_full_experimental_ticket_and_definitive_broker_rejection(self):
+        self.exchange.cash = 292.4
+        self.exchange.bid, self.exchange.ask = 94.95, 95
+        now = Clock.now(UTC)
+        intent = decision(
+            now, strategy=execution.ACCELERATED, quantity=3, limit_price="95"
+        )
+        request = self.exchange.request
+        posted = []
+
+        def reject(path, **kwargs):
+            if kwargs.get("method") == "POST" and path.endswith("/orders"):
+                posted.append(kwargs["payload"])
+                return dict(s="error", errcode=344, need_order_confirm=False)
+            return request(path, **kwargs)
+
+        with patch.object(broker_auth, "request", side_effect=reject):
+            run = lambda i: execution.cycle(
+                self.home, self.b, i, [execution.ACCELERATED], now=lambda: now
+            )
+            self.assertEqual(run(intent)["last_check"]["status"], "broker_rejected")
+            self.assertEqual(
+                run(intent)["last_check"]["status"], "original_order_rejected"
+            )
+            self.assertEqual(run(None)["last_check"]["status"], "monitoring")
+        self.assertEqual(len(posted), 1)
+        self.assertEqual(posted[0]["qty"], "3")
+        self.assertEqual(posted[0]["price"], "95")
 
     def test_working_partial_fill_before_broker_fee_is_charged_once(self):
         now = Clock.now(UTC)
@@ -308,7 +337,7 @@ class PilotRESTTests(unittest.TestCase):
         self.assertEqual(self.run_cycle(None)["cash_usd"], "119.64")
 
     def test_accelerated_stop_cancels_working_order_and_confirms_terminal_state(self):
-        self.exchange.bid, self.exchange.ask = 4.9, 5
+        self.exchange.bid, self.exchange.ask = 4.96, 5
         now = Clock.now(UTC)
 
         def run(intent=None):
@@ -327,7 +356,7 @@ class PilotRESTTests(unittest.TestCase):
         final = run()
         self.assertEqual(final["accelerated"]["orders"][0]["status"], "cancelled")
         self.assertEqual(len(self.exchange.cancellations), 1)
-        self.assertEqual(final["accelerated"]["cash_usd"], "20.00")
+        self.assertEqual(final["accelerated"]["cash_usd"], "200.00")
         self.assertFalse(final["fills"])
 
     def test_reject_before_dispatch_and_do_not_retry_lost_ack(self):
