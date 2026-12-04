@@ -600,6 +600,30 @@ def evaluate(home, at, broker, attested):
     )
 
 
+def newer_publisher_recovery(prior, at):
+    """Wake an idle monitor when a newer publisher receipt clears a prior broker failure."""
+    blocked = {
+        "broker_authentication_required",
+        "broker_discovery_or_read_incomplete",
+        "broker_health_stale",
+        "investment_market_read_unavailable",
+    }
+    if not blocked.intersection(prior.get("issues", ())):
+        return False
+    try:
+        raw = custody.read(
+            deploy.HOME / "last_attempt.json", private=True, missing=True
+        )
+        receipt = json.loads(raw) if raw else {}
+        return (
+            receipt.get("status") == "ok"
+            and stamp(prior["at"]) < stamp(receipt["finished_at"]) <= at
+            and not blocked.intersection(receipt["issues"])
+        )
+    except (KeyError, ValueError, TypeError, OSError):
+        return False
+
+
 def scheduled(home, broker, attested, release_id=None):
     home = execution.root_dir(home)
     at = datetime.now(UTC)
@@ -622,6 +646,7 @@ def scheduled(home, broker, attested, release_id=None):
                 and timedelta() <= at - stamp(prior["at"]) < timedelta(minutes=30)
                 and prior["execution"]["emergency_stop"]
                 == os.path.lexists(home / "STOP")
+                and not newer_publisher_recovery(prior, at)
             ):
                 return "outside_hours_heartbeat_current"
         try:

@@ -188,6 +188,52 @@ class PilotOperations(unittest.TestCase):
                 self.assertEqual(evaluate.call_count, 3)
                 self.assertFalse((root / "fault.json").exists())
 
+    def test_after_hours_monitor_checks_new_publisher_recovery_on_next_tick(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            reports = root / "reports"
+            reports.mkdir(mode=0o700)
+            now = datetime.now(UTC)
+            state = dict(orders=[], positions=[], emergency_stop=False)
+            prior = dict(
+                at=(now - timedelta(minutes=2)).isoformat(),
+                execution=state,
+                issues=["broker_authentication_required"],
+                service_release="a",
+            )
+            written(root / "current.json", json.dumps(prior).encode())
+            attempt = dict(
+                status="ok",
+                finished_at=(now - timedelta(minutes=1)).isoformat(),
+                issues=["investment_market_read_unavailable"],
+            )
+            with (
+                patch.object(operations.deploy, "HOME", reports),
+                patch.object(operations, "rth", return_value=False),
+                patch.object(
+                    operations,
+                    "evaluate",
+                    return_value=dict(
+                        at=now.isoformat(),
+                        execution=state,
+                        issues=[],
+                    ),
+                ) as evaluate,
+                patch.object(operations, "markdown", return_value="Evidence"),
+            ):
+                written(reports / "last_attempt.json", json.dumps(attempt).encode())
+                self.assertEqual(
+                    operations.scheduled(root, None, True, "a"),
+                    "outside_hours_heartbeat_current",
+                )
+                self.assertFalse(evaluate.called)
+                attempt["issues"] = []
+                written(reports / "last_attempt.json", json.dumps(attempt).encode())
+                self.assertEqual(
+                    operations.scheduled(root, None, True, "a"), "evaluated"
+                )
+                evaluate.assert_called_once()
+
     def test_accelerated_dispatch_and_report_leave_strategy_qualification_independent(
         self,
     ):
