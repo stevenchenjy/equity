@@ -80,6 +80,17 @@ def files():
 
     names = set(FILES)
     names.update(
+        "experiments/market_wide/" + p
+        for p in (
+            "common.py",
+            "runtime.py",
+            "depth.py",
+            "catalysts.py",
+            "registry.json",
+            "model.json",
+        )
+    )
+    names.update(
         [
             "experiments/phase_iii/forward/specification.json",
             "experiments/operational_integration/strategy/quote_cost_registration.json",
@@ -378,6 +389,12 @@ def main():
             from experiments.investment_intelligence.resolution import cases, versions
             from datetime import datetime, UTC
 
+            from experiments.market_wide.runtime import setup as register_wide
+            import sqlite3
+            from contextlib import closing
+
+            with closing(sqlite3.connect(":memory:")) as probe:
+                register_wide(probe)
             deps()
             protocol()
             versions.eligible(datetime.now(UTC))

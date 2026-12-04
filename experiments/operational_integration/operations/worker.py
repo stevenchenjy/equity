@@ -264,6 +264,17 @@ def render(r):
     text += reporting.lines(
         r.get("live_pilot") or r.get("publication_health", {}).get("live_pilot")
     )
+    wide = r.get("market_wide") or r.get("publication_health", {}).get("market_wide")
+    if wide:
+        text.extend(
+            [
+                "",
+                "## Market-wide shadow research",
+                "",
+                f"Screen status {wide['status']}. Eligible securities {wide.get('eligible')}. "
+                f"Leading relative-volume names {', '.join(wide.get('top', [])) or 'unavailable'}.",
+            ]
+        )
     return ("\n".join(text) + "\n").encode()
 
 
@@ -492,6 +503,16 @@ def run(
                 from experiments.pilot import reporting
 
                 view["live_pilot"] = reporting.summary(now)
+                from experiments.market_wide.runtime import run as scan_market, brief
+
+                try:
+                    view["market_wide"] = brief(scan_market(home, clock()))
+                except Exception as exc:
+                    view["market_wide"] = {
+                        "status": "collection_failed",
+                        "error_class": type(exc).__name__,
+                        "reason": getattr(exc, "code", None),
+                    }
             view["broker_poll"] = broker
             view["quote_cost_diagnostic"] = observation
             view["actual_account_report"] = actual_account
@@ -563,6 +584,8 @@ def run(
                     investment_intelligence=analysis,
                     calendar=view["calendar"],
                 )
+                if view.get("market_wide"):
+                    packet["publication_health"]["market_wide"] = view["market_wide"]
                 if view.get("live_pilot"):
                     packet["publication_health"]["live_pilot"] = view["live_pilot"]
                 packet["created_at"] = now.isoformat()

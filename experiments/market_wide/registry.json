@@ -1,0 +1,13 @@
+{
+  "version": "market-wide-shadow-v1",
+  "funding": "hypothetical USD",
+  "capital": 290,
+  "first_decision_date": "2026-12-03",
+  "profiles": ["relative_volume", "adaptive_cash"],
+  "hold_sessions": 3,
+  "currency": "USD",
+  "rules": ["relative_volume", "gap_continue", "gap_reverse"],
+  "selection": "After the regular close use a verified same-session broker observation and the preceding 20 regular sessions. Rank ten by realized volatility and ten by positive relative volume. Relative volume buys the first above 2x. Adaptive ranks only comparable three-session long strategies with a positive fitted lower bound. The reduced prospective selector is separately versioned.",
+  "execution": "Paper whole shares, next regular observation of next session at a fresh displayed ask. Exit at observed bid on third held session, or observed bid following an 8% stop. Both venue size and timestamps required. Modeled standard fees and 10 bp execution cost per side. No live authority.",
+  "retirement": "Suspend entries at 25% marked drawdown or following a critical accounting or identity exception. After 126 prospective sessions and at least 30 exits retire when the upper 95% confidence bound of mean completed net trade P&L is negative. Register future changes under a distinct version with a new forward start."
+}
