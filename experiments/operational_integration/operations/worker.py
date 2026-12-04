@@ -266,15 +266,38 @@ def render(r):
     )
     wide = r.get("market_wide") or r.get("publication_health", {}).get("market_wide")
     if wide:
-        text.extend(
-            [
-                "",
-                "## Market-wide shadow research",
-                "",
-                f"Screen status {wide['status']}. Eligible securities {wide.get('eligible')}. "
-                f"Leading relative-volume names {', '.join(wide.get('top', [])) or 'unavailable'}.",
-            ]
-        )
+        text.extend(["", "## Market-wide shadow research", ""])
+        if wide.get("eligible") is None:
+            text.append(f"Broad scan status {wide['status']}.")
+        else:
+            leaders = ", ".join(wide.get("top", [])) or "none"
+            text.append(
+                f"{wide['eligible']:,} securities qualified. Leading positive relative-volume names were {leaders}."
+            )
+        if wide.get("verified_regular_sessions") is not None:
+            text.append(
+                f"Verified regular sessions since registration: {wide['verified_regular_sessions']}."
+            )
+        for key, label in (
+            ("relative_volume", "Relative volume"),
+            ("adaptive_cash", "Adaptive"),
+        ):
+            state = wide.get("profiles", {}).get(key)
+            if not state:
+                continue
+            intent = state.get("pending")
+            action = (
+                f"Pending paper decision for {intent['symbol']}."
+                if intent
+                else (
+                    "Holding simulated cash."
+                    if state["marked_exposure"] == 0
+                    else "Monitoring paper exposure."
+                )
+            )
+            text.append(
+                f"{label} paper NAV ${state['nav']:,.2f}, net P&L ${state['pnl']:,.2f}, {state['exits']} completed exits. {action}"
+            )
     return ("\n".join(text) + "\n").encode()
 
 

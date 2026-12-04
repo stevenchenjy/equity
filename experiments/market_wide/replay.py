@@ -291,7 +291,7 @@ def simulate(
                                 hold=j - e.i + 1,
                                 reason="maintenance liquidation"
                                 if maintenance
-                                else e.reason,
+                                else ("sample end" if j < e.end else e.reason),
                             )
                         )
             else:

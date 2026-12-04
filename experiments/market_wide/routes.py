@@ -96,7 +96,7 @@ def run():
                         "call_vertical",
                         "put_vertical",
                     ):
-                        if row.hold > 20:
+                        if row.hold > 20 or days > 30:
                             missing += 1
                             continue
                         h = m[max(0, i - 22) : i, 1]

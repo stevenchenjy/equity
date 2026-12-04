@@ -206,5 +206,59 @@ class ObservationTests(unittest.TestCase):
             )
 
 
+class ReplayCutoffTests(unittest.TestCase):
+    def test_sample_end_cannot_report_an_exit_from_future_bars(self):
+        import sys
+        from pathlib import Path
+        import numpy as np
+        import pandas as pd
+        from types import SimpleNamespace
+
+        from unittest.mock import patch
+
+        # The historical scripts execute in their own interpreter. Keep old, same-named
+        # registry modules from the publisher tests out of this isolated fixture.
+        with (
+            patch.dict(sys.modules),
+            patch.object(sys, "path", [str(Path(__file__).parent), *sys.path]),
+        ):
+            for name in (
+                "engine",
+                "study",
+                "signals",
+                "market",
+                "filings",
+                "replay",
+                "signals_wide",
+            ):
+                sys.modules.pop(name, None)
+            from replay import Event, Leg, simulate
+        days = pd.bdate_range("2026-11-23", periods=5)
+        tape = SimpleNamespace(
+            days=days,
+            spy=pd.DataFrame({"open": [10.0] * 5, "close": [10.0] * 5}, index=days),
+            data=lambda s: np.ones((5, 6)) * 1e8,
+        )
+        event = Event(
+            1,
+            4,
+            "momentum",
+            "ABC",
+            "",
+            "Technology",
+            0.02,
+            1e8,
+            1,
+            [Leg("ABC", 1, 10.0, (1.0, 1.02, 1.01, 0.0), (1.0, 1.0, 1.0, 1.0))],
+            "missing held mark stress",
+            False,
+        )
+        stats, legs, _, _ = simulate(
+            tape, {1: [event]}, 290, days[1], days[2], collect=True
+        )
+        self.assertEqual(legs[0]["reason"], "sample end")
+        self.assertAlmostEqual(legs[0]["pnl"], stats["pnl"])
+
+
 if __name__ == "__main__":
     unittest.main()

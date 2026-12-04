@@ -5,7 +5,7 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from common import ARCHIVE, CACHE, OUT, HERE, write_json
 
-HISTORICAL = """coverage.csv shortlists.csv.gz cohort.csv features.csv.gz features_enriched.csv.gz signals.csv.gz intraday.csv.gz intraday_coverage.json public_filings.csv.gz filing_scope.json listing_turnover.csv sector_context.csv.gz universe_totals.json annual_models.json replayed_model.json forecasts.csv.gz calibration.csv calibration_quartiles.csv leaderboard.csv trade_attribution.csv.gz annual.csv family_inference.csv joint_daily_inference.csv joint_intraday_inference.csv exceptional_days.csv exclusions.csv unpriced_signals.json instrument_routes.csv allocation_profiles.csv allocation_tickets.csv capital_model_cells.json capital_adaptive.csv conditional_results.csv relative_volume_full_exclusions.csv""".split()
+HISTORICAL = """coverage.csv shortlists.csv.gz cohort.csv features.csv.gz features_enriched.csv.gz signals.csv.gz intraday.csv.gz intraday_coverage.json public_filings.csv.gz filing_scope.json listing_turnover.csv sector_context.csv.gz universe_totals.json annual_models.json replayed_model.json forecasts.csv.gz calibration.csv calibration_quartiles.csv leaderboard.csv trade_attribution.csv.gz annual.csv family_inference.csv joint_daily_inference.csv joint_intraday_inference.csv exceptional_days.csv exclusions.csv unpriced_signals.json instrument_routes.csv allocation_profiles.csv allocation_tickets.csv capital_model_cells.json capital_adaptive.csv conditional_results.csv relative_volume_full_exclusions.csv pnl_attribution.csv""".split()
 
 
 def sha(path):
@@ -62,7 +62,13 @@ def replay():
         with ThreadPoolExecutor(3) as pool:
             futures = [
                 pool.submit(run, n)
-                for n in ("allocator", "routes", "capital_models", "volume_sensitivity")
+                for n in (
+                    "allocator",
+                    "routes",
+                    "capital_models",
+                    "volume_sensitivity",
+                    "attribution",
+                )
             ]
             for fut in futures:
                 fut.result()
