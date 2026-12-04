@@ -22,6 +22,7 @@ from latest_report_facts import REPORT_FORMS, inline_report_facts, verified_arti
 from refresh_daily_evidence import FUNDAMENTAL_FIELDS, approved_inline_tags, fundamental_row, recent_filings
 from workflow_evaluation import append_record, aware, read_jsonl
 from evidence_scope import ticker_blockers as evidence_ticker_blockers
+from retained_evidence_storage import write_retained_history_exclusive
 
 REPORT_REL = Path("04_research/company_research/research_backlog.local.json")
 MARKDOWN_REL = Path("08_reviews/current/research_backlog.local.md")
@@ -471,7 +472,7 @@ def recompose_final_view(root: Path, current: datetime, *, attention_report_hash
             if history_path.read_text() != original_text:
                 raise ValueError("research_backlog_view_history_conflict")
         else:
-            atomic_write_text(history_path, original_text)
+            write_retained_history_exclusive(history_path, original_text.encode("utf-8"), root=root)
         _append_history(root / HISTORY_REL, records, {"kind": "view_recomposed", "recorded_at": current.isoformat(),
             "prior_report_hash": prior_hash, "prior_report_path": str(history_path.relative_to(root)),
             "fundamentals_sha256_before": report["inputs"]["fundamentals_sha256_after"],

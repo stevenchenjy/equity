@@ -29,6 +29,8 @@ gmail_tokens/
 *.sqlite3-shm
 .pytest_cache/
 .ruff_cache/
+# Runtime sync uses the explicit run-log rules below.
+!/00_project_control/run_logs/**
 
 # Graphify's AST cache is reproducible local acceleration data. Keep the
 # curated graph/report artifacts, but do not add new cache entries to history.

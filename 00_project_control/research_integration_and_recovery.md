@@ -20,7 +20,7 @@ Names starting with `Equity` in the table are under `~/Library/Application Suppo
 - Frozen specifications and archived research results remain versioned. Preserve their original input vintages and receipt hashes. Use a new register entry for a new research configuration.
 - Keep private broker/account evidence, local SQLite files, account settings, OAuth material and generated runtime reports outside versioned source.
 - Git already contains reproducible historical research artifacts and the maintained Graphify navigation files. Keep raw replay caches, vendor ZIPs, and background logs in their existing private storage. Review retention rules before compressing or deduplicating published evidence.
-- The integrated workflow evaluation includes the dated issuer-risk diagnostics from `225cb33b`. The retained-history writers use verified macOS filesystem compression for eligible JSON receipts of at least 1 MiB. They preserve the existing paths and readable bytes. If compression is unavailable or fails verification, the writers publish the ordinary bytes.
+- The integrated workflow evaluation includes the dated issuer-risk diagnostics from `225cb33b`. The objective-evidence writer uses verified macOS filesystem compression for new view-history JSON receipts of at least 1 MiB. It preserves their paths and readable bytes and can publish ordinary bytes when compression is unavailable. The production strategy registry still binds its original shared decision and assessment writers.
 
 ## Local recovery
 

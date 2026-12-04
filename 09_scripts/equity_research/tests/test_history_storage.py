@@ -13,7 +13,7 @@ import unittest
 from unittest.mock import patch
 
 from _support import SCRIPT_DIR
-import daily_common as common
+import retained_evidence_storage as common
 
 
 class HistoryStorageTests(unittest.TestCase):
@@ -21,41 +21,23 @@ class HistoryStorageTests(unittest.TestCase):
         self.directory = tempfile.TemporaryDirectory(prefix="equity-history-storage-")
         self.addCleanup(self.directory.cleanup)
         self.root = Path(self.directory.name).resolve()
-        self.root_patch = patch.object(common, "ROOT", self.root)
-        self.root_patch.start()
-        self.addCleanup(self.root_patch.stop)
         warnings_patch = patch.object(common, "_HISTORY_STORAGE_WARNED", set())
         warnings_patch.start()
         self.addCleanup(warnings_patch.stop)
-        self.path = self.root / "04_research/company_research/opportunities.local/run_history/test.json"
+        self.path = self.root / "04_research/company_research/objective_evidence.local/view_history/test.json"
         self.text = '{"history": "' + 'retained source evidence ' * 60000 + '"}\n'
 
     def assert_no_temporary_files(self):
         self.assertFalse([p for p in self.root.rglob('*') if p.name.startswith('.')])
 
-    def test_current_inputs_wrong_namespaces_and_non_json_never_compress(self):
-        paths = (
-            "04_research/company_research/opportunities.local/store.json",
-            "04_research/company_research/opportunities.local/inputs/receipt.json",
-            "04_research/company_research/other.local/history/receipt.json",
-            "05_risk_and_positions/current_account_state.local.json",
-            "04_research/company_research/opportunities.local/run_history/receipt.csv",
-        )
-        with patch.object(common.sys, 'platform', 'darwin'), patch.object(common.subprocess, 'run') as run:
-            for relative in paths:
-                target = self.root / relative
-                common.atomic_write_text(target, self.text)
-                self.assertEqual(target.read_bytes(), self.text.encode())
-            run.assert_not_called()
-        self.assert_no_temporary_files()
-
     def test_small_history_and_non_darwin_keep_normal_exact_bytes(self):
         with patch.object(common.sys, 'platform', 'darwin'), patch.object(common.subprocess, 'run') as run:
-            common.atomic_write_text(self.path, 'small\r\nUnicode: é\n')
+            common.write_retained_history_exclusive(self.path, 'small\r\nUnicode: é\n'.encode(), root=self.root)
             run.assert_not_called()
         self.assertEqual(self.path.read_bytes(), 'small\r\nUnicode: é\n'.encode())
+        self.path.unlink()
         with patch.object(common.sys, 'platform', 'linux'), patch.object(common.subprocess, 'run') as run:
-            common.atomic_write_text(self.path, self.text)
+            common.write_retained_history_exclusive(self.path, self.text.encode(), root=self.root)
             run.assert_not_called()
         self.assertEqual(self.path.read_bytes(), self.text.encode())
         self.assert_no_temporary_files()
@@ -66,23 +48,26 @@ class HistoryStorageTests(unittest.TestCase):
         for error in failures:
             with self.subTest(error=type(error).__name__):
                 with patch.object(common.sys, 'platform', 'darwin'), patch.object(common.subprocess, 'run', side_effect=error):
-                    common.atomic_write_text(self.path, self.text)
+                    common.write_retained_history_exclusive(self.path, self.text.encode(), root=self.root)
                 self.assertEqual(self.path.read_bytes(), self.text.encode())
                 self.assert_no_temporary_files()
+                self.path.unlink()
 
     def test_native_decline_keeps_valid_bytes_and_cleans_stage(self):
         def ordinary_copy(command, **kwargs):
             shutil.copy2(command[-2], command[-1])
         with patch.object(common.sys, 'platform', 'darwin'), patch.object(common.subprocess, 'run', side_effect=ordinary_copy):
-            common.atomic_write_text(self.path, self.text)
+            common.write_retained_history_exclusive(self.path, self.text.encode(), root=self.root)
         self.assertEqual(self.path.read_bytes(), self.text.encode())
         self.assert_no_temporary_files()
 
     def test_eligible_native_fallback_has_one_content_free_warning_per_reason(self):
-        with self.assertLogs('daily_common', level='WARNING') as captured:
+        with self.assertLogs(common.__name__, level='WARNING') as captured:
             with patch.object(common.sys, 'platform', 'darwin'), patch.object(common.subprocess, 'run', side_effect=FileNotFoundError('native tool')):
-                common.atomic_write_text(self.path, self.text)
-                common.atomic_write_text(self.path, self.text)
+                common.write_retained_history_exclusive(self.path, self.text.encode(), root=self.root)
+                common.write_retained_history_exclusive(
+                    self.path.with_name("second.json"), self.text.encode(), root=self.root
+                )
         self.assertEqual(len(captured.records), 1)
         self.assertIn('reason=native_compression_failed', captured.output[0])
         self.assertNotIn(str(self.path), captured.output[0])
@@ -90,7 +75,7 @@ class HistoryStorageTests(unittest.TestCase):
         self.assertEqual(self.path.read_bytes(), self.text.encode())
 
     def test_exclusive_history_never_overwrites_existing_or_racing_creator(self):
-        retained = self.root / "08_reviews/analyst_followthrough.local/short_assessments/inputs/receipt.json"
+        retained = self.root / "04_research/company_research/objective_evidence.local/view_history/receipt.json"
         common.write_retained_history_exclusive(retained, b'original', root=self.root)
         with self.assertRaises(FileExistsError):
             common.write_retained_history_exclusive(retained, b'replacement', root=self.root)
@@ -117,7 +102,7 @@ class HistoryStorageTests(unittest.TestCase):
         current.parent.mkdir(parents=True)
         current.write_bytes(b'current source input remains untouched')
         guard = (current.read_bytes(), current.stat().st_ino, current.stat().st_mtime_ns)
-        common.atomic_write_text(self.path, self.text)
+        common.write_retained_history_exclusive(self.path, self.text.encode(), root=self.root)
         self.assertEqual(self.path.read_bytes(), self.text.encode())
         self.assertTrue(self.path.stat().st_flags & stat.UF_COMPRESSED)
         self.assertLess(self.path.stat().st_blocks * 512, len(self.text.encode()) // 2)
@@ -136,14 +121,15 @@ class HistoryStorageTests(unittest.TestCase):
                     os.chflags(candidate, candidate.stat().st_flags | extra)
                     return result
                 with patch.object(common.subprocess, 'run', side_effect=add_flag):
-                    common.atomic_write_text(self.path, self.text)
+                    common.write_retained_history_exclusive(self.path, self.text.encode(), root=self.root)
                 self.assertEqual(self.path.read_bytes(), self.text.encode())
                 self.assertEqual(bool(self.path.stat().st_flags & stat.UF_COMPRESSED), should_compress)
                 self.assert_no_temporary_files()
+                self.path.unlink()
 
     @unittest.skipUnless(sys.platform == 'darwin', 'native APFS integration')
     def test_native_exclusive_raw_receipt_is_compressed_and_single_linked(self):
-        receipt = self.root / '08_reviews/analyst_followthrough.local/short_assessments/inputs/receipt.json'
+        receipt = self.root / '04_research/company_research/objective_evidence.local/view_history/receipt.json'
         raw = self.text.encode()
         common.write_retained_history_exclusive(receipt, raw, root=self.root)
         self.assertEqual(hashlib.sha256(receipt.read_bytes()).digest(), hashlib.sha256(raw).digest())
@@ -162,7 +148,7 @@ class HistoryStorageTests(unittest.TestCase):
             substituted = [*command[:-2], str(wrong), str(destination)]
             return real_run(substituted, **kwargs)
         with patch.object(common.subprocess, 'run', side_effect=wrong_compressed_bytes):
-            common.atomic_write_text(self.path, self.text)
+            common.write_retained_history_exclusive(self.path, self.text.encode(), root=self.root)
         self.assertEqual(self.path.read_bytes(), self.text.encode())
         self.assertFalse(self.path.stat().st_flags & stat.UF_COMPRESSED)
         self.assert_no_temporary_files()
