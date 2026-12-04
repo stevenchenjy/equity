@@ -96,11 +96,7 @@ def run():
                     continue
                 _, instr, rule, s, budget, frac, lev, expected, n = max(choices)
                 e = lookup.get((i, rule, s))
-                if (
-                    not e
-                    or e.end >= len(tape.days)
-                    or tape.days[e.end] > pd.Timestamp(END)
-                ):
+                if not e:
                     continue
                 l = e.legs[0]
                 q = quantity(budget, l.raw, frac, False)
@@ -119,7 +115,7 @@ def run():
                     )
                     net = start_cash + v * (m - 1) - open_fee - interest
                     liquidation = lev > 1 and net < 0.30 * v * m
-                    if liquidation or j == e.end:
+                    if liquidation or j == e.end or tape.days[j] == pd.Timestamp(END):
                         cash = net - cost(v * m, q * l.units[k], True, False)
                         marks.append(cash)
                         liqs += liquidation

@@ -506,7 +506,12 @@ def run(
                 from experiments.market_wide.runtime import run as scan_market, brief
 
                 try:
+                    from experiments.market_wide.performance import (
+                        summary as wide_performance,
+                    )
+
                     view["market_wide"] = brief(scan_market(home, clock()))
+                    view["market_wide"].update(wide_performance(home, clock()))
                 except Exception as exc:
                     view["market_wide"] = {
                         "status": "collection_failed",

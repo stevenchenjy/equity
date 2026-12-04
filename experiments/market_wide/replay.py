@@ -1,10 +1,11 @@
 """Cash, conditional credit, shadow-sleeve and calibration replay for dated signals."""
 
+import json
 from collections import defaultdict
 from dataclasses import dataclass
 import numpy as np
 import pandas as pd
-from common import OUT, write_json
+from common import HERE, OUT, write_json
 from signals_wide import HOLDS, INTRA, SHORT, frame, dump
 from engine import cost, quantity, settlement_index, settlement
 from study import inference
@@ -42,6 +43,7 @@ class Event:
 
 class Tape:
     def __init__(self):
+        self.actions = json.loads((HERE / "corporate_actions.json").read_text())
         self.spy = frame("SPY")
         self.days = self.spy.index
         self.cols = ["open", "close", "raw_open", "unit", "raw_close", "dollar_vol"]
@@ -68,6 +70,8 @@ class Tape:
             return
         records = []
         for s, side in legs:
+            if s in self.actions and self.days[i] >= pd.Timestamp(self.actions[s][0]):
+                return
             m = self.data(s)
             if m is None:
                 return
@@ -79,18 +83,27 @@ class Tape:
                 return
             records.append((s, side, raw, basis, m, [], []))
         due = i + HOLDS[rule] - 1
-        if due >= len(self.days):
-            return
         stop = False
-        reason = "time exit"
+        reason = "right censored" if due >= len(self.days) else "time exit"
+        due = min(due, len(self.days) - 1)
         for j in range(i, due + 1):
             shock = False
             missing = False
+            redeemed = False
             for s, side, raw, basis, m, marks, units in records:
-                value = row.exit if intr else m[j, 0 if stop else 1]
+                value = (
+                    (float(row.exit) if row.exit != "" else np.nan)
+                    if intr
+                    else m[j, 0 if stop else 1]
+                )
                 ratio = value / basis
                 unit = m[i, 3] / m[j, 3] if m[j, 3] > 0 else 1.0
-                if not np.isfinite(ratio) or ratio <= 0:
+                if s in self.actions and self.days[j] >= pd.Timestamp(
+                    self.actions[s][0]
+                ):
+                    ratio = self.actions[s][1] / raw
+                    redeemed = True
+                elif not np.isfinite(ratio) or ratio <= 0:
                     # Conservative terminal sensitivity for an unpriceable held leg.
                     ratio = (
                         0.0 if side > 0 else max(2.0, 2 * (marks[-1] if marks else 1.0))
@@ -101,6 +114,9 @@ class Tape:
                 shock |= side * (ratio - 1) <= -0.08
             if missing:
                 reason = "missing held mark stress"
+                break
+            if redeemed:
+                reason = "verified cash corporate action"
                 break
             if stop:
                 reason = "next open stop"
@@ -349,6 +365,7 @@ def forecast(tape, events, capital=290, low_fee=False):
     for idx, e in enumerate(events):
         if (
             tape.days[e.end] > pd.Timestamp(END)
+            or e.reason == "right censored"
             or e.rank != 1
             or e.rule in INTRA | SHORT | {"momentum_63"}
         ):
@@ -478,10 +495,9 @@ def main():
     tape = Tape()
     ev, known, invalid = load_signals(tape)
     pred, models = forecast(tape, ev)
-    from common import HERE
 
     write_json(OUT / "annual_models.json", models)
-    write_json(HERE / "model.json", models[2026])
+    write_json(OUT / "replayed_model.json", models[2026])
     dump(pred, "forecasts.csv.gz")
     cal = (
         pred.assign(
@@ -692,24 +708,25 @@ def main():
     for etf in ("SPY", "QQQ"):
         f = bars(etf).loc[START:END]
         for cap in CAPITAL:
-            q = quantity(cap, f.raw_open.iloc[0], False, False)
-            v = f.raw_open.iloc[0] * q
-            endv = v * f.close.iloc[-1] / f.open.iloc[0]
-            pnl = (
-                endv - v - cost(v, q, False, False) - cost(endv, q, True, False)
-                if q
-                else 0
-            )
-            stats.append(
-                dict(
-                    rule=etf,
-                    mode="cash_buy_hold",
-                    capital=cap,
-                    pnl=pnl,
-                    ending=cap + pnl,
-                    trades=int(q > 0),
+            for fractional in (False, True):
+                q = quantity(cap, f.raw_open.iloc[0], fractional, False)
+                v = f.raw_open.iloc[0] * q
+                endv = v * f.close.iloc[-1] / f.open.iloc[0]
+                pnl = (
+                    endv - v - cost(v, q, False, False) - cost(endv, q, True, False)
+                    if q
+                    else 0
                 )
-            )
+                stats.append(
+                    dict(
+                        rule=etf,
+                        mode="fractional_buy_hold" if fractional else "cash_buy_hold",
+                        capital=cap,
+                        pnl=pnl,
+                        ending=cap + pnl,
+                        trades=int(q > 0),
+                    )
+                )
     cohort = pd.read_csv(OUT / "cohort.csv")
     c = cohort[(cohort.day >= START) & (cohort.day <= END) & (cohort.prior > 0)]
     for col in ["observed_return", "loss_stress"]:

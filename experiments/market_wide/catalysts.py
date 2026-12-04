@@ -1,6 +1,6 @@
 """A bounded deterministic SEC research queue. Bind facts to filing availability."""
 
-import gzip, json, time, threading
+import gzip, json, time, threading, os
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from urllib.request import Request, urlopen
@@ -10,6 +10,8 @@ UA = "Equity public financial research contact research@public.example.org"
 
 
 def download(url):
+    if os.environ.get("EQUITY_WIDE_OFFLINE") == "1":
+        raise FileNotFoundError("public source not in retained vintage")
     with urlopen(Request(url, headers={"User-Agent": UA}), timeout=12) as r:
         return r.read()
 

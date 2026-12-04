@@ -302,6 +302,15 @@ def scheduled(
         reviews.dispatch(db, home, reviewer)
         return current(db, home, "already_published")
     packet = collector(start, {**view, "tracked_cases": tracking_cohort(db, start)})
+    if "resolution" in packet and view.get("market_wide", {}).get("material_filings"):
+        discovery = packet["resolution"]["discovery"]
+        leads = discovery.setdefault("leads", [])
+        known = {entry["evidence_key"] for entry in leads}
+        leads.extend(
+            entry
+            for entry in view["market_wide"]["material_filings"]
+            if entry["evidence_key"] not in known
+        )
     track_outcomes = "resolution" in packet and journal.stamp(start) >= journal.stamp(
         counterfactual.protocol()["registered_at"]
     )

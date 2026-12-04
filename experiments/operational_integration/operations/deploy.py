@@ -85,6 +85,7 @@ def files():
             "common.py",
             "runtime.py",
             "depth.py",
+            "performance.py",
             "catalysts.py",
             "registry.json",
             "model.json",

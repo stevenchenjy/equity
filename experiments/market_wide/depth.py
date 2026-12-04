@@ -1,5 +1,6 @@
 """Select bounded deeper observations from the preceding screen. No model invocation."""
 
+from datetime import datetime, timedelta
 from experiments.operational_integration.broker.adapter import rows
 from experiments.investment_intelligence.instruments.market import collect
 from experiments.market_wide.catalysts import recent
@@ -14,7 +15,7 @@ def read_bars(reader, names, day):
                 dict(
                     symbol="US." + s,
                     start=str(day),
-                    end=str(day),
+                    end=str(day + timedelta(days=1)),
                     ktype=6,
                     autype=0,
                     num=80,
@@ -30,8 +31,7 @@ def read_bars(reader, names, day):
                         k: r.get(k)
                         for k in (
                             "date",
-                            "time",
-                            "timestamp",
+                            "time_key",
                             "open",
                             "high",
                             "low",
@@ -41,8 +41,13 @@ def read_bars(reader, names, day):
                     }
                     for r in bars
                     if str(r.get("date")) == str(day).replace("-", "")
+                    and 0
+                    < (r.get("time_key") or 0)
+                    <= datetime.fromisoformat(rec["received_at"]).timestamp() * 1000
                 ],
             )
+            if not output[s]["bars"]:
+                output[s]["error"] = "no_completed_five_minute_bars"
         except Exception as exc:
             output[s] = dict(error=getattr(exc, "code", type(exc).__name__))
     return output

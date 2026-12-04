@@ -210,9 +210,15 @@ def intraday(short):
             if b is None:
                 continue
             b = b.reindex(ts)
-            if not b[["open", "high", "low", "close", "volume"]].notna().all().all():
+            valid = b[["open", "high", "low", "close", "volume"]].notna().all(axis=1)
+            counts["complete"] = counts.get("complete", 0) + int(valid.all())
+            daily = frame(row.symbol)
+            if (
+                daily.empty
+                or row.price_day not in daily.index
+                or abs(daily.at[row.price_day, "raw_close"] / row.raw - 1) >= 0.012
+            ):
                 continue
-            counts["complete"] = counts.get("complete", 0) + 1
             vw = (
                 (b.high + b.low + b.close) / 3 * b.volume
             ).cumsum() / b.volume.cumsum()
@@ -223,11 +229,11 @@ def intraday(short):
                     (b.close.shift() < 0.99 * vw.shift()) & (b.close >= 0.99 * vw),
                 ),
             ]:
-                hits = np.flatnonzero(cond.to_numpy())
+                hits = np.flatnonzero((cond & valid.cummin()).to_numpy())
                 hits = hits[(hits >= 6) & (hits < len(b) - 1)]
                 if len(hits):
                     k = hits[0] + 1
-                    if b.volume.iloc[k] <= 0:
+                    if not np.isfinite(b.open.iloc[k]) or not b.volume.iloc[k] > 0:
                         continue
                     found.append(
                         dict(
@@ -244,7 +250,9 @@ def intraday(short):
                             bar_match=True,
                             entry_time=ts[k],
                             entry=b.open.iloc[k],
-                            exit=b.close.iloc[-1],
+                            exit=b.close.iloc[-1]
+                            if np.isfinite(b.close.iloc[-1])
+                            else daily.raw_close.get(index[i], np.nan),
                         )
                     )
     df = pd.DataFrame(found)

@@ -196,7 +196,11 @@ def run():
     batch.stdin.close()
     batch.wait()
     pd.DataFrame(coverage).to_csv(OUT / "coverage.csv", index=False)
-    pd.DataFrame(selected).to_csv(OUT / "shortlists.csv.gz", index=False)
+    pd.DataFrame(selected).to_csv(
+        OUT / "shortlists.csv.gz",
+        index=False,
+        compression={"method": "gzip", "mtime": 0},
+    )
     pd.DataFrame(cohort).to_csv(OUT / "cohort.csv", index=False)
     write_json(
         CACHE / "baselines.json",

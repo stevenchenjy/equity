@@ -17,6 +17,9 @@ def run():
     )
     # Comparison calendar uses the same underlying entries/exits in every route and capital.
     # This deliberately holds the signal selection fixed and never invents an option-chain fill.
+    intraday = pd.read_csv(OUT / "intraday.csv.gz").set_index(
+        ["entry_day", "rule", "symbol"]
+    )
     tape = Tape()
     products = {
         s: bars(s) for s in ("NVDL", "NVDD", "TQQQ", "SQQQ", "CONL", "CONI", "SPY")
@@ -64,6 +67,24 @@ def run():
                         continue
                     raw = m[i, 2]
                     close = m[j, 0 if row.reason == "next open stop" else 1]
+                    if (
+                        row.reason == "verified cash corporate action"
+                        and s in tape.actions
+                    ):
+                        close = tape.actions[s][1] * m[i, 0] / raw
+                    if rule in ("opening_range", "vwap_recovery"):
+                        if instr in (
+                            "issuer_2x",
+                            "issuer_inverse",
+                            "index_3x",
+                            "index_inverse",
+                            "hedged_stock",
+                        ):
+                            missing += 1
+                            continue
+                        point = intraday.loc[(str(row.entry.date()), rule, s)]
+                        raw = point.entry
+                        close = point.exit * m[i, 0] / raw
                     if not np.isfinite(raw + close) or raw <= 0:
                         missing += 1
                         continue

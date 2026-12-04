@@ -139,5 +139,72 @@ class BroadMarketTests(unittest.TestCase):
         self.assertEqual(previous(date(2026, 11, 27)), date(2026, 11, 25))
 
 
+class ObservationTests(unittest.TestCase):
+    def test_history_request_preserves_completed_broker_bar_clock(self):
+        from experiments.market_wide.depth import read_bars
+        from unittest.mock import Mock
+
+        reader = Mock()
+        t = datetime(2026, 12, 3, 15, 0, tzinfo=UTC)
+
+        def bar(at):
+            return {
+                "date": 20261203,
+                "time_key": int(at.timestamp() * 1000),
+                "open": 10,
+                "high": 11,
+                "low": 9,
+                "close": 10,
+                "volume": 1,
+            }
+
+        from datetime import timedelta
+
+        reader.read.return_value = dict(
+            received_at=t.isoformat(),
+            payload_sha256="test",
+            data={"kline_list": [bar(t), bar(t + timedelta(minutes=5))]},
+        )
+        r = read_bars(reader, ["ABC"], t.date())
+        self.assertEqual(reader.read.call_args.args[1]["end"], "2026-12-04")
+        self.assertEqual(len(r["ABC"]["bars"]), 1)
+        self.assertEqual(r["ABC"]["bars"][0]["time_key"], int(t.timestamp() * 1000))
+
+    def test_research_gate_uses_accession_once(self):
+        import tempfile
+        from pathlib import Path
+        from experiments.market_wide.performance import summary
+        from experiments.investment_intelligence.resolution.cases import lead
+
+        at = datetime(2026, 12, 3, 20, tzinfo=UTC)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / "market-wide"
+            root.mkdir()
+            db = sqlite3.connect(root / "research.sqlite3")
+            self.addCleanup(db.close)
+            setup(db)
+            filing = dict(
+                form="8-K",
+                items="2.02",
+                accepted=at.isoformat(),
+                source="https://www.sec.gov/test",
+                accession="x",
+            )
+            import json
+
+            for slot in ["a", "b"]:
+                db.execute(
+                    "INSERT INTO records VALUES(?,?)",
+                    (slot, json.dumps(dict(deep={"filings": {"ABC": [filing]}}))),
+                )
+            db.commit()
+            found = summary(Path(folder), at)["material_filings"]
+            self.assertEqual(len(found), 1)
+            self.assertEqual(
+                found[0]["evidence_key"],
+                lead("material_filing", "ABC", "x", "original source")["evidence_key"],
+            )
+
+
 if __name__ == "__main__":
     unittest.main()
