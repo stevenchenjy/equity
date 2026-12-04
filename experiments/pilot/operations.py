@@ -162,6 +162,7 @@ def record_opportunity_changes(home, at, scanner, native, blocked, issues):
         reasons=scanner["reasons"],
         native=native["status"],
         native_reasons=native["reasons"],
+        household_source_diagnostics=native.get("household_source_diagnostics", []),
         reviews=blocked,
         issues=issues,
         dispatchable=scanner.get("dispatchable_intents", 0),
@@ -256,7 +257,8 @@ def markdown(report):
             "",
             f"Latest observation: {trial['status']}. Native candidate decisions: {trial['candidates']}. Dispatchable native instructions: {trial['dispatchable_intents']}.",
             f"Decision records in the source packet: {dispositions}.",
-            f"The source records these restrictions on its native instructions: {', '.join(trial['source_restrictions']) or 'none reported'}.",
+            f"Applicable restrictions from the native decision source: {', '.join(trial['source_restrictions']) or 'none reported'}.",
+            f"Chase and household diagnostics for the original workflow: {', '.join(trial.get('household_source_diagnostics', [])) or 'none reported'}. Experimental funding uses the verified Moomoo account.",
             f"Restrictions or missing inputs: {reason}.",
             f"Opening capital allocated: {sleeve.get('capital_usd') or '0'} USD. Owned order records: {len(sleeve.get('orders', []))}. Actual fills: {len(sleeve.get('fills', []))}.",
             "",
@@ -483,21 +485,28 @@ def evaluate(home, at, broker, attested):
             ):
                 actions.append(i)
                 seen.add(i["decision_id"])
-    if attested and account_ok and granted and not issues and rth(datetime.now(UTC)):
-        if systematic["current"] and not (prior.get("accelerated") or {}).get(
-            "purchase_suspension"
-        ):
-            authorized.add(accelerated.RULE)
-        if quant_intents:
-            exit_orders = [i for i in quant_intents if i["side"] == "sell"]
-            if exit_orders:
-                actions = exit_orders
-            elif not actions and accelerated.RULE in authorized:
-                actions.extend(quant_intents)
+    scanner_operating = (
+        attested and account_ok and granted and not issues and rth(datetime.now(UTC))
+    )
+    scanner_can_buy = (
+        scanner_operating
+        and systematic["current"]
+        and not (prior.get("accelerated") or {}).get("purchase_suspension")
+    )
+    if scanner_can_buy:
+        authorized.add(accelerated.RULE)
+    if scanner_operating:
+        exit_orders = [i for i in quant_intents if i["side"] == "sell"]
+        if exit_orders:
+            actions = exit_orders
     actions, blocked, revoked = reviewed_actions(
         actions, prior["orders"], (packet or {}).get("live_entry_reviews", {})
     )
     invalidated.update(revoked)
+    # A pending review on a legacy instruction must not crowd out an otherwise
+    # eligible independent scanner purchase.
+    if not actions and scanner_can_buy:
+        actions.extend(i for i in quant_intents if i["side"] == "buy")
     if not rth(datetime.now(UTC)) or issues:
         actions = []
     trial_check = {
@@ -511,7 +520,11 @@ def evaluate(home, at, broker, attested):
         )
     )
     source = (packet or {}).get("research", {}).get("discovery_inputs", {})
-    trial_check["source_restrictions"] = source.get("global_native_blockers") or []
+    blockers = source.get("global_native_blockers") or []
+    trial_check["source_restrictions"] = accelerated.experimental_blockers(blockers)
+    trial_check["household_source_diagnostics"] = [
+        code for code in blockers if accelerated.household_only(code)
+    ]
     trial_check["critical_issues"] = issues
     trial_check["dispatchable_intents"] = sum(
         i["strategy"] == accelerated.RULE and not i.get("signal") for i in actions

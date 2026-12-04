@@ -11,6 +11,37 @@ RULE = execution.ACCELERATED
 LIMIT = execution.ACCELERATED_LIMIT
 
 
+# These codes describe the production Chase ledger or combined household allocation.
+# Order-scoped, market, thesis and Moomoo account checks are evaluated separately.
+HOUSEHOLD_ONLY = frozenset(
+    {
+        "shared_account_values_unverified",
+        "household_chase_ledger_requires_reconciliation",
+        "household_chase_marks_unverified",
+        "household_chase_total_conflict",
+        "household_chase_allocation_marks_conflict",
+        "household_allocation_policy_unverified",
+        "household_total_invalid",
+    }
+)
+
+
+def household_only(code):
+    return code in HOUSEHOLD_ONLY or code.startswith(
+        "household_chase_close_unverified_"
+    )
+
+
+def confirm_experimental(case, packet, now, account):
+    return native_forward.confirm_native(
+        case, packet, now, account, filter_global_blockers=experimental_blockers
+    )
+
+
+def experimental_blockers(blockers):
+    return [code for code in blockers if not household_only(code)]
+
+
 def valuation_payoff(case, q, quantity, limit):
     scenarios = case.get("scenarios") or {}
     targets = [scenarios.get(name) or {} for name in ("base", "bear")]
@@ -89,7 +120,7 @@ def revoked(orders, packet, account, at, confirm, quote, clock):
 def assess(home, packet, account, prior, at, quote, *, clock=None, confirm=None):
     """Return authorizable proposals. The executor rechecks cash, ownership, exposure and data at dispatch."""
     clock = clock or (lambda: datetime.now(UTC))
-    confirm = confirm or native_forward.confirm_native
+    confirm = confirm or confirm_experimental
     at = stamp(at)
     owned = prior.get("accelerated", {})
     orders = prior["orders"]

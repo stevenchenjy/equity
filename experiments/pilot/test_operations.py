@@ -238,7 +238,7 @@ class PilotOperations(unittest.TestCase):
         self,
     ):
         from contextlib import ExitStack
-        from . import accelerated, broker_auth, execution, native_forward
+        from . import accelerated, broker_auth, execution, native_forward, signals
         from .test_execution import SimulatedBroker, decision
 
         at = datetime(2026, 12, 3, 17, tzinfo=UTC)
@@ -286,7 +286,16 @@ class PilotOperations(unittest.TestCase):
             )
             packet = {
                 "slot": "example",
-                "research": {"opportunities": [{"status": "eligible"}]},
+                "research": {
+                    "opportunities": [{"status": "eligible"}],
+                    "discovery_inputs": {
+                        "global_native_blockers": [
+                            "household_chase_marks_unverified",
+                            "shared_account_values_unverified",
+                            "market_gate_failed",
+                        ]
+                    },
+                },
             }
             with patch.object(
                 operations,
@@ -306,6 +315,38 @@ class PilotOperations(unittest.TestCase):
                 self.assertEqual(
                     paused["execution"]["last_check"]["status"], "monitoring"
                 )
+                scanner_order = ticket | {
+                    "decision_id": "quant-example",
+                    "signal": {"profile": "example"},
+                }
+                with (
+                    TemporaryDirectory() as scanner_tmp,
+                    patch.object(
+                        signals,
+                        "assess",
+                        return_value=dict(
+                            invalid=set(),
+                            intents=[scanner_order],
+                            current=True,
+                            reasons=[],
+                            candidates=[],
+                            status="positive_executable_decision",
+                        ),
+                    ),
+                ):
+                    scanner_broker = SimulatedBroker(at)
+                    scanner_broker.quotes["EXM"] = broker.quotes["EXM"]
+                    scanner_broker.account.update(cash_usd="85", withdrawable_usd="85")
+                    independent = operations.evaluate(
+                        Path(scanner_tmp).resolve(), at, scanner_broker, True
+                    )
+                    self.assertEqual(
+                        independent["scanner_pilot"]["dispatchable_intents"], 1
+                    )
+                    self.assertEqual(
+                        [o["decision_id"] for o in scanner_broker.sent],
+                        ["quant-example"],
+                    )
                 packet["live_entry_reviews"] = {ticket["decision_id"]: "completed"}
                 funded = operations.evaluate(home, at, broker, True)
             self.assertEqual(funded["eligible_strategies"], [])
@@ -313,6 +354,17 @@ class PilotOperations(unittest.TestCase):
                 [r["strategy_id"] for r in funded["strategies"]], ["frozen"]
             )
             self.assertEqual(funded["accelerated_pilot"]["dispatchable_intents"], 1)
+            self.assertEqual(
+                funded["accelerated_pilot"]["source_restrictions"],
+                ["market_gate_failed"],
+            )
+            self.assertEqual(
+                funded["accelerated_pilot"]["household_source_diagnostics"],
+                [
+                    "household_chase_marks_unverified",
+                    "shared_account_values_unverified",
+                ],
+            )
             self.assertEqual(len(broker.sent), 1)
             self.assertEqual(
                 funded["execution"]["accelerated"]["capital_usd"], "290.00"

@@ -287,7 +287,7 @@ def candidate_rows(packet, now):
     return sorted(result, key=lambda c: c["native_terms"]["instruction_id"])
 
 
-def confirm_native(case, packet, now, account):
+def confirm_native(case, packet, now, account, *, filter_global_blockers=None):
     """Bind terms to the still-current native generation and the recorded account checks."""
     _, capital, publication = live_source.publication(live_source.RUNTIME, now)
     if not publication or stamp(publication) != stamp(
@@ -313,7 +313,10 @@ def confirm_native(case, packet, now, account):
         or c.get("implementation") != case["native_terms"]
     ):
         return False
-    return conditions(case, packet, account, now, capital.get("global_blockers", []))
+    blockers = capital.get("global_blockers", [])
+    if filter_global_blockers is not None:
+        blockers = filter_global_blockers(blockers)
+    return conditions(case, packet, account, now, blockers)
 
 
 def conditions(case, packet, account, now, global_blockers):

@@ -1,12 +1,14 @@
 """Independent sleeve accounting and a routed current decision using an offline broker."""
 
 from datetime import timedelta
+from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from experiments.phase_vi.shadow.common import close, stamp
-from . import accelerated, execution
+from . import accelerated, execution, native_forward
 from .test_execution import SimulatedBroker, decision
 
 
@@ -62,7 +64,7 @@ class AcceleratedPilotTests(unittest.TestCase):
             research={"opportunities": [self.case]},
         )
 
-    def assess(self, **kwargs):
+    def assess(self, *, confirm=lambda *args: True, **kwargs):
         return accelerated.assess(
             self.home,
             self.packet,
@@ -71,7 +73,7 @@ class AcceleratedPilotTests(unittest.TestCase):
             self.now,
             self.b.quote,
             clock=lambda: self.now,
-            confirm=lambda *args: True,
+            confirm=confirm,
             **kwargs,
         )
 
@@ -87,6 +89,79 @@ class AcceleratedPilotTests(unittest.TestCase):
             symbol,
             **(dict(strategy=strategy, quantity=1, limit_price="10") | terms),
         )
+
+    def test_household_only_gate_excluded_in_experiment_but_preserved_in_formal(self):
+        self.terms.update(
+            cancel_conditions=[
+                "Skip on material adverse evidence or any failed strategy/data/risk gate.",
+                "Skip if current holdings, complete order inventory or execution funds differ from the recorded inputs.",
+            ],
+            sizing_basis="original_units_cap_and_independent_shadow_cash_or_owned_units",
+        )
+        self.packet["research"]["production_publication_at"] = self.packet["sealed_at"]
+        self.packet["resolution"] = {
+            "cases": [{k: self.case[k] for k in ("symbol", "case_family", "horizon")}]
+        }
+        self.packet["portfolio"] = {
+            "accounts": {
+                "moomoo": dict(
+                    complete_positions=True,
+                    nav_reconciles=True,
+                    as_of=self.now.isoformat(),
+                    holdings=[],
+                    settled_cash="292.40",
+                )
+            }
+        }
+        self.b.account.update(
+            nav="292.65",
+            settled_cash="292.40",
+            reported_settled_cash="292.40",
+            cash_buying_power="292.40",
+        )
+        evidence = self.home / "sealed-native-source"
+        evidence.write_bytes(b"fixture")
+        cap = dict(
+            source_bindings={evidence.name: sha256(b"fixture").hexdigest()},
+            _verified_member="fixture",
+            global_blockers=[
+                "household_chase_ledger_requires_reconciliation",
+                "household_chase_marks_unverified",
+                "shared_account_values_unverified",
+            ],
+        )
+        publication = (None, cap, self.packet["sealed_at"])
+        source = {"EXM": {"status": "PROPOSED", "implementation": self.terms}}
+        with (
+            patch.object(native_forward.live_source, "RUNTIME", self.home),
+            patch.object(
+                native_forward.live_source, "publication", return_value=publication
+            ),
+            patch.object(
+                native_forward.registry,
+                "audit",
+                return_value=({"status": "verified"}, source),
+            ),
+        ):
+            self.assertFalse(
+                native_forward.confirm_native(
+                    self.case, self.packet, self.now, self.b.account
+                )
+            )
+            order = self.assess(confirm=None)["intents"][0]
+            self.assertEqual(order["quantity"], 20)
+            self.cycle(order)
+            self.assertEqual(self.b.sent[0]["account_id"], self.b.account["account_id"])
+            self.assertFalse(self.assess(confirm=None)["invalidated_orders"])
+
+            cap["global_blockers"].append("market_gate_failed")
+            self.assertTrue(self.assess(confirm=None)["invalidated_orders"])
+            cap["global_blockers"].pop()
+            self.b.account["reported_settled_cash"] = "19"
+            self.assertTrue(self.assess(confirm=None)["invalidated_orders"])
+            self.b.account["reported_settled_cash"] = "292.40"
+            evidence.write_bytes(b"altered")
+            self.assertTrue(self.assess(confirm=None)["invalidated_orders"])
 
     def test_real_decision_gate_then_sized_order_fee_and_separate_funded_ledgers(self):
         a = self.assess()
