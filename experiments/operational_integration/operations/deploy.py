@@ -79,6 +79,9 @@ def files():
     from experiments.phase_vi.shadow.install import FILES
 
     names = set(FILES)
+    from experiments.event_aware.runtime import FILES as event_files
+
+    names.update("experiments/event_aware/" + filename for filename in event_files)
     names.update(
         "experiments/market_wide/" + p
         for p in (
@@ -207,6 +210,10 @@ def stage(home, *, extra_files=()):
 
 def job(home, release, deploy_hash=None):
     clocks = SPECIAL_CLOCKS if deploy_hash in TWO_CLOCK_RELEASES else WALL_CLOCKS
+    if (release / "experiments/event_aware/runtime.py").is_file():
+        clocks = tuple(
+            sorted(set(clocks) | {divmod(m, 60) for m in range(570, 960, 10)})
+        )
     spec = dict(
         Label=LABEL,
         ProgramArguments=args(release),
@@ -396,6 +403,10 @@ def main():
 
             with closing(sqlite3.connect(":memory:")) as probe:
                 register_wide(probe)
+            from experiments.event_aware.runtime import setup as register_events
+
+            with closing(sqlite3.connect(":memory:")) as probe:
+                register_events(probe)
             deps()
             protocol()
             versions.eligible(datetime.now(UTC))

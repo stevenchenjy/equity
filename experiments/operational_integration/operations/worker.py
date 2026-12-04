@@ -278,6 +278,38 @@ def render(r):
             text.append(
                 f"Verified regular sessions since registration: {wide['verified_regular_sessions']}."
             )
+        if event := wide.get("event_aware"):
+            text += [
+                "",
+                "### Event-aware research accounts",
+                "",
+                f"Observation status {event['status']}.",
+                "",
+            ]
+            for key, state in event.get("profiles", {}).items():
+                text.append(
+                    f"- {key.replace('_', ' ')} had paper NAV ${state['nav']:.2f}, net P&L ${state['pnl']:.2f}, {state['exits']} closed trades and {state['regular_sessions']} observed regular sessions."
+                )
+                if state["exits"]:
+                    text.append(
+                        f"  Win rate {state['win_rate']:.1%}, expectancy ${state['expectancy']:.2f}, execution costs ${state['costs']:.2f} and observed drawdown {state['drawdown']:.1%}."
+                    )
+                if state["missed_gains"] or state["avoided_losses"]:
+                    text.append(
+                        f"  Deferred signals had {state['missed_gains']} gains and {state['avoided_losses']} losses at their registered horizons."
+                    )
+            confirmed = [
+                sym + " " + e["category"].replace("_", " ")
+                for sym, e in event.get("events", {}).items()
+                if e.get("confirmed")
+            ]
+            if confirmed:
+                text.extend(
+                    [
+                        "",
+                        "Confirmed public events include " + ", ".join(confirmed) + ".",
+                    ]
+                )
         for key, label in (
             ("relative_volume", "Relative volume"),
             ("adaptive_cash", "Adaptive"),
@@ -489,6 +521,19 @@ def run(
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             return {"status": "already_running"}
+        if Path(home) == HOME:
+            from experiments.event_aware import runtime as event_runtime
+
+            wake = clock().astimezone(NY)
+            if (
+                570 <= wake.hour * 60 + wake.minute < 960
+                and wake.minute // 10 in (1, 2, 4, 5)
+                and not (wake.hour in (12, 15) and 46 <= wake.minute < 50)
+            ):
+                if not event_runtime.fast_window(wake):
+                    return {"status": "outside_shortlist_session"}
+                result = event_runtime.run(home, clock)
+                return {"status": result["status"], "event_slot": result.get("slot")}
         db = open_store(home)
         prior_issues = []
         try:
@@ -528,12 +573,20 @@ def run(
                 view["live_pilot"] = reporting.summary(now)
                 from experiments.market_wide.runtime import run as scan_market, brief
 
+                broad_record, prior_history = None, {}
                 try:
                     from experiments.market_wide.performance import (
                         summary as wide_performance,
                     )
 
-                    view["market_wide"] = brief(scan_market(home, clock()))
+                    try:
+                        prior_history = event_runtime.history(
+                            home, clock().astimezone(NY).date()
+                        )
+                    except (OSError, ValueError, sqlite3.Error):
+                        prior_history = {}
+                    broad_record = scan_market(home, clock())
+                    view["market_wide"] = brief(broad_record)
                     view["market_wide"].update(wide_performance(home, clock()))
                 except Exception as exc:
                     view["market_wide"] = {
@@ -541,6 +594,27 @@ def run(
                         "error_class": type(exc).__name__,
                         "reason": getattr(exc, "code", None),
                     }
+                try:
+                    event_record = event_runtime.run(
+                        home, clock, broad_record, prior_history
+                    )
+                    view["market_wide"]["event_aware"] = event_record
+                    material = {
+                        x["evidence_key"]: x
+                        for x in view["market_wide"].get("material_filings", [])
+                    }
+                    material.update(
+                        {
+                            x["evidence_key"]: x
+                            for x in event_record.get("material_filings", [])
+                        }
+                    )
+                    view["market_wide"]["material_filings"] = list(material.values())
+                except Exception as exc:
+                    view["market_wide"]["event_aware"] = dict(
+                        status="event_collection_failed",
+                        error_class=type(exc).__name__,
+                    )
             view["broker_poll"] = broker
             view["quote_cost_diagnostic"] = observation
             view["actual_account_report"] = actual_account
