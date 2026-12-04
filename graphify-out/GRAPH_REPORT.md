@@ -1,11 +1,11 @@
 # Graph Report - earnings-alpha-research  (2026-12-03)
 
 ## Corpus Check
-- 1267 files · ~1,075,816 words
+- 1268 files · ~1,075,972 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 11913 nodes · 30120 edges · 695 communities (543 shown, 152 thin omitted)
+- 11913 nodes · 30120 edges · 696 communities (543 shown, 153 thin omitted)
 - Extraction: 83% EXTRACTED · 17% INFERRED · 0% AMBIGUOUS · INFERRED: 5081 edges (avg confidence: 0.79)
 - Token cost: 0 input · 0 output
 
@@ -709,6 +709,7 @@
 - Equity Phase VI research platform
 - figures.py
 - What does the implementation add to the same idea?
+- BAC.NetIncomeLoss
 
 ## God Nodes (most connected - your core abstractions)
 1. `canonical_sha256()` - 288 edges
@@ -737,7 +738,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (695 total, 152 thin omitted)
+## Communities (696 total, 153 thin omitted)
 
 ### Community 0 - "run_runtime_scheduler.py"
 Cohesion: 0.11
@@ -788,7 +789,7 @@ Cohesion: 0.13
 Nodes (52): _append_ledger_event(), _archive_packet(), _archived_packet_index(), _atomic_private_json(), _atomic_private_text(), _contract_failure_code(), critic_route(), _economic_fields() (+44 more)
 
 ### Community 13 - "account_common.py"
-Cohesion: 0.08
+Cohesion: 0.07
 Nodes (54): append_run_log(), approved_core_tickers(), as_float(), concentration_status(), dynamic_candidate_fit(), dynamic_position_fit(), format_cap(), format_shares() (+46 more)
 
 ### Community 14 - "B2MarketRefreshFailureCommitTests"
@@ -952,8 +953,8 @@ Cohesion: 0.10
 Nodes (52): bound(), cadence(), choose(), current_broad(), observe(), One prospectively registered earnings comparator driven by the existing publishe, retained_quotes(), run() (+44 more)
 
 ### Community 56 - "create_research_questions.py"
-Cohesion: 0.13
-Nodes (14): _jsonl(), main(), _number(), Path, main(), number(), Any, questions_for() (+6 more)
+Cohesion: 0.12
+Nodes (16): is_core_allocation_ticker(), Require explicit owner approval and matching ETF universe metadata., _jsonl(), main(), _number(), Path, main(), number() (+8 more)
 
 ### Community 57 - "MarketRegimeTests"
 Cohesion: 0.10
@@ -988,8 +989,8 @@ Cohesion: 0.17
 Nodes (25): correct_filings(), corrected_record(), correction_for(), CorrectionError, current_corrections(), fetch_correction(), load_corrections(), make_correction() (+17 more)
 
 ### Community 66 - "track_recommendation_outcomes.py"
-Cohesion: 0.11
-Nodes (32): csv_fields(), Path, write_csv(), write_text(), A later exact owner snapshot preserves previously applied fills as history., snapshot_applied_fills(), report_heading(), append_c9b_log() (+24 more)
+Cohesion: 0.13
+Nodes (30): csv_fields(), Path, write_csv(), write_text(), report_heading(), append_c9b_log(), execution_cash(), intraday_range_pct() (+22 more)
 
 ### Community 67 - "seal_review"
 Cohesion: 0.07
@@ -1085,7 +1086,7 @@ Nodes (39): active_records(), auxiliary_status(), digest_event(), native_fields(
 
 ### Community 93 - "DeliveryAssessmentTests"
 Cohesion: 0.06
-Nodes (56): evaluate(), Secondary low-exposure menu declared after seeing the historical grid's empty ri, combine(), Assemble cross-strategy decision tables and calendar returns from the frozen stu, The budget experiment repeats the four controls and adds nine accounts., report_period(), table(), basic() (+48 more)
+Nodes (53): evaluate(), Secondary low-exposure menu declared after seeing the historical grid's empty ri, combine(), Assemble cross-strategy decision tables and calendar returns from the frozen stu, The budget experiment repeats the four controls and adds nine accounts., report_period(), table(), basic() (+45 more)
 
 ### Community 94 - "_support.py"
 Cohesion: 0.11
@@ -1148,8 +1149,8 @@ Cohesion: 0.13
 Nodes (20): build_long_horizon_report(), fundamentals_candidate_queue(), hurdle_diagnostic(), number(), provenance(), Any, datetime, Path (+12 more)
 
 ### Community 112 - "FeedbackError"
-Cohesion: 0.05
-Nodes (62): unavailable(), authorization(), calendar(), decision_view(), decisions(), Inputs, instrument_pnl(), nasdaq() (+54 more)
+Cohesion: 0.04
+Nodes (68): unavailable(), authorization(), calendar(), decision_view(), decisions(), Inputs, instrument_pnl(), nasdaq() (+60 more)
 
 ### Community 114 - "market_data_adapter.py"
 Cohesion: 0.14
@@ -1173,7 +1174,7 @@ Nodes (8): actionable(), CapitalEscalationTests, fixture(), sealed(), stamp(), u
 
 ### Community 119 - "test_swing_benchmarks.py"
 Cohesion: 0.13
-Nodes (16): archive(), compare(), instruction(), An eight-way funded engineering comparison on the last five intervals of the fro, route_path(), row_state(), specifications(), tape() (+8 more)
+Nodes (15): archive(), compare(), instruction(), An eight-way funded engineering comparison on the last five intervals of the fro, route_path(), row_state(), specifications(), tape() (+7 more)
 
 ### Community 120 - "DailydecisionInstallerTests"
 Cohesion: 0.11
@@ -1197,7 +1198,7 @@ Nodes (8): Data Handling, Equity Research — Configured-Universe Data and Broad
 
 ### Community 125 - "current_documents.md"
 Cohesion: 0.08
-Nodes (41): decision_gate(), _economics(), gate(), ordinary(), _PinnedReader, Research-only comparison admission using cutoff-bound fields and original receip, Compute risk and funding from precisely the observations that passed the gate., Use the same quantity, decision identity, context and cutoff in each preflight. (+33 more)
+Nodes (40): classify_record(), Consume the adapter's runtime receipt; a venue quote alone cannot pass route pre, decision_gate(), _economics(), gate(), ordinary(), _PinnedReader, Research-only comparison admission using cutoff-bound fields and original receip (+32 more)
 
 ### Community 126 - "swing_candidate_quotes.py"
 Cohesion: 0.19
@@ -1228,8 +1229,8 @@ Cohesion: 0.29
 Nodes (10): _execute_frozen(), _execute_outcomes(), load_registry(), _module_imports(), Run an explicitly registered experiment from immutable, verified Git bytes.  Liv, Import-time dependencies; function-local imports stay outside the entry API., Validate all version bindings, stage a frozen run, then publish its append., run_frozen() (+2 more)
 
 ### Community 134 - "eligible_core_tranche"
-Cohesion: 0.13
-Nodes (21): classify_record(), Consume the adapter's runtime receipt; a venue quote alone cannot pass route pre, _attempt(), bounds(), economic_result(), In-memory caller must have verified rights. Use exactly the registered single ve, retention_verified(), _run() (+13 more)
+Cohesion: 0.12
+Nodes (23): _attempt(), bounds(), economic_result(), In-memory caller must have verified rights. Use exactly the registered single ve, retention_verified(), _run(), _safe(), eligible() (+15 more)
 
 ### Community 135 - "IntradayIntegrationTests"
 Cohesion: 0.22
@@ -1428,8 +1429,8 @@ Cohesion: 0.27
 Nodes (4): Guard, GuardError, main(), RuntimeError
 
 ### Community 228 - "README.md"
-Cohesion: 0.16
-Nodes (23): funded_units(), proposal(), Fund independent hypothetical controls from equal cash or incumbent sleeves only, selection(), terms(), best_integer_lots(), calculate(), charge() (+15 more)
+Cohesion: 0.17
+Nodes (24): best_integer_lots(), calculate(), display(), equity_cost(), largest_qty(), latest_verified(), main(), money() (+16 more)
 
 ### Community 231 - "attention_email.py"
 Cohesion: 0.22
@@ -1513,7 +1514,7 @@ Nodes (26): source_sha256, BAC, BAC.NetIncomeLoss, BAC.StockholdersEquity, BK, B
 
 ### Community 252 - "plan_source_resolutions.py"
 Cohesion: 0.07
-Nodes (37): cases(), key(), periods(), protocol(), Track initial dispositions and material revisions in the existing private publis, The caller commits these rows and their full source report in one transaction., record(), slot() (+29 more)
+Nodes (39): cases(), key(), periods(), protocol(), Track initial dispositions and material revisions in the existing private publis, The caller commits these rows and their full source report in one transaction., record(), slot() (+31 more)
 
 ### Community 253 - "Equity Research — MacBook → GitHub → Mac mini workflow"
 Cohesion: 0.24
@@ -1664,8 +1665,8 @@ Cohesion: 0.23
 Nodes (3): decision(), EventTests, quote()
 
 ### Community 299 - "AdvisoryTailPriorityTests"
-Cohesion: 0.11
-Nodes (22): consecutive_unchanged, corporate_actions, max_return_check_bps, consecutive_unchanged, corporate_actions, max_return_check_bps, dividends, consecutive_unchanged (+14 more)
+Cohesion: 0.10
+Nodes (23): consecutive_unchanged, corporate_actions, max_return_check_bps, consecutive_unchanged, corporate_actions, max_return_check_bps, consecutive_unchanged, corporate_actions (+15 more)
 
 ### Community 300 - "test_owner_snapshot.py"
 Cohesion: 0.07
@@ -1696,8 +1697,8 @@ Cohesion: 0.12
 Nodes (17): phase_i_overlap, matching_rates, prices, TQQQ, cash_distribution_dates, first, issuer_split_log_verified, last (+9 more)
 
 ### Community 308 - "ResearchRiskLimitsTests"
-Cohesion: 0.08
-Nodes (32): Synchronized circular block bootstrap, pointwise percentile CIs and max-t adjust, uncertainty(), account(), check(), main(), Independently reconstruct published account ledgers from fills and source prices, factor_attribution(), load_reference() (+24 more)
+Cohesion: 0.10
+Nodes (26): Synchronized circular block bootstrap, pointwise percentile CIs and max-t adjust, uncertainty(), factor_attribution(), load_reference(), main(), matched_levels(), panel(), Offline reference comparisons. Uses the main experiment's frozen test returns. (+18 more)
 
 ### Community 309 - "BoundOpportunityStoreTests"
 Cohesion: 0.12
@@ -1760,8 +1761,8 @@ Cohesion: 0.20
 Nodes (16): cdf(), chart(), grid(), main(), packages(), put(), quote(), Theoretical single-expiry option scenarios. No market history or quotes. (+8 more)
 
 ### Community 329 - "test_shadow_archive_isolation.py"
-Cohesion: 0.05
-Nodes (49): at(), ForwardTests, Catalogue the immutable Phase I–III research vintage and all prior candidate reg, strategies(), collect(), history_events(), inventory(), publication() (+41 more)
+Cohesion: 0.10
+Nodes (40): collect(), history_events(), inventory(), publication(), Read Equity's published research interfaces. Source files are opened read-only., read_source(), append(), aware() (+32 more)
 
 ### Community 330 - "workflow_health"
 Cohesion: 0.20
@@ -1864,8 +1865,8 @@ Cohesion: 0.13
 Nodes (15): SPY, cash_distribution_dates, first, issuer_split_log_verified, last, max_daily_return_delta_bps, max_nasdaq_close_delta_bps, max_payout_error_bps (+7 more)
 
 ### Community 360 - "manifest.json"
-Cohesion: 0.13
-Nodes (14): captured_utc, rows, sha256_uncompressed, frozen_files, cllz.csv.gz, fundamentals.csv.gz, price_checks.csv.gz, prices.csv.gz (+6 more)
+Cohesion: 0.15
+Nodes (13): rows, sha256_uncompressed, frozen_files, cllz.csv.gz, fundamentals.csv.gz, price_checks.csv.gz, prices.csv.gz, rows (+5 more)
 
 ### Community 362 - "capital_decision.py"
 Cohesion: 0.09
@@ -2768,8 +2769,8 @@ Cohesion: 0.28
 Nodes (6): approx(), cash_window(), IndependentAccount, private_check(), Independent endpoint and clock tests. The optional local audit prints coverage o, Read an existing sealed run. Only digest match flags, coverage and public benchm
 
 ### Community 638 - "Price and cash-rate inputs"
-Cohesion: 0.33
-Nodes (8): book_trades(), evaluate(), number(), performance(), Prospective eligibility from each frozen account's own sealed orders and NAV pat, Use an as-of-clipped, independently verified store. Unknown control evidence fai, Measure the entire recorded path, retaining losses and costs on late-marked days, row_result()
+Cohesion: 0.21
+Nodes (9): account(), check(), main(), Independently reconstruct published account ledgers from fills and source prices, audit(), Independently reprice the exported stock accounts with the Phase I ledger verifi, Audit the generated Phase II accounts, selection clock, comparisons and constrai, read() (+1 more)
 
 ### Community 639 - "Return enhancement and dynamic exposure"
 Cohesion: 0.50
@@ -2795,17 +2796,13 @@ Nodes (7): arguments(), install(), main(), Install the isolated cash pilot, veri
 Cohesion: 0.50
 Nodes (4): Equity Phase VI · Five prospective shadow portfolios, What evidence comes next, What the engineering studies found, What was deployed and verified
 
-### Community 648 - "Equity limited live pilot"
-Cohesion: 0.17
-Nodes (10): num(), collect(), limits(), option_reads(), public_price(), public_symbol(), On-demand simulation inputs. Broker data are read only; retained numerical price, stock_reads() (+2 more)
-
 ### Community 649 - "post_action_opening"
 Cohesion: 0.38
 Nodes (6): _position(), post_action_opening(), datetime, Path, Verify existing primary account inventory units after a share change, without up, Prove an opening buy and all subsequent journaled inventory transitions to today
 
 ### Community 650 - "What drove the reserved-window drawdowns and rotation gap?"
-Cohesion: 0.12
-Nodes (23): OutcomeCorrectionReceiptTests, atomic(), parse(), Quotes, Checkpoint markouts from observed US regular-session closes with private source, install(), Install this research collector as its own per-user macOS job., continuity() (+15 more)
+Cohesion: 0.05
+Nodes (32): OutcomeCorrectionReceiptTests, at(), ForwardTests, Catalogue the immutable Phase I–III research vintage and all prior candidate reg, strategies(), open_db(), atomic(), parse() (+24 more)
 
 ### Community 651 - "How much exposure can a research account actually acquire?"
 Cohesion: 0.29
@@ -2816,8 +2813,8 @@ Cohesion: 0.67
 Nodes (3): response_sha256, url, BK.NetIncomeLoss
 
 ### Community 661 - "Independent earnings-event discovery and research"
-Cohesion: 0.67
-Nodes (3): response_sha256, url, C.NetIncomeLoss
+Cohesion: 0.43
+Nodes (7): funded_units(), proposal(), Fund independent hypothetical controls from equal cash or incumbent sleeves only, selection(), terms(), charge(), Conservative rounded per-side model, separate from the actual fee schedule and b
 
 ### Community 666 - "What could explain a return beyond market exposure?"
 Cohesion: 0.29
@@ -2881,11 +2878,11 @@ Nodes (3): admit(), Path, Check/admit retained public unadjusted history against
 
 ### Community 687 - "C"
 Cohesion: 0.50
-Nodes (4): consecutive_unchanged, corporate_actions, max_return_check_bps, C
+Nodes (4): consecutive_unchanged, corporate_actions, max_return_check_bps, GS
 
 ### Community 688 - "JPM"
 Cohesion: 0.50
-Nodes (4): consecutive_unchanged, corporate_actions, max_return_check_bps, JPM
+Nodes (4): consecutive_unchanged, corporate_actions, max_return_check_bps, MS
 
 ### Community 689 - "STT"
 Cohesion: 0.50
@@ -2907,10 +2904,14 @@ Nodes (4): Deliverables, Equity Phase VI research platform, Inspect the operatin
 Cohesion: 0.67
 Nodes (3): A $25,000 hypothetical account, Suitability for the opportunity, What does the implementation add to the same idea?
 
+### Community 695 - "BAC.NetIncomeLoss"
+Cohesion: 0.67
+Nodes (3): response_sha256, url, BAC.NetIncomeLoss
+
 ## Knowledge Gaps
 - **1439 isolated node(s):** `activate_daily_after_verification.sh script`, `check_daily_scheduler_status.sh script`, `check_shadow_llm_evaluation_scheduler.sh script`, `clear_maintenance_inhibit.sh script`, `install_daily_schedulers.sh script` (+1434 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **152 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **153 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_

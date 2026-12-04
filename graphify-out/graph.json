@@ -992,7 +992,7 @@
       "source_location": "L369",
       "_origin": "ast",
       "id": "09_scripts_equity_research_account_common_is_core_allocation_ticker",
-      "community": 13,
+      "community": 56,
       "norm_label": "is_core_allocation_ticker()"
     },
     {
@@ -1162,7 +1162,7 @@
       "source_location": "L370",
       "_origin": "ast",
       "id": "09_scripts_equity_research_account_common_rationale_370",
-      "community": 13,
+      "community": 56,
       "norm_label": "require explicit owner approval and matching etf universe metadata."
     },
     {
@@ -5422,7 +5422,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "09_scripts_equity_research_create_price_aware_action_plan",
-      "community": 66,
+      "community": 13,
       "norm_label": "create_price_aware_action_plan.py"
     },
     {
@@ -5432,7 +5432,7 @@
       "source_location": "L64",
       "_origin": "ast",
       "id": "09_scripts_equity_research_create_price_aware_action_plan_snapshot_applied_fills",
-      "community": 66,
+      "community": 13,
       "norm_label": "snapshot_applied_fills()"
     },
     {
@@ -5452,7 +5452,7 @@
       "source_location": "L65",
       "_origin": "ast",
       "id": "09_scripts_equity_research_create_price_aware_action_plan_rationale_65",
-      "community": 66,
+      "community": 13,
       "norm_label": "a later exact owner snapshot preserves previously applied fills as history."
     },
     {
@@ -44412,7 +44412,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_market_coverage_recomposition",
-      "community": 145,
+      "community": 371,
       "norm_label": "test_market_coverage_recomposition.py"
     },
     {
@@ -58592,7 +58592,7 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_swing_candidate_history_fakemassive_receipts",
-      "community": 329,
+      "community": 650,
       "norm_label": ".receipts()"
     },
     {
@@ -67299,7 +67299,7 @@
       "label": "write()",
       "file_type": "code",
       "source_file": "experiments/earnings_alpha/operations.py",
-      "source_location": "L21",
+      "source_location": "L22",
       "_origin": "ast",
       "id": "experiments_earnings_alpha_operations_write",
       "community": 257,
@@ -67309,7 +67309,7 @@
       "label": "audit()",
       "file_type": "code",
       "source_file": "experiments/earnings_alpha/operations.py",
-      "source_location": "L25",
+      "source_location": "L26",
       "_origin": "ast",
       "id": "experiments_earnings_alpha_operations_audit",
       "community": 257,
@@ -67319,7 +67319,7 @@
       "label": "instruments()",
       "file_type": "code",
       "source_file": "experiments/earnings_alpha/operations.py",
-      "source_location": "L116",
+      "source_location": "L154",
       "_origin": "ast",
       "id": "experiments_earnings_alpha_operations_instruments",
       "community": 257,
@@ -67562,7 +67562,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_earnings_alpha_test_forward",
-      "community": 329,
+      "community": 650,
       "norm_label": "test_forward.py"
     },
     {
@@ -67572,7 +67572,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "experiments_earnings_alpha_test_forward_at",
-      "community": 329,
+      "community": 650,
       "norm_label": "at()"
     },
     {
@@ -67582,7 +67582,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "experiments_earnings_alpha_test_forward_forwardtests",
-      "community": 329,
+      "community": 650,
       "norm_label": "forwardtests"
     },
     {
@@ -67592,7 +67592,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "experiments_earnings_alpha_test_forward_forwardtests_setup",
-      "community": 329,
+      "community": 650,
       "norm_label": ".setup()"
     },
     {
@@ -67602,7 +67602,7 @@
       "source_location": "L41",
       "_origin": "ast",
       "id": "experiments_earnings_alpha_test_forward_forwardtests_seal",
-      "community": 329,
+      "community": 650,
       "norm_label": ".seal()"
     },
     {
@@ -67612,7 +67612,7 @@
       "source_location": "L46",
       "_origin": "ast",
       "id": "experiments_earnings_alpha_test_forward_forwardtests_tick",
-      "community": 329,
+      "community": 650,
       "norm_label": ".tick()"
     },
     {
@@ -67622,7 +67622,7 @@
       "source_location": "L79",
       "_origin": "ast",
       "id": "experiments_earnings_alpha_test_forward_forwardtests_test_retry_trace_and_exit",
-      "community": 329,
+      "community": 650,
       "norm_label": ".test_retry_trace_and_exit()"
     },
     {
@@ -67632,7 +67632,7 @@
       "source_location": "L110",
       "_origin": "ast",
       "id": "experiments_earnings_alpha_test_forward_forwardtests_test_old_release_and_unclosed_day",
-      "community": 329,
+      "community": 650,
       "norm_label": ".test_old_release_and_unclosed_day()"
     },
     {
@@ -67642,7 +67642,7 @@
       "source_location": "L120",
       "_origin": "ast",
       "id": "experiments_earnings_alpha_test_forward_forwardtests_test_gap_does_not_create_fills",
-      "community": 329,
+      "community": 650,
       "norm_label": ".test_gap_does_not_create_fills()"
     },
     {
@@ -67652,7 +67652,7 @@
       "source_location": "L128",
       "_origin": "ast",
       "id": "experiments_earnings_alpha_test_forward_forwardtests_test_block_bound_needs_history",
-      "community": 329,
+      "community": 650,
       "norm_label": ".test_block_bound_needs_history()"
     },
     {
@@ -69962,7 +69962,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_investment_intelligence_portfolio_paper",
-      "community": 228,
+      "community": 661,
       "norm_label": "paper.py"
     },
     {
@@ -69972,7 +69972,7 @@
       "source_location": "L7",
       "_origin": "ast",
       "id": "experiments_investment_intelligence_portfolio_paper_terms",
-      "community": 228,
+      "community": 661,
       "norm_label": "terms()"
     },
     {
@@ -69982,7 +69982,7 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "experiments_investment_intelligence_portfolio_paper_funded_units",
-      "community": 228,
+      "community": 661,
       "norm_label": "funded_units()"
     },
     {
@@ -69992,7 +69992,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "experiments_investment_intelligence_portfolio_paper_proposal",
-      "community": 228,
+      "community": 661,
       "norm_label": "proposal()"
     },
     {
@@ -70012,7 +70012,7 @@
       "source_location": "L174",
       "_origin": "ast",
       "id": "experiments_investment_intelligence_portfolio_paper_selection",
-      "community": 228,
+      "community": 661,
       "norm_label": "selection()"
     },
     {
@@ -70022,7 +70022,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_investment_intelligence_portfolio_paper_rationale_1",
-      "community": 228,
+      "community": 661,
       "norm_label": "fund independent hypothetical controls from equal cash or incumbent sleeves only"
     },
     {
@@ -71032,7 +71032,7 @@
       "source_location": "L311",
       "_origin": "ast",
       "id": "experiments_investment_intelligence_research_test_research_sourcetests_test_case_identity_ignores_quote_and_changes_on_filing",
-      "community": 214,
+      "community": 112,
       "norm_label": ".test_case_identity_ignores_quote_and_changes_on_filing()"
     },
     {
@@ -72832,7 +72832,7 @@
       "source_location": "L212",
       "_origin": "ast",
       "id": "experiments_investment_intelligence_resolution_test_session_evidence_evidencetests_test_real_status_layer_keeps_pending_simulated_requests_and_rejections_separate",
-      "community": 112,
+      "community": 252,
       "norm_label": ".test_real_status_layer_keeps_pending_simulated_requests_and_rejections_separate()"
     },
     {
@@ -74662,7 +74662,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_multi_strategy_audit_ledgers",
-      "community": 308,
+      "community": 638,
       "norm_label": "audit_ledgers.py"
     },
     {
@@ -74672,7 +74672,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "experiments_multi_strategy_audit_ledgers_check",
-      "community": 308,
+      "community": 638,
       "norm_label": "check()"
     },
     {
@@ -74682,7 +74682,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "experiments_multi_strategy_audit_ledgers_account",
-      "community": 308,
+      "community": 638,
       "norm_label": "account()"
     },
     {
@@ -74692,7 +74692,7 @@
       "source_location": "L79",
       "_origin": "ast",
       "id": "experiments_multi_strategy_audit_ledgers_main",
-      "community": 308,
+      "community": 638,
       "norm_label": "main()"
     },
     {
@@ -74702,7 +74702,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_multi_strategy_audit_ledgers_rationale_1",
-      "community": 308,
+      "community": 638,
       "norm_label": "independently reconstruct published account ledgers from fills and source prices"
     },
     {
@@ -79882,7 +79882,7 @@
       "source_location": "L521",
       "_origin": "ast",
       "id": "experiments_operational_integration_operations_sources_shadow_activity",
-      "community": 112,
+      "community": 252,
       "norm_label": "shadow_activity()"
     },
     {
@@ -79972,7 +79972,7 @@
       "source_location": "L522",
       "_origin": "ast",
       "id": "experiments_operational_integration_operations_sources_rationale_522",
-      "community": 112,
+      "community": 252,
       "norm_label": "book-level outcomes and eligibility at the as-of cutoff, including the anchor."
     },
     {
@@ -80349,7 +80349,7 @@
       "label": "open_store()",
       "file_type": "code",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L350",
+      "source_location": "L360",
       "_origin": "ast",
       "id": "experiments_operational_integration_operations_worker_open_store",
       "community": 117,
@@ -80359,7 +80359,7 @@
       "label": "publish_pending()",
       "file_type": "code",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L370",
+      "source_location": "L380",
       "_origin": "ast",
       "id": "experiments_operational_integration_operations_worker_publish_pending",
       "community": 117,
@@ -80369,7 +80369,7 @@
       "label": "notice()",
       "file_type": "code",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L393",
+      "source_location": "L403",
       "_origin": "ast",
       "id": "experiments_operational_integration_operations_worker_notice",
       "community": 117,
@@ -80379,7 +80379,7 @@
       "label": "alerts()",
       "file_type": "code",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L409",
+      "source_location": "L419",
       "_origin": "ast",
       "id": "experiments_operational_integration_operations_worker_alerts",
       "community": 117,
@@ -80389,7 +80389,7 @@
       "label": "broker_call()",
       "file_type": "code",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L439",
+      "source_location": "L449",
       "_origin": "ast",
       "id": "experiments_operational_integration_operations_worker_broker_call",
       "community": 117,
@@ -80399,7 +80399,7 @@
       "label": "broker_cycle()",
       "file_type": "code",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L455",
+      "source_location": "L465",
       "_origin": "ast",
       "id": "experiments_operational_integration_operations_worker_broker_cycle",
       "community": 117,
@@ -80409,7 +80409,7 @@
       "label": "quote_observation()",
       "file_type": "code",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L500",
+      "source_location": "L510",
       "_origin": "ast",
       "id": "experiments_operational_integration_operations_worker_quote_observation",
       "community": 257,
@@ -80419,7 +80419,7 @@
       "label": "run()",
       "file_type": "code",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L518",
+      "source_location": "L528",
       "_origin": "ast",
       "id": "experiments_operational_integration_operations_worker_run",
       "community": 117,
@@ -80429,7 +80429,7 @@
       "label": "audit()",
       "file_type": "code",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L769",
+      "source_location": "L779",
       "_origin": "ast",
       "id": "experiments_operational_integration_operations_worker_audit",
       "community": 257,
@@ -80449,9 +80449,9 @@
       "label": "Read all published artifacts against their immutable stored record and delivery",
       "file_type": "rationale",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L770",
+      "source_location": "L780",
       "_origin": "ast",
-      "id": "experiments_operational_integration_operations_worker_rationale_770",
+      "id": "experiments_operational_integration_operations_worker_rationale_780",
       "community": 257,
       "norm_label": "read all published artifacts against their immutable stored record and delivery"
     },
@@ -80632,7 +80632,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "experiments_operational_integration_strategy_live_diagnostic_classify_record",
-      "community": 134,
+      "community": 125,
       "norm_label": "classify_record()"
     },
     {
@@ -80652,7 +80652,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "experiments_operational_integration_strategy_live_diagnostic_rationale_14",
-      "community": 134,
+      "community": 125,
       "norm_label": "consume the adapter's runtime receipt; a venue quote alone cannot pass route pre"
     },
     {
@@ -81222,7 +81222,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_operational_integration_strategy_test_strategy",
-      "community": 119,
+      "community": 125,
       "norm_label": "test_strategy.py"
     },
     {
@@ -81372,7 +81372,7 @@
       "source_location": "L221",
       "_origin": "ast",
       "id": "experiments_operational_integration_strategy_test_strategy_sourceadmission_test_live_diagnostic_retains_provenance_and_rejects_stale_and_future_receipt",
-      "community": 134,
+      "community": 125,
       "norm_label": ".test_live_diagnostic_retains_provenance_and_rejects_stale_and_future_receipt()"
     },
     {
@@ -81382,7 +81382,7 @@
       "source_location": "L259",
       "_origin": "ast",
       "id": "experiments_operational_integration_strategy_test_strategy_lifecycle",
-      "community": 119,
+      "community": 125,
       "norm_label": "lifecycle"
     },
     {
@@ -81392,7 +81392,7 @@
       "source_location": "L260",
       "_origin": "ast",
       "id": "experiments_operational_integration_strategy_test_strategy_lifecycle_test_every_engine_has_linked_fills_all_five_books_marked",
-      "community": 119,
+      "community": 125,
       "norm_label": ".test_every_engine_has_linked_fills_all_five_books_marked()"
     },
     {
@@ -81402,7 +81402,7 @@
       "source_location": "L275",
       "_origin": "ast",
       "id": "experiments_operational_integration_strategy_test_strategy_lifecycle_test_native_invalidation_removes_original_fill_without_sell",
-      "community": 119,
+      "community": 125,
       "norm_label": ".test_native_invalidation_removes_original_fill_without_sell()"
     },
     {
@@ -84362,7 +84362,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_audit",
-      "community": 308,
+      "community": 638,
       "norm_label": "audit.py"
     },
     {
@@ -84372,7 +84372,7 @@
       "source_location": "L12",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_audit_audit",
-      "community": 308,
+      "community": 638,
       "norm_label": "audit()"
     },
     {
@@ -84382,7 +84382,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_audit_rationale_1",
-      "community": 308,
+      "community": 638,
       "norm_label": "independently reprice the exported stock accounts with the phase i ledger verifi"
     },
     {
@@ -84462,7 +84462,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_data_manifest",
-      "community": 360,
+      "community": 299,
       "norm_label": "manifest.json"
     },
     {
@@ -84472,7 +84472,7 @@
       "source_location": "L2",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_data_manifest_captured_utc",
-      "community": 360,
+      "community": 299,
       "norm_label": "captured_utc"
     },
     {
@@ -84712,7 +84712,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_data_manifest_price_checks_c",
-      "community": 687,
+      "community": 299,
       "norm_label": "c"
     },
     {
@@ -84722,7 +84722,7 @@
       "source_location": "L37",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_data_manifest_c_consecutive_unchanged",
-      "community": 687,
+      "community": 299,
       "norm_label": "consecutive_unchanged"
     },
     {
@@ -84732,7 +84732,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_data_manifest_c_corporate_actions",
-      "community": 687,
+      "community": 299,
       "norm_label": "corporate_actions"
     },
     {
@@ -84742,7 +84742,7 @@
       "source_location": "L41",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_data_manifest_c_max_return_check_bps",
-      "community": 687,
+      "community": 299,
       "norm_label": "max_return_check_bps"
     },
     {
@@ -84752,7 +84752,7 @@
       "source_location": "L43",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_data_manifest_price_checks_gs",
-      "community": 299,
+      "community": 687,
       "norm_label": "gs"
     },
     {
@@ -84762,7 +84762,7 @@
       "source_location": "L44",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_data_manifest_gs_consecutive_unchanged",
-      "community": 299,
+      "community": 687,
       "norm_label": "consecutive_unchanged"
     },
     {
@@ -84772,7 +84772,7 @@
       "source_location": "L45",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_data_manifest_gs_corporate_actions",
-      "community": 299,
+      "community": 687,
       "norm_label": "corporate_actions"
     },
     {
@@ -84782,7 +84782,7 @@
       "source_location": "L48",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_data_manifest_gs_max_return_check_bps",
-      "community": 299,
+      "community": 687,
       "norm_label": "max_return_check_bps"
     },
     {
@@ -84792,7 +84792,7 @@
       "source_location": "L50",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_data_manifest_price_checks_jpm",
-      "community": 688,
+      "community": 299,
       "norm_label": "jpm"
     },
     {
@@ -84802,7 +84802,7 @@
       "source_location": "L51",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_data_manifest_jpm_consecutive_unchanged",
-      "community": 688,
+      "community": 299,
       "norm_label": "consecutive_unchanged"
     },
     {
@@ -84812,7 +84812,7 @@
       "source_location": "L52",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_data_manifest_jpm_corporate_actions",
-      "community": 688,
+      "community": 299,
       "norm_label": "corporate_actions"
     },
     {
@@ -84822,7 +84822,7 @@
       "source_location": "L55",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_data_manifest_jpm_max_return_check_bps",
-      "community": 688,
+      "community": 299,
       "norm_label": "max_return_check_bps"
     },
     {
@@ -84832,7 +84832,7 @@
       "source_location": "L57",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_data_manifest_price_checks_ms",
-      "community": 299,
+      "community": 688,
       "norm_label": "ms"
     },
     {
@@ -84842,7 +84842,7 @@
       "source_location": "L58",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_data_manifest_ms_consecutive_unchanged",
-      "community": 299,
+      "community": 688,
       "norm_label": "consecutive_unchanged"
     },
     {
@@ -84852,7 +84852,7 @@
       "source_location": "L59",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_data_manifest_ms_corporate_actions",
-      "community": 299,
+      "community": 688,
       "norm_label": "corporate_actions"
     },
     {
@@ -84862,7 +84862,7 @@
       "source_location": "L62",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_data_manifest_ms_max_return_check_bps",
-      "community": 299,
+      "community": 688,
       "norm_label": "max_return_check_bps"
     },
     {
@@ -86132,7 +86132,7 @@
       "source_location": "L87",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_reserved_data_manifest_source_bac_netincomeloss",
-      "community": 301,
+      "community": 695,
       "norm_label": "bac.netincomeloss"
     },
     {
@@ -86142,7 +86142,7 @@
       "source_location": "L88",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_reserved_data_manifest_bac_netincomeloss_response_sha256",
-      "community": 301,
+      "community": 695,
       "norm_label": "response_sha256"
     },
     {
@@ -86152,7 +86152,7 @@
       "source_location": "L89",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_reserved_data_manifest_bac_netincomeloss_url",
-      "community": 301,
+      "community": 695,
       "norm_label": "url"
     },
     {
@@ -86312,7 +86312,7 @@
       "source_location": "L111",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_reserved_data_manifest_source_c_netincomeloss",
-      "community": 661,
+      "community": 301,
       "norm_label": "c.netincomeloss"
     },
     {
@@ -86322,7 +86322,7 @@
       "source_location": "L112",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_reserved_data_manifest_c_netincomeloss_response_sha256",
-      "community": 661,
+      "community": 301,
       "norm_label": "response_sha256"
     },
     {
@@ -86332,7 +86332,7 @@
       "source_location": "L113",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_reserved_data_manifest_c_netincomeloss_url",
-      "community": 661,
+      "community": 301,
       "norm_label": "url"
     },
     {
@@ -87932,7 +87932,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_phase_ii_verify_results",
-      "community": 93,
+      "community": 638,
       "norm_label": "verify_results.py"
     },
     {
@@ -87942,7 +87942,7 @@
       "source_location": "L13",
       "_origin": "ast",
       "id": "experiments_phase_ii_verify_results_read",
-      "community": 93,
+      "community": 638,
       "norm_label": "read()"
     },
     {
@@ -87952,7 +87952,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "experiments_phase_ii_verify_results_verify",
-      "community": 93,
+      "community": 638,
       "norm_label": "verify()"
     },
     {
@@ -87962,7 +87962,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_phase_ii_verify_results_rationale_1",
-      "community": 93,
+      "community": 638,
       "norm_label": "audit the generated phase ii accounts, selection clock, comparisons and constrai"
     },
     {
@@ -94682,7 +94682,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_phase_iv_evidence_baseline",
-      "community": 329,
+      "community": 650,
       "norm_label": "baseline.py"
     },
     {
@@ -94692,7 +94692,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "experiments_phase_iv_evidence_baseline_write",
-      "community": 329,
+      "community": 650,
       "norm_label": "write()"
     },
     {
@@ -94702,7 +94702,7 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "experiments_phase_iv_evidence_baseline_inventory",
-      "community": 329,
+      "community": 650,
       "norm_label": "inventory()"
     },
     {
@@ -94712,7 +94712,7 @@
       "source_location": "L75",
       "_origin": "ast",
       "id": "experiments_phase_iv_evidence_baseline_strategies",
-      "community": 329,
+      "community": 650,
       "norm_label": "strategies()"
     },
     {
@@ -94722,7 +94722,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_phase_iv_evidence_baseline_rationale_1",
-      "community": 329,
+      "community": 650,
       "norm_label": "catalogue the immutable phase i\u2013iii research vintage and all prior candidate reg"
     },
     {
@@ -98762,7 +98762,7 @@
       "source_location": "L93",
       "_origin": "ast",
       "id": "experiments_phase_v_registry_engine_open_db",
-      "community": 329,
+      "community": 650,
       "norm_label": "open_db()"
     },
     {
@@ -98862,7 +98862,7 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "experiments_phase_v_registry_evaluate_sessions",
-      "community": 329,
+      "community": 650,
       "norm_label": "sessions()"
     },
     {
@@ -99062,7 +99062,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_phase_v_registry_test_audit",
-      "community": 329,
+      "community": 650,
       "norm_label": "test_audit.py"
     },
     {
@@ -99072,7 +99072,7 @@
       "source_location": "L16",
       "_origin": "ast",
       "id": "experiments_phase_v_registry_test_audit_audit",
-      "community": 329,
+      "community": 650,
       "norm_label": "audit"
     },
     {
@@ -99082,7 +99082,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "experiments_phase_v_registry_test_audit_audit_setup",
-      "community": 329,
+      "community": 650,
       "norm_label": ".setup()"
     },
     {
@@ -99092,7 +99092,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "experiments_phase_v_registry_test_audit_audit_fixture",
-      "community": 329,
+      "community": 650,
       "norm_label": ".fixture()"
     },
     {
@@ -99102,7 +99102,7 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "experiments_phase_v_registry_test_audit_audit_test_publication_clock_native_roles_and_receipt_only",
-      "community": 329,
+      "community": 650,
       "norm_label": ".test_publication_clock_native_roles_and_receipt_only()"
     },
     {
@@ -99112,7 +99112,7 @@
       "source_location": "L81",
       "_origin": "ast",
       "id": "experiments_phase_v_registry_test_audit_audit_test_capital_member_clock_and_republication_identity",
-      "community": 329,
+      "community": 650,
       "norm_label": ".test_capital_member_clock_and_republication_identity()"
     },
     {
@@ -99122,7 +99122,7 @@
       "source_location": "L114",
       "_origin": "ast",
       "id": "experiments_phase_v_registry_test_audit_audit_test_frozen_origin_and_daily_links_survive_vendor_revisions",
-      "community": 329,
+      "community": 650,
       "norm_label": ".test_frozen_origin_and_daily_links_survive_vendor_revisions()"
     },
     {
@@ -99132,7 +99132,7 @@
       "source_location": "L177",
       "_origin": "ast",
       "id": "experiments_phase_v_registry_test_audit_audit_test_sources_immutable_and_dates_grouped_by_new_york_origin",
-      "community": 329,
+      "community": 650,
       "norm_label": ".test_sources_immutable_and_dates_grouped_by_new_york_origin()"
     },
     {
@@ -99142,7 +99142,7 @@
       "source_location": "L219",
       "_origin": "ast",
       "id": "experiments_phase_v_registry_test_audit_audit_test_missing_database_and_broken_chain_fail_before_new_inception",
-      "community": 329,
+      "community": 650,
       "norm_label": ".test_missing_database_and_broken_chain_fail_before_new_inception()"
     },
     {
@@ -99152,7 +99152,7 @@
       "source_location": "L240",
       "_origin": "ast",
       "id": "experiments_phase_v_registry_test_audit_audit_test_partial_snapshot_recovers_valid_later_line_and_native_journal_hash",
-      "community": 329,
+      "community": 650,
       "norm_label": ".test_partial_snapshot_recovers_valid_later_line_and_native_journal_hash()"
     },
     {
@@ -99172,7 +99172,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_phase_v_registry_test_audit_rationale_1",
-      "community": 329,
+      "community": 650,
       "norm_label": "native-layout, revision, clock and recovery regressions for the private registry"
     },
     {
@@ -99182,7 +99182,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_phase_v_registry_test_registry",
-      "community": 329,
+      "community": 650,
       "norm_label": "test_registry.py"
     },
     {
@@ -99192,7 +99192,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "experiments_phase_v_registry_test_registry_decisionregistrytest",
-      "community": 329,
+      "community": 650,
       "norm_label": "decisionregistrytest"
     },
     {
@@ -99202,7 +99202,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "experiments_phase_v_registry_test_registry_decisionregistrytest_setup",
-      "community": 329,
+      "community": 650,
       "norm_label": ".setup()"
     },
     {
@@ -99212,7 +99212,7 @@
       "source_location": "L48",
       "_origin": "ast",
       "id": "experiments_phase_v_registry_test_registry_decisionregistrytest_add",
-      "community": 329,
+      "community": 650,
       "norm_label": ".add()"
     },
     {
@@ -99222,7 +99222,7 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "experiments_phase_v_registry_test_registry_decisionregistrytest_test_immutability_missing_distinct_from_negative_and_clock",
-      "community": 329,
+      "community": 650,
       "norm_label": ".test_immutability_missing_distinct_from_negative_and_clock()"
     },
     {
@@ -99232,7 +99232,7 @@
       "source_location": "L83",
       "_origin": "ast",
       "id": "experiments_phase_v_registry_test_registry_decisionregistrytest_test_shifted_clock_and_full_path",
-      "community": 329,
+      "community": 650,
       "norm_label": ".test_shifted_clock_and_full_path()"
     },
     {
@@ -99242,7 +99242,7 @@
       "source_location": "L143",
       "_origin": "ast",
       "id": "experiments_phase_v_registry_test_registry_decisionregistrytest_test_changed_files_all_dispositions_real_entrypoint_and_follow_up",
-      "community": 329,
+      "community": 650,
       "norm_label": ".test_changed_files_all_dispositions_real_entrypoint_and_follow_up()"
     },
     {
@@ -99252,7 +99252,7 @@
       "source_location": "L207",
       "_origin": "ast",
       "id": "experiments_phase_v_registry_test_registry_decisionregistrytest_test_native_generation_delivery_and_journal_roles",
-      "community": 329,
+      "community": 650,
       "norm_label": ".test_native_generation_delivery_and_journal_roles()"
     },
     {
@@ -104562,7 +104562,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_phase_vi_hardening_broker_source",
-      "community": 125,
+      "community": 134,
       "norm_label": "source.py"
     },
     {
@@ -104572,7 +104572,7 @@
       "source_location": "L11",
       "_origin": "ast",
       "id": "experiments_phase_vi_hardening_broker_source_quote_payload",
-      "community": 125,
+      "community": 134,
       "norm_label": "quote_payload()"
     },
     {
@@ -104582,7 +104582,7 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "experiments_phase_vi_hardening_broker_source_top_of_book",
-      "community": 125,
+      "community": 134,
       "norm_label": "top_of_book()"
     },
     {
@@ -104592,7 +104592,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_phase_vi_hardening_broker_source_rationale_1",
-      "community": 125,
+      "community": 134,
       "norm_label": "decode supplied webapi responses offline; no client, credentials or endpoint cal"
     },
     {
@@ -104602,7 +104602,7 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "experiments_phase_vi_hardening_broker_source_rationale_33",
-      "community": 125,
+      "community": 134,
       "norm_label": "one observed top-of-book, retaining venue. entitlement/nbbo provenance is separa"
     },
     {
@@ -106502,7 +106502,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "experiments_phase_vi_hardening_reporting_test_custody_custody_setup",
-      "community": 214,
+      "community": 112,
       "norm_label": ".setup()"
     },
     {
@@ -108172,7 +108172,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_pilot_readiness",
-      "community": 638,
+      "community": 112,
       "norm_label": "readiness.py"
     },
     {
@@ -108182,7 +108182,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "experiments_pilot_readiness_number",
-      "community": 638,
+      "community": 112,
       "norm_label": "number()"
     },
     {
@@ -108192,7 +108192,7 @@
       "source_location": "L44",
       "_origin": "ast",
       "id": "experiments_pilot_readiness_performance",
-      "community": 638,
+      "community": 112,
       "norm_label": "performance()"
     },
     {
@@ -108202,7 +108202,7 @@
       "source_location": "L75",
       "_origin": "ast",
       "id": "experiments_pilot_readiness_row_result",
-      "community": 638,
+      "community": 112,
       "norm_label": "row_result()"
     },
     {
@@ -108212,7 +108212,7 @@
       "source_location": "L128",
       "_origin": "ast",
       "id": "experiments_pilot_readiness_book_trades",
-      "community": 638,
+      "community": 112,
       "norm_label": "book_trades()"
     },
     {
@@ -108222,7 +108222,7 @@
       "source_location": "L148",
       "_origin": "ast",
       "id": "experiments_pilot_readiness_evaluate",
-      "community": 638,
+      "community": 112,
       "norm_label": "evaluate()"
     },
     {
@@ -108232,7 +108232,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_pilot_readiness_rationale_1",
-      "community": 638,
+      "community": 112,
       "norm_label": "prospective eligibility from each frozen account's own sealed orders and nav pat"
     },
     {
@@ -108242,7 +108242,7 @@
       "source_location": "L45",
       "_origin": "ast",
       "id": "experiments_pilot_readiness_rationale_45",
-      "community": 638,
+      "community": 112,
       "norm_label": "measure the entire recorded path, retaining losses and costs on late-marked days"
     },
     {
@@ -108252,7 +108252,7 @@
       "source_location": "L149",
       "_origin": "ast",
       "id": "experiments_pilot_readiness_rationale_149",
-      "community": 638,
+      "community": 112,
       "norm_label": "use an as-of-clipped, independently verified store. unknown control evidence fai"
     },
     {
@@ -108402,7 +108402,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "experiments_pilot_simulation_num",
-      "community": 648,
+      "community": 228,
       "norm_label": "num()"
     },
     {
@@ -108422,7 +108422,7 @@
       "source_location": "L38",
       "_origin": "ast",
       "id": "experiments_pilot_simulation_charge",
-      "community": 228,
+      "community": 661,
       "norm_label": "charge()"
     },
     {
@@ -108542,7 +108542,7 @@
       "source_location": "L39",
       "_origin": "ast",
       "id": "experiments_pilot_simulation_rationale_39",
-      "community": 228,
+      "community": 661,
       "norm_label": "conservative rounded per-side model, separate from the actual fee schedule and b"
     },
     {
@@ -108592,7 +108592,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_pilot_simulation_observation",
-      "community": 648,
+      "community": 228,
       "norm_label": "simulation_observation.py"
     },
     {
@@ -108602,7 +108602,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "experiments_pilot_simulation_observation_public_symbol",
-      "community": 648,
+      "community": 228,
       "norm_label": "public_symbol()"
     },
     {
@@ -108612,7 +108612,7 @@
       "source_location": "L33",
       "_origin": "ast",
       "id": "experiments_pilot_simulation_observation_public_price",
-      "community": 648,
+      "community": 228,
       "norm_label": "public_price()"
     },
     {
@@ -108622,7 +108622,7 @@
       "source_location": "L79",
       "_origin": "ast",
       "id": "experiments_pilot_simulation_observation_limits",
-      "community": 648,
+      "community": 228,
       "norm_label": "limits()"
     },
     {
@@ -108632,7 +108632,7 @@
       "source_location": "L91",
       "_origin": "ast",
       "id": "experiments_pilot_simulation_observation_stock_reads",
-      "community": 648,
+      "community": 228,
       "norm_label": "stock_reads()"
     },
     {
@@ -108642,7 +108642,7 @@
       "source_location": "L125",
       "_origin": "ast",
       "id": "experiments_pilot_simulation_observation_option_reads",
-      "community": 648,
+      "community": 228,
       "norm_label": "option_reads()"
     },
     {
@@ -108652,7 +108652,7 @@
       "source_location": "L206",
       "_origin": "ast",
       "id": "experiments_pilot_simulation_observation_collect",
-      "community": 648,
+      "community": 228,
       "norm_label": "collect()"
     },
     {
@@ -108662,7 +108662,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_pilot_simulation_observation_rationale_1",
-      "community": 648,
+      "community": 228,
       "norm_label": "on-demand simulation inputs. broker data are read only; retained numerical price"
     },
     {
@@ -109622,7 +109622,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_pilot_test_simulation",
-      "community": 648,
+      "community": 228,
       "norm_label": "test_simulation.py"
     },
     {
@@ -125933,7 +125933,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L816",
+      "source_location": "L826",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_audit",
       "target": "09_scripts_equity_research_account_feedback_store_store_db"
@@ -329855,7 +329855,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "experiments/earnings_alpha/operations.py",
-      "source_location": "L25",
+      "source_location": "L26",
       "weight": 1.0,
       "source": "experiments_earnings_alpha_operations",
       "target": "experiments_earnings_alpha_operations_audit",
@@ -329865,7 +329865,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "experiments/earnings_alpha/operations.py",
-      "source_location": "L116",
+      "source_location": "L154",
       "weight": 1.0,
       "source": "experiments_earnings_alpha_operations",
       "target": "experiments_earnings_alpha_operations_instruments",
@@ -329875,7 +329875,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "experiments/earnings_alpha/operations.py",
-      "source_location": "L21",
+      "source_location": "L22",
       "weight": 1.0,
       "source": "experiments_earnings_alpha_operations",
       "target": "experiments_earnings_alpha_operations_write",
@@ -329886,7 +329886,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "experiments/earnings_alpha/operations.py",
-      "source_location": "L175",
+      "source_location": "L213",
       "weight": 1.0,
       "source": "experiments_earnings_alpha_operations",
       "target": "experiments_earnings_alpha_paths",
@@ -329897,7 +329897,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "experiments/earnings_alpha/operations.py",
-      "source_location": "L12",
+      "source_location": "L13",
       "weight": 1.0,
       "source": "experiments_earnings_alpha_operations",
       "target": "experiments_event_aware_instruments",
@@ -329908,7 +329908,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "experiments/earnings_alpha/operations.py",
-      "source_location": "L12",
+      "source_location": "L13",
       "weight": 1.0,
       "source": "experiments_earnings_alpha_operations",
       "target": "experiments_event_aware_instruments_routes",
@@ -329919,7 +329919,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "experiments/earnings_alpha/operations.py",
-      "source_location": "L13",
+      "source_location": "L14",
       "weight": 1.0,
       "source": "experiments_earnings_alpha_operations",
       "target": "experiments_operational_integration_operations_deploy",
@@ -329930,7 +329930,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "experiments/earnings_alpha/operations.py",
-      "source_location": "L13",
+      "source_location": "L14",
       "weight": 1.0,
       "source": "experiments_earnings_alpha_operations",
       "target": "experiments_operational_integration_operations_deploy_verify",
@@ -329951,7 +329951,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/earnings_alpha/operations.py",
-      "source_location": "L113",
+      "source_location": "L116",
       "weight": 1.0,
       "source": "experiments_earnings_alpha_operations_audit",
       "target": "experiments_earnings_alpha_operations_write",
@@ -329962,7 +329962,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/earnings_alpha/operations.py",
-      "source_location": "L171",
+      "source_location": "L209",
       "weight": 1.0,
       "source": "experiments_earnings_alpha_operations_instruments",
       "target": "experiments_earnings_alpha_operations_write",
@@ -329973,7 +329973,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/earnings_alpha/operations.py",
-      "source_location": "L28",
+      "source_location": "L29",
       "weight": 1.0,
       "source": "experiments_earnings_alpha_operations_audit",
       "target": "experiments_operational_integration_operations_deploy_verify",
@@ -329984,7 +329984,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/earnings_alpha/operations.py",
-      "source_location": "L131",
+      "source_location": "L169",
       "weight": 1.0,
       "source": "experiments_earnings_alpha_operations_instruments",
       "target": "experiments_event_aware_instruments_routes",
@@ -340574,7 +340574,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L381",
+      "source_location": "L391",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker",
       "target": "experiments_investment_intelligence_publisher_publish_details",
@@ -340585,7 +340585,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L383",
+      "source_location": "L393",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_publish_pending",
       "target": "experiments_investment_intelligence_publisher_publish_details",
@@ -340607,7 +340607,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L656",
+      "source_location": "L666",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker",
       "target": "experiments_investment_intelligence_publisher_current",
@@ -340618,7 +340618,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L658",
+      "source_location": "L668",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_run",
       "target": "experiments_investment_intelligence_publisher_current",
@@ -340673,7 +340673,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L650",
+      "source_location": "L660",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker",
       "target": "experiments_investment_intelligence_publisher_scheduled",
@@ -340685,7 +340685,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L652",
+      "source_location": "L662",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_run",
       "target": "experiments_investment_intelligence_publisher_scheduled"
@@ -340695,7 +340695,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L811",
+      "source_location": "L821",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker",
       "target": "experiments_investment_intelligence_publisher_audit",
@@ -340706,7 +340706,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L816",
+      "source_location": "L826",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_audit",
       "target": "experiments_investment_intelligence_publisher_audit",
@@ -350005,7 +350005,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L603",
+      "source_location": "L613",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker",
       "target": "experiments_market_wide_performance_summary",
@@ -350016,7 +350016,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L615",
+      "source_location": "L625",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_run",
       "target": "experiments_market_wide_performance_summary",
@@ -351809,7 +351809,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L599",
+      "source_location": "L609",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker",
       "target": "experiments_market_wide_runtime_run",
@@ -351820,7 +351820,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L613",
+      "source_location": "L623",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_run",
       "target": "experiments_market_wide_runtime_run",
@@ -351831,7 +351831,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L599",
+      "source_location": "L609",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker",
       "target": "experiments_market_wide_runtime_brief",
@@ -351842,7 +351842,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L614",
+      "source_location": "L624",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_run",
       "target": "experiments_market_wide_runtime_brief",
@@ -363335,7 +363335,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L494",
+      "source_location": "L504",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_broker_cycle",
       "target": "experiments_operational_integration_operations_account_cadence_capture_accounts",
@@ -363708,7 +363708,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L581",
+      "source_location": "L591",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_run",
       "target": "experiments_operational_integration_operations_close_account_refresh"
@@ -363953,7 +363953,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L501",
+      "source_location": "L511",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker",
       "target": "experiments_operational_integration_operations_deploy_eastern_host",
@@ -363964,7 +363964,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L506",
+      "source_location": "L516",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_quote_observation",
       "target": "experiments_operational_integration_operations_deploy_eastern_host",
@@ -364926,7 +364926,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L476",
+      "source_location": "L486",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_broker_cycle",
       "target": "experiments_operational_integration_operations_sources_authorization",
@@ -364992,7 +364992,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L661",
+      "source_location": "L671",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_run",
       "target": "experiments_operational_integration_operations_sources_issues",
@@ -365057,7 +365057,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L591",
+      "source_location": "L601",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_run",
       "target": "experiments_operational_integration_operations_sources_current_inputs",
@@ -365860,7 +365860,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L409",
+      "source_location": "L419",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker",
       "target": "experiments_operational_integration_operations_worker_alerts",
@@ -365870,7 +365870,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L769",
+      "source_location": "L779",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker",
       "target": "experiments_operational_integration_operations_worker_audit",
@@ -365880,7 +365880,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L439",
+      "source_location": "L449",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker",
       "target": "experiments_operational_integration_operations_worker_broker_call",
@@ -365890,7 +365890,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L455",
+      "source_location": "L465",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker",
       "target": "experiments_operational_integration_operations_worker_broker_cycle",
@@ -365940,7 +365940,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L393",
+      "source_location": "L403",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker",
       "target": "experiments_operational_integration_operations_worker_notice",
@@ -365950,7 +365950,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L350",
+      "source_location": "L360",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker",
       "target": "experiments_operational_integration_operations_worker_open_store",
@@ -365970,7 +365970,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L370",
+      "source_location": "L380",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker",
       "target": "experiments_operational_integration_operations_worker_publish_pending",
@@ -365980,7 +365980,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L500",
+      "source_location": "L510",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker",
       "target": "experiments_operational_integration_operations_worker_quote_observation",
@@ -366000,7 +366000,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L518",
+      "source_location": "L528",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker",
       "target": "experiments_operational_integration_operations_worker_run",
@@ -366011,7 +366011,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L502",
+      "source_location": "L512",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker",
       "target": "experiments_operational_integration_strategy_prospective_scheduled_status",
@@ -366109,7 +366109,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L424",
+      "source_location": "L434",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_alerts",
       "target": "experiments_operational_integration_operations_worker_encoded",
@@ -366120,7 +366120,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L386",
+      "source_location": "L396",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_publish_pending",
       "target": "experiments_operational_integration_operations_worker_encoded",
@@ -366131,7 +366131,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L722",
+      "source_location": "L732",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_run",
       "target": "experiments_operational_integration_operations_worker_encoded",
@@ -366142,7 +366142,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L794",
+      "source_location": "L804",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_audit",
       "target": "experiments_operational_integration_operations_worker_digest",
@@ -366153,7 +366153,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L374",
+      "source_location": "L384",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_publish_pending",
       "target": "experiments_operational_integration_operations_worker_digest",
@@ -366164,7 +366164,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L727",
+      "source_location": "L737",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_run",
       "target": "experiments_operational_integration_operations_worker_digest",
@@ -366197,7 +366197,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L700",
+      "source_location": "L710",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_run",
       "target": "experiments_operational_integration_operations_worker_planned",
@@ -366241,7 +366241,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L723",
+      "source_location": "L733",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_run",
       "target": "experiments_operational_integration_operations_worker_render",
@@ -366252,7 +366252,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L562",
+      "source_location": "L572",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_run",
       "target": "experiments_operational_integration_operations_worker_open_store",
@@ -366263,7 +366263,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L580",
+      "source_location": "L590",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_run",
       "target": "experiments_operational_integration_operations_worker_publish_pending",
@@ -366274,7 +366274,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L397",
+      "source_location": "L407",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_notice",
       "target": "experiments_operational_integration_operations_worker_run",
@@ -366285,7 +366285,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L433",
+      "source_location": "L443",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_alerts",
       "target": "experiments_phase_vi_shadow_common_written",
@@ -366296,7 +366296,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L731",
+      "source_location": "L741",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_run",
       "target": "experiments_operational_integration_operations_worker_alerts",
@@ -366307,7 +366307,7 @@
       "context": "argument",
       "confidence": "INFERRED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L581",
+      "source_location": "L591",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_run",
       "target": "experiments_operational_integration_operations_worker_broker_call",
@@ -366318,7 +366318,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L481",
+      "source_location": "L491",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_broker_cycle",
       "target": "experiments_phase_vi_shadow_common_stamp",
@@ -366329,7 +366329,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L508",
+      "source_location": "L518",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_quote_observation",
       "target": "experiments_operational_integration_strategy_prospective_scheduled_status",
@@ -366341,7 +366341,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L542",
+      "source_location": "L552",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_run",
       "target": "experiments_phase_vi_shadow_common_clock"
@@ -366351,7 +366351,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L738",
+      "source_location": "L748",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_run",
       "target": "experiments_phase_vi_shadow_common_written",
@@ -366362,7 +366362,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L821",
+      "source_location": "L831",
       "weight": 1.0,
       "source": "experiments_operational_integration_operations_worker_audit",
       "target": "experiments_phase_vi_shadow_common_stamp",
@@ -366372,9 +366372,9 @@
       "relation": "rationale_for",
       "confidence": "EXTRACTED",
       "source_file": "experiments/operational_integration/operations/worker.py",
-      "source_location": "L770",
+      "source_location": "L780",
       "weight": 1.0,
-      "source": "experiments_operational_integration_operations_worker_rationale_770",
+      "source": "experiments_operational_integration_operations_worker_rationale_780",
       "target": "experiments_operational_integration_operations_worker_audit",
       "confidence_score": 1.0
     },

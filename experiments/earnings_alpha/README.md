@@ -2,6 +2,12 @@
 
 The economic specification was committed at `ad750fe2`. The dated directory panel links original SEC Item 2.02 acceptance times to contemporaneous listing identities, including former issuers. Share classes use separate listing and accession keys. The closing archive is a third-party history of Nasdaq directory snapshots. The independent daily and five-minute tapes have narrower coverage. Historical estimates use the original acceptance clock of their underlying filings. Only the original registered prospective accounts and the new paper comparator collect forward evidence.
 
+## December 3 findings
+
+The $290 twenty-session earnings portfolio ended at $587.49 over January 2024 through November 2026. Its largest trade contributed $217.02, maximum drawdown was 60.5%, and its family-adjusted p-value against exposure-matched SPY was 0.9685. The five-session portfolio ended at $214.39, adaptive cash at $117.57 and passive fractional SPY at $463.46. Conditional long/short finished at $435.55 with a 57.2% drawdown and hypothetical borrow availability. None of the 18 daily strategies established reliable excess return.
+
+The ten-minute bullish intraday account gained $72.35 in 13 trades over nine calendar weeks. The equivalent thirty-minute account gained $72.05. The narrow positive result merits independent observation. At the December 3 close, each of the four existing event-aware paper accounts and the new five-session comparator held $290. FIVE was the comparator’s pending December 4 earnings decision. [Historical profitability leaderboard](results/profitability_leaderboard.csv)
+
 ## Historical reproduction
 
 From the root of this research worktree, with Python 3.13, NumPy, pandas and SciPy installed, run
