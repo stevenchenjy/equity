@@ -657,13 +657,11 @@
   "655": "Weekly shadow portfolio report",
   "656": "status",
   "657": "Equity Research — Daily Decision Policy",
+  "658": "status",
+  "659": "schema_version",
   "660": "missing_information",
   "661": "Independent earnings-event discovery and research",
   "663": "Operating the Phase VI shadow portfolios",
-  "665": "Replaying Phase II on Python 3.12 and 3.13",
-  "666": "opportunity_id",
-  "667": "model_estimates",
   "668": "replay.py",
-  "669": "phase",
-  "670": "schema_version"
+  "669": "phase"
 }
