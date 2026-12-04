@@ -1,0 +1,22 @@
+{
+  "files": {
+    "attribution.csv": "d2705b08353b4e214236d2d7ac91e8809f497b8653897bcc7893cacc87d3ffec",
+    "calibration.csv": "a1441903c7d8040e3d505755eac589fae22e2139f20b83fcc510183e382e0dd1",
+    "calibration_intervals.csv": "20c681e7ad15e1ec4c6b752531ba6485d7e23bacd9c5ba113f523cafbaa85d38",
+    "conditional_performance.csv": "622b9e614b1af3478ea6e345269895e05cf3838621b0d63b36aec263296f786a",
+    "family_tests.csv": "53280e5f2625fc6211a97d6d9c281d5fb81b22ed11893704394f07dbadf2af07",
+    "feature_contrasts.csv": "05515d0b6bf6fb0b42b2135ce426c8225538376ac79aed1fffddd0e34eee4004",
+    "forecasts.csv.gz": "68ae1eff61f499621b71e97e5de7940b81dcaed5d8db9fca0e29075eaf6d93e2",
+    "instrument_contrasts.csv": "9a5d034c473eb25c968ca2e6bcd4d8be85fdb5684b5372016188a0e9539f7164",
+    "instrument_pairs.csv": "6e9a74afa3294c962151e95de5bcf6176ceab5e695881f465514bc22403f45e2",
+    "intraday_family.csv": "850858857de6d96cb3942076732c541f8cd3c30d397cdaa3f76572fb657f9653",
+    "intraday_ledger.csv": "b0274987957eb87073e1b133a4d93bf22706c8881fd3cf2d86cb0374ea5dba32",
+    "intraday_matched.csv": "29fe3f345a673ba7de8602e1a234a887bb1d432e85f9dbdae5021c3653ac2799",
+    "intraday_portfolio_ledger.csv": "fb32ce45fa99f0cada56b23dd985621c922a39dd66ca3dd910d49da5ea634769",
+    "leaderboard.csv": "3addd3d602333dba4de2867c545fc4cf473c67426961cd1dd043ebb5b150dc73",
+    "outcome_coverage.csv": "cc7dcc7d74feb57aedc46f66bf56eb3233a89342bf87540e346fa44b8591fc36",
+    "profitability_leaderboard.csv": "ea2c0164a778b9ef38828bc20790872a4d4ccfdb4b21cda781566b20a31bc088",
+    "trade_ledger.csv.gz": "c36403e685373cc8b51bb15aef8328e7c4a4946901353223506f01def084ba1c"
+  },
+  "inputs": "490873941cd164ea68f50d2788ee875cf9e0b82d998934b88b271534f2231011"
+}

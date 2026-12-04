@@ -310,6 +310,30 @@ def render(r):
                         "Confirmed public events include " + ", ".join(confirmed) + ".",
                     ]
                 )
+        if comparison := wide.get("earnings_competition"):
+            text.extend(["", "### Five-session earnings comparator", ""])
+            if "nav" in comparison:
+                text.append(
+                    f"Paper NAV ${comparison['nav']:.2f} across {comparison['regular_sessions']} observed regular sessions "
+                    f"with {comparison['exits']} closed trades. Execution costs total ${comparison['costs']:.2f}."
+                )
+                windows = comparison.get("cadence", {})
+                for cadence_key, title in (
+                    ("market-wide", "Broad scan"),
+                    ("event-aware", "Shortlist monitor"),
+                ):
+                    if cadence_key in windows:
+                        count = windows[cadence_key]
+                        text.append(
+                            f"{title} verified {count['verified']} of {count['completed_windows_due']} completed regular windows due since registration today."
+                        )
+                pending = comparison["pending"]
+                if pending:
+                    text.append(
+                        f"A paper decision for {pending['symbol']} awaits an eligible quote on {pending['valid_day']}."
+                    )
+            else:
+                text.append(f"Observation status {comparison['status']}.")
         for key, label in (
             ("relative_volume", "Relative volume"),
             ("adaptive_cash", "Adaptive"),
@@ -523,6 +547,7 @@ def run(
             return {"status": "already_running"}
         if Path(home) == HOME:
             from experiments.event_aware import runtime as event_runtime
+            from experiments.earnings_alpha import forward as earnings_forward
 
             wake = clock().astimezone(NY)
             if (
@@ -532,8 +557,18 @@ def run(
             ):
                 if not event_runtime.fast_window(wake):
                     return {"status": "outside_shortlist_session"}
-                result = event_runtime.run(home, clock)
-                return {"status": result["status"], "event_slot": result.get("slot")}
+                try:
+                    result = event_runtime.run(home, clock)
+                except Exception as exc:
+                    result = dict(
+                        status="event_collection_failed", error_class=type(exc).__name__
+                    )
+                comparison = earnings_forward.run(home, clock, result)
+                return {
+                    "status": result["status"],
+                    "event_slot": result.get("slot"),
+                    "earnings_competition": comparison,
+                }
         db = open_store(home)
         prior_issues = []
         try:
@@ -615,6 +650,9 @@ def run(
                         status="event_collection_failed",
                         error_class=type(exc).__name__,
                     )
+                view["market_wide"]["earnings_competition"] = earnings_forward.run(
+                    home, clock, view["market_wide"]["event_aware"], broad_record
+                )
             view["broker_poll"] = broker
             view["quote_cost_diagnostic"] = observation
             view["actual_account_report"] = actual_account

@@ -79,6 +79,7 @@ def files():
     from experiments.phase_vi.shadow.install import FILES
 
     names = set(FILES)
+    names.update({"experiments/earnings_alpha/forward.py", "experiments/earnings_alpha/PROTOCOL.md"})
     from experiments.event_aware.runtime import FILES as event_files
 
     names.update("experiments/event_aware/" + filename for filename in event_files)
@@ -407,6 +408,10 @@ def main():
 
             with closing(sqlite3.connect(":memory:")) as probe:
                 register_events(probe)
+            from experiments.earnings_alpha.forward import setup as register_earnings
+
+            with closing(sqlite3.connect(":memory:")) as probe:
+                register_earnings(probe)
             deps()
             protocol()
             versions.eligible(datetime.now(UTC))
