@@ -657,14 +657,13 @@
   "655": "Weekly shadow portfolio report",
   "656": "status",
   "657": "Equity Research — Daily Decision Policy",
-  "658": "Momentum experiment reproducibility",
-  "659": "instruments.py",
   "660": "missing_information",
   "661": "Independent earnings-event discovery and research",
-  "662": "Phase II data and validation",
   "663": "Operating the Phase VI shadow portfolios",
-  "664": "observed_facts",
   "665": "Replaying Phase II on Python 3.12 and 3.13",
   "666": "opportunity_id",
-  "668": "replay.py"
+  "667": "model_estimates",
+  "668": "replay.py",
+  "669": "phase",
+  "670": "schema_version"
 }
