@@ -66,7 +66,7 @@ def lines(value):
     if value["status"] == "observed":
         out.extend(
             [
-                f"{len(value['eligible'])} eligible strategies, {value['orders']} pilot order records and {value['fills']} actual fills as of {value['at']}.",
+                f"{len(value['eligible'])} formally qualified strategies, {value['orders']} pilot order records and {value['fills']} actual fills as of {value['at']}.",
                 "Readiness, rationale, costs and resulting exposure appear in the owner's local report.",
                 "",
                 f"[Live pilot report](<{value['location']}>)",
@@ -75,7 +75,7 @@ def lines(value):
         trial = value.get("accelerated")
         if trial:
             out.append(
-                f"The experimental pilot (USD {trial.get('limit_usd') or 'unverified'} limit at observation) reported {trial['candidates']} candidate decisions, {trial['orders']} order records and {trial['fills']} actual fills. Its latest observation was {trial['status'].replace('_', ' ')}."
+                f"The experimental pilot (USD {trial.get('limit_usd') or 'unverified'} limit at observation) reported {trial['candidates']} native candidate decisions, {trial['orders']} order records and {trial['fills']} actual fills. Its latest observation was {trial['status'].replace('_', ' ')}."
             )
         perf = value.get("performance")
         if perf:

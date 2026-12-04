@@ -762,6 +762,16 @@ def run(
             )
         raise
     issues = list(issues)
+    local_ids = {
+        r[0]
+        for r in db.execute("SELECT broker_id FROM orders WHERE broker_id IS NOT NULL")
+    }
+    external_commitment = any(
+        o["status"] not in TERMINAL
+        and o.get("order_id") not in local_ids
+        and o.get("side") != "sell"
+        for o in a["orders"]
+    )
     cancel_working(
         db,
         broker,
@@ -769,6 +779,7 @@ def run(
         at,
         eligible,
         suspend_buys=bool(issues or setting(db, "accounting_halt")),
+        suspended_sleeves={True} if external_commitment else (),
         stop_all=stopped,
         invalidated_orders=invalidated_orders,
         snapshot=a,
@@ -968,6 +979,10 @@ def run(
         require(side == "buy" and cap > 0, "pilot funding unavailable")
         cash = cap
     if side == "buy":
+        require(
+            not (scope and external_commitment),
+            "external working order can consume experimental cash",
+        )
         pending_cancel = db.execute(
             "SELECT 1 FROM orders WHERE state IN ('working','acknowledged') AND cancel_sent=1 LIMIT 1"
         ).fetchone()

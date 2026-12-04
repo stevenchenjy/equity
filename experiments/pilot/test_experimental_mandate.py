@@ -220,6 +220,16 @@ class ExperimentalMandate(unittest.TestCase):
         state["accelerated"]["fills"].append(dict(at=b + "T15:59:01-05:00"))
         self.assertEqual(reporting.shadow_comparison(state, data)["observed"], 1)
 
+    def test_unrelated_working_purchase_reserves_cash_against_the_entire_account(self):
+        trial = self.assess()["intents"][0]
+        self.b.account["orders"].append(
+            dict(symbol="OTHER", side="buy", status="working", order_id="owner")
+        )
+        result = self.run_order(trial)
+        self.assertIn("external working order", result["last_check"]["reason"])
+        self.assertFalse(self.b.sent)
+        self.assertFalse(self.b.cancelled)
+
     def test_last_mark_retained_during_after_hours_reconciliation(self):
         self.run_order(self.assess()["intents"][0])
         self.b.fill(0, 3, 96, ".01")

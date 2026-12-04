@@ -254,7 +254,7 @@ def markdown(report):
         lines += [
             "## Experimental cash pilot",
             "",
-            f"Latest observation: {trial['status']}. Active candidate decisions: {trial['candidates']}. Dispatchable instructions: {trial['dispatchable_intents']}.",
+            f"Latest observation: {trial['status']}. Native candidate decisions: {trial['candidates']}. Dispatchable native instructions: {trial['dispatchable_intents']}.",
             f"Decision records in the source packet: {dispositions}.",
             f"The source records these restrictions on its native instructions: {', '.join(trial['source_restrictions']) or 'none reported'}.",
             f"Restrictions or missing inputs: {reason}.",
@@ -266,11 +266,11 @@ def markdown(report):
         lines += [
             "## Registered scanner decisions",
             "",
-            scanner["status"].replace("_", " ") + ".",
+            scanner["status"].replace("_", " ").capitalize() + ".",
         ]
         for c in scanner["candidates"]:
             lines.append(
-                f"- {c['symbol']} · {c['profile']} · {c['hold']} sessions · model gross {c['gross']:.2%}, standard error {c['se']:.2%}, adverse return {c['downside']:.2%}. Net payoff at live costs (USD): {c.get('expected_net_usd', 'pending executable quote')}."
+                f"- {c['symbol']} · {c['profile']} · {c['hold']}-session horizon · model gross {c['gross']:.2%}, standard error {c['se']:.2%}, adverse return {c['downside']:.2%}. Net payoff at live costs (USD): {c.get('expected_net_usd', 'pending executable quote')}."
             )
         lines.extend("- " + reason for reason in scanner["reasons"])
         lines.append("")
