@@ -1,16 +1,16 @@
 # Graph Report - earnings-alpha-research  (2026-12-04)
 
 ## Corpus Check
-- 1275 files · ~1,085,127 words
+- 1275 files · ~1,085,236 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 12020 nodes · 30368 edges · 685 communities (541 shown, 144 thin omitted)
+- 12020 nodes · 30368 edges · 686 communities (542 shown, 144 thin omitted)
 - Extraction: 83% EXTRACTED · 17% INFERRED · 0% AMBIGUOUS · INFERRED: 5100 edges (avg confidence: 0.79)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `89588617`
+- Built from commit: `da83735f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -680,6 +680,8 @@
 - Operating the Phase VI shadow portfolios
 - Moomoo read-only setup for the owner
 - markets.py
+- WFC
+- WFC
 - replay.py
 - phase
 - Position purpose and reassessment
@@ -687,7 +689,6 @@
 - Earnings research and prospective competition
 - Standalone held-risk review notifications
 - STT
-- GS
 - C
 - JPM
 - Four investment engines for a prospective shadow portfolio
@@ -727,7 +728,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (685 total, 144 thin omitted)
+## Communities (686 total, 144 thin omitted)
 
 ### Community 0 - "run_runtime_scheduler.py"
 Cohesion: 0.12
@@ -815,7 +816,7 @@ Nodes (4): atomic_write_csv(), negative_opportunity(), inline(), ResearchBacklog
 
 ### Community 23 - "test_optional_rotation_email.py"
 Cohesion: 0.09
-Nodes (43): number(), percent(), realized_vol(), bars(), book(), classify_quote_permission(), clock(), collect() (+35 more)
+Nodes (42): number(), percent(), realized_vol(), bars(), classify_quote_permission(), clock(), collect(), combo_quotes() (+34 more)
 
 ### Community 24 - "swing_benchmarks_v2.py"
 Cohesion: 0.21
@@ -882,7 +883,7 @@ Cohesion: 0.16
 Nodes (32): _aware(), _bootstrap(), _build(), _codes(), _empty(), evaluate(), _gate(), _number() (+24 more)
 
 ### Community 41 - "investment_plans.py"
-Cohesion: 0.19
+Cohesion: 0.20
 Nodes (32): observed_shares(), JSON number preserving observed share precision and existing integer records., apply_plan_context(), _bound_sources(), evaluate_plans(), _expired_at(), _finish_scopes(), load_plan_context() (+24 more)
 
 ### Community 42 - "atomic_write_text"
@@ -918,8 +919,8 @@ Cohesion: 0.13
 Nodes (36): action_review_display(), action_stability(), build_watch_rows(), candidate_proposal_fingerprint(), candidate_stability(), compose_capital_contracts(), compose_strategy_research(), current_post_action() (+28 more)
 
 ### Community 50 - "send_daily_email.py"
-Cohesion: 0.07
-Nodes (42): fixture(), make_fixture(), Generate the public proof from a synthetic ledger in a temporary directory., aggregate(), deliver(), Publish immutable analytical reports, keeping populated portfolio details privat, Explicit field allowlist for portable coverage reports., common_opportunity() (+34 more)
+Cohesion: 0.06
+Nodes (47): active(), Five Below's dated December earnings evidence for the existing opportunity regis, Read committed-release identity, launchd configuration and a fresh redacted shad, fixture(), make_fixture(), Generate the public proof from a synthetic ledger in a temporary directory., aggregate(), deliver() (+39 more)
 
 ### Community 51 - "chase_statement.py"
 Cohesion: 0.15
@@ -987,7 +988,7 @@ Nodes (21): B2MarketRefreshFailureCommitTests, _candidate_row(), _CompleteCached
 
 ### Community 67 - "seal_review"
 Cohesion: 0.09
-Nodes (60): observe(), Seal one post-close research observation. Reuses the installed read-only broker, session_label(), canonical(), decimal_text(), decode(), event_time(), normalize_record() (+52 more)
+Nodes (61): observe(), Seal one post-close research observation. Reuses the installed read-only broker, book(), session_label(), canonical(), decimal_text(), decode(), event_time() (+53 more)
 
 ### Community 68 - "current"
 Cohesion: 0.05
@@ -1002,8 +1003,8 @@ Cohesion: 0.13
 Nodes (9): Admit synthetic retained source bytes for an already-written test CSV.      Uses, seed_admitted_history(), Path, Actual source-bound fixtures for the independent risk notice detector., One real valid current plan/history/account; no production validator mocks., RiskReviewAlertTests, seed_risk_fixture(), write_csv() (+1 more)
 
 ### Community 71 - "evaluate"
-Cohesion: 0.06
-Nodes (42): inspect_db(), encode(), Atomic replace for disposable status only., written(), check(), check_receipts(), fixed_snapshot(), heartbeat() (+34 more)
+Cohesion: 0.07
+Nodes (40): inspect_db(), encode(), Atomic replace for disposable status only., written(), check(), check_receipts(), fixed_snapshot(), heartbeat() (+32 more)
 
 ### Community 72 - "validate_packet"
 Cohesion: 0.24
@@ -1114,8 +1115,8 @@ Cohesion: 0.15
 Nodes (33): append_delivery(), _attempt_identity(), build_message(), capture_failure_brief(), capture_risk_review_alert(), ConfigError, correction_eligibility(), _current_cycle_receipts() (+25 more)
 
 ### Community 104 - "read_json"
-Cohesion: 0.15
-Nodes (6): breakout_bars(), current(), quote(), setup(), SwingV2Tests, v2policy()
+Cohesion: 0.10
+Nodes (9): bars(), breakout_bars(), current(), policy(), SwingResearchTests, quote(), setup(), SwingV2Tests (+1 more)
 
 ### Community 105 - "apply_assessment"
 Cohesion: 0.10
@@ -1146,8 +1147,8 @@ Cohesion: 0.16
 Nodes (20): build_long_horizon_report(), fundamentals_candidate_queue(), hurdle_diagnostic(), number(), provenance(), Any, datetime, Path (+12 more)
 
 ### Community 112 - "FeedbackError"
-Cohesion: 0.04
-Nodes (64): authorization(), calendar(), decision_view(), decisions(), Inputs, instrument_pnl(), nasdaq(), nasdaq_view() (+56 more)
+Cohesion: 0.05
+Nodes (61): authorization(), calendar(), decision_view(), decisions(), Inputs, instrument_pnl(), nasdaq(), nasdaq_view() (+53 more)
 
 ### Community 114 - "market_data_adapter.py"
 Cohesion: 0.14
@@ -1259,7 +1260,7 @@ Nodes (17): _execute_frozen(), _execute_outcomes(), load_registry(), _module_imp
 
 ### Community 142 - "test_risk_delivery_consumers.py"
 Cohesion: 0.08
-Nodes (44): exercise(), packet(), Validate canonical source, signed intent, funded portfolio and exact P&L linkage, Lifecycle, benchmarks(), checkpoint(), components(), Additive prior-holdings attribution and preregistered paired return evaluation. (+36 more)
+Nodes (45): exercise(), packet(), Validate canonical source, signed intent, funded portfolio and exact P&L linkage, Lifecycle, order(), benchmarks(), checkpoint(), components() (+37 more)
 
 ### Community 143 - "Equity Research — Account Reconciliation Policy"
 Cohesion: 0.15
@@ -1414,8 +1415,8 @@ Cohesion: 0.13
 Nodes (25): feedback_blocker(), feedback_scope(), Path, Fail-closed publication barrier for unresolved owner-reported facts., Keep a capital barrier and identify safely separable pending fills., _bindings(), _bound_order_observation(), build() (+17 more)
 
 ### Community 214 - "Equity Research — Account-State Policy"
-Cohesion: 0.05
-Nodes (55): apply_native(), canonical_events(), Original Phase VI B conditions translated to reported paper research eligibility, audit(), digest(), material(), Forensic read of the original prospective ledger. Only aggregates leave the regi, Within-source comparison only. Exclude generation, market marks and ingestion cl (+47 more)
+Cohesion: 0.08
+Nodes (32): apply_native(), canonical_events(), Original Phase VI B conditions translated to reported paper research eligibility, audit(), digest(), material(), Forensic read of the original prospective ledger. Only aggregates leave the regi, Within-source comparison only. Exclude generation, market marks and ingestion cl (+24 more)
 
 ### Community 215 - "sec_acceptance.py"
 Cohesion: 0.12
@@ -1446,8 +1447,8 @@ Cohesion: 0.10
 Nodes (29): clamp(), main(), number(), price_unverified_research_row(), Keep owner-requested research visible without granting trade eligibility., requested_coverage_tickers(), requested_only_price_unverified(), retained_company_tickers() (+21 more)
 
 ### Community 230 - "bounded_refresh_process.py"
-Cohesion: 0.16
-Nodes (4): FrozenRuntimeTests, Bind real fixture bytes, so isolated frozen execution sees the same inputs., write_fixture(), OutcomeCoverageTests
+Cohesion: 0.26
+Nodes (3): FrozenRuntimeTests, Bind real fixture bytes, so isolated frozen execution sees the same inputs., write_fixture()
 
 ### Community 231 - "attention_email.py"
 Cohesion: 0.22
@@ -1611,7 +1612,7 @@ Nodes (12): build(), csv_bytes(), export(), fetch(), main(), ny_date(), parse_et
 
 ### Community 282 - "test_cross_day_delivery.py"
 Cohesion: 0.11
-Nodes (19): type, enum, enum, type, type, $ref, properties, available_instruments (+11 more)
+Nodes (19): $ref, enum, enum, type, type, $ref, properties, created_at (+11 more)
 
 ### Community 283 - "post_delivery_publication.py"
 Cohesion: 0.18
@@ -1674,8 +1675,8 @@ Cohesion: 0.11
 Nodes (22): consecutive_unchanged, corporate_actions, max_return_check_bps, consecutive_unchanged, corporate_actions, max_return_check_bps, dividends, consecutive_unchanged (+14 more)
 
 ### Community 300 - "test_owner_snapshot.py"
-Cohesion: 0.06
-Nodes (10): NamingCompatibilityTests, OptionalActiveInputTests, registry_row(), ProductionReadinessTests, SchedulingRecoveryTests, bars(), fixture(), policy() (+2 more)
+Cohesion: 0.05
+Nodes (9): BackupHostCapacityTests, NamingCompatibilityTests, OutcomeCoverageTests, OptionalActiveInputTests, registry_row(), ProductionReadinessTests, SchedulingRecoveryTests, fixture() (+1 more)
 
 ### Community 301 - "RuntimeLockConcurrencyTests"
 Cohesion: 0.11
@@ -1771,7 +1772,7 @@ Nodes (5): Clock, Exchange, GrantLockTests, datetime, Only the wire, clock and e
 
 ### Community 329 - "test_shadow_archive_isolation.py"
 Cohesion: 0.05
-Nodes (55): at(), ForwardTests, Catalogue the immutable Phase I–III research vintage and all prior candidate reg, strategies(), collect(), history_events(), inventory(), publication() (+47 more)
+Nodes (42): at(), ForwardTests, Catalogue the immutable Phase I–III research vintage and all prior candidate reg, strategies(), collect(), history_events(), inventory(), publication() (+34 more)
 
 ### Community 330 - "workflow_health"
 Cohesion: 0.20
@@ -2757,6 +2758,10 @@ Nodes (5): Approval, Market Quality, Research Completeness, Risk Controls, Tradi
 Cohesion: 0.05
 Nodes (36): Private offline evidence packets, Actual account performance and evidence coverage, Calculations and reconciliation, Inputs still needed, Ongoing collection, Reproduce, Delta-matched position sizes and stress, How much exposure can a research account actually acquire? (+28 more)
 
+### Community 632 - "BackupHostCapacityTests"
+Cohesion: 0.11
+Nodes (34): continuity(), inherited_tests(), main(), quotes(), Read-only predecessor evidence and isolated public-market receipt checks., Allow normal appends while checking that the previous observed ledger prefix sur, Run each predecessor section with the import root documented by that section., run() (+26 more)
+
 ### Community 633 - "storage.py"
 Cohesion: 0.38
 Nodes (4): inventory(), Measure local storage and, on request, roll only named diagnostic logs without t, rollover(), sizes()
@@ -2829,6 +2834,14 @@ Nodes (6): Codex setup after quote-only authorization, Entitlements, costs and t
 Cohesion: 0.60
 Nodes (4): fetch_one(), freeze(), Pin public outcome prices and SEC results-announcement filing receipts locally., symbols()
 
+### Community 666 - "WFC"
+Cohesion: 0.50
+Nodes (4): WFC, consecutive_unchanged, corporate_actions, max_return_check_bps
+
+### Community 667 - "WFC"
+Cohesion: 0.50
+Nodes (4): WFC, consecutive_unchanged, corporate_actions, max_return_check_bps
+
 ### Community 670 - "Position purpose and reassessment"
 Cohesion: 0.50
 Nodes (4): Exact historical source recovery, Explicit purpose, Position purpose and reassessment, Required reassessment
@@ -2844,14 +2857,6 @@ Nodes (5): Earnings investigation registration, December 3 findings, Earnings re
 ### Community 673 - "Standalone held-risk review notifications"
 Cohesion: 0.50
 Nodes (4): Approved scope, Existing cadence, sender and recipient, Required message and duplicate protection, Standalone held-risk review notifications
-
-### Community 674 - "STT"
-Cohesion: 0.50
-Nodes (4): STT, consecutive_unchanged, corporate_actions, max_return_check_bps
-
-### Community 675 - "GS"
-Cohesion: 0.50
-Nodes (4): GS, consecutive_unchanged, corporate_actions, max_return_check_bps
 
 ### Community 676 - "C"
 Cohesion: 0.50
@@ -2897,7 +2902,7 @@ Nodes (3): response_sha256, url, BK.NetIncomeLoss
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `directory()` connect `test_owner_snapshot.py` to `recommendation_notification_fingerprint`, `bounded_refresh_process.py`, `capital_escalation.py`, `RuntimePreflightAlertTests`, `build_current_research_baseline.py`, `IntradayIntegrationTests`, `verify_daily_upgrade.py`, `economic_packet`, `Validated intraday observations and portfolio risk`, `ShadowMeasurementTests`, `sec_acceptance_extensions.py`, `session_awake.py`, `SupplementalFactsTests`, `ObjectiveHistoryLifetimeTests`, `DiscoveryReportingTests`, `PacketMarketObservationTests`, `shadow_llm_contract.py`, `DiscoveryTests`, `run`, `B2RefreshCadenceTests`, `MarketRecoveryTests`, `investment_plans.py`, `atomic_write_text`, `FinancialPeriodIntegrityTests`, `swing_observer.py`, `OptionScenarioTests`, `verify_active_state_guard.py`, `IndependentDiscoveryIntegrationTests`, `canonical_sha256`, `.baseline`, `CoordinatedAttentionRoutingTests`, `ShadowLlmTests`, `ShadowProviderError`, `Equity Research — discovery, research attention and capital boundaries`, `create_research_questions.py`, `ShortAssessmentTests`, `Repository layout and path ownership`, `test_account_feedback_store.py`, `track_recommendation_outcomes.py`, `active_swing_outcome_review.py`, `at`, `audit`, `load_active_config`, `ActionEmailTests`, `sec_acceptance.py`, `MarketCoverageRecompositionTests`, `test_swing_benchmarks_v2.py`, `capital_work_queue.py`, `equity_naming.py`, `bounded_refresh_process.py`, `apply_assessment`, `test_momentum_price_coverage.py`, `.inputs`, `test_market_semantics_revision.py`, `opportunity_triggers.py`, `LongHorizonDecisionDisciplineTests`, `BoundOpportunityStoreTests`, `BackupHostCapacityTests`, `score_candidates.py`, `Equity Research — Configured-Universe Data and Broad Discovery Policy`, `swing_candidate_quotes.py`, `test_manual_valuation_bootstrap.py`?**
+- **Why does `directory()` connect `test_owner_snapshot.py` to `recommendation_notification_fingerprint`, `bounded_refresh_process.py`, `capital_escalation.py`, `RuntimePreflightAlertTests`, `build_current_research_baseline.py`, `IntradayIntegrationTests`, `verify_daily_upgrade.py`, `economic_packet`, `Validated intraday observations and portfolio risk`, `ShadowMeasurementTests`, `sec_acceptance_extensions.py`, `session_awake.py`, `SupplementalFactsTests`, `ObjectiveHistoryLifetimeTests`, `DiscoveryReportingTests`, `PacketMarketObservationTests`, `shadow_llm_contract.py`, `DiscoveryTests`, `run`, `B2RefreshCadenceTests`, `MarketRecoveryTests`, `atomic_write_text`, `FinancialPeriodIntegrityTests`, `swing_observer.py`, `OptionScenarioTests`, `verify_active_state_guard.py`, `IndependentDiscoveryIntegrationTests`, `canonical_sha256`, `.baseline`, `CoordinatedAttentionRoutingTests`, `ShadowLlmTests`, `ShadowProviderError`, `Equity Research — discovery, research attention and capital boundaries`, `create_research_questions.py`, `ShortAssessmentTests`, `Repository layout and path ownership`, `test_account_feedback_store.py`, `track_recommendation_outcomes.py`, `active_swing_outcome_review.py`, `at`, `audit`, `load_active_config`, `ActionEmailTests`, `sec_acceptance.py`, `MarketCoverageRecompositionTests`, `test_swing_benchmarks_v2.py`, `capital_work_queue.py`, `bounded_refresh_process.py`, `read_json`, `apply_assessment`, `test_momentum_price_coverage.py`, `.inputs`, `test_market_semantics_revision.py`, `opportunity_triggers.py`, `LongHorizonDecisionDisciplineTests`, `BoundOpportunityStoreTests`, `equity_naming.py`, `score_candidates.py`, `Equity Research — Configured-Universe Data and Broad Discovery Policy`, `swing_candidate_quotes.py`, `test_manual_valuation_bootstrap.py`?**
   _High betweenness centrality (0.065) - this node is a cross-community bridge._
 - **Why does `canonical_sha256()` connect `delivery_assessments.py` to `swing_research.py`, `CapitalWorkQueueTests`, `intake`, `regular_close`, `run_shadow_llm_evaluation.py`, `economic_packet`, `refresh_daily_evidence.py`, `.refresh`, `earnings_survival.py`, `execution_common.py`, `sec_acceptance_extensions.py`, `EarningsSurvivalTests`, `thesis_evidence.py`, `shadow_llm_contract.py`, `DiscoveryTests`, `Equity Phase IV | What replicated, and what explained it?`, `build_decision_evidence_packet.py`, `ResearchBacklogTests`, `investment_plans.py`, `risk_review_alerts.py`, `evaluate_shadow_llm_incremental_value.py`, `create_daily_decision_and_brief.py`, `ShadowLlmTests`, `ShadowProviderError`, `test_swing_benchmarks_v2.py`, `create_research_questions.py`, `short_assessment.py`, `run_daily_refresh_scheduler.py`, `main`, `ShortAssessmentTests`, `intraday_portfolio_risk.py`, `sec_acceptance_corrections.py`, `archive_validated_delivery`, `RiskReviewAlertTests`, `validate_packet`, `earnings_incorporation.py`, `CapitalDecisionTests`, `delivery_meaning_key`, `IntradayPortfolioRiskTests`, `supplement_reported_shares`, `production_strategies.py`, `_support.py`, `investment_reasoning.py`, `capital_work_queue.py`, `workflow_evaluation.py`, `.inputs`, `company_valuation.py`, `__init__.py`, `merge_news_context`, `CompanyValuationTests`, `measure_paths`, `market_row_from_massive_bars`, `verify_daily_upgrade.py`, `.read`, `Equity Research — current document entrypoints`, `ShadowMeasurementTests`, `held_position_risk.py`, `opportunity_contract.py`, `ledger`, `save_decision`, `LocalRepositoryFixture`, `EarningsEventPresentationTests`, `OptionScenarioTests`, `test_capital_decision.py`, `ThesisRetrospectiveTests`, `sec_acceptance.py`, `DecisionReadinessTests`, `README.md`, `HeldCorePositionTests`, `LongHorizonDecisionDisciplineTests`, `HeldPositionRiskTests`, `BenchmarkForwardReviewTests`, `earnings_events.py`, `RiskReviewDeliveryTests`, `PostDeliveryPublicationTests`, `ObjectiveHistoryLifetimeTests`, `post_delivery_publication.py`, `ledger_row`, `test_coordinated_attention_view.py`, `daily_common.py`, `fixture`, `MomentumReviewStatusTests`, `ActionEmailTests`, `test_momentum_price_coverage.py`, `capital_decision.py`, `recommendation_notification_fingerprint`, `shadow_evaluation_health`, `BK.NetIncomeLoss`, `CoordinatedAttentionRoutingTests`?**
   _High betweenness centrality (0.063) - this node is a cross-community bridge._

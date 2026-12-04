@@ -32582,7 +32582,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_backup_host_capacity_backuphostcapacitytests",
-      "community": 632,
+      "community": 300,
       "norm_label": "backuphostcapacitytests"
     },
     {
@@ -32592,7 +32592,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_backup_host_capacity_backuphostcapacitytests_test_only_aggregate_capacity_expands_and_parent_preserves_reporting_margin",
-      "community": 632,
+      "community": 300,
       "norm_label": ".test_only_aggregate_capacity_expands_and_parent_preserves_reporting_margin()"
     },
     {
@@ -32602,7 +32602,7 @@
       "source_location": "L47",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_backup_host_capacity_backuphostcapacitytests_test_child_limits_and_remaining_deadline_still_bound_real_stage_invocation",
-      "community": 632,
+      "community": 300,
       "norm_label": ".test_child_limits_and_remaining_deadline_still_bound_real_stage_invocation()"
     },
     {
@@ -32612,7 +32612,7 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_backup_host_capacity_backuphostcapacitytests_test_nominal_nine_and_thirteen_thirty_fit_with_seventy_second_margin",
-      "community": 632,
+      "community": 300,
       "norm_label": ".test_nominal_nine_and_thirteen_thirty_fit_with_seventy_second_margin()"
     },
     {
@@ -32622,7 +32622,7 @@
       "source_location": "L81",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_backup_host_capacity_backuphostcapacitytests_test_actual_late_arrival_defers_without_consuming_refresh_or_running_pipeline",
-      "community": 632,
+      "community": 300,
       "norm_label": ".test_actual_late_arrival_defers_without_consuming_refresh_or_running_pipeline()"
     },
     {
@@ -32632,7 +32632,7 @@
       "source_location": "L101",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_backup_host_capacity_backuphostcapacitytests_test_fourteen_short_keeps_priority_and_early_close_does_not_invent_a_slot",
-      "community": 632,
+      "community": 300,
       "norm_label": ".test_fourteen_short_keeps_priority_and_early_close_does_not_invent_a_slot()"
     },
     {
@@ -32642,7 +32642,7 @@
       "source_location": "L111",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_backup_host_capacity_backuphostcapacitytests_test_long_compute_does_not_extend_existing_absolute_delivery_windows",
-      "community": 632,
+      "community": 300,
       "norm_label": ".test_long_compute_does_not_extend_existing_absolute_delivery_windows()"
     },
     {
@@ -43672,7 +43672,7 @@
       "source_location": "L93",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_investment_plans_investmentplantests_test_source_tampering_fails_closed",
-      "community": 41,
+      "community": 215,
       "norm_label": ".test_source_tampering_fails_closed()"
     },
     {
@@ -46382,7 +46382,7 @@
       "source_location": "L18",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_momentum_price_coverage_outcomecoveragetests",
-      "community": 230,
+      "community": 300,
       "norm_label": "outcomecoveragetests"
     },
     {
@@ -46392,7 +46392,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_momentum_price_coverage_outcomecoveragetests_test_generated_outcome_receipt_is_ignored_by_actual_repository_rules",
-      "community": 230,
+      "community": 300,
       "norm_label": ".test_generated_outcome_receipt_is_ignored_by_actual_repository_rules()"
     },
     {
@@ -46402,7 +46402,7 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_momentum_price_coverage_outcomecoveragetests_matured_fixture",
-      "community": 230,
+      "community": 300,
       "norm_label": ".matured_fixture()"
     },
     {
@@ -46412,7 +46412,7 @@
       "source_location": "L50",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_momentum_price_coverage_outcomecoveragetests_test_retired_sample_can_complete_with_no_new_retired_capture",
-      "community": 230,
+      "community": 300,
       "norm_label": ".test_retired_sample_can_complete_with_no_new_retired_capture()"
     },
     {
@@ -46422,7 +46422,7 @@
       "source_location": "L76",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_momentum_price_coverage_outcomecoveragetests_test_unavailable_retired_series_remains_missing_and_preserves_observation",
-      "community": 230,
+      "community": 300,
       "norm_label": ".test_unavailable_retired_series_remains_missing_and_preserves_observation()"
     },
     {
@@ -46432,7 +46432,7 @@
       "source_location": "L88",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_momentum_price_coverage_outcomecoveragetests_test_current_coherent_supplement_is_reused_without_a_provider_call",
-      "community": 230,
+      "community": 300,
       "norm_label": ".test_current_coherent_supplement_is_reused_without_a_provider_call()"
     },
     {
@@ -46442,7 +46442,7 @@
       "source_location": "L97",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_momentum_price_coverage_outcomecoveragetests_test_tampered_supplement_cannot_append_even_a_new_capture",
-      "community": 230,
+      "community": 300,
       "norm_label": ".test_tampered_supplement_cannot_append_even_a_new_capture()"
     },
     {
@@ -52332,7 +52332,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_research_risk_limits",
-      "community": 150,
+      "community": 443,
       "norm_label": "test_research_risk_limits.py"
     },
     {
@@ -59952,7 +59952,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_swing_research_policy",
-      "community": 300,
+      "community": 104,
       "norm_label": "policy()"
     },
     {
@@ -59962,7 +59962,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_swing_research_bars",
-      "community": 300,
+      "community": 104,
       "norm_label": "bars()"
     },
     {
@@ -60002,7 +60002,7 @@
       "source_location": "L70",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_swing_research_swingresearchtests",
-      "community": 300,
+      "community": 104,
       "norm_label": "swingresearchtests"
     },
     {
@@ -60022,7 +60022,7 @@
       "source_location": "L77",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_swing_research_swingresearchtests_test_no_opportunity_is_an_explicit_unselected_observation",
-      "community": 300,
+      "community": 104,
       "norm_label": ".test_no_opportunity_is_an_explicit_unselected_observation()"
     },
     {
@@ -60032,7 +60032,7 @@
       "source_location": "L80",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_swing_research_swingresearchtests_test_daily_pullback_definition_is_not_a_live_rebound",
-      "community": 300,
+      "community": 104,
       "norm_label": ".test_daily_pullback_definition_is_not_a_live_rebound()"
     },
     {
@@ -60042,7 +60042,7 @@
       "source_location": "L89",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_swing_research_swingresearchtests_test_daily_trend_continuation_below_old_resistance",
-      "community": 300,
+      "community": 104,
       "norm_label": ".test_daily_trend_continuation_below_old_resistance()"
     },
     {
@@ -60062,7 +60062,7 @@
       "source_location": "L103",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_swing_research_swingresearchtests_test_policy_rejects_capital_authority_and_horizon_retuning",
-      "community": 300,
+      "community": 104,
       "norm_label": ".test_policy_rejects_capital_authority_and_horizon_retuning()"
     },
     {
@@ -60072,7 +60072,7 @@
       "source_location": "L110",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_swing_research_swingresearchtests_test_gap_over_maximum_and_below_trigger_are_not_filled",
-      "community": 300,
+      "community": 104,
       "norm_label": ".test_gap_over_maximum_and_below_trigger_are_not_filled()"
     },
     {
@@ -60082,7 +60082,7 @@
       "source_location": "L116",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_swing_research_swingresearchtests_test_gap_stop_uses_worse_open_and_costs_each_side",
-      "community": 300,
+      "community": 104,
       "norm_label": ".test_gap_stop_uses_worse_open_and_costs_each_side()"
     },
     {
@@ -60092,7 +60092,7 @@
       "source_location": "L126",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_swing_research_swingresearchtests_test_same_bar_target_stop_is_conservative_and_disclosed",
-      "community": 300,
+      "community": 104,
       "norm_label": ".test_same_bar_target_stop_is_conservative_and_disclosed()"
     },
     {
@@ -60102,7 +60102,7 @@
       "source_location": "L133",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_swing_research_swingresearchtests_test_time_exit_has_no_automatic_conversion_to_growth",
-      "community": 300,
+      "community": 104,
       "norm_label": ".test_time_exit_has_no_automatic_conversion_to_growth()"
     },
     {
@@ -60222,7 +60222,7 @@
       "source_location": "L276",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_swing_research_swingresearchtests_test_projection_source_change_or_staleness_suppresses_cards_without_write",
-      "community": 300,
+      "community": 104,
       "norm_label": ".test_projection_source_change_or_staleness_suppresses_cards_without_write()"
     },
     {
@@ -60282,7 +60282,7 @@
       "source_location": "L344",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_swing_research_swingresearchtests_test_forward_outcomes_wait_for_named_horizon",
-      "community": 300,
+      "community": 104,
       "norm_label": ".test_forward_outcomes_wait_for_named_horizon()"
     },
     {
@@ -60292,7 +60292,7 @@
       "source_location": "L359",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_swing_research_swingresearchtests_test_published_outcome_binds_exact_retained_forward_source_and_calculation",
-      "community": 300,
+      "community": 104,
       "norm_label": ".test_published_outcome_binds_exact_retained_forward_source_and_calculation()"
     },
     {
@@ -60302,7 +60302,7 @@
       "source_location": "L379",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_swing_research_swingresearchtests_test_missing_and_retired_forward_bars_do_not_become_flat_returns",
-      "community": 300,
+      "community": 104,
       "norm_label": ".test_missing_and_retired_forward_bars_do_not_become_flat_returns()"
     },
     {
@@ -60312,7 +60312,7 @@
       "source_location": "L384",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_swing_research_swingresearchtests_test_unadjusted_forward_split_preserves_raw_loss_without_economic_performance_claim",
-      "community": 300,
+      "community": 104,
       "norm_label": ".test_unadjusted_forward_split_preserves_raw_loss_without_economic_performance_claim()"
     },
     {
@@ -60322,7 +60322,7 @@
       "source_location": "L402",
       "_origin": "ast",
       "id": "09_scripts_equity_research_tests_test_swing_research_swingresearchtests_test_original_bar_correction_is_not_a_successful_replacement",
-      "community": 300,
+      "community": 104,
       "norm_label": ".test_original_bar_correction_is_not_a_successful_replacement()"
     },
     {
@@ -69412,7 +69412,7 @@
       "source_location": "L211",
       "_origin": "ast",
       "id": "experiments_investment_intelligence_instruments_market_book",
-      "community": 23,
+      "community": 67,
       "norm_label": "book()"
     },
     {
@@ -72152,7 +72152,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_investment_intelligence_resolution_five_below",
-      "community": 214,
+      "community": 50,
       "norm_label": "five_below.py"
     },
     {
@@ -72162,7 +72162,7 @@
       "source_location": "L17",
       "_origin": "ast",
       "id": "experiments_investment_intelligence_resolution_five_below_active",
-      "community": 214,
+      "community": 50,
       "norm_label": "active()"
     },
     {
@@ -72172,7 +72172,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "experiments_investment_intelligence_resolution_five_below_event",
-      "community": 214,
+      "community": 50,
       "norm_label": "event()"
     },
     {
@@ -72192,7 +72192,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_investment_intelligence_resolution_five_below_rationale_1",
-      "community": 214,
+      "community": 50,
       "norm_label": "five below's dated december earnings evidence for the existing opportunity regis"
     },
     {
@@ -85392,7 +85392,7 @@
       "source_location": "L64",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_data_manifest_price_checks_stt",
-      "community": 674,
+      "community": 299,
       "norm_label": "stt"
     },
     {
@@ -85402,7 +85402,7 @@
       "source_location": "L65",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_data_manifest_stt_consecutive_unchanged",
-      "community": 674,
+      "community": 299,
       "norm_label": "consecutive_unchanged"
     },
     {
@@ -85412,7 +85412,7 @@
       "source_location": "L66",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_data_manifest_stt_corporate_actions",
-      "community": 674,
+      "community": 299,
       "norm_label": "corporate_actions"
     },
     {
@@ -85422,7 +85422,7 @@
       "source_location": "L69",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_data_manifest_stt_max_return_check_bps",
-      "community": 674,
+      "community": 299,
       "norm_label": "max_return_check_bps"
     },
     {
@@ -85432,7 +85432,7 @@
       "source_location": "L71",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_data_manifest_price_checks_wfc",
-      "community": 299,
+      "community": 666,
       "norm_label": "wfc"
     },
     {
@@ -85442,7 +85442,7 @@
       "source_location": "L72",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_data_manifest_wfc_consecutive_unchanged",
-      "community": 299,
+      "community": 666,
       "norm_label": "consecutive_unchanged"
     },
     {
@@ -85452,7 +85452,7 @@
       "source_location": "L73",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_data_manifest_wfc_corporate_actions",
-      "community": 299,
+      "community": 666,
       "norm_label": "corporate_actions"
     },
     {
@@ -85462,7 +85462,7 @@
       "source_location": "L76",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_data_manifest_wfc_max_return_check_bps",
-      "community": 299,
+      "community": 666,
       "norm_label": "max_return_check_bps"
     },
     {
@@ -86262,7 +86262,7 @@
       "source_location": "L25",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_reserved_data_manifest_checks_gs",
-      "community": 675,
+      "community": 202,
       "norm_label": "gs"
     },
     {
@@ -86272,7 +86272,7 @@
       "source_location": "L26",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_reserved_data_manifest_gs_consecutive_unchanged",
-      "community": 675,
+      "community": 202,
       "norm_label": "consecutive_unchanged"
     },
     {
@@ -86282,7 +86282,7 @@
       "source_location": "L27",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_reserved_data_manifest_gs_corporate_actions",
-      "community": 675,
+      "community": 202,
       "norm_label": "corporate_actions"
     },
     {
@@ -86292,7 +86292,7 @@
       "source_location": "L30",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_reserved_data_manifest_gs_max_return_check_bps",
-      "community": 675,
+      "community": 202,
       "norm_label": "max_return_check_bps"
     },
     {
@@ -86422,7 +86422,7 @@
       "source_location": "L53",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_reserved_data_manifest_checks_wfc",
-      "community": 202,
+      "community": 667,
       "norm_label": "wfc"
     },
     {
@@ -86432,7 +86432,7 @@
       "source_location": "L54",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_reserved_data_manifest_wfc_consecutive_unchanged",
-      "community": 202,
+      "community": 667,
       "norm_label": "consecutive_unchanged"
     },
     {
@@ -86442,7 +86442,7 @@
       "source_location": "L55",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_reserved_data_manifest_wfc_corporate_actions",
-      "community": 202,
+      "community": 667,
       "norm_label": "corporate_actions"
     },
     {
@@ -86452,7 +86452,7 @@
       "source_location": "L58",
       "_origin": "ast",
       "id": "experiments_phase_ii_equities_reserved_data_manifest_wfc_max_return_check_bps",
-      "community": 202,
+      "community": 667,
       "norm_label": "max_return_check_bps"
     },
     {
@@ -100552,7 +100552,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "experiments_phase_vi_engines_opportunity_schema_properties_created_at",
-      "community": 657,
+      "community": 282,
       "norm_label": "created_at"
     },
     {
@@ -100562,7 +100562,7 @@
       "source_location": "L15",
       "_origin": "ast",
       "id": "experiments_phase_vi_engines_opportunity_schema_created_at_ref",
-      "community": 657,
+      "community": 282,
       "norm_label": "$ref"
     },
     {
@@ -100852,7 +100852,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "experiments_phase_vi_engines_opportunity_schema_properties_available_instruments",
-      "community": 282,
+      "community": 674,
       "norm_label": "available_instruments"
     },
     {
@@ -100862,7 +100862,7 @@
       "source_location": "L19",
       "_origin": "ast",
       "id": "experiments_phase_vi_engines_opportunity_schema_available_instruments_type",
-      "community": 282,
+      "community": 674,
       "norm_label": "type"
     },
     {
@@ -101272,7 +101272,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_phase_vi_evidence_activation",
-      "community": 112,
+      "community": 50,
       "norm_label": "activation.py"
     },
     {
@@ -101282,7 +101282,7 @@
       "source_location": "L14",
       "_origin": "ast",
       "id": "experiments_phase_vi_evidence_activation_receipt",
-      "community": 112,
+      "community": 50,
       "norm_label": "receipt()"
     },
     {
@@ -101292,7 +101292,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_phase_vi_evidence_activation_rationale_1",
-      "community": 112,
+      "community": 50,
       "norm_label": "read committed-release identity, launchd configuration and a fresh redacted shad"
     },
     {
@@ -101302,7 +101302,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_phase_vi_evidence_baseline",
-      "community": 329,
+      "community": 632,
       "norm_label": "baseline.py"
     },
     {
@@ -101312,7 +101312,7 @@
       "source_location": "L24",
       "_origin": "ast",
       "id": "experiments_phase_vi_evidence_baseline_utc",
-      "community": 329,
+      "community": 632,
       "norm_label": "utc()"
     },
     {
@@ -101322,7 +101322,7 @@
       "source_location": "L28",
       "_origin": "ast",
       "id": "experiments_phase_vi_evidence_baseline_run",
-      "community": 329,
+      "community": 632,
       "norm_label": "run()"
     },
     {
@@ -101332,7 +101332,7 @@
       "source_location": "L32",
       "_origin": "ast",
       "id": "experiments_phase_vi_evidence_baseline_sha",
-      "community": 329,
+      "community": 632,
       "norm_label": "sha()"
     },
     {
@@ -101342,7 +101342,7 @@
       "source_location": "L36",
       "_origin": "ast",
       "id": "experiments_phase_vi_evidence_baseline_trees",
-      "community": 329,
+      "community": 632,
       "norm_label": "trees()"
     },
     {
@@ -101352,7 +101352,7 @@
       "source_location": "L107",
       "_origin": "ast",
       "id": "experiments_phase_vi_evidence_baseline_services",
-      "community": 329,
+      "community": 632,
       "norm_label": "services()"
     },
     {
@@ -101362,7 +101362,7 @@
       "source_location": "L174",
       "_origin": "ast",
       "id": "experiments_phase_vi_evidence_baseline_continuity",
-      "community": 329,
+      "community": 632,
       "norm_label": "continuity()"
     },
     {
@@ -101372,7 +101372,7 @@
       "source_location": "L210",
       "_origin": "ast",
       "id": "experiments_phase_vi_evidence_baseline_quotes",
-      "community": 329,
+      "community": 632,
       "norm_label": "quotes()"
     },
     {
@@ -101382,7 +101382,7 @@
       "source_location": "L262",
       "_origin": "ast",
       "id": "experiments_phase_vi_evidence_baseline_inherited_tests",
-      "community": 329,
+      "community": 632,
       "norm_label": "inherited_tests()"
     },
     {
@@ -101392,7 +101392,7 @@
       "source_location": "L319",
       "_origin": "ast",
       "id": "experiments_phase_vi_evidence_baseline_main",
-      "community": 329,
+      "community": 632,
       "norm_label": "main()"
     },
     {
@@ -101402,7 +101402,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_phase_vi_evidence_baseline_rationale_1",
-      "community": 329,
+      "community": 632,
       "norm_label": "read-only predecessor evidence and isolated public-market receipt checks."
     },
     {
@@ -101412,7 +101412,7 @@
       "source_location": "L175",
       "_origin": "ast",
       "id": "experiments_phase_vi_evidence_baseline_rationale_175",
-      "community": 329,
+      "community": 632,
       "norm_label": "allow normal appends while checking that the previous observed ledger prefix sur"
     },
     {
@@ -101422,7 +101422,7 @@
       "source_location": "L263",
       "_origin": "ast",
       "id": "experiments_phase_vi_evidence_baseline_rationale_263",
-      "community": 329,
+      "community": 632,
       "norm_label": "run each predecessor section with the import root documented by that section."
     },
     {
@@ -103522,7 +103522,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_phase_vi_shadow_common",
-      "community": 112,
+      "community": 50,
       "norm_label": "common.py"
     },
     {
@@ -103632,7 +103632,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_phase_vi_shadow_common_rationale_1",
-      "community": 112,
+      "community": 50,
       "norm_label": "shared phase vi clocks, identifiers and frozen research policy."
     },
     {
@@ -104222,7 +104222,7 @@
       "source_location": "L134",
       "_origin": "ast",
       "id": "experiments_phase_vi_shadow_market_fetch_market",
-      "community": 329,
+      "community": 632,
       "norm_label": "fetch_market()"
     },
     {
@@ -104542,7 +104542,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_phase_vi_shadow_test_operations",
-      "community": 71,
+      "community": 50,
       "norm_label": "test_operations.py"
     },
     {
@@ -104552,7 +104552,7 @@
       "source_location": "L20",
       "_origin": "ast",
       "id": "experiments_phase_vi_shadow_test_operations_releasetests",
-      "community": 71,
+      "community": 657,
       "norm_label": "releasetests"
     },
     {
@@ -104562,7 +104562,7 @@
       "source_location": "L21",
       "_origin": "ast",
       "id": "experiments_phase_vi_shadow_test_operations_releasetests_setup",
-      "community": 71,
+      "community": 657,
       "norm_label": ".setup()"
     },
     {
@@ -104572,7 +104572,7 @@
       "source_location": "L29",
       "_origin": "ast",
       "id": "experiments_phase_vi_shadow_test_operations_releasetests_test_preflight_in_isolated_interpreter_and_manifest_tamper",
-      "community": 71,
+      "community": 657,
       "norm_label": ".test_preflight_in_isolated_interpreter_and_manifest_tamper()"
     },
     {
@@ -104582,7 +104582,7 @@
       "source_location": "L45",
       "_origin": "ast",
       "id": "experiments_phase_vi_shadow_test_operations_releasetests_test_git_snapshot_rejects_uncommitted_runtime_file",
-      "community": 71,
+      "community": 657,
       "norm_label": ".test_git_snapshot_rejects_uncommitted_runtime_file()"
     },
     {
@@ -104592,7 +104592,7 @@
       "source_location": "L54",
       "_origin": "ast",
       "id": "experiments_phase_vi_shadow_test_operations_releasetests_test_service_ownership_idempotency_and_safe_stop",
-      "community": 71,
+      "community": 657,
       "norm_label": ".test_service_ownership_idempotency_and_safe_stop()"
     },
     {
@@ -104672,7 +104672,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_phase_vi_shadow_test_operations_rationale_1",
-      "community": 71,
+      "community": 50,
       "norm_label": "offline installation, recovery, source verification and scheduler boundary check"
     },
     {
@@ -105792,7 +105792,7 @@
       "source_location": "L51",
       "_origin": "ast",
       "id": "experiments_phase_vi_hardening_controls_study_order",
-      "community": 50,
+      "community": 142,
       "norm_label": "order()"
     },
     {
@@ -106662,7 +106662,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_phase_vi_hardening_reporting_fixtures",
-      "community": 112,
+      "community": 50,
       "norm_label": "fixtures.py"
     },
     {
@@ -106692,7 +106692,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_phase_vi_hardening_reporting_fixtures_rationale_1",
-      "community": 112,
+      "community": 50,
       "norm_label": "build isolated synthetic journals using the unmodified phase vi recording entry"
     },
     {
@@ -108442,7 +108442,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_pilot_native_forward",
-      "community": 214,
+      "community": 632,
       "norm_label": "native_forward.py"
     },
     {
@@ -108452,7 +108452,7 @@
       "source_location": "L41",
       "_origin": "ast",
       "id": "experiments_pilot_native_forward_store",
-      "community": 214,
+      "community": 632,
       "norm_label": "store()"
     },
     {
@@ -108462,7 +108462,7 @@
       "source_location": "L63",
       "_origin": "ast",
       "id": "experiments_pilot_native_forward_record",
-      "community": 214,
+      "community": 632,
       "norm_label": "record()"
     },
     {
@@ -108472,7 +108472,7 @@
       "source_location": "L70",
       "_origin": "ast",
       "id": "experiments_pilot_native_forward_facts",
-      "community": 214,
+      "community": 632,
       "norm_label": "facts()"
     },
     {
@@ -108482,7 +108482,7 @@
       "source_location": "L79",
       "_origin": "ast",
       "id": "experiments_pilot_native_forward_nav_cap",
-      "community": 214,
+      "community": 632,
       "norm_label": "nav_cap()"
     },
     {
@@ -108492,7 +108492,7 @@
       "source_location": "L85",
       "_origin": "ast",
       "id": "experiments_pilot_native_forward_balances",
-      "community": 214,
+      "community": 632,
       "norm_label": "balances()"
     },
     {
@@ -108502,7 +108502,7 @@
       "source_location": "L108",
       "_origin": "ast",
       "id": "experiments_pilot_native_forward_real_marks",
-      "community": 214,
+      "community": 632,
       "norm_label": "real_marks()"
     },
     {
@@ -108512,7 +108512,7 @@
       "source_location": "L140",
       "_origin": "ast",
       "id": "experiments_pilot_native_forward_session_coverage",
-      "community": 214,
+      "community": 632,
       "norm_label": "session_coverage()"
     },
     {
@@ -108522,7 +108522,7 @@
       "source_location": "L177",
       "_origin": "ast",
       "id": "experiments_pilot_native_forward_close_day",
-      "community": 214,
+      "community": 632,
       "norm_label": "close_day()"
     },
     {
@@ -108532,7 +108532,7 @@
       "source_location": "L246",
       "_origin": "ast",
       "id": "experiments_pilot_native_forward_candidate_rows",
-      "community": 214,
+      "community": 632,
       "norm_label": "candidate_rows()"
     },
     {
@@ -108542,7 +108542,7 @@
       "source_location": "L290",
       "_origin": "ast",
       "id": "experiments_pilot_native_forward_confirm_native",
-      "community": 214,
+      "community": 632,
       "norm_label": "confirm_native()"
     },
     {
@@ -108552,7 +108552,7 @@
       "source_location": "L322",
       "_origin": "ast",
       "id": "experiments_pilot_native_forward_conditions",
-      "community": 214,
+      "community": 632,
       "norm_label": "conditions()"
     },
     {
@@ -108562,7 +108562,7 @@
       "source_location": "L407",
       "_origin": "ast",
       "id": "experiments_pilot_native_forward_assess",
-      "community": 214,
+      "community": 632,
       "norm_label": "assess()"
     },
     {
@@ -108572,7 +108572,7 @@
       "source_location": "L451",
       "_origin": "ast",
       "id": "experiments_pilot_native_forward_observe",
-      "community": 214,
+      "community": 632,
       "norm_label": "observe()"
     },
     {
@@ -108582,7 +108582,7 @@
       "source_location": "L737",
       "_origin": "ast",
       "id": "experiments_pilot_native_forward_invalidated_orders",
-      "community": 214,
+      "community": 632,
       "norm_label": "invalidated_orders()"
     },
     {
@@ -108592,7 +108592,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_pilot_native_forward_rationale_1",
-      "community": 214,
+      "community": 632,
       "norm_label": "the separately funded native day-limit experiment. it has no broker write interf"
     },
     {
@@ -108602,7 +108602,7 @@
       "source_location": "L109",
       "_origin": "ast",
       "id": "experiments_pilot_native_forward_rationale_109",
-      "community": 214,
+      "community": 632,
       "norm_label": "reuse the existing shadow collector's hashed archived bars when present."
     },
     {
@@ -108612,7 +108612,7 @@
       "source_location": "L141",
       "_origin": "ast",
       "id": "experiments_pilot_native_forward_rationale_141",
-      "community": 214,
+      "community": 632,
       "norm_label": "check both session edges and every gap between actual owner-verified polls."
     },
     {
@@ -108622,7 +108622,7 @@
       "source_location": "L178",
       "_origin": "ast",
       "id": "experiments_pilot_native_forward_rationale_178",
-      "community": 214,
+      "community": 632,
       "norm_label": "seal the close before observing any next-session entry."
     },
     {
@@ -108632,7 +108632,7 @@
       "source_location": "L291",
       "_origin": "ast",
       "id": "experiments_pilot_native_forward_rationale_291",
-      "community": 214,
+      "community": 632,
       "norm_label": "bind terms to the still-current native generation and the recorded account check"
     },
     {
@@ -108642,7 +108642,7 @@
       "source_location": "L462",
       "_origin": "ast",
       "id": "experiments_pilot_native_forward_rationale_462",
-      "community": 214,
+      "community": 632,
       "norm_label": "observe prospective paper evidence and return bounded native instructions for in"
     },
     {
@@ -108652,7 +108652,7 @@
       "source_location": "L738",
       "_origin": "ast",
       "id": "experiments_pilot_native_forward_rationale_738",
-      "community": 214,
+      "community": 632,
       "norm_label": "return only owned decision identities whose remaining day order lost its source."
     },
     {
@@ -110259,7 +110259,7 @@
       "label": ".test_cash_funds_permissions_stops_and_product_authority()",
       "file_type": "code",
       "source_file": "experiments/pilot/test_experimental_mandate.py",
-      "source_location": "L190",
+      "source_location": "L203",
       "_origin": "ast",
       "id": "experiments_pilot_test_experimental_mandate_experimentalmandate_test_cash_funds_permissions_stops_and_product_authority",
       "community": 645,
@@ -110269,7 +110269,7 @@
       "label": ".test_account_observed_fees_change_estimate_but_never_the_reserve()",
       "file_type": "code",
       "source_file": "experiments/pilot/test_experimental_mandate.py",
-      "source_location": "L208",
+      "source_location": "L221",
       "_origin": "ast",
       "id": "experiments_pilot_test_experimental_mandate_experimentalmandate_test_account_observed_fees_change_estimate_but_never_the_reserve",
       "community": 645,
@@ -110279,7 +110279,7 @@
       "label": ".test_shadow_comparison_requires_common_postfill_session_endpoints()",
       "file_type": "code",
       "source_file": "experiments/pilot/test_experimental_mandate.py",
-      "source_location": "L226",
+      "source_location": "L239",
       "_origin": "ast",
       "id": "experiments_pilot_test_experimental_mandate_experimentalmandate_test_shadow_comparison_requires_common_postfill_session_endpoints",
       "community": 645,
@@ -110289,7 +110289,7 @@
       "label": ".test_unrelated_working_purchase_reserves_cash_against_the_entire_account()",
       "file_type": "code",
       "source_file": "experiments/pilot/test_experimental_mandate.py",
-      "source_location": "L258",
+      "source_location": "L271",
       "_origin": "ast",
       "id": "experiments_pilot_test_experimental_mandate_experimentalmandate_test_unrelated_working_purchase_reserves_cash_against_the_entire_account",
       "community": 645,
@@ -110299,7 +110299,7 @@
       "label": ".test_last_mark_retained_during_after_hours_reconciliation()",
       "file_type": "code",
       "source_file": "experiments/pilot/test_experimental_mandate.py",
-      "source_location": "L268",
+      "source_location": "L281",
       "_origin": "ast",
       "id": "experiments_pilot_test_experimental_mandate_experimentalmandate_test_last_mark_retained_during_after_hours_reconciliation",
       "community": 645,
@@ -110309,7 +110309,7 @@
       "label": ".test_scanner_requires_exact_registration_and_journaled_decision()",
       "file_type": "code",
       "source_file": "experiments/pilot/test_experimental_mandate.py",
-      "source_location": "L279",
+      "source_location": "L292",
       "_origin": "ast",
       "id": "experiments_pilot_test_experimental_mandate_experimentalmandate_test_scanner_requires_exact_registration_and_journaled_decision",
       "community": 645,
@@ -110572,7 +110572,7 @@
       "source_location": "L1",
       "_origin": "ast",
       "id": "experiments_pilot_test_readiness",
-      "community": 112,
+      "community": 50,
       "norm_label": "test_readiness.py"
     },
     {
@@ -127113,7 +127113,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "experiments/pilot/test_experimental_mandate.py",
-      "source_location": "L172",
+      "source_location": "L185",
       "weight": 1.0,
       "source": "experiments_pilot_test_experimental_mandate_experimentalmandate_test_journal_distinguishes_wrong_session_stale_observation_and_drawdown_stop",
       "target": "09_scripts_equity_research_account_feedback_store_store_db"
@@ -424339,7 +424339,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/pilot/accelerated.py",
-      "source_location": "L265",
+      "source_location": "L273",
       "weight": 1.0,
       "source": "experiments_pilot_accelerated_assess",
       "target": "experiments_pilot_accelerated_valuation_payoff",
@@ -428921,7 +428921,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/pilot/signals.py",
-      "source_location": "L489",
+      "source_location": "L497",
       "weight": 1.0,
       "source": "experiments_pilot_signals_assess",
       "target": "experiments_pilot_signals_economics",
@@ -431384,7 +431384,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "experiments/pilot/test_experimental_mandate.py",
-      "source_location": "L208",
+      "source_location": "L221",
       "weight": 1.0,
       "source": "experiments_pilot_test_experimental_mandate_experimentalmandate",
       "target": "experiments_pilot_test_experimental_mandate_experimentalmandate_test_account_observed_fees_change_estimate_but_never_the_reserve",
@@ -431394,7 +431394,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "experiments/pilot/test_experimental_mandate.py",
-      "source_location": "L190",
+      "source_location": "L203",
       "weight": 1.0,
       "source": "experiments_pilot_test_experimental_mandate_experimentalmandate",
       "target": "experiments_pilot_test_experimental_mandate_experimentalmandate_test_cash_funds_permissions_stops_and_product_authority",
@@ -431414,7 +431414,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "experiments/pilot/test_experimental_mandate.py",
-      "source_location": "L268",
+      "source_location": "L281",
       "weight": 1.0,
       "source": "experiments_pilot_test_experimental_mandate_experimentalmandate",
       "target": "experiments_pilot_test_experimental_mandate_experimentalmandate_test_last_mark_retained_during_after_hours_reconciliation",
@@ -431434,7 +431434,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "experiments/pilot/test_experimental_mandate.py",
-      "source_location": "L279",
+      "source_location": "L292",
       "weight": 1.0,
       "source": "experiments_pilot_test_experimental_mandate_experimentalmandate",
       "target": "experiments_pilot_test_experimental_mandate_experimentalmandate_test_scanner_requires_exact_registration_and_journaled_decision",
@@ -431444,7 +431444,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "experiments/pilot/test_experimental_mandate.py",
-      "source_location": "L226",
+      "source_location": "L239",
       "weight": 1.0,
       "source": "experiments_pilot_test_experimental_mandate_experimentalmandate",
       "target": "experiments_pilot_test_experimental_mandate_experimentalmandate_test_shadow_comparison_requires_common_postfill_session_endpoints",
@@ -431464,7 +431464,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "experiments/pilot/test_experimental_mandate.py",
-      "source_location": "L258",
+      "source_location": "L271",
       "weight": 1.0,
       "source": "experiments_pilot_test_experimental_mandate_experimentalmandate",
       "target": "experiments_pilot_test_experimental_mandate_experimentalmandate_test_unrelated_working_purchase_reserves_cash_against_the_entire_account",
@@ -431486,7 +431486,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/pilot/test_experimental_mandate.py",
-      "source_location": "L200",
+      "source_location": "L213",
       "weight": 1.0,
       "source": "experiments_pilot_test_experimental_mandate_experimentalmandate_test_cash_funds_permissions_stops_and_product_authority",
       "target": "experiments_pilot_test_experimental_mandate_experimentalmandate_run_order",
@@ -431497,7 +431497,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/pilot/test_experimental_mandate.py",
-      "source_location": "L269",
+      "source_location": "L282",
       "weight": 1.0,
       "source": "experiments_pilot_test_experimental_mandate_experimentalmandate_test_last_mark_retained_during_after_hours_reconciliation",
       "target": "experiments_pilot_test_experimental_mandate_experimentalmandate_run_order",
@@ -431530,7 +431530,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/pilot/test_experimental_mandate.py",
-      "source_location": "L263",
+      "source_location": "L276",
       "weight": 1.0,
       "source": "experiments_pilot_test_experimental_mandate_experimentalmandate_test_unrelated_working_purchase_reserves_cash_against_the_entire_account",
       "target": "experiments_pilot_test_experimental_mandate_experimentalmandate_run_order",
@@ -431541,7 +431541,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/pilot/test_experimental_mandate.py",
-      "source_location": "L222",
+      "source_location": "L235",
       "weight": 1.0,
       "source": "experiments_pilot_test_experimental_mandate_experimentalmandate_test_account_observed_fees_change_estimate_but_never_the_reserve",
       "target": "experiments_pilot_test_experimental_mandate_experimentalmandate_assess",
@@ -431552,7 +431552,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/pilot/test_experimental_mandate.py",
-      "source_location": "L198",
+      "source_location": "L211",
       "weight": 1.0,
       "source": "experiments_pilot_test_experimental_mandate_experimentalmandate_test_cash_funds_permissions_stops_and_product_authority",
       "target": "experiments_pilot_test_experimental_mandate_experimentalmandate_assess",
@@ -431563,7 +431563,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/pilot/test_experimental_mandate.py",
-      "source_location": "L159",
+      "source_location": "L160",
       "weight": 1.0,
       "source": "experiments_pilot_test_experimental_mandate_experimentalmandate_test_journal_distinguishes_wrong_session_stale_observation_and_drawdown_stop",
       "target": "experiments_pilot_test_experimental_mandate_experimentalmandate_assess",
@@ -431574,7 +431574,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/pilot/test_experimental_mandate.py",
-      "source_location": "L269",
+      "source_location": "L282",
       "weight": 1.0,
       "source": "experiments_pilot_test_experimental_mandate_experimentalmandate_test_last_mark_retained_during_after_hours_reconciliation",
       "target": "experiments_pilot_test_experimental_mandate_experimentalmandate_assess",
@@ -431607,7 +431607,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "experiments/pilot/test_experimental_mandate.py",
-      "source_location": "L259",
+      "source_location": "L272",
       "weight": 1.0,
       "source": "experiments_pilot_test_experimental_mandate_experimentalmandate_test_unrelated_working_purchase_reserves_cash_against_the_entire_account",
       "target": "experiments_pilot_test_experimental_mandate_experimentalmandate_assess",
@@ -443197,5 +443197,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "89588617a5ac996699a6b284bc9e07cc1536fa6c"
+  "built_at_commit": "da83735f0a9d21ce1306770952a9bb10516ca0f0"
 }

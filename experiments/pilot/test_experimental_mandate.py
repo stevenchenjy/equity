@@ -155,6 +155,19 @@ class ExperimentalMandate(unittest.TestCase):
     def test_journal_distinguishes_wrong_session_stale_observation_and_drawdown_stop(
         self,
     ):
+        self.b.account["settled_cash"] = "90"
+        self.b.quotes["EXM"]["ask_size"] = ".5"
+        underfunded = self.assess()
+        self.assertFalse(underfunded["intents"])
+        self.assertIn(
+            "EXM: verified pilot cash cannot cover one share plus fee reserve",
+            underfunded["reasons"],
+        )
+        self.assertIn(
+            "EXM: displayed ask depth is below one whole share", underfunded["reasons"]
+        )
+        self.b.account["settled_cash"] = "292.40"
+        del self.b.quotes["EXM"]["ask_size"]
         self.sig["valid_day"] = "2026-12-03"
         wrong = self.assess()
         self.assertFalse(wrong["intents"])

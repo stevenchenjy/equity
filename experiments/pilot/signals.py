@@ -481,11 +481,19 @@ def assess(home, account, prior, at, quote, clock=lambda: datetime.now(UTC)):
             try:
                 q = quote(sym)
                 _, ask = ex.validate_quote(q, sym, clock(), experimental=True)
-                qty = min(
-                    int((budget - ex.number(q["fee_cap_usd"])) / ask),
-                    int(ex.number(q["ask_size"])),
-                )
-                ex.require(qty > 0, "insufficient cash or depth")
+                cash_units = int((budget - ex.number(q["fee_cap_usd"])) / ask)
+                displayed_units = int(ex.number(q["ask_size"]))
+                qty = min(cash_units, displayed_units)
+                if qty <= 0:
+                    if cash_units <= 0:
+                        result["reasons"].append(
+                            f"{sym}: verified pilot cash cannot cover one share plus fee reserve"
+                        )
+                    if displayed_units <= 0:
+                        result["reasons"].append(
+                            f"{sym}: displayed ask depth is below one whole share"
+                        )
+                    continue
                 estimates = economics(sig, q, clock(), qty, ask)
                 while qty > 0 and -D(estimates["adverse_usd"]) > loss_room:
                     qty -= 1

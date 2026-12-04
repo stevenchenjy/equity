@@ -237,10 +237,10 @@ def assess(home, packet, account, prior, at, quote, *, clock=None, confirm=None)
             if side == "buy" and ask > px or side == "sell" and bid < px:
                 reasons["native_limit_not_executable"] += 1
                 continue
-            qty = min(
-                execution.shares(terms["max_quantity"]),
-                int(execution.number(q["ask_size" if side == "buy" else "bid_size"])),
+            displayed = int(
+                execution.number(q["ask_size" if side == "buy" else "bid_size"])
             )
+            qty = min(execution.shares(terms["max_quantity"]), displayed)
             if side == "buy":
                 cash = (
                     execution.number(owned["cash_usd"])
@@ -253,11 +253,19 @@ def assess(home, packet, account, prior, at, quote, *, clock=None, confirm=None)
                     execution.number(account["settled_cash"]),
                     execution.number(account["cash_buying_power"]),
                 )
-                qty = min(qty, int((bound - fee) / px))
+                cash_units = int((bound - fee) / px)
+                qty = min(qty, cash_units)
             else:
                 qty = min(qty, int(units))
             if qty < 1:
-                reasons["insufficient_cash_depth_or_owned_quantity_after_fees"] += 1
+                if displayed < 1:
+                    reasons["native_quote_depth_below_one_whole_share"] += 1
+                if side == "buy" and cash_units < 1:
+                    reasons[
+                        "verified_pilot_cash_cannot_cover_one_share_plus_fee_reserve"
+                    ] += 1
+                if side == "sell" and units < 1:
+                    reasons["reconciled_inventory_below_one_whole_share"] += 1
                 continue
             payoff = None
             if side == "buy":

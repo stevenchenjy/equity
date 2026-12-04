@@ -5970,8 +5970,8 @@
     "semantic_hash": ""
   },
   "experiments/pilot/accelerated.py": {
-    "mtime": 1796422546.28099,
-    "ast_hash": "506f1b4c686d1b46ccf17ac0674114d9",
+    "mtime": 1796422642.9085712,
+    "ast_hash": "f03a80c7c5a66e1f89dbcf50aa30b645",
     "semantic_hash": ""
   },
   "experiments/pilot/simulation.py": {
@@ -6460,13 +6460,13 @@
     "semantic_hash": ""
   },
   "experiments/pilot/signals.py": {
-    "mtime": 1796422565.1001856,
-    "ast_hash": "e058acdc55e2484a676fa287e70f35db",
+    "mtime": 1796422642.9085774,
+    "ast_hash": "ae4b55c6375a6c56e29f82a776c1fc9e",
     "semantic_hash": ""
   },
   "experiments/pilot/test_experimental_mandate.py": {
-    "mtime": 1796422565.1658976,
-    "ast_hash": "53ed21d230321d5456df26a5cfa8bf73",
+    "mtime": 1796422642.9085705,
+    "ast_hash": "17f14b8353c7d2a5bfcbe63c4365a408",
     "semantic_hash": ""
   },
   "09_scripts/equity_research/tests/test_history_storage.py": {
