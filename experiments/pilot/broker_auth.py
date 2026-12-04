@@ -11,6 +11,7 @@ import stat
 import sys
 import time
 from contextlib import contextmanager
+from contextvars import ContextVar
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -23,6 +24,25 @@ SCOPES = {"quote:read", "trade:read", "trade:write"}
 AUTH_HOME = Path.home() / "Library/Application Support/EquityLivePilotAuthorization"
 SERVICE = b"org.equity.live-pilot.moomoo"
 ACCOUNT = b"limited-experimental-pilot"
+
+
+READ_SCOPES = frozenset({"quote:read", "trade:read"})
+READ_AUTH_HOME = (
+    Path.home() / "Library/Application Support/EquityPublisherAuthorization"
+)
+READ_SERVICE = b"org.equity.publisher.moomoo.readonly"
+READ_ACCOUNT = b"publisher-readonly"
+READ_RESOURCE = "https://mcp.moomoo.com"
+PUBLISHER_GRANT = ContextVar("publisher_grant", default=False)
+
+
+@contextmanager
+def publisher_grant():
+    token = PUBLISHER_GRANT.set(True)
+    try:
+        yield
+    finally:
+        PUBLISHER_GRANT.reset(token)
 
 
 class Unavailable(RuntimeError):
@@ -92,7 +112,10 @@ def _keychain(value=None):
         ctypes.POINTER(ptr),
     ]
     length, secret, item = count(), ptr(), ptr()
-    args = [None, len(SERVICE), SERVICE, len(ACCOUNT), ACCOUNT]
+    service, account = (
+        (READ_SERVICE, READ_ACCOUNT) if PUBLISHER_GRANT.get() else (SERVICE, ACCOUNT)
+    )
+    args = [None, len(service), service, len(account), account]
     result = find(*args, ctypes.byref(length), ctypes.byref(secret), ctypes.byref(item))
     if result not in (0, -25300):
         raise Unavailable("pilot_keychain_locked_or_denied")
@@ -134,16 +157,17 @@ def _keychain(value=None):
 
 @contextmanager
 def lock(name):
-    AUTH_HOME.mkdir(mode=0o700, parents=True, exist_ok=True)
-    st = AUTH_HOME.lstat()
+    home = READ_AUTH_HOME if PUBLISHER_GRANT.get() else AUTH_HOME
+    home.mkdir(mode=0o700, parents=True, exist_ok=True)
+    st = home.lstat()
     if (
         not stat.S_ISDIR(st.st_mode)
         or stat.S_IMODE(st.st_mode) != 0o700
         or st.st_uid != os.getuid()
-        or AUTH_HOME.resolve() != AUTH_HOME
+        or home.resolve() != home
     ):
         raise Unavailable("unsafe_pilot_credential_directory")
-    fd = os.open(AUTH_HOME / name, os.O_NOFOLLOW | os.O_RDWR | os.O_CREAT, 0o600)
+    fd = os.open(home / name, os.O_NOFOLLOW | os.O_RDWR | os.O_CREAT, 0o600)
     try:
         # Token rotation is a short critical section shared by the read collector
         # and the order monitor. Concurrent requests reopen the settled grant.
@@ -169,7 +193,8 @@ def checked_token(raw, previous):
         raise Unavailable("invalid_token_response")
     scope = set(str(raw.get("scope", previous.get("scope", ""))).split())
     financial = {s for s in scope if not s.startswith("accid:")}
-    if financial != SCOPES:
+    expected = READ_SCOPES if PUBLISHER_GRANT.get() else SCOPES
+    if financial != expected:
         raise Unavailable("pilot_grant_scope_mismatch")
     accounts = scope - financial
     if len(accounts) != 1 or not next(iter(accounts)).removeprefix("accid:").isdigit():
@@ -188,12 +213,17 @@ def checked_token(raw, previous):
     }
 
 
-def credential():
+def credential(*, rejected=None):
     with lock("token.lock"):
         record = _keychain()
         if not record:
             raise Unavailable("awaiting_moomoo_consent")
-        if record["expires"] <= time.time() + 60:
+        if PUBLISHER_GRANT.get():
+            checked_token({**record, "token_type": "bearer", "expires_in": 0}, record)
+        needs_refresh = record["expires"] <= time.time() + 60 or (
+            rejected is not None and record["access_token"] == rejected
+        )
+        if needs_refresh:
             if not record.get("refresh_token"):
                 raise Unavailable("moomoo_reauthorization_required")
             raw = request(
@@ -203,9 +233,12 @@ def credential():
                     "grant_type": "refresh_token",
                     "refresh_token": record["refresh_token"],
                     "client_id": record["client_id"],
+                    **({"resource": READ_RESOURCE} if PUBLISHER_GRANT.get() else {}),
                 },
             )
             record = checked_token(raw, record)
+            if PUBLISHER_GRANT.get() and not record.get("refresh_token"):
+                raise Unavailable("moomoo_reauthorization_required")
             _keychain(record)
         return record
 
@@ -244,12 +277,24 @@ def authorize(renew=False):
         if previous and not renew:
             raise Unavailable("existing_pilot_grant_present")
         redirect = f"http://127.0.0.1:{server.server_port}/callback"
-        requested = " ".join(sorted(SCOPES))
+        publisher = PUBLISHER_GRANT.get()
+        requested = " ".join(sorted(READ_SCOPES if publisher else SCOPES))
+        audience = {"resource": READ_RESOURCE} if publisher else {}
         reg = request(
             "/oauth2/register",
             method="POST",
             payload={
-                "client_name": "Equity Limited Live Pilot",
+                "client_name": "Equity Research Publisher (read-only)"
+                if publisher
+                else "Equity Limited Live Pilot",
+                **(
+                    {
+                        "grant_types": ["authorization_code", "refresh_token"],
+                        "response_types": ["code"],
+                    }
+                    if publisher
+                    else {}
+                ),
                 "redirect_uris": [redirect],
                 "token_endpoint_auth_method": "none",
                 "scope": requested,
@@ -266,6 +311,7 @@ def authorize(renew=False):
                     "redirect_uri": redirect,
                     "response_type": "code",
                     "scope": requested,
+                    **audience,
                     "state": state,
                     "code_challenge_method": "S256",
                     "code_challenge": base64.urlsafe_b64encode(
@@ -297,6 +343,7 @@ def authorize(renew=False):
                 "code": result["code"],
                 "redirect_uri": redirect,
                 "code_verifier": verifier,
+                **audience,
             },
         )
         with lock("token.lock"):
@@ -317,6 +364,8 @@ def authorize(renew=False):
                 s for s in previous["scope"].split() if s.startswith("accid:")
             }:
                 raise Unavailable("renewal_account_changed")
+            if publisher and not updated.get("refresh_token"):
+                raise Unavailable("publisher_refresh_token_missing")
             _keychain(updated)
         print(
             "Broker grant stored in the macOS Keychain. Account and market verification remain independently required."
@@ -325,7 +374,13 @@ def authorize(renew=False):
 
 if __name__ == "__main__":
     try:
-        if sys.argv[1:] == ["authorize"]:
+        if sys.argv[1:] in (
+            ["authorize-publisher"],
+            ["authorize-publisher", "--renew"],
+        ):
+            with publisher_grant():
+                authorize(renew="--renew" in sys.argv[1:])
+        elif sys.argv[1:] == ["authorize"]:
             authorize()
         elif sys.argv[1:] == ["authorize", "--renew"]:
             authorize(renew=True)

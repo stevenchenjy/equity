@@ -11,6 +11,8 @@ from decimal import Decimal
 from hashlib import sha256
 from pathlib import Path
 
+from experiments.phase_vi.execution.calendar_clock import session, stamp
+
 from .adapter import (
     NY,
     Reader,
@@ -96,6 +98,10 @@ def save_health(dest, output):
             if value == "verified_read":
                 confirmed[key] = output["recorded_at"]
         output["last_verified_read_at"] = confirmed
+        if prior.get("transport") == output.get("transport"):
+            for field in ("quote_book_as_of", "probe_status"):
+                if prior.get(field) is not None:
+                    output.setdefault(field, prior[field])
         write_private(dest, "health.json", output)
 
 
@@ -437,12 +443,12 @@ def quote_probe(reader, symbol):
     }
 
 
-def health(auth, status):
+def health(auth, status, transport="codex_app_server"):
     return {
         "schema_version": 1,
         "recorded_at": now(),
         "auth_status": auth,
-        "transport": "codex_app_server",
+        "transport": transport,
         "capability_status": status,
         "private_values_emitted": False,
     }
@@ -476,6 +482,12 @@ def main():
     status = {k: "unverified" for k in PARAMS}
     auth = "unverified"
     summary = {}
+    quote_times = {}
+    transport = (
+        "dedicated_moomoo_mcp"
+        if os.environ.get("EQUITY_PUBLISHER_MOOMOO") == "dedicated"
+        else "codex_app_server"
+    )
     try:
         with CodexMCP() as conn:
             auth = conn.auth_status
@@ -492,6 +504,23 @@ def main():
                 )
                 if {q.get("code") for q in check["rows"]} != {"US.QQQ"}:
                     raise BrokerError("symbol_mismatch")
+                if transport == "dedicated_moomoo_mcp":
+                    from experiments.investment_intelligence.instruments.market import (
+                        book,
+                    )
+
+                    top = book(reader, "QQQ")
+                    quote_times["quote_book_as_of"] = top["asof"]
+                    cutoff = stamp(top["available_at"])
+                    local = cutoff.astimezone(NY)
+                    if (
+                        session(local.date())
+                        and 8 * 60 + 30 <= local.hour * 60 + local.minute < 960
+                        and not 0
+                        <= (cutoff - stamp(top["asof"])).total_seconds()
+                        <= 15 * 60
+                    ):
+                        raise BrokerError("stale_quote_book")
                 summary = {"effective_read_scopes_verified": True}
             elif args.cmd == "accounts":
                 data = account_sync(
@@ -523,7 +552,9 @@ def main():
         )
         if exc.code.startswith("transport_"):
             auth = "transport_unavailable"
-    output = health(auth, status)
+    output = health(auth, status, transport) | quote_times
+    if args.cmd == "health" and transport == "dedicated_moomoo_mcp":
+        output["probe_status"] = summary.get("status", "completed")
     save_health(dest, output)
     print(json.dumps({**output, **summary}, sort_keys=True))
     return int("status" in summary and summary["status"] not in ("authenticated",))

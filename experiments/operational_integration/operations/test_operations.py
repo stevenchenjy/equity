@@ -1,3 +1,4 @@
+from datetime import timedelta
 import fcntl
 import json
 import multiprocessing
@@ -69,15 +70,17 @@ class Example:
         )
 
 
-def cycle(home, fail=lambda s: None, inputs=Example, notify=lambda *a: "fixture_local"):
+def cycle(
+    home, fail=lambda s: None, inputs=Example, notify=lambda *a, **kw: "fixture_local"
+):
     return worker.run(
         home,
         clock=lambda: NOW,
         inputs=inputs,
         notify=notify,
         observe=lambda: dict(status="outside_window", economic_observations=0),
-        refresh=lambda *a: {"discovery": "completed"},
-        close_report=lambda *a: dict(status="pending_close"),
+        refresh=lambda *a, **kw: {"discovery": "completed"},
+        close_report=lambda *a, **kw: dict(status="pending_close"),
         fail=fail,
     )
 
@@ -136,10 +139,10 @@ class Operations(unittest.TestCase):
                 cycle(
                     self.store,
                     inputs=unavailable,
-                    notify=lambda *a: events.append(a) or "local",
+                    notify=lambda *a, **kw: events.append(a) or "local",
                 )
         self.assertEqual(events, [("reporting_cycle_failed", "opened")])
-        ok = cycle(self.store, notify=lambda *a: events.append(a) or "local")
+        ok = cycle(self.store, notify=lambda *a, **kw: events.append(a) or "local")
         self.assertEqual(ok["issues"], [])
         self.assertEqual(events[-1], ("reporting_cycle_failed", "resolved"))
         receipt = json.loads((self.store / "notifications/current.json").read_bytes())
@@ -273,6 +276,53 @@ class Operations(unittest.TestCase):
             worker.broker_cycle(db, NOW, call)
             self.assertEqual(calls.count(["quotes", "--symbol", "US.QQQ"]), 1)
 
+    def test_discovery_retries_without_overwriting_failures_then_caches_success(self):
+        self.store.mkdir(mode=0o700)
+        db = worker.open_store(self.store)
+        self.addCleanup(db.close)
+        t = NOW.replace(minute=0)
+        with patch.object(
+            worker,
+            "authorization",
+            return_value={"auth_status": "authentication_required"},
+        ):
+            call = unittest.mock.Mock(
+                side_effect=["unavailable", "unavailable", "completed"]
+            )
+            for minute, expected in ((0, 1), (4, 1), (5, 2), (14, 2), (15, 3), (25, 3)):
+                worker.broker_cycle(db, t + timedelta(minutes=minute), call)
+                self.assertEqual(call.call_count, expected)
+        self.assertEqual(
+            [r[0] for r in db.execute("SELECT result FROM broker_runs ORDER BY at")],
+            ["unavailable", "unavailable", "completed"],
+        )
+
+    def test_premarket_alert_escalates_existing_auth_failure_once(self):
+        self.store.mkdir(mode=0o700)
+        db = worker.open_store(self.store)
+        self.addCleanup(db.close)
+        sent = []
+
+        def notify(code, state, **content):
+            sent.append((code, state, content))
+            return "fixture"
+
+        at = stamp("2026-12-04T02:00:00-05:00")
+        codes = ["broker_authentication_required"]
+        health = {"quote_book_as_of": "2026-12-03T15:59:00-05:00"}
+        worker.alerts(db, self.store, codes, at, notify, health)
+        worker.alerts(
+            db, self.store, codes, at + timedelta(hours=6, minutes=30), notify, health
+        )
+        worker.alerts(
+            db, self.store, codes, at + timedelta(hours=7, minutes=15), notify, health
+        )
+        self.assertEqual([r[0] for r in sent], [codes[0], worker.PREMARKET_ALERT])
+        self.assertIn(
+            "Renew the Equity Research Publisher read-only grant", sent[1][2]["message"]
+        )
+        self.assertIn("Dec 03 15:59 ET", sent[1][2]["message"])
+
     def test_market_session_alignment_and_authenticated_legacy_migration(self):
         config = deploy.job(self.store, self.store / "releases" / ("a" * 64))
         self.assertEqual(
@@ -341,10 +391,10 @@ class Operations(unittest.TestCase):
             self.store,
             clock=lambda: NOW,
             inputs=Example,
-            refresh=lambda *a: {},
+            refresh=lambda *a, **kw: {},
             observe=broken,
-            close_report=lambda *a: dict(status="pending_close"),
-            notify=lambda *a: "fixture",
+            close_report=lambda *a, **kw: dict(status="pending_close"),
+            notify=lambda *a, **kw: "fixture",
         )
         self.assertEqual(result["reports"], 3)
         self.assertEqual(result["issues"], ["diagnostic_callback_failed"])

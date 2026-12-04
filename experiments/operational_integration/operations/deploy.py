@@ -79,7 +79,12 @@ def files():
     from experiments.phase_vi.shadow.install import FILES
 
     names = set(FILES)
-    names.update({"experiments/earnings_alpha/forward.py", "experiments/earnings_alpha/PROTOCOL.md"})
+    names.update(
+        {
+            "experiments/earnings_alpha/forward.py",
+            "experiments/earnings_alpha/PROTOCOL.md",
+        }
+    )
     from experiments.event_aware.runtime import FILES as event_files
 
     names.update("experiments/event_aware/" + filename for filename in event_files)
@@ -107,7 +112,7 @@ def files():
     dirs = {
         "experiments/phase_vi_hardening/reporting": "custody evidence lineage measures render",
         "experiments/phase_vi_hardening/broker": "source readiness",
-        "experiments/operational_integration/broker": "adapter transport collect marks",
+        "experiments/operational_integration/broker": "adapter transport publisher_transport collect marks",
         "experiments/operational_integration/account": "daily lots sync performance records reconcile",
         "experiments/phase_iv/account": "capture measurement sources",
         "experiments/operational_integration/strategy": "prospective",
@@ -130,7 +135,13 @@ def files():
             "01_policies/equity_display_names.json",
         )
     )
-    names.update(("experiments/pilot/reporting.py", "experiments/pilot/simulation.py"))
+    names.update(
+        (
+            "experiments/pilot/reporting.py",
+            "experiments/pilot/simulation.py",
+            "experiments/pilot/broker_auth.py",
+        )
+    )
     intelligence = REPO / "experiments/investment_intelligence"
     for folder in ("", "instruments", "portfolio", "research", "resolution"):
         for member in (intelligence / folder).glob("*"):
@@ -215,6 +226,10 @@ def job(home, release, deploy_hash=None):
         clocks = tuple(
             sorted(set(clocks) | {divmod(m, 60) for m in range(570, 960, 10)})
         )
+    if (
+        release / "experiments/operational_integration/broker/publisher_transport.py"
+    ).is_file():
+        clocks = tuple(sorted(set(clocks) | {(8, 30), (9, 15)}))
     spec = dict(
         Label=LABEL,
         ProgramArguments=args(release),
@@ -424,6 +439,7 @@ def main():
             ):
                 raise ValueError("missing installed worker entry point")
         if o.action == "_run":
+            os.environ["EQUITY_PUBLISHER_MOOMOO"] = "dedicated"
             print(json.dumps(run(), sort_keys=True))
         if o.action == "_audit":
             print(json.dumps(audit(), sort_keys=True))

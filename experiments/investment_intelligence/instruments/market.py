@@ -395,42 +395,48 @@ def provider_sessions(reader, names):
     params = {"code_list": ["US." + s for s in names], "is_contain_ba": True}
     if reader.stop_reason or monotonic() >= reader.deadline:
         raise BrokerError(reader.stop_reason or "sample_deadline")
-    directory = conn.rpc.request(
-        "mcpServerStatus/list",
-        {
-            "threadId": conn.thread,
-            "serverName": SERVER,
-            "detail": "toolsAndAuthOnly",
-            "limit": 1,
-        },
-    )
-    servers = directory.get("data", [])
-    if (
-        len(servers) != 1
-        or servers[0].get("httpOrigin") != ORIGIN
-        or servers[0].get("name") != SERVER
-    ):
-        raise BrokerError("unverified_server_origin")
-    if servers[0].get("authStatus") != "oAuth":
-        raise BrokerError("authentication_required")
-    schema = servers[0].get("tools", {}).get(tool, {}).get("inputSchema", {})
-    if not set(params) <= schema.get("properties", {}).keys() or not set(
-        schema.get("required", ())
-    ) <= set(params):
-        raise BrokerError("missing_or_changed_market_state_tool")
+    dedicated = getattr(conn, "transport_name", None) == "dedicated_moomoo_mcp"
+    if not dedicated:
+        directory = conn.rpc.request(
+            "mcpServerStatus/list",
+            {
+                "threadId": conn.thread,
+                "serverName": SERVER,
+                "detail": "toolsAndAuthOnly",
+                "limit": 1,
+            },
+        )
+        servers = directory.get("data", [])
+        if (
+            len(servers) != 1
+            or servers[0].get("httpOrigin") != ORIGIN
+            or servers[0].get("name") != SERVER
+        ):
+            raise BrokerError("unverified_server_origin")
+        if servers[0].get("authStatus") != "oAuth":
+            raise BrokerError("authentication_required")
+        schema = servers[0].get("tools", {}).get(tool, {}).get("inputSchema", {})
+        if not set(params) <= schema.get("properties", {}).keys() or not set(
+            schema.get("required", ())
+        ) <= set(params):
+            raise BrokerError("missing_or_changed_market_state_tool")
     if monotonic() >= reader.deadline:
         raise BrokerError("sample_deadline")
     reader.reads[tool] += 1
     reader.transport.attempts[tool] += 1
     try:
-        response = conn.rpc.request(
-            "mcpServer/tool/call",
-            {
-                "threadId": conn.thread,
-                "server": SERVER,
-                "tool": tool,
-                "arguments": params,
-            },
+        response = (
+            conn.market_sessions(params)
+            if dedicated
+            else conn.rpc.request(
+                "mcpServer/tool/call",
+                {
+                    "threadId": conn.thread,
+                    "server": SERVER,
+                    "tool": tool,
+                    "arguments": params,
+                },
+            )
         )
         classify_quote_permission(response)
         payload = decode(response)

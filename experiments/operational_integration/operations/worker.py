@@ -400,12 +400,74 @@ def publish_pending(db, home, fail):
             db.execute("UPDATE bundles SET published=1 WHERE slot=?", (slot,))
 
 
-def notice(code, state):
-    # Only a generic local banner is sent; details always remain in the private inbox.
-    script = 'display notification "A local research status changed. Open the private operating report." with title "Equity research operations"'
+BROKER_READ_ISSUES = {
+    "broker_authentication_required",
+    "broker_discovery_or_read_incomplete",
+    "broker_health_stale",
+    "broker_permission_denied",
+    "investment_market_read_unavailable",
+}
+PREMARKET_ALERT = "moomoo_premarket_readiness"
+BROKER_TITLE = "Moomoo research connection"
+
+
+def premarket(now):
+    local = now.astimezone(NY)
+    return session(local.date()) and 8 * 60 + 30 <= local.hour * 60 + local.minute < 570
+
+
+def alert_message(code, state, active, health, last_ok):
+    if code not in BROKER_READ_ISSUES | {PREMARKET_ALERT}:
+        return (
+            "Equity research operations",
+            "A local research status changed. Open the private operating report.",
+        )
+    if state == "resolved":
+        return (
+            BROKER_TITLE,
+            "A Moomoo research check recovered. Open Equity Operational Reports for the latest status.",
+        )
+    consent = (
+        code == "broker_authentication_required"
+        or "broker_authentication_required" in active
+    )
+    action = (
+        "Renew the Equity Research Publisher read-only grant in Moomoo."
+        if consent
+        else "Check quote access and freshness. The publisher retries automatically."
+    )
+    t = (health or {}).get("quote_book_as_of")
+    last_book = (
+        stamp(t).astimezone(NY).strftime("%b %d %H:%M ET") if t else "unavailable"
+    )
+    last_check = (
+        stamp(last_ok).astimezone(NY).strftime("%b %d %H:%M ET")
+        if last_ok
+        else "unavailable"
+    )
+    prefix = (
+        "Pre-market Moomoo checks need attention."
+        if code == PREMARKET_ALERT
+        else "A Moomoo research check failed."
+    )
+    return (
+        BROKER_TITLE,
+        f"{prefix} {action} Last known book: {last_book}. Last successful check: {last_check}.",
+    )
+
+
+def notice(code, state, *, title, message):
+    # Arguments are passed to AppleScript without interpolating any report values.
+    script = """
+on run argv
+    display notification (item 2 of argv) with title (item 1 of argv)
+end run
+"""
     try:
         cp = subprocess.run(
-            ["/usr/bin/osascript", "-e", script], capture_output=True, timeout=8
+            ["/usr/bin/osascript", "-e", script, title, message],
+            capture_output=True,
+            timeout=8,
         )
         return (
             "submitted_local_notification"
@@ -416,26 +478,47 @@ def notice(code, state):
         return "local_notification_unavailable"
 
 
-def alerts(db, home, codes, now, notify):
+def alerts(db, home, codes, now, notify, health=None):
     last = {k: s for k, s in db.execute("SELECT code,state FROM alerts ORDER BY id")}
     current = set(codes)
-    old = {k for k, s in last.items() if s == "opened"}
+    old = {k for k, s in last.items() if s == "opened"} - {PREMARKET_ALERT}
+    local = now.astimezone(NY)
+    last_ok = db.execute(
+        "SELECT MAX(at) FROM broker_runs WHERE slot LIKE 'discovery/%' AND result='completed'"
+    ).fetchone()[0]
     with db:
         for state, keys in [("opened", current - old), ("resolved", old - current)]:
             db.executemany(
                 "INSERT INTO alerts(code,state,at) VALUES(?,?,?)",
                 [(key, state, now.isoformat()) for key in sorted(keys)],
             )
+        already = db.execute(
+            "SELECT MAX(at) FROM alerts WHERE code=?", (PREMARKET_ALERT,)
+        ).fetchone()[0]
+        if (
+            premarket(now)
+            and current & BROKER_READ_ISSUES
+            and (not already or stamp(already).astimezone(NY).date() != local.date())
+        ):
+            db.execute(
+                "INSERT INTO alerts(code,state,at) VALUES(?, 'opened', ?)",
+                (PREMARKET_ALERT, now.isoformat()),
+            )
     dest = custody.private_directory(home, home / "notifications", create=True)
     for ident, code, state, at, claimed in db.execute(
         "SELECT id,code,state,at,desktop_claimed FROM alerts ORDER BY id"
     ):
         item = dict(id=ident, code=code, state=state, at=at)
-        custody.publish(dest / f"{ident:06d}.json", encoded(item), private=True)
+        file = dest / f"{ident:06d}.json"
+        title, message = alert_message(code, state, current, health, last_ok)
+        if not custody.regular(file, private=True, missing=True):
+            if code in BROKER_READ_ISSUES | {PREMARKET_ALERT}:
+                item.update(title=title, message=message)
+            custody.publish(file, encoded(item), private=True)
         if not claimed:
             with db:
                 db.execute("UPDATE alerts SET desktop_claimed=1 WHERE id=?", (ident,))
-            result = notify(code, state)
+            result = notify(code, state, title=title, message=message)
             with db:
                 db.execute(
                     "UPDATE alerts SET desktop_status=? WHERE id=?", (result, ident)
@@ -466,21 +549,32 @@ def broker_cycle(db, now, call):
     day = str(now.astimezone(NY).date())
 
     def once(key, args):
-        row = db.execute(
-            "SELECT result FROM broker_runs WHERE slot=?", (key,)
-        ).fetchone()
-        if row:
-            return row[0]
+        attempts = db.execute(
+            "SELECT at,result FROM broker_runs WHERE slot=? OR slot LIKE ? ORDER BY at DESC",
+            (key, key + "/retry-%"),
+        ).fetchall()
+        if attempts:
+            last_at, result = attempts[0]
+            if result == "completed":
+                return result
+            delay = timedelta(minutes=min(5 * 2 ** min(len(attempts) - 1, 2), 15))
+            if now - stamp(last_at) < delay:
+                return result
         result = call(args)
+        slot = key if not attempts else f"{key}/retry-{len(attempts)}"
         with db:
             db.execute(
-                "INSERT INTO broker_runs VALUES(?,?,?)", (key, now.isoformat(), result)
+                "INSERT INTO broker_runs VALUES(?,?,?)", (slot, now.isoformat(), result)
             )
         return result
 
     # Timed read-only discovery is independent of each collector and human approval flow.
     hr = now.strftime("%Y-%m-%dT%H")
-    h = once("discovery/" + hr, ["health"])
+    mode = (
+        "dedicated/" if os.environ.get("EQUITY_PUBLISHER_MOOMOO") == "dedicated" else ""
+    )
+    preopen = "premarket/" if premarket(now) else ""
+    h = once("discovery/" + mode + preopen + hr, ["health"])
     result = {"discovery": h}
     checked = UTCNOW()
     auth = authorization(checked)
@@ -490,7 +584,7 @@ def broker_cycle(db, now, call):
         and auth.get("recorded_at")
         and timedelta(0) <= checked - stamp(auth["recorded_at"]) <= timedelta(hours=2)
     ):
-        quote_prefix = "quote/" + day + "/"
+        quote_prefix = "quote/" + mode + day + "/"
         done = db.execute(
             "SELECT 1 FROM broker_runs WHERE slot LIKE ? AND result='completed' LIMIT 1",
             (quote_prefix + "%",),
@@ -738,7 +832,7 @@ def run(
                     )
                 fail("after_commit")
                 publish_pending(db, home, fail)
-            alerts(db, home, view["issues"], now, notify)
+            alerts(db, home, view["issues"], now, notify, view.get("broker"))
             view["delivered_slots"] = [
                 row[0]
                 for row in db.execute(

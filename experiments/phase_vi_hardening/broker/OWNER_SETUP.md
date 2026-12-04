@@ -73,3 +73,13 @@ Research verification from the isolated checkout:
 python3 -m unittest -v experiments.phase_vi_hardening.broker.test_broker experiments.phase_vi.execution.test_execution_vi
 python3 -m experiments.phase_vi_hardening.broker.fixtures
 ~~~
+
+## Scheduled publisher credential
+
+The December 4 publisher uses a dedicated Moomoo OAuth grant with `quote:read` and `trade:read` for one account. It stores the grant in macOS Keychain, serializes token refresh, and connects directly to Moomoo's hosted MCP endpoint. The same connection serves the market-wide scanner, event-aware scanner, investment intelligence and scheduled account evidence. The consent flow runs from the maintained integration checkout.
+
+```sh
+python3.13 -B -m experiments.pilot.broker_auth authorize-publisher --renew
+```
+
+Use the browser consent page to select the existing research account. The publisher verifies account discovery, a QQQ snapshot and a timestamped QQQ book. Scheduled checks run at 8:30 and 9:15 a.m. Eastern before trading opens. Persistent failures surface in the private operating report and trigger an actionable desktop notification. Transient failures retry on subsequent eligible publisher runs after bounded delays. A successful check is cached for its scheduled window. Check the latest pilot report after the publisher records recovery. The pilot has its own credential and consumes only sealed publisher evidence for research decisions.

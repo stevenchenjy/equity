@@ -166,6 +166,15 @@ class LineRPC:
 
 
 class CodexMCP:
+    def __new__(cls):
+        # Historical readers use this entry point. The scheduled publisher selects
+        # its dedicated client explicitly, preserving the registered scanner source.
+        if os.environ.get("EQUITY_PUBLISHER_MOOMOO") == "dedicated":
+            from .publisher_transport import PublisherMCP
+
+            return PublisherMCP()
+        return super().__new__(cls)
+
     def __init__(self):
         self.process = None
         self.scratch = None

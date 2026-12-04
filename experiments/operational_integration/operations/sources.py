@@ -363,6 +363,8 @@ def authorization(asof):
             "transport",
             "capability_status",
             "private_values_emitted",
+            "quote_book_as_of",
+            "probe_status",
         )
     }
 
