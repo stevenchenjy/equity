@@ -1,0 +1,458 @@
+[
+  {
+    "symbol": "AAPL",
+    "interval": "1d",
+    "sha256": "b828b133e246028f0ea276880b2d61a9a2f0a29106d00b45748e2530fb1bb15e",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/AAPL?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "AMGN",
+    "interval": "1d",
+    "sha256": "9bd4e008fb32bdf4b8018185a7b7be6535ff898b75bf36fbf7e64da4f1ad65b9",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/AMGN?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "AMZN",
+    "interval": "1d",
+    "sha256": "b55603589b4beaf2c06f7dc76fcff6d0fcae761ba74a4b904f90f306f94cad08",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/AMZN?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "AXP",
+    "interval": "1d",
+    "sha256": "8224f324b08ea554fe86c23beb9436433ec37dc25b0a99638ff67f2d092bc734",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/AXP?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "BA",
+    "interval": "1d",
+    "sha256": "e6de42b552bc1970c414c3165fd074f815afd5c923d45f8a43724b83e6915e8c",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/BA?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "CAT",
+    "interval": "1d",
+    "sha256": "fe7f31df9e00e70c60ff44d9612f62cccf7e4562e35f0bef6822bd6fab7a53d6",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/CAT?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "CRM",
+    "interval": "1d",
+    "sha256": "8e57d93a674a04041766b3a4899de704584bc1061dd3496816fe2f351482fc2d",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/CRM?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "CSCO",
+    "interval": "1d",
+    "sha256": "b217efa40e231d144bb08a202db9d2754e2343286c48fb7d7770c62fa02dea55",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/CSCO?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "CVX",
+    "interval": "1d",
+    "sha256": "8197347ceb00750c4b6cc68a2cb2081d7842a9f4db59e43f3c43bfc904c6aa1c",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/CVX?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "DIS",
+    "interval": "1d",
+    "sha256": "cbcf901dac01ffdb3bfad222591d854b42bd781dbc86a647e2a4e40a316df38b",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/DIS?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "DOW",
+    "interval": "1d",
+    "sha256": "7215bcb076cb6128206a133c8ff973646250e14b9fb3ceca222359b57a46db54",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/DOW?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "GOOGL",
+    "interval": "1d",
+    "sha256": "1a560cd057e62d82e870b460e3d129c74381b920c3356fbf881dd6832fa96e60",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/GOOGL?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "GS",
+    "interval": "1d",
+    "sha256": "f9041425ddaeffbde6f4db2e07b400c3c6a03e68b11da6f3a240b267f4abb7b2",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/GS?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "HD",
+    "interval": "1d",
+    "sha256": "5ab37670ffe2f453c16fe06f7332fb951dfa20ad74eb6e9a947f2ed1170c3bf2",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/HD?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "HON",
+    "interval": "1d",
+    "sha256": "cf1ef1f6891625627924cecada13b7dad2ed732cc1baa0c1aac0df316b7651a7",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/HON?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "IBM",
+    "interval": "1d",
+    "sha256": "ceb54002c46ad514e97b8c5bcb191e563b452c93828810877a81ecacdea65620",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/IBM?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "INTC",
+    "interval": "1d",
+    "sha256": "048d08c310c58196d7f81c47b4d43ba64b187c43fc1ec99867b2e3acfcec34be",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/INTC?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "JNJ",
+    "interval": "1d",
+    "sha256": "b06c8f71387f3a40b981eb9e3a6890e657641116c0aca3b26e187710de8f72fa",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/JNJ?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "JPM",
+    "interval": "1d",
+    "sha256": "8262bb8ebac2faf187c5bc99acb784a0fd93b9039d4f02d9569e34b847dabdc8",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/JPM?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "KO",
+    "interval": "1d",
+    "sha256": "c916187a348fd18bc4450d9ec4f91c0747b711d79aebd54fb366d1d961737aec",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/KO?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "MCD",
+    "interval": "1d",
+    "sha256": "8b2a2fc472a868f0880658c18dd466fc89761b67fb34673efedd4946eba3bcd2",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/MCD?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "MMM",
+    "interval": "1d",
+    "sha256": "8761782d777f9983ced50263871606adb8ec677e21177037af460fa0da8b4cc7",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/MMM?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "MRK",
+    "interval": "1d",
+    "sha256": "a5308cfad1185ee0366ee677c6692edb7eba31272abe317eba78ce6d022d103c",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/MRK?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "MSFT",
+    "interval": "1d",
+    "sha256": "1ac5ea76a54259cc747d7369fe5a8bb9f8afaffbabbfea7e1662b9ab3dfba9e2",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/MSFT?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "NKE",
+    "interval": "1d",
+    "sha256": "b0a61e754e6b1de049b31f56e85d7291e5fa917133337601e3b75923bbb24ba9",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/NKE?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "NVDA",
+    "interval": "1d",
+    "sha256": "7b4b7078b0ca93fa9cc606e8b49154bf807a26068c1f25486d28418e7a0c1fe1",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/NVDA?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "PG",
+    "interval": "1d",
+    "sha256": "d386fd46b6ce1b871946d6505395013e03f825719143c192b24c606494f5706c",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/PG?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "SHW",
+    "interval": "1d",
+    "sha256": "fe4c81a3647716c57d45bff99256d73891df0aab331aac1b5b8fb4c3a79fdd38",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/SHW?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "TRV",
+    "interval": "1d",
+    "sha256": "3408f02c56ea0bf82b4b95c7f725a50110dffe3e0b28d393e73b7a6c66eb1cc5",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/TRV?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "UNH",
+    "interval": "1d",
+    "sha256": "83221973cfb6918f283bd71fc34781bdde17b5330a0dcb726e84357b1afd86d1",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/UNH?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "V",
+    "interval": "1d",
+    "sha256": "80bae4ce93fc25a1a538beee81c794ce0823be00980b5f4c77c8dba4feff1df5",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/V?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "VZ",
+    "interval": "1d",
+    "sha256": "c03b3d292d36aba73bda33f497ff5906a05c0fdddab23ec1b1c094c540d20dfe",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/VZ?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "WBA",
+    "interval": "1d",
+    "sha256": "2ede1830f1e982bc169317f8666cafee74d6ae272eec325a5a587540d4d8b431",
+    "url": "https://api.stockanalysis.com/api/symbol/s/WBA/history?range=10Y&period=Daily"
+  },
+  {
+    "symbol": "WMT",
+    "interval": "1d",
+    "sha256": "92f81f3311dc0db8b3c06314a8bf82732b233073a20cc639643fc730a0749ec3",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/WMT?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits%2CcapitalGains"
+  },
+  {
+    "symbol": "AMD",
+    "interval": "1d",
+    "sha256": "8e8d0dfbcc802afb0f97567032386a152cc335c00472ad2f46acb871b078df67",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/AMD?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits"
+  },
+  {
+    "symbol": "IONQ",
+    "interval": "1d",
+    "sha256": "4b0633049070c51282ade826f149472203c20da150d40a6354e37ee80e473875",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/IONQ?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits"
+  },
+  {
+    "symbol": "COIN",
+    "interval": "1d",
+    "sha256": "765f04a9675cbbea8c33a7106b15cf55812854f6b6a72fbdd2162fc9eb629d27",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/COIN?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits"
+  },
+  {
+    "symbol": "RIOT",
+    "interval": "1d",
+    "sha256": "4caef8cc21c6136a1e522efceb24d76cd72c60a6a509ec9274726b27fc8faea8",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/RIOT?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits"
+  },
+  {
+    "symbol": "NVDL",
+    "interval": "1d",
+    "sha256": "6224317877a27211aea38abe099fe09724fa0c04720fb8d9075621e3d718e25c",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/NVDL?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits"
+  },
+  {
+    "symbol": "NVDD",
+    "interval": "1d",
+    "sha256": "316453504c9db535caf55b34531fec095ccbbf89752dddbdafc96cf63c8a829d",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/NVDD?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits"
+  },
+  {
+    "symbol": "CONL",
+    "interval": "1d",
+    "sha256": "34e524e9f71eb1100572788f8ea2202517ed6f703d90198267920b7a60a5ce7a",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/CONL?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits"
+  },
+  {
+    "symbol": "CONI",
+    "interval": "1d",
+    "sha256": "f43985eeaef243570f0c37faea833984f2a968970daacf1ca2604477caa54820",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/CONI?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits"
+  },
+  {
+    "symbol": "SPY",
+    "interval": "1d",
+    "sha256": "2f645ab9806b8a579861c4b57cddf3d7881eac8e0503bc74a4e614191462e182",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/SPY?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits"
+  },
+  {
+    "symbol": "QQQ",
+    "interval": "1d",
+    "sha256": "cf746921d51a6e927071d8518063695a56f988712441b0a32875f2a91e6c7e20",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/QQQ?period1=1598486400&period2=1796083200&interval=1d&events=div%2Csplits"
+  },
+  {
+    "symbol": "AAPL",
+    "interval": "5m",
+    "sha256": "d71fb744472c66132520ee00b72be08098633c0011311a2cb861ae5aad04ca83",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/AAPL?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "AMGN",
+    "interval": "5m",
+    "sha256": "1160afc13ef0625082e0c913264827319c8c2df957c7e2d8d516aca4289d18c4",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/AMGN?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "AMZN",
+    "interval": "5m",
+    "sha256": "9bcf537134c769dd30c55ac7cdf40fe11d94b5dcfb603c0175167231bc343042",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/AMZN?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "AXP",
+    "interval": "5m",
+    "sha256": "21f756d29c07f9ea74d0d6784aeb81eadc0cec4457aba786520a56107e1c4423",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/AXP?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "BA",
+    "interval": "5m",
+    "sha256": "24e9ec01fc7cf04bf01624c4e822d8c82914a8fdb1876df999fea7932dfe53b2",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/BA?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "CAT",
+    "interval": "5m",
+    "sha256": "d5f7e8c452a8232d0323ac752e56e489d45895540c3bafb6583fc5ecb0c5b873",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/CAT?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "CRM",
+    "interval": "5m",
+    "sha256": "5c7ead5701e26a00c63190a25a5055b06e9e7da876f6ae44ddfb98824b35faa5",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/CRM?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "CSCO",
+    "interval": "5m",
+    "sha256": "186094c69ac2e791ed43fbd746ae4ee025e6ac89ce6a5fd602b0c209134bc5a5",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/CSCO?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "CVX",
+    "interval": "5m",
+    "sha256": "32a64caf45b74ae467b45a009c4541b43ed8c7151d8d0ca26ae92a16ccb36dc7",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/CVX?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "DIS",
+    "interval": "5m",
+    "sha256": "a7fc7aa991528bdc454e2ff3dc53849dcd857ce6e90ff2db307b16bafac8a362",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/DIS?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "GOOGL",
+    "interval": "5m",
+    "sha256": "831ba8bc8d684d632720d0df02849e68f873ed74df6c06018a43f31bb45e44d6",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/GOOGL?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "GS",
+    "interval": "5m",
+    "sha256": "7fc2d3954cda9b87f0d7648692c1ce2a295dd574345626f9aa3f954289338ef4",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/GS?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "HD",
+    "interval": "5m",
+    "sha256": "b80ba3106055017874a54b273938b9bf8e47428c8cf0e5c4239e20481d0e98e0",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/HD?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "HON",
+    "interval": "5m",
+    "sha256": "8026ea7ddb4bc19a8540fecc982b073670597c043d4de055b6b1e8f05b452b4d",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/HON?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "IBM",
+    "interval": "5m",
+    "sha256": "a29e50303264448c4e53448bfda6b0684199961d30cfe80292fd6c3751aa21ad",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/IBM?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "JNJ",
+    "interval": "5m",
+    "sha256": "80981badd7821fa7d7ba65d9a298d8f2729b201f2d8df4352d2524fa39ca0abd",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/JNJ?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "JPM",
+    "interval": "5m",
+    "sha256": "0abba0f6140ec32efbbdc68730d649b937151ece538436e71dafbd4f969d1a91",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/JPM?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "KO",
+    "interval": "5m",
+    "sha256": "9fe1509507c40f8f7eb56096728bd77c48524b91babf16d8f610b231ea2b3623",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/KO?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "MCD",
+    "interval": "5m",
+    "sha256": "ae7443ec66b7b795d54f72019b27c5ed6fda9574206d02e7fe465fefc6831956",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/MCD?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "MMM",
+    "interval": "5m",
+    "sha256": "cb2ff64d4131d1e79783fab3aa1b45cc1f0e59b2563b275d7c08b4237c30839f",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/MMM?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "MRK",
+    "interval": "5m",
+    "sha256": "1b275847ab828f138544a63483217a2c8ecaeb48ea2188b9faf263627da61b28",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/MRK?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "MSFT",
+    "interval": "5m",
+    "sha256": "5cc78d19165cde0082d346a8dd5a6f4b8667b16fe1454d5f3108511b618132fc",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/MSFT?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "NKE",
+    "interval": "5m",
+    "sha256": "24d162183d4dc836f1129d1945a2902bb62242f82e687b41daef58eb88755487",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/NKE?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "NVDA",
+    "interval": "5m",
+    "sha256": "760e8c47f496d56f87248ff7875d30d1336ed68204f0a4ba142e1c833e731e12",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/NVDA?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "PG",
+    "interval": "5m",
+    "sha256": "f690f4124dbf0db8c8dd84d3b9cc4b33bb29117ff3a105ec0dc0a7bfe6f4668a",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/PG?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "QQQ",
+    "interval": "5m",
+    "sha256": "97296c419a12c9c8d0c8d14ebcd7ed9cb616ede0015dd3510db2c11b430a8dbe",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/QQQ?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "SHW",
+    "interval": "5m",
+    "sha256": "2856cc437003aa2a9cccf8c0a3936941bc18b0c64c595ef657ae5d72302a9a84",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/SHW?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "SPY",
+    "interval": "5m",
+    "sha256": "df8b5b4af9ce5641336aa5bd4cf15a90872b5100f5e815d683e727d9ad0f27c4",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/SPY?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "TRV",
+    "interval": "5m",
+    "sha256": "240b3f87ceccd1da48bab3de9df02afe59a3ae629fe199cf809abc96ffe88f14",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/TRV?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "UNH",
+    "interval": "5m",
+    "sha256": "847d2802c470fbcfd8e9da11f2e3e28f674a7c067860cddc803701a808896783",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/UNH?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "V",
+    "interval": "5m",
+    "sha256": "860d5ec5e0cf9284930da01892813cb1ccb477bd6d2c7a630bafff30bc9e84cb",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/V?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  },
+  {
+    "symbol": "WMT",
+    "interval": "5m",
+    "sha256": "cc4e184c096b8b688375b0d18fd40280ee7a34156d785c3d0b2e8b3bc21de1b6",
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/WMT?period1=1791504000&period2=1796083200&interval=5m&events=div%2Csplits"
+  }
+]
