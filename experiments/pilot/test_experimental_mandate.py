@@ -152,6 +152,41 @@ class ExperimentalMandate(unittest.TestCase):
         result = self.assess()
         self.assertIn((ex.ACCELERATED, sig["id"]), result["invalid"])
 
+    def test_journal_distinguishes_wrong_session_stale_observation_and_drawdown_stop(
+        self,
+    ):
+        self.sig["valid_day"] = "2026-12-03"
+        wrong = self.assess()
+        self.assertFalse(wrong["intents"])
+        self.assertIn("EXM: signal is valid for a different session", wrong["reasons"])
+        self.sig["valid_day"] = "2026-12-04"
+        self.rec["observed_at"] = (self.at - timedelta(minutes=16)).isoformat()
+        stale = self.assess()
+        self.assertFalse(stale["intents"])
+        self.assertIn(
+            "scanner observation is outside the 15-minute freshness window",
+            stale["reasons"],
+        )
+        self.rec["observed_at"] = self.at.isoformat()
+        with closing(ex.open_db(self.home)) as db, db:
+            ex.save(db, "accelerated_drawdown_halt", True)
+        risk = self.assess()
+        self.assertFalse(risk["intents"])
+        self.assertIn("experimental drawdown purchase suspension", risk["reasons"])
+        native = dict(
+            status="no",
+            candidates=0,
+            dispatchable_intents=0,
+            reasons=["no current sealed native DAY instruction"],
+            source_restrictions=[],
+        )
+        entry = operations.record_opportunity_changes(
+            self.home, self.at, risk, native, {}, []
+        )[0]
+        self.assertEqual(entry["reasons"], risk["reasons"])
+        self.assertEqual(entry["native_reasons"], native["reasons"])
+        self.assertEqual(entry["native_dispatchable"], 0)
+
     def test_cash_funds_permissions_stops_and_product_authority(self):
         q = self.b.quote("EXM") | dict(kind="invoice", leverage=1, inverse=False)
         with self.assertRaises(ex.Blocked):

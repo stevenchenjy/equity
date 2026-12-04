@@ -156,6 +156,8 @@ def assess(home, packet, account, prior, at, quote, *, clock=None, confirm=None)
             raise execution.Blocked("current_research_packet_pending")
         cases = native_forward.candidate_rows(packet, at)
         result.update(controls_valid=True, candidates=len(cases))
+        if not cases:
+            reasons["no current sealed native DAY instruction"] += 1
         for case in cases:
             terms = case["native_terms"]
             ident, symbol, side = (

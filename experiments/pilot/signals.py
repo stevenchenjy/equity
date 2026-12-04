@@ -186,17 +186,31 @@ def selections(home, at):
     return rec, accepted, reasons
 
 
+def observation_blockers(rec, at):
+    if not rec:
+        return ["registered scanner observation unavailable"]
+    errors = set(rec.get("source_errors") or {}) - {
+        "instrument_review",
+        "after_close_capacity",
+    }
+    blockers = []
+    if rec["status"] != "observed_regular":
+        blockers.append(f"scanner observation status is {rec['status']}")
+    if rec.get("fresh_symbols", 0) <= 0:
+        blockers.append("scanner observed no fresh underlying symbols")
+    if errors:
+        blockers.append("scanner source checks failed: " + ", ".join(sorted(errors)))
+    day = at.astimezone(ex.NY).date()
+    if not str(rec.get("slot") or "").startswith(str(day) + "/"):
+        blockers.append("scanner observation is from a different regular session")
+    observed = rec.get("observed_at")
+    if not observed or not 0 <= (at - ex.stamp(observed)).total_seconds() <= 15 * 60:
+        blockers.append("scanner observation is outside the 15-minute freshness window")
+    return blockers
+
+
 def timely(rec, at):
-    return (
-        rec["status"] == "observed_regular"
-        and rec.get("fresh_symbols", 0) > 0
-        and not (
-            set(rec.get("source_errors") or {})
-            - {"instrument_review", "after_close_capacity"}
-        )
-        and rec["slot"].startswith(str(at.astimezone(ex.NY).date()) + "/")
-        and 0 <= (at - ex.stamp(rec["observed_at"])).total_seconds() <= 15 * 60
-    )
+    return not observation_blockers(rec, at)
 
 
 def economics(signal, q, at, quantity, limit):
@@ -371,9 +385,13 @@ def assess(home, account, prior, at, quote, clock=lambda: datetime.now(UTC)):
     try:
         ex.account_check(account, at, None)
         result["intents"].extend(exits(prior, at, quote, clock))
-        result["current"] = bool(rec and timely(rec, at))
+        observation_issues = observation_blockers(rec, at)
+        result["current"] = not observation_issues
         if not result["current"]:
             result["status"] = "awaiting_current_regular_scanner_observation"
+            result["reasons"] = list(
+                dict.fromkeys(result["reasons"] + observation_issues)
+            )
             return result
         day = at.astimezone(ex.NY).date()
         for o in working:
@@ -408,13 +426,27 @@ def assess(home, account, prior, at, quote, clock=lambda: datetime.now(UTC)):
             else ex.ACCELERATED_LIMIT,
         )
         result["status"] = "no_positive_executable_decision"
-        if (
-            sleeve.get("positions")
-            or working
-            or result["intents"]
-            or sleeve.get("purchase_suspension")
-        ):
+        entry_holds = [
+            reason
+            for check, reason in (
+                (
+                    bool(sleeve.get("positions")),
+                    "scanner requires its experimental sleeve to be flat",
+                ),
+                (bool(working), "previous scanner buy is still working"),
+                (bool(result["intents"]), "risk-reducing exit takes priority"),
+                (
+                    bool(sleeve.get("purchase_suspension")),
+                    "experimental drawdown purchase suspension",
+                ),
+            )
+            if check
+        ]
+        if entry_holds:
+            result["reasons"].extend(entry_holds)
             return result
+        if not choices:
+            result["reasons"].append("no registered scanner decision")
         mark = sleeve.get("mark") or {}
         peak = ex.number(mark.get("peak_usd", sleeve.get("capital_usd") or budget))
         nav = ex.number(mark.get("equity_usd", sleeve.get("capital_usd") or budget))
@@ -422,13 +454,23 @@ def assess(home, account, prior, at, quote, clock=lambda: datetime.now(UTC)):
         proposed = []
         for sig in choices.values():
             sym = sig["symbol"]
-            if (
-                sig["valid_day"] != str(day)
-                or ex.stamp(sig["sealed"]) >= at
-                or at_exit(day, day, sig["hold"], at)
-            ):
+            if sig["valid_day"] != str(day):
+                result["reasons"].append(
+                    f"{sym}: signal is valid for a different session"
+                )
+                continue
+            if ex.stamp(sig["sealed"]) >= at:
+                result["reasons"].append(
+                    f"{sym}: signal must be sealed before evaluation"
+                )
+                continue
+            if at_exit(day, day, sig["hold"], at):
+                result["reasons"].append(
+                    f"{sym}: entry cutoff reached for the signal horizon"
+                )
                 continue
             if any(o["decision_id"] == sig["id"] for o in prior["orders"]):
+                result["reasons"].append(f"{sym}: decision ID already routed")
                 continue
             if ex.number(account["positions"].get(sym, 0)) or any(
                 o["symbol"] == sym and o["status"] not in ex.TERMINAL
@@ -490,6 +532,18 @@ def assess(home, account, prior, at, quote, clock=lambda: datetime.now(UTC)):
         if proposed:
             result["intents"].append(max(proposed)[2])
             result["status"] = "positive_executable_decision"
-    except (ValueError, RuntimeError, KeyError, TypeError, OSError, ArithmeticError):
+    except (
+        ValueError,
+        RuntimeError,
+        KeyError,
+        TypeError,
+        OSError,
+        ArithmeticError,
+    ) as exc:
         result["status"] = "account_or_market_input_unavailable"
+        result["reasons"].append(
+            str(exc)
+            if isinstance(exc, (ex.Blocked, ex.Unavailable))
+            else type(exc).__name__
+        )
     return result
