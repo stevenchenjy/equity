@@ -14,12 +14,28 @@ token.json
 secrets/
 oauth_tokens/
 gmail_tokens/
+# Private overlays and local runtime databases.
+.env.*
+!.env.example
+*.local
+*.local.*
+!*.local.*.example
+!*.local.*.template
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+.pytest_cache/
+.ruff_cache/
 
 # Graphify's AST cache is reproducible local acceleration data. Keep the
 # curated graph/report artifacts, but do not add new cache entries to history.
 graphify-out/cache/
 graphify-out/20??-??-??/
 graphify-out/graph.html
+graphify-out/graph [0-9]*.json
 graphify-out/.rebuild.lock
 graphify-out/reflections/
 

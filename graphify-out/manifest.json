@@ -1575,8 +1575,8 @@
     "semantic_hash": ""
   },
   "00_project_control/repository_layout.md": {
-    "mtime": 1796353536.4016736,
-    "ast_hash": "962919f90ef0819c6210233a81c0a002",
+    "mtime": 1796356566.2693713,
+    "ast_hash": "e31346cdd157a7f19cfe3d6fd18c91e1",
     "semantic_hash": ""
   },
   "01_policies/production_strategies.json": {
@@ -6445,13 +6445,18 @@
     "semantic_hash": ""
   },
   "experiments/earnings_alpha/README.md": {
-    "mtime": 1796355651.0921118,
-    "ast_hash": "51b30c9e5a1c80e626031d6edbe00a62",
+    "mtime": 1796355985.9321394,
+    "ast_hash": "da961fb1506e819d23265703b4b65db4",
     "semantic_hash": ""
   },
   "experiments/earnings_alpha/historical_hashes.json": {
     "mtime": 1796355669.584436,
     "ast_hash": "ce977c26a27af3cce02232fe2da83303",
+    "semantic_hash": ""
+  },
+  "00_project_control/research_integration_and_recovery.md": {
+    "mtime": 1796356641.3380196,
+    "ast_hash": "e907c8ba623770a3e271f4ade3b8819f",
     "semantic_hash": ""
   }
 }

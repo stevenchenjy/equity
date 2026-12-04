@@ -12,6 +12,8 @@ The dated hygiene diagnosis and per-directory inventory are [archived separately
 through GitHub `main`, under the [runtime synchronization contract](macbook_github_macmini_workflow.md).
 An authoring edit or generated authoring report does not prove deployment.
 
+The operational research branch and local restore procedure are documented in [Research integration and recovery](research_integration_and_recovery.md).
+
 ## Numbered directory contract
 
 | Directory | Role and tracked content | Runtime/private content and owner |
