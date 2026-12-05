@@ -193,6 +193,12 @@ def reconcile(
             "",
             "[Broker inventory and time alignment](broker-comparison.json) · [Local valuations, cash flows and attribution](ACCOUNT_REPORT.md) · [Confirmed fills](confirmed-fills.json)",
         ]
+        pending = (broker.get("account_at_receipt") or {}).get("assets_in_transit")
+        if pending:
+            report += [
+                "",
+                f"The broker reported USD {pending:,.2f} in assets in transit included in account NAV. The cash ledger and historical closing series use posted cash.",
+            ]
         if broker.get("measurement_blocker"):
             report += ["", "Unresolved evidence: " + broker["measurement_blocker"]]
         if broker.get("moomoo_daily"):
@@ -221,14 +227,18 @@ def reconcile(
             ]
         (work / "REPORT.md").write_text("\n".join(report) + "\n")
         if expected:
+            coverage = broker["coverage"]
+            if coverage.get("valuation_status") != "reconstructed":
+                if coverage.get("receipt_nav_reconciles") is False:
+                    raise ValueError("broker receipt NAV does not reconcile")
+                raise ValueError(
+                    "scheduled report requires a complete reconstructed valuation"
+                )
             pair = [
                 sha256(read(work / name, private=True)).hexdigest()
                 for name in ("broker-source.json", "broker-derived-marks.json")
             ]
-            if (
-                pair != expected
-                or broker["coverage"].get("valuation_status") != "reconstructed"
-            ):
+            if pair != expected:
                 raise ValueError(
                     "scheduled report lacks matched complete source vintages"
                 )

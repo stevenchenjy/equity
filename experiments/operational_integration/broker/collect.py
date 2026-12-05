@@ -6,12 +6,12 @@ import json
 import os
 import stat
 import tempfile
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from hashlib import sha256
 from pathlib import Path
 
-from experiments.phase_vi.execution.calendar_clock import session, stamp
+from experiments.phase_vi.execution.calendar_clock import EARLY, session, stamp
 
 from .adapter import (
     NY,
@@ -454,6 +454,33 @@ def health(auth, status, transport="codex_app_server"):
     }
 
 
+def health_reads(reader, transport, quote_times):
+    # Discovery is meaningful outside trading hours. Demand a two-sided book
+    # when preparing for the open and during the registered regular session.
+    snapshot(reader, "account_authorized_trd_accs", {})
+    check = snapshot(reader, "quote_market_snapshot", {"code_list": ["US.QQQ"]})
+    if {q.get("code") for q in check["rows"]} != {"US.QQQ"}:
+        raise BrokerError("symbol_mismatch")
+    if transport != "dedicated_moomoo_mcp":
+        return
+    local = stamp(check["received_at"]).astimezone(NY)
+    close = time(13 if str(local.date()) in EARLY else 16)
+    if not (session(local.date()) and time(8, 30) <= local.time() < close):
+        quote_times["quote_book_probe"] = "outside_scheduled_quote_window"
+        return
+    from experiments.investment_intelligence.instruments.market import book
+
+    top = book(reader, "QQQ")
+    quote_times["quote_book_as_of"] = top["asof"]
+    if (
+        not 0
+        <= (stamp(top["available_at"]) - stamp(top["asof"])).total_seconds()
+        <= 15 * 60
+    ):
+        raise BrokerError("stale_quote_book")
+    quote_times["quote_book_probe"] = "verified"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -496,31 +523,7 @@ def main():
             if auth != "authenticated":
                 raise BrokerError(auth)
             if args.cmd == "health":
-                # Discovery shows a configured OAuth identity. These inexpensive business
-                # reads separately establish that the intended grant still works.
-                snapshot(reader, "account_authorized_trd_accs", {})
-                check = snapshot(
-                    reader, "quote_market_snapshot", {"code_list": ["US.QQQ"]}
-                )
-                if {q.get("code") for q in check["rows"]} != {"US.QQQ"}:
-                    raise BrokerError("symbol_mismatch")
-                if transport == "dedicated_moomoo_mcp":
-                    from experiments.investment_intelligence.instruments.market import (
-                        book,
-                    )
-
-                    top = book(reader, "QQQ")
-                    quote_times["quote_book_as_of"] = top["asof"]
-                    cutoff = stamp(top["available_at"])
-                    local = cutoff.astimezone(NY)
-                    if (
-                        session(local.date())
-                        and 8 * 60 + 30 <= local.hour * 60 + local.minute < 960
-                        and not 0
-                        <= (cutoff - stamp(top["asof"])).total_seconds()
-                        <= 15 * 60
-                    ):
-                        raise BrokerError("stale_quote_book")
+                health_reads(reader, transport, quote_times)
                 summary = {"effective_read_scopes_verified": True}
             elif args.cmd == "accounts":
                 data = account_sync(

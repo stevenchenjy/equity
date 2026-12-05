@@ -172,18 +172,23 @@ def positions_now(account):
         gross += val
         net += val if r["position_side"] == "LONG" else -val
     nav = dec(f["total_assets"])
+    cash = dec(f["cash"])
+    # Reported NAV can include a documented asset in transit. Cash and the
+    # transaction-ledger reconciliation retain their own, spendable basis.
+    pending_assets = dec(f.get("pending_asset", 0))
     ok = (
         nav > 0
         and f.get("currency") == "USD"
         and abs(net - dec(f["market_val"])) <= CENT
-        and abs(net + dec(f["cash"]) - nav) <= CENT
+        and abs(net + cash + pending_assets - nav) <= CENT
     )
     return {
         "received_at": account["funds"]["received_at"],
         "positions_received_at": account["positions"]["received_at"],
         "broker_valuation_clock": None,
         "reported_nav": float(nav),
-        "cash": float(dec(f["cash"])),
+        "cash": float(cash),
+        "assets_in_transit": float(pending_assets),
         "gross_exposure": float(gross / nav) if ok else None,
         "net_exposure": float(net / nav) if ok else None,
         "broker_reported_realized_pl": f.get("realized_pl"),

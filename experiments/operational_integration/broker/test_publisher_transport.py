@@ -4,6 +4,7 @@ from unittest.mock import patch
 
 from experiments.pilot import broker_auth
 from .publisher_transport import PublisherMCP
+from . import collect
 from .transport import BrokerError
 
 
@@ -51,6 +52,40 @@ class PublisherTransportTests(unittest.TestCase):
             rpc.assert_not_called()
             c.call("account_funds", {"acc_id": "123", "currency": "USD"})
             rpc.assert_called_once()
+
+    def test_health_requires_a_book_only_in_the_scheduled_quote_window(self):
+        for at, require_book in (
+            ("2026-12-04T20:00:00-05:00", False),
+            ("2026-12-07T09:15:00-05:00", True),
+            ("2026-12-07T15:30:00-05:00", True),
+            ("2026-12-24T13:00:00-05:00", False),
+            ("2026-12-05T12:00:00-05:00", False),
+        ):
+            with (
+                self.subTest(at=at),
+                patch.object(
+                    collect,
+                    "snapshot",
+                    return_value={"rows": [{"code": "US.QQQ"}], "received_at": at},
+                ),
+                patch(
+                    "experiments.investment_intelligence.instruments.market.book",
+                    side_effect=BrokerError("missing_or_stale_venue_book"),
+                ) as book,
+            ):
+                fields = {}
+                if require_book:
+                    with self.assertRaisesRegex(
+                        BrokerError, "missing_or_stale_venue_book"
+                    ):
+                        collect.health_reads(None, "dedicated_moomoo_mcp", fields)
+                    book.assert_called_once()
+                else:
+                    collect.health_reads(None, "dedicated_moomoo_mcp", fields)
+                    book.assert_not_called()
+                    self.assertEqual(
+                        fields["quote_book_probe"], "outside_scheduled_quote_window"
+                    )
 
     def test_stream_drops_unrelated_messages_and_checks_response_id(self):
         b = BytesIO(

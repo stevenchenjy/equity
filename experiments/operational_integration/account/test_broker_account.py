@@ -84,6 +84,18 @@ class PrivateReconstruction(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "postings"):
             cashbook(a)
 
+    def test_pending_asset_explains_nav_without_incrementing_cash(self):
+        a = model()
+        funds = a["funds"]["rows"]
+        funds.update(total_assets="99.25", pending_asset="0.25")
+        view = positions_now(a)
+        self.assertTrue(view["funds_position_identity"])
+        self.assertEqual(view["assets_in_transit"], 0.25)
+        self.assertEqual(view["cash"], 49)
+        self.assertEqual(cashbook(a)[0][-1]["balance"], 49)
+        funds["total_assets"] = "99.30"
+        self.assertFalse(positions_now(a)["funds_position_identity"])
+
     def test_currency_missing_history_and_terminal_cash_fail_closed(self):
         a = model()
         a["history"]["account_fills_history"][0]["complete"] = False
