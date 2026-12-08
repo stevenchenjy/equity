@@ -839,11 +839,14 @@ def build_failure_brief(root: Path, current: datetime, scheduled_slot: str, reas
         'verification_scope': 'This status brief verifies neither market prices nor account facts. It contains no order, quantity or reused trading level.',
         'automatic_action_allowed': False,
         'boundaries': {'broker_connected': False, 'broker_account_read': False, 'order_code_created': False, 'trade_placed': False}}
+    from held_position_risk import HOLDINGS_BRIEF_VERSION
     from household_planning import planning_context
     household = planning_context(root, current)
     if household is not None:
         result['household_planning'] = household
         result['verification_scope'] = 'Household figures are dated planning observations. Current prices, account buying power and trade eligibility are unverified.'
+        if household['status'] == 'observed':
+            result['email_holdings_display'] = HOLDINGS_BRIEF_VERSION
     result['decision_fingerprint'] = canonical_sha256({k: v for k, v in result.items() if k != 'generated_at'})
     return result
 
@@ -872,6 +875,12 @@ def validate_failure_brief_archive(artifact: dict) -> dict:
         validate_archive(artifact['household_planning'], aware(artifact['generated_at']))
         fields.add('household_planning')
         scope = 'Household figures are dated planning observations. Current prices, account buying power and trade eligibility are unverified.'
+    if 'email_holdings_display' in artifact:
+        from held_position_risk import HOLDINGS_BRIEF_VERSION
+        require(artifact['email_holdings_display'] == HOLDINGS_BRIEF_VERSION
+            and artifact.get('household_planning', {}).get('status') == 'observed',
+            'status_brief_archive_holdings_display_invalid')
+        fields.add('email_holdings_display')
     require(set(artifact) == fields and artifact.get('schema_version') == 'equity_mandatory_status_brief_v1'
         and artifact.get('scheduled_slot') in {'morning', 'afternoon'}
         and artifact.get('headline') == 'Research status — no current trading instruction'
@@ -976,10 +985,12 @@ def _render_failure_brief(artifact: dict, *, historical_capital_copy: bool = Fal
             + '\nReview expectation: the next configured assessment or delivery check must revalidate the publication. '
             'This message does not establish that a repair ran or succeeded.', 'sources': []},
     ]
-    from household_planning import summary_card
+    from household_planning import dated_inventory_card, summary_card
+    if 'email_holdings_display' in artifact:
+        sections.insert(1, dated_inventory_card(artifact['household_planning']))
     household = summary_card(artifact.get('household_planning'), status_only=True)
     if household:
-        sections.insert(1, household)
+        sections.insert(2 if 'email_holdings_display' in artifact else 1, household)
     return _render_cards(subject, sections, title='Research status',
         stamp=f"Mandatory {artifact['scheduled_slot']} brief · Observed: {artifact['generated_at']}",
         footer='No earlier price, DAY order or trading quantity is renewed by this status update.')

@@ -21,6 +21,7 @@ from daily_common import (ET, ExclusiveFileLock, atomic_write_json, canonical_sh
 from investment_plans import load_plan_context, stamp
 
 SCHEMA = "equity_held_position_risk_v1"
+HOLDINGS_BRIEF_VERSION = "equity_holdings_email_v1"
 POSITIONS = "05_risk_and_positions/current_positions.local.csv"
 MARKET = "03_source_data/equity_research/market_data_snapshot.csv"
 QUALITY = "03_source_data/equity_research/market_data_quality_report.csv"
@@ -160,6 +161,33 @@ def _bound_order_observation(root, orders, reviewed, current):
         return observation
     except (OSError, ValueError, TypeError, KeyError):
         return None
+
+
+def _targeted_sell_observation(root, order, current):
+    """A single bound observation can be reported without clearing account-wide gates."""
+    if (order.get("source") != "chase_targeted_order_status_observation"
+            or order.get("current_status_verified") is not True
+            or (order.get("status"), order.get("side"), order.get("order_type"),
+                order.get("time_in_force")) != ("open", "sell", "LIMIT", "GTD")):
+        return None
+    try:
+        source = order["source_observation"]
+        relative = Path(source["path"])
+        path = root / relative
+        observed = stamp(order["broker_observed_at"]).astimezone(ET)
+        expiry = date.fromisoformat(order["expiration_date"])
+        remaining = number(order["remaining_quantity"])
+        price = number(order["limit_price"])
+        if (relative.is_absolute() or ".." in relative.parts
+                or path.resolve() != root.resolve() / relative
+                or sha256_file(path) != source["sha256"]
+                or observed > current or expiry < observed.date()
+                or remaining is None or price is None):
+            return None
+    except (OSError, ValueError, TypeError, KeyError):
+        return None
+    return {"observed_at": observed.isoformat(), "expires_on": expiry.isoformat(),
+            "remaining": str(remaining), "price": str(price), "source": source}
 
 
 def build(decision, *, root: Path, current: datetime, legacy_order_display=False) -> dict:
@@ -311,6 +339,9 @@ def build(decision, *, root: Path, current: datetime, legacy_order_display=False
             "review_deadline_is_service_expectation": True})
         if not legacy_order_display:
             rows[-1]["observed_working_orders_verified"] = confirmed_working_sales
+        if decision.get("email_holdings_display") == HOLDINGS_BRIEF_VERSION:
+            rows[-1]["dated_sell_observations"] = [observation for order in pending
+                if (observation := _targeted_sell_observation(root, order, current)) is not None]
     if bindings != _bindings(root):
         raise ValueError("held_risk_inputs_changed_during_assessment")
     report = {"schema_version": SCHEMA, "generated_at": current.isoformat(), "source_bindings": bindings,
@@ -426,3 +457,109 @@ def cards(decision):
                      "UNVERIFIED holdings" if not report.get("inventory_available") else
                      "Reviewed holdings" if report.get("holdings") else "No holdings recorded",
              "body": "\n".join(lines), "group": "action", "kind": "inactive", "sources": []}]
+
+
+def _dated_sale_lines(row):
+    notes = []
+    for order in row.get("dated_sell_observations", []):
+        observed = stamp(order["observed_at"]).astimezone(ET)
+        expires = date.fromisoformat(order["expires_on"])
+        remaining = Decimal(order["remaining"])
+        unit = "share" if remaining == 1 else "shares"
+        notes.append(f"Chase last showed an open sell at ${Decimal(order['price']):,.2f} on "
+                     f"{observed:%b %d at %H:%M %Z}. {remaining.normalize():f} {unit} then remaining, "
+                     f"GTD through {expires:%b %d, %Y}. Verify its status before replacing it.")
+    if notes:
+        return notes
+    if row.get("observed_working_orders_verified") is True:
+        notes = [line for order in row["known_pending_orders"]
+                 if (line := _observed_order_line(order, row.get("order_observed_at")))]
+        if notes:
+            return notes
+    if row.get("known_pending_orders"):
+        return ["An earlier order remains unresolved. Confirm its fill, cancellation or expiry before replacing it."]
+    return []
+
+
+def concise_cards(decision):
+    """Show current evidence and the next holding decision after any order cards."""
+    from attention_email import current_priorities
+    from email_brief import _safe_source, _RESEARCH_HOSTS
+    from household_planning import held_research_notes
+
+    report = decision.get("held_position_risk")
+    if not report or not report.get("inventory_available") or not report.get("holdings"):
+        return cards(decision)
+    priorities = {row["ticker"]: row for row in current_priorities(decision)}
+    notes = held_research_notes(decision)
+    result = []
+    for row in report["holdings"]:
+        ticker = row["ticker"]
+        risk_state = row["state"]
+        qty = row["recorded_shares"]
+        position = (f"{qty:g} recorded Chase {'share' if qty == 1 else 'shares'}"
+                    if qty is not None else "recorded Chase quantity unverified")
+        has_draft = row["action_draft_available"]
+        action = "ORDER REVIEW" if has_draft else "HOLD" if risk_state == "REVIEWED_HOLD" else "WAIT"
+        if row.get("intraday_conditions") and not has_draft:
+            action = "WAIT"
+        title = f"{ticker} — {action} · {position}"
+        mark = row.get("quote")
+        lines = []
+        if mark:
+            line = f"Regular close ${mark['price']:,.2f} on {mark['session']}."
+            if row["basis_price_change_pct"] is not None:
+                line += f" {row['basis_price_change_pct']:+.2f}% versus recorded average basis."
+            lines.append(line)
+        else:
+            lines.append("Verified reference close unavailable.")
+        lines.extend(_dated_sale_lines(row))
+        if not has_draft and action == "WAIT":
+            due = stamp(row["review_due_by"]).astimezone(ET) if row["review_due_by"] else None
+            lines.append(f"New orders 0. Analyst review due by {due:%b %d at %H:%M %Z}."
+                         if due else "New orders 0. Analyst review pending.")
+        sources = []
+        priority = priorities.get(ticker)
+        note = notes.get(ticker)
+        if priority:
+            lines.extend(["What matters: " + priority["reason"], "Next check: " + priority["next_step"]])
+            sources = [link for source in priority.get("sources", [])
+                       if (link := _safe_source(source.get("source_url"), _RESEARCH_HOSTS))]
+        elif (note and risk_state not in {"RISK_ALERT", "REDUCE_REVIEW", "EXIT_REVIEW"}
+              and not row.get("intraday_conditions") and qty is not None
+              and Decimal(str(qty)) == Decimal(note["account_shares"]["Chase"])):
+            lines.extend(["Analyst context: " + note["condition"], "Next check: " + note["next_check"]])
+        elif row["plan_state"] == "maintained":
+            lines.extend(["Last review: " + row["rationale"], "Reassess if: " + row["invalidation"]])
+        elif row["plan_state"] != "unrecorded":
+            lines.append("The prior plan needs a new review before its terms can be used.")
+        for condition in row["conditions"]:
+            if condition["crossed_at_observation"]:
+                lines.append(f"Observed risk reference ${condition['reference']:,.2f}. {condition['meaning']}")
+        if risk_state == "UNVERIFIED" and "recorded_quantity_or_identity_unverified" in row["dependencies"]:
+            lines.append("The recorded quantity and supported share units require reconciliation.")
+        result.append({"title": title, "body": "\n".join(lines), "group": "attention",
+                       "kind": "inactive", "sources": list(dict.fromkeys(sources))})
+    return result
+
+
+def sell_reservation_conflicts(decision):
+    """Name the affected ticker when an admitted order check has found a mismatch."""
+    report = decision.get("held_position_risk") or {}
+    orders = decision.get("tactical_review", {}).get("open_orders", {})
+    if (not report.get("inventory_available")
+            or "sell_reservations_exceed_observed_holdings" not in orders.get("global_blockers", [])):
+        return []
+    shares = {row["ticker"]: row["recorded_shares"] for row in report.get("holdings", [])}
+    reserved = {}
+    for order in orders.get("orders", []):
+        remaining = number(order.get("remaining_quantity"))
+        if (order.get("side") != "sell" or order.get("status") not in
+                {"open", "pending", "partial_fill", "partially_filled"} or remaining is None):
+            continue
+        ticker = order["ticker"]
+        reserved[ticker] = reserved.get(ticker, Decimal(0)) + remaining
+    return [f"{ticker}: {qty.normalize():f} shares reserved to sell against {recorded:g} recorded. "
+            "Confirm the earlier order outcome; do not duplicate it."
+            for ticker, qty in sorted(reserved.items())
+            if (recorded := shares.get(ticker, 0)) is not None and qty > Decimal(str(recorded))]

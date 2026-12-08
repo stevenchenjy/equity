@@ -289,6 +289,61 @@ class HeldPositionRiskTests(unittest.TestCase):
         self.assertIn("Existing stop crossed", text)
         self.assertFalse(any(x["title"] == "Unchanged holdings" for x in result))
 
+    def test_brief_explains_holdings_when_new_orders_are_blocked(self):
+        from email_brief import _render_cards
+        from _support import visible_html_text
+
+        relative = "06_execution_records/targeted-sale.json"
+        self.write_json(relative, {"observed": "Chase showed an open sell."})
+        working = dict(ticker="BBB", status="open", side="sell", order_type="LIMIT",
+            time_in_force="GTD", expiration_date="2027-06-01", remaining_quantity=1,
+            limit_price=750, source="chase_targeted_order_status_observation",
+            current_status_verified=True, broker_observed_at=self.now.isoformat(),
+            source_observation={"path": relative, "sha256": risk.sha256_file(self.root / relative)})
+        conflict = dict(ticker="OLD", status="open", side="sell", remaining_quantity=3)
+        self.write_json(risk.ORDERS, {"orders": [working, conflict]})
+        blocker = "sell_reservations_exceed_observed_holdings"
+        self.plans["global_blockers"] = [blocker]
+        self.decision["email_holdings_display"] = risk.HOLDINGS_BRIEF_VERSION
+        self.decision["tactical_review"] = {"open_orders": {
+            "orders": [working, conflict], "global_blockers": [blocker]}}
+        self.decision["capital_decision"]["global_blockers"] = [blocker]
+        self.plans["plans"][1]["status"] = "position_changed_pending_verification"
+        self.plans["plans"][1]["reason"] = "Prior plan incorrectly assumes a second share."
+        case = {"ticker": "AAA", "side": "HOLD", "account_shares": {"Chase": "4"},
+                "opens_at": self.now.isoformat(),
+                "expires_at": (self.now + timedelta(hours=1)).isoformat(),
+                "condition": "Project cancellations have weakened contracted revenue.",
+                "next_check": "Check collections when the next quarterly report arrives."}
+        self.decision["household_planning"] = {"status": "observed",
+            "chase_ledger_matches": True, "positions": [{"ticker": "AAA", "chase_shares": "4", "moomoo_shares": "0"}],
+            "household_total_usd": "1000", "chase_total_usd": "900", "moomoo_total_usd": "100",
+            "external_assets_usd": "0", "core_value_usd": "0", "core_gap_usd": "300",
+            "individual_stock_value_usd": "400", "core_minimum_pct": "30", "moomoo_provisional": False,
+            "chase_observation_at": self.now.isoformat(), "moomoo_observed_at": self.now.isoformat()}
+        self.decision["household_research"] = {"status": "research_only", "calls": [case]}
+        self.decision["held_position_risk"] = self.build()
+        with patch("attention_email.validate"), patch("attention_email.optional_rotation_cards", return_value=[]):
+            sections = direct_cards(self.decision)
+        _, text, document = _render_cards("Brief", sections, title="Brief", stamp="", footer="", action_first=True)
+        for body in (text, visible_html_text(document)):
+            self.assertLess(body.index("No new trade"), body.index("AAA — WAIT"))
+            self.assertIn("AAA — WAIT · 4 recorded Chase shares", body)
+            self.assertIn(case["condition"], body)
+            self.assertIn(case["next_check"], body)
+            self.assertIn("Chase last showed an open sell at $750.00", body)
+            self.assertIn("OLD: 3 shares reserved to sell against 0 recorded", body)
+            self.assertNotIn("incorrectly assumes a second share", body)
+            self.assertNotIn("AAA household research", body)
+
+        case["expires_at"] = self.now.isoformat()
+        self.write_json(relative, {"modified": True})
+        self.decision["held_position_risk"] = self.build()
+        condensed = "\n".join(card["body"] for card in risk.concise_cards(self.decision))
+        self.assertNotIn(case["condition"], condensed)
+        self.assertNotIn("$750.00", condensed)
+        self.assertIn("An earlier order remains unresolved", condensed)
+
     def test_exit_dependency_requests_exit_contract_not_new_buy_valuation(self):
         result = classify("maintained_exit_draft_requires_current_shares_price_and_validity")
         self.assertIn("exact remaining quantity", result["evidence_required"])

@@ -207,6 +207,15 @@ class HouseholdPlanningTests(unittest.TestCase):
             for body in (text, visible_html_text(document)):
                 self.assertNotIn(hold["condition"], body)
                 self.assertIn("Approved shares for this checkpoint: 0", body)
+                self.assertIn("Last recorded holdings", body)
+                self.assertIn("ABC 2", body)
+                self.assertIn("ABC 1", body)
+                self.assertNotIn("BUY LIMIT", body)
+            legacy = {k: v for k, v in only_status.items()
+                      if k not in {"email_holdings_display", "decision_fingerprint"}}
+            legacy["decision_fingerprint"] = delivery.canonical_sha256(
+                {k: v for k, v in legacy.items() if k != "generated_at"})
+            self.assertNotIn("Last recorded holdings", delivery.render_failure_brief(legacy)[1])
         risk_input = dict(decision, held_position_risk={"holdings": [{"ticker": "ABC", "state": "RISK_ALERT"}]})
         self.assertIn("under reassessment", hp.research_cards(risk_input)[0]["title"])
         self.assertNotIn("Retain", hp.research_cards(risk_input)[0]["body"])

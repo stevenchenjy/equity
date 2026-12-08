@@ -146,10 +146,12 @@ def direct_cards(decision):
     validate(contract, current=datetime.fromisoformat(decision["generated_at"]))
     rows = contract["decisions"]
     held = {row["ticker"]: row for row in decision.get("held_positions", [])}
-    from held_position_risk import cards as risk_cards, material_intraday_conditions
+    from held_position_risk import (HOLDINGS_BRIEF_VERSION, cards as risk_cards, concise_cards,
+                                    material_intraday_conditions, sell_reservation_conflicts)
     display_policy = decision.get("email_action_display_policy")
-    current_display = display_policy in {LEGACY_ORDER_DISPLAY_POLICY, ORDER_DISPLAY_POLICY}
-    holding_cards = risk_cards(decision)
+    explain_holdings = decision.get("email_holdings_display") == HOLDINGS_BRIEF_VERSION
+    current_display = explain_holdings or display_policy in {LEGACY_ORDER_DISPLAY_POLICY, ORDER_DISPLAY_POLICY}
+    holding_cards = concise_cards(decision) if explain_holdings else risk_cards(decision)
     result = [] if current_display else holding_cards
     actionable = [row for row in rows if row.get("order_draft")]
     reasons = []
@@ -165,11 +167,21 @@ def direct_cards(decision):
                               kind="sell" if row["order_draft"]["side"] == "sell" else "buy"))
     rotations = optional_rotation_cards(decision)
     if not actionable and not any(card.get("kind") in {"buy", "sell"} for card in rotations):
-        result.append(section("No new trade", ["Buy/add 0; no current priced order passes the required checks."],
+        result.append(section("No new trade", ["Buy 0 and sell 0 new shares. No current order limit is available."
+                                               if explain_holdings else
+                                               "Buy/add 0; no current priced order passes the required checks."],
                               group="action", kind="inactive"))
+    if explain_holdings:
+        result.extend(rotations)
     if current_display:
         result.extend(holding_cards)
-    if "held_position_risk" in decision and not any(
+    if explain_holdings:
+        holding_tickers = {row["ticker"] for row in decision.get("held_position_risk", {}).get("holdings", [])}
+        for priority in current_priorities(decision):
+            if priority["ticker"] not in holding_tickers:
+                result.append(section("Research priority — " + priority["ticker"],
+                    [priority["reason"], "Next check: " + priority["next_step"]], group="attention"))
+    elif "held_position_risk" in decision and not any(
             row.get("order_draft", {}).get("side") == "buy" for row in actionable):
         escalation = decision.get("capital_deployment_escalation", {})
         closest = escalation.get("closest_candidate") or {}
@@ -198,15 +210,21 @@ def direct_cards(decision):
         else:
             lines.append("A current sourced company/entry judgment, valid plan and feasible shares must pass the existing gates; the detailed candidate decisions remain in the local research report.")
         result.append(section("New capital opportunities", lines, group="action", kind="inactive"))
-    result.extend(rotations)
+    if not explain_holdings:
+        result.extend(rotations)
     from household_planning import summary_card, research_cards
     household = summary_card(decision.get("household_planning"), allocation=contract.get("household_allocation"))
     if household:
         result.append(household)
-    result.extend(research_cards(decision))
-    checks = ["Current blocker: " + str(code).replace("_", " ") for code in contract.get("global_blockers", [])]
+    risk_holdings = decision.get("held_position_risk", {}).get("holdings", [])
+    summarized = {row["ticker"] for row in risk_holdings} if explain_holdings else ()
+    result.extend(research_cards(decision, summarized_holdings=summarized))
+    checks = sell_reservation_conflicts(decision) if explain_holdings else []
+    named = {"sell_reservations_exceed_observed_holdings"} if checks else set()
+    checks += ["Current blocker: " + str(code).replace("_", " ") for code in contract.get("global_blockers", [])
+               if code not in named]
     checks += ["Required: " + item["evidence_required"] for item in contract.get("dependencies", [])
-               if item.get("scope") == "global"]
+               if item.get("scope") == "global" and item.get("code") not in named]
     if checks:
         result.append(section("Required checks", list(dict.fromkeys(checks)), group="action", kind="inactive"))
     for row in rows:
@@ -227,7 +245,7 @@ def direct_cards(decision):
     holds = [row for row in rows if row["decision"] == "HOLD" and not row.get("order_draft") and row["ticker"] in held
              and row["ticker"] not in intraday_attention
              and (not risk_states or risk_states.get(row["ticker"]) == "REVIEWED_HOLD")]
-    if holds:
+    if holds and not explain_holdings:
         inventory = "; ".join(row["ticker"] + " " + _quantity(held[row["ticker"]]["current_shares"])
                               + (" share" if Decimal(str(held[row["ticker"]]["current_shares"])) == 1 else " shares") for row in holds)
         result.append(section("Unchanged holdings", [inventory + ". Add 0 / sell 0 for these holdings."]))

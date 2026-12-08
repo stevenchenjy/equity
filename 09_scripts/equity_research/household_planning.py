@@ -314,7 +314,40 @@ def research_context(root, current, household):
         return dict(status="unavailable", reason=reason, calls=[])
 
 
-def research_cards(decision):
+def held_research_notes(decision):
+    """Reuse time-bounded HOLD evidence without giving it order authority."""
+    context = decision.get("household_planning") or {}
+    report = decision.get("household_research") or {}
+    if (report.get("status") != "research_only" or context.get("status") != "observed"
+            or not context.get("chase_ledger_matches")
+            or decision.get("account_conflicts")):
+        return {}
+    inventory = {r["ticker"]: _hold_accounts(r) for r in context["positions"]}
+    current = datetime.fromisoformat(decision["generated_at"])
+    return {r["ticker"]: r for r in report["calls"] if r["side"] == "HOLD"
+            and "Chase" in r["account_shares"] and r["account_shares"] == inventory.get(r["ticker"])
+            and current < datetime.fromisoformat(r["expires_at"])}
+
+
+def dated_inventory_card(context):
+    if not context or context["status"] != "observed":
+        return None
+    lines = []
+    for broker, quantity_key, clock_key in (
+            ("Chase", "chase_shares", "chase_observation_at"),
+            ("Moomoo", "moomoo_shares", "moomoo_observed_at")):
+        positions = ", ".join(f"{row['ticker']} {row[quantity_key]}" for row in context["positions"]
+                              if Decimal(row[quantity_key]) > 0)
+        lines.append(f"{broker} as observed on {context[clock_key]} — {positions or 'no positions listed'}.")
+    lines.append("These are dated holdings. Current order status and available funds are unverified.")
+    if not context["chase_ledger_matches"]:
+        lines.append("The older Chase observation differs from the current ledger.")
+    if context["moomoo_provisional"]:
+        lines.append("The Moomoo observation was provisional.")
+    return dict(title="Last recorded holdings", body="\n".join(lines), group="attention", sources=[])
+
+
+def research_cards(decision, *, summarized_holdings=()):
     report = decision.get("household_research")
     if not report:
         return []
@@ -337,6 +370,8 @@ def research_cards(decision):
     result = []
     for row in report["calls"]:
         if row["ticker"] in active_tickers:
+            continue
+        if row["side"] == "HOLD" and row["ticker"] in summarized_holdings and "Chase" in row["account_shares"]:
             continue
         start, end = (datetime.fromisoformat(row[k]).astimezone(ZoneInfo("America/New_York"))
                       for k in ("opens_at", "expires_at"))
