@@ -1,0 +1,50 @@
+{
+  "admitted_at": "2026-12-02T16:34:26.000-05:00",
+  "artifact_sha256": "dc1f7752ecadf842924ba6e90794dbaf3821b78c3e70e281b7295bca65ff7df2",
+  "boundaries": {
+    "broker_used": false,
+    "email_used": false,
+    "model_used": false,
+    "order_code_created": false,
+    "public_sec_only": true,
+    "smtp_used": false
+  },
+  "extension_version": "v127",
+  "prior_extension_set_sha256": "43ac2bb0956555ffc81233786eb67f28c01bb461e68d69f9aedbaf1290afd967",
+  "prior_immutable_index_sha256": "bd4dd00ecf0f9d3d2b697cf2860821ad4dd8ef99cbdcd55088130b94c76f33f6",
+  "records": [
+    {
+      "accepted_at": "2026-12-02T21:08:41.000+00:00",
+      "accession_number": "0001628280-26-076732",
+      "admission_decision": "admitted",
+      "admitted_at": "2026-12-02T16:34:26.000-05:00",
+      "cik": "1640147",
+      "entity_name": "Snowflake Inc.",
+      "extension_record_sha256": "c110497280bdae96b2b978486c2d7233985a4ec24eb40ac82ecd45ae0877142d",
+      "extension_version": "v127",
+      "filing_date": "2026-12-02",
+      "form": "8-K",
+      "prior_immutable_index_sha256": "bd4dd00ecf0f9d3d2b697cf2860821ad4dd8ef99cbdcd55088130b94c76f33f6",
+      "record_sha256": "9b3d7ec3d2bb514a4f77e1140486a5a14677cd3f33fb141855fcaac7151b4868",
+      "source_url": "https://data.sec.gov/submissions/CIK0001640147.json",
+      "ticker": "SNOW"
+    },
+    {
+      "accepted_at": "2026-12-02T21:06:39.000+00:00",
+      "accession_number": "0001640147-26-000046",
+      "admission_decision": "admitted",
+      "admitted_at": "2026-12-02T16:34:26.000-05:00",
+      "cik": "1640147",
+      "entity_name": "Snowflake Inc.",
+      "extension_record_sha256": "62a7c508ffbd2de77bdc54d23730e948c38ea4694583b19069553b641ca7ee73",
+      "extension_version": "v127",
+      "filing_date": "2026-12-02",
+      "form": "8-K",
+      "prior_immutable_index_sha256": "bd4dd00ecf0f9d3d2b697cf2860821ad4dd8ef99cbdcd55088130b94c76f33f6",
+      "record_sha256": "099d85420757d368b1b0b9dde1f24c7ec7f3530178495e60b7908216f8265d57",
+      "source_url": "https://data.sec.gov/submissions/CIK0001640147.json",
+      "ticker": "SNOW"
+    }
+  ],
+  "schema_version": "phase5r_sec_acceptance_extension_artifact_v1"
+}
