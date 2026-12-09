@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from datetime import timedelta
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -30,7 +31,7 @@ class ShortPublicationTests(unittest.TestCase):
         self.assertFalse(allowed_to_fail)
         self.assertEqual(kwargs["market_snapshot_mode"], "reuse_validated_snapshot")
         self.assertIs(kwargs["publication_only"], True)
-        self.assertLessEqual(kwargs["maximum_child_seconds"], 75)
+        self.assertLessEqual(kwargs["maximum_child_seconds"], 150 if name == "daily_decision" else 75)
         if name == "daily_decision":
             self.fixture.typed_publication("09:32")
         if name == "current_status":
@@ -63,6 +64,49 @@ class ShortPublicationTests(unittest.TestCase):
         self.assertEqual(done["status"], "completed")
         self.assertEqual(done["publication"]["receipt_sha256"], receipt["receipt_sha256"])
         self.assertFalse(done["publication"]["fully_passed_research"])
+
+    def test_decision_accepts_observed_122_second_run_and_preserves_claim_deadline(self):
+        elapsed = timedelta(seconds=122)
+        expiry = short.aware(self.row["expires_at"])
+
+        def timed(name, script, allowed_to_fail, **kwargs):
+            cap = kwargs["maximum_child_seconds"]
+            if name == "daily_decision":
+                self.assertEqual(cap, 150)
+                self.assertGreaterEqual((expiry - self.current).total_seconds() - cap, 180)
+                self.current += elapsed
+                self.fixture.typed_publication(self.current.strftime("%H:%M"))
+            else:
+                self.assertLessEqual(cap, 75)
+                self.current += timedelta(seconds=1)
+            return {"name": name, "exit_code": 0, "allowed_to_fail": False}
+
+        receipt = self.run_publication(timed)
+        self.assertEqual(receipt["outcome"], "passed")
+        self.assertLess(short.aware(receipt["completed_at"]), expiry)
+        self.assertFalse(receipt["email_sent"])
+        self.assertFalse(receipt["trade_placed"])
+        self.assertEqual(publication.validate_receipt(self.root, self.row, self.current)["receipt_sha256"],
+                         receipt["receipt_sha256"])
+
+    def test_decision_cannot_consume_the_remaining_publication_and_completion_time(self):
+        expiry = short.aware(self.row["expires_at"])
+        self.current = expiry - timedelta(seconds=190)
+        calls = []
+
+        def bounded(name, script, allowed_to_fail, **kwargs):
+            calls.append((name, kwargs["maximum_child_seconds"]))
+            return {"name": name, "exit_code": 124 if name == "daily_decision" else 0}
+
+        failed = self.run_publication(bounded)
+        self.assertEqual(calls[-1], ("daily_decision", 10))
+        self.assertEqual(failed["reason"], "short_publication_stage_failed:daily_decision")
+        calls.clear()
+        self.current = expiry - timedelta(seconds=180)
+        refused = self.run_publication(bounded)
+        self.assertEqual(refused["reason"], "short_publication_decision_tail_reserve_unavailable")
+        self.assertNotIn("daily_decision", [name for name, _ in calls])
+        self.assertEqual(short._state(self.root)["slots"][self.row["slot_id"]]["expires_at"], self.row["expires_at"])
 
     def test_exact_artifact_tamper_and_resealed_receipt_cannot_pass(self):
         receipt = self.run_publication()

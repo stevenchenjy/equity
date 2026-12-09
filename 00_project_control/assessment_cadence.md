@@ -83,8 +83,14 @@ journal source locator once and rechecks its resolved path and file identity at
 exit. Every receipt still validates its own clock and expected digest. Intake
 and objective work may reuse byte digests across transactions within one
 invocation when the complete file identity matches. Each transaction keeps its
-final mutation check. The stage set, 75-second child limit and ten-minute claim
-remain unchanged. Calendar row-order changes alone do not append a new research
+final mutation check. Each short publication child has a 75-second limit except
+decision composition, which may use up to 150 seconds. The December 9 production
+decision took 122 seconds. Decision composition reserves 180 seconds of the
+original ten-minute claim for the four remaining stages, final validation and
+analyst completion. Recent completed short runs used 41–52 seconds between
+decision completion and the publication receipt. The worker recomputes its
+allowance from the claim expiry before starting each child. Calendar row-order
+changes alone do not append a new research
 observation. A changed raw issuer-row digest still requires review.
 
 A truthful degraded, zero-order full publication can document the
