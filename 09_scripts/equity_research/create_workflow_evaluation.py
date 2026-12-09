@@ -100,11 +100,19 @@ def render(report: dict) -> str:
                       f"{calibration['status']} through the day before {calibration['cutoff_exclusive_et']}. "
                       f"Benchmark is {calibration['benchmark']}.",
                       f"Sample dates in Eastern time {', '.join(calibration['sample_period_et']) or 'unavailable'}. "
-                      f"{calibration['coverage']['scored_outcome_snapshots']} of {calibration['snapshots_in_scope']} "
-                      "in-scope snapshots had an observed score, a forward outcome and a matched benchmark.",
+                      f"{calibration['coverage']['captured_score_snapshots']} of {calibration['snapshots_in_scope']} original "
+                      f"snapshots recorded a score. {calibration['coverage']['matched_score_cohorts']} of "
+                      f"{calibration['coverage']['sealed_score_cohorts']} unique issuer, origin and score-method "
+                      "observations have a complete five-session window against SPY.",
                       f"Excluded observations by reason: {json.dumps(calibration['excluded'], sort_keys=True)}.",
                       f"Replay inputs and original results: `{calibration['replay_packet']}`.",
                       calibration["costs"], calibration["uncertainty"]])
+        if calibration["matches"]:
+            first = calibration["matches"][0]
+            lines.append(f"First matched original: **{first['ticker']}**, {first['score']} {first['value']:.2f} "
+                         f"captured {first['captured_at']}. Its {first['forecast_origin_session']} to "
+                         f"{first['evaluation_session']} closes produced {first['spy_excess_pct']:+.2f} "
+                         f"percentage points versus SPY. Price evidence was observed by {first['outcome_available_at']}.")
         for band in calibration["bands"]:
             lines.append(f"- {band['score']} {band['band_lower']} to {band['band_upper']}, {band['decision']} ({band['price_basis']}): "
                          f"{band['nonoverlapping_windows']} non-overlapping windows, "

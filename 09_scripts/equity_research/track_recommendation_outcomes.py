@@ -329,11 +329,14 @@ def persist_snapshots(decision: dict[str, Any], session: str) -> int:
         if recommendation["conviction_score"] is not None:
             scores["conviction"] = {"score": recommendation["conviction_score"], "formula": conviction_formula,
                                     "decision_sha256": decision_hash}
+        captured_at = iso_now()
+        for score in scores.values():
+            score["captured_at"] = captured_at
         append_jsonl(SNAPSHOT_PATH, {
             "schema_version": "recommendation_snapshot_v2",
             "prospective_scores": scores,
             "snapshot_id": snapshot_id,
-            "created_at": iso_now(),
+            "created_at": captured_at,
             "market_session": session,
             "decision_fingerprint": decision.get("decision_fingerprint", ""),
             **recommendation,
