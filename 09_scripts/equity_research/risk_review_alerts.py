@@ -155,7 +155,11 @@ def _market_gate(root, current):
                 or not market_backup.verify_binding(root, tickers, rows, _digest(root, held_risk.MARKET))):
             raise ValueError("risk_alert_market_provenance_unavailable")
         bundle = market_backup.load_baseline(root, tickers)
-        if stamp(bundle["generated_at"]) > current:
+        committed = market_backup.publication_clock(root, pointer_sha256=_digest(root, market_backup.CURRENT),
+                                                  snapshot_sha256=bundle["snapshot_sha256"])
+        if committed is None:
+            raise ValueError("risk_alert_market_provenance_unavailable")
+        if committed > current or stamp(bundle["generated_at"]) > current:
             raise ValueError("risk_alert_market_observation_future")
     except (KeyError, TypeError, ValueError, OSError) as exc:
         failures.append(str(exc))

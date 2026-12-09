@@ -1516,6 +1516,11 @@ def _run_main(args: argparse.Namespace) -> int:
     # gates keep rejecting those unchanged bytes until a complete Massive
     # batch passes every commit check.
     if not source_failure:
+        # This batch's quotes cannot be observed before its last response arrives.
+        # The later completed publication receipt separately proves availability.
+        collected_at = now_et().isoformat()
+        for row in market_rows:
+            row["data_timestamp"] = collected_at
         market_by_ticker = {row["ticker"]: row for row in market_rows}
         quality_rows: list[dict[str, str]] = []
         candidates: list[dict[str, str]] = []
@@ -1587,7 +1592,7 @@ def _run_main(args: argparse.Namespace) -> int:
                 "schema_version": "phase5r_tactical_price_history_v1",
                 "validated": True,
                 "data_source": selected_source,
-                "generated_at": now,
+                "generated_at": collected_at, "collection_started_at": refresh_time.isoformat(),
                 "market_session": latest_published_market_session(refresh_time).isoformat(),
                 "snapshot_sha256": snapshot_hash,
                 "tickers": tactical_history,
@@ -1596,8 +1601,10 @@ def _run_main(args: argparse.Namespace) -> int:
         if history_bundle is None and set(full_history) == set(tickers):
             history_bundle = {"schema_version": market_backup.SCHEMA, "data_source": MASSIVE_DATA_SOURCE,
                 "price_basis": "unadjusted", "market_session": str(latest_published_market_session(refresh_time)),
-                "generated_at": now, "kind": "labelled_normalized_provider_observation_not_original_http_response", "tickers": full_history}
+                "generated_at": collected_at, "kind": "labelled_normalized_provider_observation_not_original_http_response", "tickers": full_history}
         if history_bundle is not None:
+            history_bundle["collection_started_at"] = refresh_time.isoformat()
+            history_bundle["generated_at"] = collected_at
             history_bundle["split_ledger"] = ledger
             market_backup.checked_bundle(history_bundle, tickers)
             market_backup.publish(SNAPSHOT_PATH.parents[2], files, history_bundle, SNAPSHOT_PATH)

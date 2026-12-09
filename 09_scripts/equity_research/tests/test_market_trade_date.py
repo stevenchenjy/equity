@@ -97,6 +97,35 @@ class MarketClockTests(unittest.TestCase):
             for output in (old_text,old_html):
                 self.assertIn("Source close: 2026-12-08 (not live).",output)
 
+    def test_market_receipt_proves_completion_not_acquisition_start(self):
+        import hashlib
+        import json
+        import market_backup as feed
+        before = "2026-12-09T11:56:38-05:00"
+        observed = "2026-12-09T12:03:48.100008-05:00"
+        snapshot = "03_source_data/equity_research/market_data_snapshot.csv"
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            pointer = root / feed.CURRENT
+            pointer.parent.mkdir(parents=True)
+            pointer.write_text("{}")
+            digest = hashlib.sha256(pointer.read_bytes()).hexdigest()
+            journal = root / feed.REL / "publications" / "20261209T120348089622" / "receipt.json"
+            journal.parent.mkdir(parents=True)
+            receipt = {"status":"published","prepared_at":before,"completed_at":observed,
+                       "files":[{"path":feed.CURRENT,"after_sha256":digest},
+                                {"path":snapshot,"after_sha256":"a"*64}]}
+            def read():
+                return feed.publication_clock(root,pointer_sha256=digest,snapshot_sha256="a"*64)
+            journal.write_text(json.dumps(receipt))
+            self.assertEqual(read(),datetime.fromisoformat(observed))
+            for status in ("prepared", "rolled_back"):
+                journal.write_text(json.dumps({**receipt,"status":status}))
+                self.assertIsNone(read())
+            receipt["files"][1]["after_sha256"] = "b"*64
+            journal.write_text(json.dumps(receipt))
+            self.assertIsNone(read())
+
     def test_owner_date_names_the_source_and_required_session(self):
         gate={"expected_market_session":"2026-12-08","observed_market_session":"2026-12-04"}
         self.assertIn("source close: 2026-12-04. Required market session: 2026-12-08",close_stamp({"market_gate":gate}))

@@ -216,12 +216,21 @@ def update_history() -> tuple[list[dict[str, str]], str]:
         bundle = market_backup.load_baseline(root, [row["ticker"] for row in quotes])
         if bundle.get("snapshot_sha256") != sha256_file(MARKET_SNAPSHOT_PATH):
             raise ValueError("historical_close_source_binding_invalid")
+        # A revision was knowable once the entire verified batch was published.
+        # Imported receipt-less records can only be witnessed on this actual read.
+        committed = market_backup.publication_clock(root,
+            pointer_sha256=sha256_file(root / market_backup.CURRENT), snapshot_sha256=bundle["snapshot_sha256"])
+        observed_at = committed.isoformat() if committed is not None else iso_now()
+        if committed is not None and committed > datetime.now(committed.tzinfo):
+            raise ValueError("historical_close_publication_in_future")
+        observations = [(day, ticker, close, source, observed_at, basis)
+                        for day, ticker, close, source, _, basis in observations]
         if bundle["data_source"] == market_backup.PRIMARY:
             for ticker, series in bundle["tickers"].items():
                 for bar in series["bars"]:
                     key = (bar["session_date"], ticker)
                     if key in existing and key[0] < current_session:
-                        observations.append((*key, bar["close"], bundle["data_source"], bundle["generated_at"], RAW_CLOSE_BASIS))
+                        observations.append((*key, bar["close"], bundle["data_source"], observed_at, RAW_CLOSE_BASIS))
 
     previous_results = None
     for session, ticker, close, source, timestamp, basis in observations:

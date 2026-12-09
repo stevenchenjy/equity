@@ -82,6 +82,12 @@ retired held-only rows while preserving the immutable parent history and every
 configured candidate. A missing or invalid historical series still prevents
 publication of the full batch.
 
+The published transaction receipt records the batch completion clock after the
+canonical files pass readback. Point-in-time comparisons bind that clock to
+the SHA-256 values of both the history pointer and snapshot. Older batches can
+be verified using their retained publication receipts. The acquisition start
+and normalized history generation are separately dated observations.
+
 ## Freshness and bounded operation
 
 The required session is now the latest completed exchange session at the

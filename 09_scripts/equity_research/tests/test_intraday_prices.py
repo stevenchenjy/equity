@@ -60,6 +60,11 @@ def seed_admitted_history(root: Path) -> dict:
              "price_basis": "unadjusted", "tickers": histories, "observations": observations}
     pointer = backup.pointer_for(root, value, hashlib.sha256(path.read_bytes()).hexdigest())
     feed.atomic_write_json(root / backup.CURRENT, pointer)
+    pointer_hash = hashlib.sha256((root / backup.CURRENT).read_bytes()).hexdigest()
+    feed.atomic_write_json(root / backup.REL / "publications" / pointer_hash / "receipt.json", {
+        "status": "published", "prepared_at": generated, "completed_at": generated, "files": [
+            {"path": backup.CURRENT, "after_sha256": pointer_hash},
+            {"path": str(path.relative_to(root)), "after_sha256": pointer["snapshot_sha256"]}]})
     return pointer
 
 

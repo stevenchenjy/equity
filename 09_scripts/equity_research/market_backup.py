@@ -346,11 +346,54 @@ def pointer_for(root: Path, bundle: dict, snapshot_hash: str) -> dict:
         "market_session": bundle["market_session"], "data_source": bundle["data_source"]}
 
 
+def publication_clock(root: Path, *, pointer_sha256: str, snapshot_sha256: str) -> datetime | None:
+    """Return the first completed transaction proving this exact pointer and snapshot."""
+    journal = root / REL / "publications"
+    snapshot = "03_source_data/equity_research/market_data_snapshot.csv"
+    try:
+        raw = (root / CURRENT).read_bytes()
+        pointer = json.loads(raw) if hashlib.sha256(raw).hexdigest() == pointer_sha256 else {}
+        transaction = pointer.get("publication_id")
+        if transaction is not None:
+            if not isinstance(transaction, str) or not re.fullmatch(r"[0-9]{8}T[0-9]{12}", transaction):
+                return None
+            paths = [journal / transaction / "receipt.json"]
+        else:
+            # Earlier pointers have no transaction ID. Exact retained after-hashes
+            # still identify the actual commit, including across a later replay.
+            paths = sorted(journal.glob("*/receipt.json"))
+        for path in paths:
+            if path.is_symlink() or path.parent.is_symlink():
+                continue
+            try:
+                receipt = json.loads(path.read_bytes())
+                if receipt.get("status") != "published":
+                    continue
+                files = receipt["files"]
+                after = {row["path"]: row["after_sha256"] for row in files}
+                if (len(after) != len(files) or after.get(CURRENT) != pointer_sha256
+                        or after.get(snapshot) != snapshot_sha256):
+                    continue
+                prepared = datetime.fromisoformat(receipt["prepared_at"])
+                completed = datetime.fromisoformat(receipt["completed_at"])
+                if prepared.tzinfo is not None and completed.tzinfo is not None and prepared <= completed:
+                    return completed
+            except (OSError, ValueError, TypeError, KeyError):
+                continue
+    except (OSError, ValueError, TypeError, KeyError):
+        pass
+    return None
+
+
 def verify_binding(root: Path, tickers: list[str], rows: list[dict], snapshot_hash: str, *, as_of: datetime | None = None) -> bool:
     try:
+        pointer_hash = sha256_file(root / CURRENT) if as_of is not None else None
         bundle = load_baseline(root, tickers)
-        if as_of is not None and datetime.fromisoformat(bundle["generated_at"]) > as_of:
-            return False
+        if as_of is not None:
+            committed = publication_clock(root, pointer_sha256=pointer_hash,
+                                          snapshot_sha256=snapshot_hash)
+            if committed is None or committed > as_of or datetime.fromisoformat(bundle["generated_at"]) > as_of:
+                return False
         if bundle.get("snapshot_sha256") != snapshot_hash:
             return False
         if any(row.get("analytics_basis") for row in rows):
@@ -366,7 +409,7 @@ def verify_binding(root: Path, tickers: list[str], rows: list[dict], snapshot_ha
             if (row["market_session_date"] != bundle["market_session"]
                     or abs(float(row["last_price"]) - bars[-1]["close"]) > 0.000051):
                 return False
-        return True
+        return pointer_hash is None or sha256_file(root / CURRENT) == pointer_hash
     except (OSError, ValueError, KeyError, TypeError):
         return False
 
@@ -380,10 +423,11 @@ def publish(root: Path, files: dict[Path, bytes], bundle: dict, snapshot: Path) 
     """
     snapshot_hash = hashlib.sha256(files[snapshot]).hexdigest()
     pointer = pointer_for(root, bundle, snapshot_hash)
+    run = root / REL / "publications" / now_et().strftime("%Y%m%dT%H%M%S%f")
+    pointer["publication_id"] = run.name
     pointer_path = root / CURRENT
     files = {**files, pointer_path: (json.dumps(pointer, indent=2, sort_keys=True) + "\n").encode()}
     before = {p: p.read_bytes() if p.exists() else None for p in files}
-    run = root / REL / "publications" / (now_et().strftime("%Y%m%dT%H%M%S%f"))
     run.mkdir(parents=True)
     for i, (p, raw) in enumerate(before.items()):
         if raw is not None:
