@@ -415,7 +415,25 @@ class Store:
         except ValueError: raise FeedbackError('invalid_event_date')
         now = datetime.now(ET)
         if event.date() > now.date() or (f['time'] and event > now): raise FeedbackError('future_event')
-        if any(type(f.get(k)) is not bool for k in ('prior_partial','inventory_complete')): raise FeedbackError('invalid_flags')
+        terminal_source = f.get('owner_terminal_source')
+        if terminal_source is not None:
+            # A terminal status settles the reservation. It does not establish historical fills.
+            if (f['status'] != 'cancelled' or not f['linked_order'] or f.get('terminal_confirmed') is not True
+                    or 'prior_partial' not in f or f['prior_partial'] is not None
+                    or not isinstance(terminal_source, str) or not re.fullmatch(r'[0-9a-f]{64}', terminal_source)):
+                raise FeedbackError('invalid_owner_terminal_observation')
+            raw_source = read(self.root, '06_execution_records/dashboard_feedback.local/owner_facts/' + terminal_source + '.json')
+            if sha(raw_source) != terminal_source:
+                raise FeedbackError('owner_terminal_evidence_changed')
+            claim = json.loads(raw_source)
+            if (claim.get('schema_version') != 'owner_terminal_order_observation_v1' or claim.get('account') != 'Chase'
+                    or claim.get('status') != 'cancelled' or not isinstance(claim.get('owner_statement'), str)
+                    or not claim['owner_statement'].strip() or claim.get('observed_date') != f['date']
+                    or {'ticker': f['ticker'], 'side': f['side'], 'order_id': f['linked_order']} not in claim.get('orders', [])):
+                raise FeedbackError('owner_terminal_order_identity_changed')
+        if (type(f.get('inventory_complete')) is not bool
+                or (terminal_source is None and type(f.get('prior_partial')) is not bool)):
+            raise FeedbackError('invalid_flags')
         account = validate_account_state(json.loads(read(self.root, ACCOUNT)))
         old_positions = rows(read(self.root, POSITIONS))
         positions = {r['ticker']: dict(r) for r in old_positions}
@@ -484,7 +502,7 @@ class Store:
         linked = next((r for r in orders['orders'] if r.get('order_id')==f['linked_order']), None)
         if status in {'filled','partial','cancelled'} and f['linked_order']:
             if linked is None or linked.get('status') not in active: raise FeedbackError('active_order_not_found')
-            if (status != 'cancelled' or simple) and (linked['ticker'] != ticker or linked['side'] != f['side']): raise FeedbackError('order_facts_conflict')
+            if (status != 'cancelled' or simple or terminal_source is not None) and (linked['ticker'] != ticker or linked['side'] != f['side']): raise FeedbackError('order_facts_conflict')
             if simple:
                 changes['linked_order'] = {key:linked.get(key) for key in ('ticker','side','remaining_quantity',
                     'limit_price','stop_price','order_type','time_in_force','session_date')}
@@ -874,6 +892,11 @@ class Store:
                     record['order_id'] = oid
                 elif status in {'filled','partial','cancelled'} and f['linked_order']:
                     linked = next(r for r in orders['orders'] if r.get('order_id')==f['linked_order'])
+                    if f.get('owner_terminal_source'):
+                        linked['owner_terminal_observation'] = {'sha256': f['owner_terminal_source'], 'observed_date': f['date'],
+                            'authority': 'owner_reported', 'executed_quantity': None, 'broker_cancellation_time': None}
+                        if 'current_status_verified' in linked:
+                            linked['current_status_verified'] = False
                     linked['remaining_quantity'] = int(f['remaining']) if status=='partial' else 0
                     linked['status'] = 'partial_fill' if status=='partial' else 'cancelled' if status=='cancelled' else 'filled'
                 if status in {'pending','filled','partial','cancelled'} and context is None:

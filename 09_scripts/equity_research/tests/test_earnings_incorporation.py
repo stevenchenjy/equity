@@ -263,6 +263,28 @@ class InlineFallbackTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'period_identity_conflict'):
             inline_report_facts(XML,artifact=self.artifact,cik=1,filing=self.filing|{'report_date':'2026-07-31'},allowed_tags={'Revenues'})
 
+    def test_aec_corridor_requires_cover_fact_and_fiscal_presentation_note(self):
+        raw = XML.replace(b"0000000001", b"0000868857").replace(b"2026-06-30", b"2026-09-30")
+        start = raw.index(b">", raw.index(b'name="dei:DocumentPeriodEndDate"')) + 1
+        raw = raw[:start] + b"October 2, 2026" + raw[raw.index(b"</ix:nonNumeric>", start):]
+        note = (b"Friday nearest September 30. Our 2026 fiscal year ended on October 2, 2026. "
+                b"For clarity of presentation, we present all periods as if the year ended on September 30.")
+        raw = raw.replace(b"</html>", note + b"</html>")
+        kwargs = dict(artifact=self.artifact, cik=868857, filing=self.filing | {"form":"10-K","report_date":"2026-10-02"},
+                      allowed_tags={"Revenues"})
+        self.assertEqual(inline_report_facts(raw, **kwargs)[1], "2026-09-30")
+        for changed in (raw.replace(note, b""), raw.replace(b">October 2, 2026<", b">October 1, 2026<")):
+            with self.assertRaisesRegex(ValueError,"period_identity_conflict"):
+                inline_report_facts(changed, **kwargs)
+
+    def test_rounded_duplicate_must_agree_at_reported_precision(self):
+        raw = XML.replace(b'id="rev"', b'decimals="-3" id="rev"')
+        rounded = b'<ix:nonFraction name="us-gaap:Revenues" contextRef="quarter" unitRef="usd" scale="6" decimals="-5">341.9</ix:nonFraction>'
+        for value, expected in ((rounded, [341871000.0]), (rounded.replace(b"341.9", b"342.2"), [])):
+            facts, _ = inline_report_facts(raw.replace(b"</html>", value + b"</html>"),
+                artifact=self.artifact, cik=1, filing=self.filing, allowed_tags={"Revenues"})
+            self.assertEqual([f["val"] for f in facts], expected)
+
     def test_ambiguous_duplicate_fact_is_not_admitted(self):
         duplicate=XML.replace(b'</html>',b'<ix:nonFraction name="us-gaap:Revenues" contextRef="quarter" unitRef="usd" scale="3" format="ixt:num-dot-decimal">999</ix:nonFraction></html>')
         facts,_=inline_report_facts(duplicate,artifact=self.artifact,cik=1,filing=self.filing,allowed_tags={'Revenues'})

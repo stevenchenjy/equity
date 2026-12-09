@@ -12,7 +12,7 @@ import math
 import re
 import xml.etree.ElementTree as ET
 from datetime import date, datetime
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
 from typing import Any
 
@@ -32,6 +32,26 @@ def verified_artifact(root: Path, artifact: dict[str, Any]) -> bytes:
     if len(raw) > MAX_BYTES or hashlib.sha256(raw).hexdigest() != artifact.get("raw_sha256"):
         raise ValueError("report_cache_hash_mismatch")
     return raw
+
+
+def fiscal_presentation_matches(tree, *, cik, form, presentation, actual, dei_values):
+    """AECOM presents its Friday fiscal year-end as September 30 in its statements."""
+    if cik != 868857 or form != "10-K" or not actual or not presentation:
+        return False
+    try:
+        end = date.fromisoformat(actual)
+        displayed = date.fromisoformat(presentation)
+    except ValueError:
+        return False
+    if (displayed != date(end.year, 9, 30) or end.weekday() != 4
+            or abs((end - displayed).days) > 3):
+        return False
+    label = f"{end:%B} {end.day}, {end.year}"
+    note = " ".join(" ".join(tree.itertext()).split())
+    return (dei_values == {label}
+            and "Friday nearest September 30" in note
+            and f"fiscal year ended on {label}." in note
+            and "we present all periods as if the year ended on September 30" in note)
 
 
 def inline_report_facts(raw: bytes, *, artifact: dict[str, Any], cik: int,
@@ -71,16 +91,21 @@ def inline_report_facts(raw: bytes, *, artifact: dict[str, Any], cik: int,
             if name in {'USD', 'shares'}:
                 units[unit.get('id')] = name
     period_ends = set()
+    dei_values = set()
     for item in tree.findall('.//ix:nonNumeric', NS):
         if item.get('name') == 'dei:DocumentPeriodEndDate' and item.get('contextRef') in contexts:
             period_ends.add(contexts[item.get('contextRef')]['end'])
+            dei_values.add(' '.join(''.join(item.itertext()).split()))
     if len(period_ends) != 1:
         raise ValueError("report_period_unverified")
     report_end = period_ends.pop()
-    if filing.get('report_date') and report_end != filing['report_date']:
+    if (filing.get('report_date') and report_end != filing['report_date']
+            and not fiscal_presentation_matches(tree, cik=cik, form=filing['form'],
+                presentation=report_end, actual=filing['report_date'], dei_values=dei_values)):
         raise ValueError("report_period_identity_conflict")
     result: dict[tuple[str, str, str, str], dict[str, Any]] = {}
     conflicts: set[tuple[str, str, str, str]] = set()
+    precision = {}
     for item in tree.findall('.//ix:nonFraction', NS):
         full_tag = item.get('name', '')
         if ':' not in full_tag:
@@ -130,10 +155,28 @@ def inline_report_facts(raw: bytes, *, artifact: dict[str, Any], cik: int,
                 if (tag == 'PaymentsToAcquireProductiveAssets' and cells and
                         ' '.join(''.join(cells[0].itertext()).split()) == 'Purchases of property and equipment'):
                     fact['_reported_label'] = 'Purchases of property and equipment'
+        decimals = item.get('decimals', '')
+        places = int(decimals) if re.fullmatch(r'-?[0-9]{1,2}', decimals) else None
         if key in result and result[key]['val'] != fact['val']:
-            conflicts.add(key)
-        else:
-            result[key] = fact
+            prior = precision[key]
+            if places is None or prior is None or places == prior:
+                conflicts.add(key)
+                continue
+            # The same consolidated value may also appear in a rounded narrative table.
+            previous = Decimal(str(result[key]['val']))
+            fine, coarse = (value, previous) if places > prior else (previous, value)
+            try:
+                agrees = fine.quantize(Decimal(1).scaleb(-min(places, prior)), rounding=ROUND_HALF_UP) == coarse
+            except InvalidOperation:
+                agrees = False
+            if not agrees:
+                conflicts.add(key)
+            if not agrees or places < prior:
+                continue
+        elif key in result and precision[key] is not None and (places is None or places < precision[key]):
+            continue
+        result[key] = fact
+        precision[key] = places
     return [v for k, v in result.items() if k not in conflicts], report_end
 
 
@@ -188,6 +231,6 @@ def supplement_cached_latest_report(payload: dict[str, Any], *, ticker: str, cik
         else:
             arr.append(fact)
     return merged, {**diagnostic, 'status': 'verified_inline_report_supplement',
-                    'latest_report_period_end': end, 'admitted_fact_count': len(facts),
+                    'financial_statement_period_end': end, 'admitted_fact_count': len(facts),
                     'source_url': artifact['url'], 'raw_sha256': artifact['raw_sha256'],
                     'raw_path': artifact['raw_path']}

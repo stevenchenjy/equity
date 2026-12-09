@@ -184,10 +184,15 @@ def load_market_gate(current: datetime, held_tickers: list[str]) -> dict[str, An
     from market_backup import SOURCE as BACKUP_SOURCE, verify_binding
     if BACKUP_SOURCE in sources and not verify_binding(ROOT, list(rows), list(rows.values()), sha256_file(MARKET_SNAPSHOT_PATH)):
         failures.append("backup_market_provenance_invalid")
+    from market_evidence_clock import observed_clock
+    retained = observed_clock(ROOT, current)
+    if (ROOT / "01_policies/market_data_feeds.json").exists() and retained["latest_validated"] != expected:
+        failures.append("required_market_snapshot_not_source_verified")
     complete_close_verified = not failures and session_closed
     return {
         "passed": not failures,
         "expected_market_session": expected,
+        "observed_market_session": retained["latest_validated"],
         "held_session_dates": session_dates,
         "bar_state": (
             "complete_close"
@@ -1390,6 +1395,9 @@ def main() -> int:
     from held_position_risk import build as build_held_risk, publish as publish_held_risk
     decision["held_position_risk"] = build_held_risk(
         decision, root=ROOT, current=datetime.fromisoformat(decision["generated_at"]))
+    from held_research_followthrough import build as build_held_followthrough
+    decision["held_research_followthrough"] = build_held_followthrough(
+        decision, root=ROOT, current=datetime.fromisoformat(decision["generated_at"]))
     publish_held_risk(ROOT, decision["held_position_risk"], history_only=True)
     # Event discovery remains independent of momentum and cannot admit capital.
     # Only the completed capital contract may supply conditional-plan status.
@@ -1451,7 +1459,9 @@ def main() -> int:
     ) or "- 当前没有进入展示阈值的新候选。"
     gate_lines = (
         f"- 市场数据：{'通过' if market_gate['passed'] else '未通过'}；"
-        f"预期交易日 {market_gate['expected_market_session']}。\n"
+        f"预期交易日 {market_gate['expected_market_session']}。"
+        + (f" Latest validated source close: {market_gate['observed_market_session'] or 'unavailable'}."
+           if 'observed_market_session' in market_gate else "") + "\n"
         f"- SEC 官方证据：{'通过' if evidence_gate_passed else '未通过'}；"
         f"今日重大新事件 {len(material_events)} 条。\n"
         f"- 基础财务数据校验：{'通过' if fundamental_gate_passed else '未通过'}；"

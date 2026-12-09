@@ -63,7 +63,7 @@ class DeliveryAssessmentTests(unittest.TestCase):
     def archive(self, decision=None, status='sent', stamp=None, reason=''):
         d = decision or self.decision
         from capital_presentation import action_lines
-        if d.get('schema_version') == 'equity_mandatory_status_brief_v1':
+        if d.get('schema_version') in {'equity_mandatory_status_brief_v1', 'equity_mandatory_status_brief_v2'}:
             _, text, document = delivery.render_failure_brief(d)
         elif 'delivery_assessment' in d:
             _, text, document = delivery.render_intraday_alert(d)
@@ -240,6 +240,15 @@ class DeliveryAssessmentTests(unittest.TestCase):
                 'No earlier price, DAY order or trading quantity is renewed by this status update.']:
             self.assertIn(message, text)
             self.assertIn(message, visible)
+        for body in (text, visible):
+            self.assertIn('Required market session: ' + artifact['market_sessions']['required'], body)
+            self.assertIn('Latest validated source close: unavailable', body)
+        bad = copy.deepcopy(artifact)
+        bad['market_sessions']['latest_validated'] = '2099-12-31'
+        bad['decision_fingerprint'] = delivery.canonical_sha256({k:v for k,v in bad.items()
+            if k not in {'generated_at', 'decision_fingerprint'}})
+        with self.assertRaises(ValueError):
+            delivery.validate_failure_brief_archive(bad)
         self.assertEqual(artifact, original)
         self.assertIn('This is not a reviewed HOLD decision.', text)
         self.assertIn('Failure code: capital_decision_inputs_changed_recompose_required', visible)
@@ -259,9 +268,17 @@ class DeliveryAssessmentTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(document.encode()).hexdigest(),
             hashlib.sha256(delivery.render_failure_brief(artifact)[2].encode()).hexdigest())
 
+    def legacy_status(self, *args):
+        artifact = delivery.build_failure_brief(self.root, *args)
+        artifact['schema_version'] = 'equity_mandatory_status_brief_v1'
+        artifact.pop('market_sessions')
+        artifact['decision_fingerprint'] = delivery.canonical_sha256({k:v for k,v in artifact.items()
+            if k not in {'generated_at', 'decision_fingerprint'}})
+        return artifact
+
     def test_exact_legacy_status_bodies_remain_verified_but_rehashed_tampering_does_not(self):
         import html
-        artifact = delivery.build_failure_brief(self.root, NOW - timedelta(hours=1),
+        artifact = self.legacy_status(NOW - timedelta(hours=1),
             'morning', 'refresh_not_ready')
         lines = [artifact['headline'], 'Observed: ' + artifact['generated_at'], artifact['status_summary'],
             artifact['verification_scope'], 'No earlier price, DAY order or trading quantity is renewed by this status update.',
@@ -287,7 +304,7 @@ class DeliveryAssessmentTests(unittest.TestCase):
         self.assertEqual(delivery._archived_receipt_baseline(row, root=self.root)['status'], 'unverified')
 
     def test_prior_failure_cards_keep_their_exact_historical_delivery_proof(self):
-        artifact = delivery.build_failure_brief(self.root, NOW - timedelta(hours=1),
+        artifact = self.legacy_status(NOW - timedelta(hours=1),
             'morning', 'workflow_earnings_events_changed_recompose_required')
         row = self.archive(artifact)
         _, text, document = delivery._render_prior_failure_cards(artifact)
@@ -299,7 +316,7 @@ class DeliveryAssessmentTests(unittest.TestCase):
         self.assertEqual(delivery._archived_receipt_baseline(row, root=self.root)['status'], 'status_only')
 
     def test_previous_capital_failure_copy_keeps_exact_archive_proof(self):
-        artifact = delivery.build_failure_brief(self.root, NOW.replace(hour=9, minute=45),
+        artifact = self.legacy_status(NOW.replace(hour=9, minute=45),
             'morning', 'capital_decision_inputs_changed_recompose_required')
         row = self.archive(artifact)
         self.assertEqual(delivery._archived_receipt_baseline(row, root=self.root)['status'], 'status_only')

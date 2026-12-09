@@ -196,6 +196,33 @@ def _finite_number(value: Any) -> float:
     return parsed
 
 
+def daily_window_complete(day: date, observed: datetime) -> bool:
+    # The required regular close and the independent Nasdaq fallback keep
+    # their own clocks. A post-cutover Massive day can still accrue volume
+    # until 20:00; this feed publishes its end-of-day data at 20:15 ET.
+    end = datetime(day.year, day.month, day.day, 20, 15, tzinfo=ET)
+    return day < date(2026, 12, 7) or observed >= end
+
+
+def _custom_daily_session(timestamp_ms: int) -> date:
+    """Massive US equity custom-bar timestamps identify the start of the trade date.
+
+    The first 23/5 window began Sunday December 6, 2026 at 21:00 ET.
+    Grouped daily is a separate endpoint and can stamp the END of its window.
+    https://massive.com/blog/us-equities-move-to-23-5-trading
+    """
+    local = datetime.fromtimestamp(timestamp_ms / 1000, tz=timezone.utc).astimezone(ET)
+    if local < datetime(2026, 12, 6, 21, tzinfo=ET):
+        return local.date()
+    if (local.hour, local.minute, local.second, local.microsecond) != (21, 0, 0, 0):
+        raise MassiveB2Error(HISTORICAL_SESSION_SEQUENCE_CODE)
+    from daily_common import is_us_market_session_date
+    trading_day = local.date() + timedelta(days=1)
+    if not is_us_market_session_date(trading_day):
+        raise MassiveB2Error(HISTORICAL_SESSION_SEQUENCE_CODE)
+    return trading_day
+
+
 def _normalized_bars(
     payload: Any,
     *,
@@ -251,10 +278,7 @@ def _normalized_bars(
         if raw.get("otc") is True:
             raise MassiveB2Error(MALFORMED_RESPONSE_CODE)
         try:
-            session_date = datetime.fromtimestamp(
-                timestamp_ms / 1000,
-                tz=timezone.utc,
-            ).astimezone(ET).date()
+            session_date = _custom_daily_session(timestamp_ms)
         except (OSError, OverflowError, ValueError):
             raise MassiveB2Error(MALFORMED_RESPONSE_CODE) from None
         if session_date < start_date or session_date > end_date:
@@ -395,6 +419,8 @@ class MassiveBasicEODClient:
             raise MassiveB2Error(MALFORMED_RESPONSE_CODE)
         if start_date >= end_date:
             raise MassiveB2Error(MALFORMED_RESPONSE_CODE)
+        if not daily_window_complete(end_date, datetime.now(ET)):
+            raise MassiveB2Error(STALE_RESPONSE_CODE)
         cache_key = (ticker, start_date.isoformat(), end_date.isoformat())
         if cache_key in self._cache:
             return [dict(bar) for bar in self._cache[cache_key]]

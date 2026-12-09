@@ -24,6 +24,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qs, unquote, urlencode, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+from market_data_adapter import daily_window_complete
 from daily_common import (ET, ROOT, atomic_write_json,
     is_us_market_session_date, latest_published_market_session, now_et)
 
@@ -341,8 +342,10 @@ class DiscoveryClient:
 def normalize_grouped(payload: dict[str, Any], session: date) -> dict[str, Any]:
     # DELAYED describes aggregate delivery latency, not daily-bar finality.
     # Require the existing completed-session boundary and every row/date gate.
+    observed = now_et()
     if (not is_us_market_session_date(session)
-            or session > latest_published_market_session(now_et())):
+            or session > latest_published_market_session(observed)
+            or not daily_window_complete(session, observed)):
         raise DiscoveryError("bars_incomplete")
     raw_rows = payload.get("results")
     if (not isinstance(payload.get("status"), str) or payload["status"] not in AGGREGATE_RESPONSE_STATUSES

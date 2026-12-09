@@ -88,7 +88,7 @@ class RiskReviewDeliveryTests(unittest.TestCase):
         if bodies is None:
             if decision.get('schema_version') == delivery.RISK_DELIVERY_SCHEMA:
                 _, plain, document = delivery.render_risk_review_alert(decision)
-            elif decision.get('schema_version') == 'equity_mandatory_status_brief_v1':
+            elif decision.get('schema_version') in {'equity_mandatory_status_brief_v1', 'equity_mandatory_status_brief_v2'}:
                 _, plain, document = delivery.render_failure_brief(decision)
             else:
                 # The same actual card renderer used by the canonical email;

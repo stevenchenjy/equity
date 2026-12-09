@@ -6,7 +6,7 @@ mail. Callers retain the existing publication, delivery and execution fences.
 from __future__ import annotations
 
 from copy import deepcopy
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
 import hashlib
 import html
 import json
@@ -32,6 +32,8 @@ HEX = re.compile(r'[a-f0-9]{64}')
 TICKER = re.compile(r'[A-Z][A-Z0-9.\-]{0,9}')
 MODES = {'scheduled_brief', 'intraday_alert', 'risk_review_alert'}
 RISK_DELIVERY_SCHEMA = 'equity_risk_review_delivery_v1'
+STATUS_BRIEF_SCHEMA = 'equity_mandatory_status_brief_v2'
+STATUS_BRIEF_SCHEMAS = {'equity_mandatory_status_brief_v1', STATUS_BRIEF_SCHEMA}
 RISK_MEANING_MARKER = 'risk_review_v1='
 PRIORITY_INPUTS = (
     '03_source_data/equity_research/market_data_snapshot.csv',
@@ -173,6 +175,9 @@ def validate_priority_proposal(root: Path, proposal: dict, *, current: datetime)
     for entry in entries:
         require(TICKER.fullmatch(str(entry.get('ticker', ''))), 'priority_review_ticker_invalid')
         _text(entry.get('reason')); _text(entry.get('next_step'))
+        if 'held_research' in entry:
+            from held_research_followthrough import validate_held_review
+            validate_held_review(entry)
         validate_receipts(entry.get('sources'), root=root, current=reviewed)
     require(HEX.fullmatch(str(proposal.get('basis_decision_sha256', '')))
         and sha256_file(root / DECISION_REL) == proposal['basis_decision_sha256'], 'priority_basis_decision_changed')
@@ -339,13 +344,13 @@ def _archived_receipt_baseline(row: dict, *, root: Path) -> dict:
             require(tuple(bodies) == render_risk_review_alert(old)[1:], 'baseline_risk_render_mismatch')
             return {'status': 'risk_only', 'receipt_sha256': canonical_sha256(row),
                 'decision_sha256': digest}
-        if old.get('schema_version') == 'equity_mandatory_status_brief_v1':
+        if old.get('schema_version') in STATUS_BRIEF_SCHEMAS:
             # Presentation may evolve; exact older archived bodies still bind
             # the original advice chain. Never regenerate or rewrite history.
             accepted = [render_failure_brief(old)[1:]]
-            if old['failure_reason'] == 'capital_decision_inputs_changed_recompose_required':
+            if old['schema_version'] != STATUS_BRIEF_SCHEMA and old['failure_reason'] == 'capital_decision_inputs_changed_recompose_required':
                 accepted.append(_render_failure_brief(old, historical_capital_copy=True)[1:])
-            if 'household_planning' not in old:
+            if old['schema_version'] != STATUS_BRIEF_SCHEMA and 'household_planning' not in old:
                 accepted.extend((_render_prior_failure_cards(old)[1:], _render_legacy_failure_brief(old)[1:]))
             require(tuple(bodies) in accepted, 'baseline_status_render_mismatch')
             return {'status': 'status_only', 'receipt_sha256': canonical_sha256(row)}
@@ -515,14 +520,14 @@ def delivery_eligibility(decision: dict, *, root: Path, current: datetime, rows:
                         and 'scheduled_slot=' + str(scheduled_slot) in reasons):
                     return {**base, 'purpose_key': purpose, 'purpose_completed': True,
                         'reason': 'mandatory_brief_already_sent'}
-            if decision.get('schema_version') == 'equity_mandatory_status_brief_v1':
+            if decision.get('schema_version') in STATUS_BRIEF_SCHEMAS:
                 validate_failure_brief(decision, root=root, current=current)
             else:
                 validate_current_publication(decision, root=root, current=current)
             return {**base, 'eligible': True, 'purpose_key': purpose, 'reason': 'mandatory_brief_due'}
         require(policy['intraday_alerts_enabled'], 'intraday_alerts_disabled')
         require(market_session_open(current), 'outside_regular_market_session')
-        require(decision.get('schema_version') != 'equity_mandatory_status_brief_v1', 'status_brief_not_action_alert')
+        require(decision.get('schema_version') not in STATUS_BRIEF_SCHEMAS, 'status_brief_not_action_alert')
         validate_current_publication(decision, root=root, current=current)
         baseline = latest_receipt_baseline(rows, root=root, current=current)
         if baseline['status'] != 'verified':
@@ -683,7 +688,7 @@ def _risk_receipt_state(row: dict, *, root: Path) -> dict:
             'recovered': recovered_episode_keys(prior['risk_review_alert']),
             'observed_at': aware(prior['generated_at']),
             'moments': moments(prior['risk_review_alert']['conditions'], aware(prior['generated_at']))}
-    if prior.get('schema_version') == 'equity_mandatory_status_brief_v1':
+    if prior.get('schema_version') in STATUS_BRIEF_SCHEMAS:
         require(_archived_receipt_baseline(row, root=root)['status'] == 'status_only', 'risk_status_receipt_unverified')
         return {'active': [], 'recovered': [], 'observed_at': aware(prior['generated_at']), 'moments': {}}
     report = prior.get('held_position_risk')
@@ -828,7 +833,9 @@ def build_failure_brief(root: Path, current: datetime, scheduled_slot: str, reas
         'current_refresh_pending': 'The current research refresh has not completed. A current trading instruction is unavailable.',
         'current_refresh_failed': 'The current refresh did not establish a validated trading plan. Its failure remains recorded.',
         'current_publication_unverified': 'A refresh receipt exists, but a current safe trading publication could not be verified.'}[status]
-    result = {'schema_version': 'equity_mandatory_status_brief_v1', 'cycle_date': cycle,
+    from market_evidence_clock import observed_clock
+    result = {'schema_version': STATUS_BRIEF_SCHEMA, 'cycle_date': cycle,
+        'market_sessions': observed_clock(root, current),
         'generated_at': current.isoformat(), 'scheduled_slot': scheduled_slot,
         'headline': 'Research status — no current trading instruction', 'failure_reason': reason,
         'status': status, 'status_summary': summary, 'observed_source': observed,
@@ -881,7 +888,17 @@ def validate_failure_brief_archive(artifact: dict) -> dict:
             and artifact.get('household_planning', {}).get('status') == 'observed',
             'status_brief_archive_holdings_display_invalid')
         fields.add('email_holdings_display')
-    require(set(artifact) == fields and artifact.get('schema_version') == 'equity_mandatory_status_brief_v1'
+    if artifact.get('schema_version') == STATUS_BRIEF_SCHEMA:
+        clocks = artifact.get('market_sessions')
+        require(isinstance(clocks, dict) and set(clocks) == {'required', 'latest_validated'},
+                'status_brief_market_sessions_invalid')
+        for day in clocks.values():
+            require(day is None or (isinstance(day, str) and date.fromisoformat(day).isoformat() == day
+                    and day <= artifact['cycle_date']), 'status_brief_market_session_date_invalid')
+        require(not clocks['required'] or not clocks['latest_validated'] or clocks['latest_validated'] <= clocks['required'],
+                'status_brief_market_sessions_inconsistent')
+        fields.add('market_sessions')
+    require(set(artifact) == fields and artifact.get('schema_version') in STATUS_BRIEF_SCHEMAS
         and artifact.get('scheduled_slot') in {'morning', 'afternoon'}
         and artifact.get('headline') == 'Research status — no current trading instruction'
         and re.fullmatch(r'[a-zA-Z0-9_:.-]{1,180}', str(artifact.get('failure_reason', '')))
@@ -985,6 +1002,10 @@ def _render_failure_brief(artifact: dict, *, historical_capital_copy: bool = Fal
             + '\nReview expectation: the next configured assessment or delivery check must revalidate the publication. '
             'This message does not establish that a repair ran or succeeded.', 'sources': []},
     ]
+    if artifact.get('schema_version') == STATUS_BRIEF_SCHEMA:
+        clock = artifact['market_sessions']
+        sections[0]['body'] += ('\nRequired market session: ' + (clock['required'] or 'unverified')
+            + '. Latest validated source close: ' + (clock['latest_validated'] or 'unavailable') + '.')
     from household_planning import dated_inventory_card, summary_card
     if 'email_holdings_display' in artifact:
         sections.insert(1, dated_inventory_card(artifact['household_planning']))
@@ -1080,13 +1101,19 @@ def render_intraday_alert(decision: dict, eligibility: dict | None = None) -> tu
             sections.append(section('Earlier order — reconcile before replacing', continuation_lines(continuity),
                 group='action', kind='inactive'))
         subject = '[Equity] ' + sections[0]['title']
-        stamp = 'Source close: ' + str(decision.get('capital_decision', {}).get('market_data_timestamp', 'unverified')) + ' (not live).'
+        from market_evidence_clock import close_stamp
+        stamp = (close_stamp(decision) if 'observed_market_session' in decision.get('market_gate', {}) else
+                 'Source close: ' + str(decision.get('capital_decision', {}).get('market_data_timestamp', 'unverified')) + ' (not live).')
         return _render_cards(subject, sections, title=sections[0]['title'], stamp=stamp,
             footer=f"Human execution only. No order or fill is assumed. Detailed conditions, research and sources: {email_support_location(decision, 'dashboard/local report')}.",
             action_first=True)
     subject = '[Equity] Action update' if envelope.get('action_changed') else '[Equity] Research priority update'
     lines = [subject, 'Generated: ' + str(decision.get('generated_at', '')) + ' · dated reference data, not live.']
-    lines.append('Reference market session: ' + str(decision.get('capital_decision', {}).get('market_data_timestamp', 'unverified')))
+    if 'observed_market_session' in decision.get('market_gate', {}):
+        from market_evidence_clock import close_stamp
+        lines.append(close_stamp(decision))
+    else:
+        lines.append('Reference market session: ' + str(decision.get('capital_decision', {}).get('market_data_timestamp', 'unverified')))
     changed = set(envelope.get('changed_action_tickers', []))
     for row in decision.get('capital_decision', {}).get('decisions', []):
         draft = row.get('order_draft')

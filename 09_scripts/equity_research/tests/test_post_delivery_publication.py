@@ -75,7 +75,7 @@ class PostDeliveryPublicationTests(unittest.TestCase):
     def save(self, value):
         atomic_write_json(self.root / repair.ARTIFACTS[0], value)
         _, text, html = (delivery.render_failure_brief(value)
-            if value.get('schema_version') == 'equity_mandatory_status_brief_v1' else render_email(value))
+            if value.get('schema_version') in {'equity_mandatory_status_brief_v1', 'equity_mandatory_status_brief_v2'} else render_email(value))
         for path, body in zip(repair.ARTIFACTS[1:], (text, html)):
             (self.root / path).write_text(body)
 
@@ -95,7 +95,7 @@ class PostDeliveryPublicationTests(unittest.TestCase):
                 canonical_decision_sha256=canonical_digest)
         body = (json.dumps(value, ensure_ascii=False, indent=2, sort_keys=True) + '\n').encode()
         _, text, html = (delivery.render_failure_brief(value)
-            if value.get('schema_version') == 'equity_mandatory_status_brief_v1' else render_email(value))
+            if value.get('schema_version') in {'equity_mandatory_status_brief_v1', 'equity_mandatory_status_brief_v2'} else render_email(value))
         contents = [('decision_sha256', '.json', body), ('brief_text_sha256', '.txt', text.encode()),
                     ('brief_html_sha256', '.html', html.encode())]
         hashes = {}

@@ -155,7 +155,8 @@ def assess_company(ticker: str, fundamental: dict[str, Any], receipt: dict[str, 
             accepted = _time(at('acceptanceDateTime'))
             if accepted and accepted <= now and (form in REPORT_FORMS or (form in {'8-K', '8-K/A'} and '2.02' in items)):
                 filings.append({'accession_number': accession, 'form': form, 'report_date': at('reportDate'),
-                                'accepted_at': accepted.isoformat(), 'filing_date': at('filingDate')})
+                                'accepted_at': accepted.isoformat(), 'filing_date': at('filingDate'),
+                                'primary_document': at('primaryDocument')})
         from sec_acceptance_corrections import correct_filings
         filings = correct_filings(filings, ticker=ticker, cik=int(sub['cik']), root=root, as_of=now)
     # A changed filing ledger cannot be hidden by a formerly valid source receipt.
@@ -182,18 +183,46 @@ def assess_company(ticker: str, fundamental: dict[str, Any], receipt: dict[str, 
                   latest_material_published_at=latest.get('accepted_at', ''),
                   latest_report_accession=latest_report.get('accession_number', ''),
                   selection_diagnostics=receipt.get('selection_diagnostics', {}))
-    if not latest_report:
-        reasons.append('latest_report_unknown')
-    elif not latest_report.get('report_date'):
-        reasons.append('latest_report_period_unknown')
-    elif selected < latest_report['report_date']:
-        reasons.append('latest_earnings_pending_incorporation')
-    elif selected > latest_report['report_date']:
-        reasons.append('selected_period_newer_than_verified_report')
     try:
         provenance = json.loads(fundamental.get('field_provenance_json', '{}'))
     except (ValueError, TypeError):
         provenance = {}
+    expected_statement_end = latest_report.get('report_date', '')
+    if (ticker == 'ACM' and sub and latest_report.get('form') == '10-K'
+            and selected and selected != expected_statement_end):
+        # Re-verify the actual filing. An editable selection diagnostic cannot establish an alias.
+        from latest_report_facts import inline_report_facts, verified_artifact
+        index = read_json(root / '03_source_data/equity_research/sec_filing_artifact_index.json', {})
+        cik = int(sub['cik'])
+        accession = latest_report['accession_number']
+        url = f"https://www.sec.gov/Archives/edgar/data/{cik}/{accession.replace('-', '')}/{latest_report.get('primary_document', '')}"
+        artifacts = [item for item in index.get('artifacts', []) if item.get('ticker') == ticker
+                     and item.get('accession') == accession and item.get('url') == url and item.get('form') == '10-K']
+        if len(artifacts) == 1:
+            try:
+                facts_in_report, statement_end = inline_report_facts(verified_artifact(root, artifacts[0]),
+                    artifact=artifacts[0], cik=cik, filing=latest_report,
+                    allowed_tags={'RevenueFromContractWithCustomerExcludingAssessedTax', 'Revenues'})
+            except (OSError, ValueError):
+                facts_in_report, statement_end = [], ''
+            revenue = provenance.get('revenue_latest') or {}
+            selected_inputs = revenue.get('components') or [revenue]
+            if statement_end == selected and any(
+                    f['end'] == selected and f.get('start') and component.get('accn') == accession
+                    and (component.get('tag'), component.get('start'), component.get('end'), component.get('val'))
+                        == (f['_tag'], f['start'], f['end'], f['val'])
+                    for component in selected_inputs for f in facts_in_report):
+                expected_statement_end = statement_end
+                result['statement_presentation'] = {'period_end': selected, 'fiscal_year_end': latest_report['report_date'],
+                    'source_url': url, 'raw_sha256': artifacts[0]['raw_sha256']}
+    if not latest_report:
+        reasons.append('latest_report_unknown')
+    elif not latest_report.get('report_date'):
+        reasons.append('latest_report_period_unknown')
+    elif selected < expected_statement_end:
+        reasons.append('latest_earnings_pending_incorporation')
+    elif selected > expected_statement_end:
+        reasons.append('selected_period_newer_than_verified_report')
     revenue_sources = _accessions(provenance.get('revenue_latest', {}))
     if latest_report and latest_report.get('accession_number') not in revenue_sources:
         reasons.append('latest_report_not_used_by_selected_revenue')

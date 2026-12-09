@@ -909,7 +909,8 @@ def _render_cards(subject: str, sections: list[dict[str, Any]], *, title: str,
 
 def _render_compact_owner(decision: dict[str, Any], sections: list[dict[str, Any]]) -> tuple[str, str, str]:
     review = decision['owner_requested_research']
-    baseline = decision.get('market_gate', {}).get('expected_market_session', 'unconfirmed')
+    gate = decision.get('market_gate', {})
+    baseline = gate.get('observed_market_session', gate.get('expected_market_session')) or 'unconfirmed'
     return _render_cards(email_subject(decision, owner_review=True), sections, title="Your trading plan",
         stamp=f"Prices: {review.get('market_as_of', 'unconfirmed')} close · Not live",
         note=("Formatting update only. Research conclusions and price levels are unchanged; verify current quotes and order status before acting."
@@ -1083,12 +1084,15 @@ def intraday_risk_card(decision: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def _render_maintained_scheduled(decision: dict[str, Any], view: dict[str, Any]) -> tuple[str, str, str]:
+    from market_evidence_clock import close_stamp
+    dated_clock = close_stamp(decision) if "observed_market_session" in decision.get("market_gate", {}) else None
     if decision.get("email_brief_version") == "equity_direct_action_email_v5" and decision.get("capital_decision"):
         from attention_email import direct_cards, direct_subject
         contract = decision["capital_decision"]
         session = decision.get("market_gate", {}).get("expected_market_session", "unverified")
+        clock = dated_clock or f"Source close: {session} (not live)."
         return _render_cards(email_subject(decision), direct_cards(decision), title=direct_subject(decision),
-            stamp=f"Source close: {session} (not live). Recorded planning cash: ${contract['planning_cash']:.2f}; not verified buying power.",
+            stamp=f"{clock} Recorded planning cash: ${contract['planning_cash']:.2f}; not verified buying power.",
             footer=f"Human execution only. Details and sources: {email_support_location(decision, 'dashboard/local report')}.",
             action_first=True)
     if decision.get("email_brief_version") == "equity_attention_email_v4" and decision.get("capital_decision"):
@@ -1103,7 +1107,7 @@ def _render_maintained_scheduled(decision: dict[str, Any], view: dict[str, Any])
             sections.append(risk)
         session = decision.get("market_gate", {}).get("expected_market_session", "unconfirmed")
         return _render_cards(email_subject(decision), sections, title=subject_label(decision),
-            stamp=f"Dated reference session: {session} · Not live · Generated: {decision.get('generated_at', 'unconfirmed')}",
+            stamp=(dated_clock or f"Dated reference session: {session} · Not live") + f" · Generated: {decision.get('generated_at', 'unconfirmed')}",
             footer="Human execution only. Check current executable quotes, available shares/funds, orders and unrecorded changes. No order or fill is assumed; expired drafts are never renewed by this email.")
     from scheduled_email import cards
     session = decision.get('market_gate', {}).get('expected_market_session', 'unconfirmed')
@@ -1129,7 +1133,7 @@ def _render_maintained_scheduled(decision: dict[str, Any], view: dict[str, Any])
                                  if card.get("group") == "background"), len(sections))
         sections.insert(background_index, intraday_card)
     return _render_cards(email_subject(decision), sections, title=title,
-        stamp=f"{'Reference close' if verified else 'Unverified target session'}: {session} · Not live · Generated: {decision.get('generated_at', 'unconfirmed')}",
+        stamp=(dated_clock or f"{'Reference close' if verified else 'Unverified target session'}: {session} · Not live") + f" · Generated: {decision.get('generated_at', 'unconfirmed')}",
         footer=("Research plan; human execution only. Prices are dated and conditional drafts require current checks. "
                 + ("This system has placed or changed no orders; owner execution is verified only through account records."
                    if "delivery_followthrough" in decision else "No orders have been placed or changed.")))

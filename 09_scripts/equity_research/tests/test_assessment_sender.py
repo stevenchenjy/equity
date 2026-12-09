@@ -184,7 +184,7 @@ class AssessmentSenderTests(unittest.TestCase):
             row = sender.read_csv(sender.DAILY_DELIVERY_LEDGER_PATH)[-1]
             archive = root / contract.ARCHIVE_REL
             artifact = json.loads((archive / (row["decision_sha256"] + ".json")).read_bytes())
-            self.assertEqual(artifact["schema_version"], "equity_mandatory_status_brief_v1")
+            self.assertEqual(artifact["schema_version"], "equity_mandatory_status_brief_v2")
             self.assertNotIn("capital_decision", artifact)
             self.assertIn(";publication_status=status_only", row["reason"])
             text = (archive / (row["brief_text_sha256"] + ".txt")).read_text()

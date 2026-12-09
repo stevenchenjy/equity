@@ -364,6 +364,10 @@ def validate_publication(decision, *, root: Path, current: datetime):
     if report is None:
         return  # Preserve the renderer/validation of immutable legacy emails.
     generated = stamp(report.get("generated_at"))
+    if "held_research_followthrough" in decision:
+        from held_research_followthrough import build as held_followthrough
+        if decision["held_research_followthrough"] != held_followthrough(decision, root=root, current=generated):
+            raise ValueError("held_research_publication_changed_recompose_required")
     legacy_order_display = "observed_orders_display_version" not in report
     if generated > current or report != build(decision, root=root, current=generated, legacy_order_display=legacy_order_display):
         raise ValueError("held_risk_publication_changed_recompose_required")
@@ -492,6 +496,7 @@ def concise_cards(decision):
         return cards(decision)
     priorities = {row["ticker"]: row for row in current_priorities(decision)}
     notes = held_research_notes(decision)
+    followthrough = {r["ticker"]: r for r in (decision.get("held_research_followthrough") or {}).get("rows", [])}
     result = []
     for row in report["holdings"]:
         ticker = row["ticker"]
@@ -533,6 +538,9 @@ def concise_cards(decision):
             lines.extend(["Last review: " + row["rationale"], "Reassess if: " + row["invalidation"]])
         elif row["plan_state"] != "unrecorded":
             lines.append("The prior plan needs a new review before its terms can be used.")
+        if ticker in followthrough:
+            from held_research_followthrough import lines as review_lines
+            lines.extend(review_lines(followthrough[ticker]))
         for condition in row["conditions"]:
             if condition["crossed_at_observation"]:
                 lines.append(f"Observed risk reference ${condition['reference']:,.2f}. {condition['meaning']}")
@@ -540,6 +548,12 @@ def concise_cards(decision):
             lines.append("The recorded quantity and supported share units require reconciliation.")
         result.append({"title": title, "body": "\n".join(lines), "group": "attention",
                        "kind": "inactive", "sources": list(dict.fromkeys(sources))})
+    cancelled = (decision.get("held_research_followthrough") or {}).get("owner_cancelled_sell_orders", [])
+    if cancelled:
+        summary = ", ".join(f"{r['ticker']} ({r['observed_date']})" for r in cancelled)
+        result.append({"title": "Chase sell order status", "body": "Owner confirmed cancellation: " + summary
+            + ". Remaining quantity on these tickets is zero. Historical fills require separate evidence.",
+            "kind": "inactive", "group": "attention", "sources": []})
     return result
 
 

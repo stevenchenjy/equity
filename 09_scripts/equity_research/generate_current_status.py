@@ -293,7 +293,6 @@ def main() -> int:
     valuation = read_json(VALUATION_PATH, {"records": []})
     market_rows = read_csv(MARKET_SNAPSHOT_PATH)
     valid_market = [row for row in market_rows if row.get("data_quality_label") in {"ok", "partial"}]
-    sessions = sorted({row.get("market_session_date", "") for row in valid_market if row.get("market_session_date")})
     from production_strategies import readiness
     strategy_readiness = readiness(ROOT)
     blockers: list[str] = [f"production_strategy_unavailable:{name}" for name, row in
@@ -310,6 +309,8 @@ def main() -> int:
         if isinstance(row, dict)
     )
     current = now_et()
+    from market_evidence_clock import observed_clock
+    market_clock = observed_clock(ROOT, current)
     try:
         shadow_health = shadow_evaluation_health(read_json(SHADOW_EVALUATION_PATH, {}), current=current)
     except (OSError, ValueError, TypeError):
@@ -425,7 +426,8 @@ def main() -> int:
             "soft_failures": refresh.get("soft_failures", []),
         },
         "market": {
-            "latest_completed_session": sessions[-1] if sessions else "",
+            "latest_completed_session": market_clock["latest_validated"] or "",
+            "required_session": market_clock["required"],
             "session_scope": "latest_validated_published_close_not_exchange_calendar",
             "valid_rows": len(valid_market),
             "total_rows": len(market_rows),
@@ -516,7 +518,7 @@ def main() -> int:
             f"{name} ({', '.join([*row['errors'], *row['changed_policy_paths']]) or 'admitted'})"
             for name, row in strategy_readiness["adapters"].items()) + ".",
         f"- Deterministic refresh: `{status['deterministic_refresh']['outcome']}`.",
-        f"- Market: `{status['market']['valid_rows']}/{status['market']['total_rows']}` valid rows; latest validated published close `{status['market']['latest_completed_session'] or 'none'}` (provider publication can lag the exchange calendar).",
+        f"- Market: `{status['market']['valid_rows']}/{status['market']['total_rows']}` valid rows; latest validated published close `{status['market']['latest_completed_session'] or 'none'}`; required session `{status['market']['required_session']}`.",
         f"- SEC evidence: `{status['official_evidence']['status']}`; held coverage `{status['official_evidence']['held_coverage_complete']}`.",
         f"- Decision: `{status['decision']['code']}`; research notification signal `{status['decision']['send_reason'] or 'not generated'}`; recommendation comparison: `{'already covered' if status['decision']['last_delivery_covers_content'] else 'not covered'}`. Mandatory brief and intraday alert purposes are checked separately by the scheduled sender.",
         "- Configured full refresh opportunities (ET): " + ", ".join(
@@ -539,6 +541,9 @@ def main() -> int:
         f"- Retained daily refresh completions: `{reliability['fully_refreshed_days']}/{len(retained)}` calendar days; delivery-unknown dates `{', '.join(reliability['delivery_unknown_days']) or 'none'}`.",
         f"- Workflow evaluation: `{health['workflow_evaluation']['status']}`; `{health['workflow_evaluation']['reason']}`; on-time `{evaluation.get('operations', {}).get('on_time_cycles', 'unknown')}/{evaluation.get('operations', {}).get('due_calendar_cycles', 'unknown')}` due calendar cycles; late `{evaluation.get('operations', {}).get('late_cycles', 'unknown')}`. A stale report is historical only.",
         f"- Actual portfolio performance readiness: `{health['workflow_evaluation']['portfolio_performance'].get('status', 'unknown')}`; planning cash is excluded.",
+        f"- Independent account reconstruction: `{health['workflow_evaluation']['portfolio_performance'].get('reconstructed_accounts', {}).get('status', 'unavailable')}`. "
+        f"Flow-accounted intervals: {health['workflow_evaluation']['portfolio_performance'].get('reconstructed_accounts', {}).get('coverage', {}).get('flow_accounted_intervals', 0)}. "
+        f"Measured combined intervals: {health['workflow_evaluation']['portfolio_performance'].get('reconstructed_accounts', {}).get('coverage', {}).get('combined_account_measured_intervals', 0)}. See the dated gaps in the workflow evaluation.",
         f"- Momentum experiment: `{momentum.get('status', 'missing')}`; evidence freshness `{momentum['freshness']}`; frozen observations `{momentum.get('observations', 'unknown')}`, forward outcomes `{momentum.get('outcomes', 'unknown')}`. No demonstrated incremental value or actionable quantities; see `08_reviews/momentum_experiment.local/report.md`. Advisory failure does not suppress existing risk reporting.",
         f"- First-cohort manual review: `{experiment_review.get('status', 'missing')}`; evidence freshness `{experiment_review['freshness']}`; active version ready `{experiment_review['ready_for_owner_review']}`; retained earlier-version review ready `{experiment_review['historical_ready_for_owner_review']}`. One complete five-session cohort permits review without an additional sample-count or profitability requirement; earlier versions remain separate and do not validate the active version. No strategy promotion. See `08_reviews/momentum_experiment_review.local/report.md`.",
         f"- Recurring objective research: `{backlog.get('status', 'missing')}`; freshness `{backlog['freshness']}`; see `08_reviews/current/research_backlog.local.md`. Source-derived numerical completion does not approve a thesis or valuation.",

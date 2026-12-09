@@ -346,9 +346,11 @@ def pointer_for(root: Path, bundle: dict, snapshot_hash: str) -> dict:
         "market_session": bundle["market_session"], "data_source": bundle["data_source"]}
 
 
-def verify_binding(root: Path, tickers: list[str], rows: list[dict], snapshot_hash: str) -> bool:
+def verify_binding(root: Path, tickers: list[str], rows: list[dict], snapshot_hash: str, *, as_of: datetime | None = None) -> bool:
     try:
         bundle = load_baseline(root, tickers)
+        if as_of is not None and datetime.fromisoformat(bundle["generated_at"]) > as_of:
+            return False
         if bundle.get("snapshot_sha256") != snapshot_hash:
             return False
         if any(row.get("analytics_basis") for row in rows):

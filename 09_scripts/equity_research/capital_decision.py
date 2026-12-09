@@ -111,6 +111,7 @@ def build(decision: dict, *, root: Path, current: datetime, strategies: dict | N
     for gate in ('market_gate','evidence_gate','fundamental_gate'):
         if decision.get(gate,{}).get('passed') is not True:global_codes.append(gate+'_failed')
     expected=decision.get('market_gate',{}).get('expected_market_session')
+    observed_session=decision.get('market_gate',{}).get('observed_market_session', expected)
     if expected != last_completed_market_session(current).isoformat():global_codes.append('latest_completed_session_missing')
     orders=orders if orders is not None else read_json(root/'05_risk_and_positions/current_open_orders.local.json',{})
     order_review=review_open_orders(orders,current,current.date(),list(held.values()),local_authority=local_authority)
@@ -179,7 +180,7 @@ def build(decision: dict, *, root: Path, current: datetime, strategies: dict | N
         local=sorted(set(codes(gates.get('ticker_blockers',{}).get(ticker))+codes(p.get('blockers'))+codes(order_review.get('ticker_blockers',{}).get(ticker)))-set(global_codes))
         local=sorted(set(local + [code for gate in ('evidence_gate','fundamental_gate')
                                   for code in codes(decision.get(gate,{}).get('ticker_blockers',{}).get(ticker))]))
-        row=dict(ticker=ticker,decision='NO_ACTION',decision_timestamp=current.isoformat(),market_data_timestamp=expected,
+        row=dict(ticker=ticker,decision='NO_ACTION',decision_timestamp=current.isoformat(),market_data_timestamp=observed_session,
                  shares=0,estimated_notional=0,order_draft=None,blockers=[],reasons=[],confidence=w.get('confidence','unverified'),
                  thesis_summary='',key_evidence=[],strategy_source=None)
         protective = False
@@ -428,12 +429,14 @@ def build(decision: dict, *, root: Path, current: datetime, strategies: dict | N
                         row['reasons'] = [case['conclusion'], *[r for r in row['reasons'] if not r.startswith('Recorded company review remains visible;')]]
         row['dependencies']=[classify(c,ticker=ticker) for c in row['blockers']]
         dependencies.extend(row['dependencies']);rows.append(row)
-    result=dict(schema_version=SCHEMA,generated_at=current.isoformat(),market_data_timestamp=expected,
+    result=dict(schema_version=SCHEMA,generated_at=current.isoformat(),market_data_timestamp=observed_session,
                 action='EXACT_CONDITIONAL_DRAFTS' if any(r['decision'] in BUY for r in rows) else 'NO_NEW_POSITION',
                 decisions=rows,global_blockers=global_codes,dependencies=dependencies,account_authority=authority,
                 planning_cash=money(cash),mandatory_reserve=money(reserve),estimated_uncommitted_cash_after=money(cash_remaining),
                 source_bindings=binding(root),automatic_action_allowed=False,broker_connected=False,order_placed=False,
                 execution='Owner reads the complete conditional draft and manually enters any real order in Chase.')
+    if 'observed_market_session' in decision.get('market_gate',{}):
+        result['required_market_session']=expected
     if allocation:
         result["household_allocation"] = (dict(status="marked", market_session=expected,
             planning_total_usd=money(allocation_total), chase_marked_total_usd=money(total),

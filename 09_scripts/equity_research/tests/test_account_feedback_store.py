@@ -379,6 +379,28 @@ class FeedbackTests(unittest.TestCase):
         with self.assertRaisesRegex(FeedbackError,'order_facts_conflict'):
             self.store.preview(self.simple_payload(status='cancelled',side='sell',linked_order=pending['order_id'],terminal_confirmed=True))
 
+    def test_terminal_owner_claim_releases_only_named_reservation_with_unknown_prior_fills(self):
+        order = self.submit(self.simple_payload(status='pending', side='sell', shares='1', order_price='100'))
+        oid = order['order_id']
+        original = [read(self.root, name, optional=True) for name in (POSITIONS, ACCOUNT, LEDGER)]
+        claim = dict(schema_version='owner_terminal_order_observation_v1', account='Chase', observed_date='2026-09-29',
+                     owner_statement='All sells are canceled', status='cancelled', orders=[dict(ticker='ABC', side='sell', order_id=oid)])
+        raw = encoded(claim)
+        digest = sha(raw)
+        path = self.root / '06_execution_records/dashboard_feedback.local/owner_facts' / (digest + '.json')
+        path.parent.mkdir(parents=True,exist_ok=True)
+        path.write_bytes(raw)
+        payload = self.simple_payload(status='cancelled', side='sell', linked_order=oid, prior_partial=None,
+             owner_terminal_source=digest, terminal_confirmed=True)
+        with self.assertRaisesRegex(FeedbackError, 'owner_terminal_order_identity_changed'):
+            self.store.preview({**payload, 'feedback':{**payload['feedback'], 'ticker':'XYZ'}})
+        accepted = self.submit(payload)
+        self.assertIsNone(accepted['feedback']['prior_partial'])
+        entry = json.loads(read(self.root, ORDERS))['orders'][0]
+        self.assertEqual((entry['remaining_quantity'],entry['status']), (0,'cancelled'))
+        self.assertIsNone(entry['owner_terminal_observation']['executed_quantity'])
+        self.assertEqual(original, [read(self.root, name, optional=True) for name in (POSITIONS, ACCOUNT, LEDGER)])
+
     def test_compact_cancellation_resolves_unique_order_and_preserves_partial_fills(self):
         self.submit(self.simple_payload(status='pending',shares='3',order_price='100'))
         self.submit(self.simple_payload(status='partial',shares='1',remaining='2'))

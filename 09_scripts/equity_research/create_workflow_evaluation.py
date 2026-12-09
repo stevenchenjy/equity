@@ -14,8 +14,12 @@ from workflow_evaluation import (EVALUATION_JSON_PATH, EVALUATION_MD_PATH, PERFO
     load_performance_records, operational_summary, outcome_coverage, performance_summary,
     read_jsonl, record_performance, thesis_review_summary, empty_thesis_review)
 from thesis_evidence import STORE_REL
+from assessment_slot_coverage import render_coverage, slot_coverage
 from score_calibration import retain_calibration
 from dated_issuer_exposure import issuer_exposure, render_exposure
+
+
+from account_reconstruction import account_reconstruction, render_reconstruction
 
 
 def render_thesis_review(review: dict) -> list[str]:
@@ -84,7 +88,8 @@ def render(report: dict) -> str:
     for name, row in ops["step_timing"].items():
         lines.append(f"| {name} | {row['observations']} | {row['median_seconds']:.2f} | {row['maximum_seconds']:.2f} |")
     lines.extend(["", "Observed runtime failure reasons: " + (json.dumps(ops["failure_reason_counts"], sort_keys=True) if ops["failure_reason_counts"] else "none in available records"), "",
-                  "Unresolved delivery terminals: " + (", ".join(f"{r['cycle_date']}: {r['delivery_terminal_reason']}" for r in ops["cycles"] if r["delivery_terminal_reason"]) or "none recorded"),
+                  "Day-level scheduler terminal reasons: " + (", ".join(f"{r['cycle_date']}: {r['delivery_terminal_reason']}" for r in ops["cycles"] if r["delivery_terminal_reason"]) or "none recorded"),
+                  *render_coverage(report.get("scheduled_slot_coverage")),
                   "", "## Recommendation follow-through", "",
                   f"{ideas['snapshot_rows']} immutable snapshots; {ideas['unique_origin_observations']} unique ticker/origin observations; {ideas['unique_matured_observations']} with at least one matured horizon.",
                   f"Plan-linked snapshots: {ideas['plan_linked_snapshots']}; thesis-linked: {ideas['thesis_linked_snapshots']}. Old unlinked snapshots remain unchanged.",
@@ -136,6 +141,8 @@ def render(report: dict) -> str:
         if row.get("period_money_weighted_return_pct") is not None:
             lines.append(f"  Money-weighted return over this interval was {row['period_money_weighted_return_pct']}% "
                          "using the confirmed times of external cash flows.")
+    if "reconstructed_accounts" in performance:
+        lines.extend(render_reconstruction(performance["reconstructed_accounts"]))
     lines.extend(["", *performance.get("limitations", []), "", "No recommendation, email, account balance, or broker order was changed by this report."])
     return "\n".join(lines) + "\n"
 
@@ -146,6 +153,7 @@ def build_report() -> dict:
     except (ValueError, KeyError, TypeError, OSError):
         portfolio = {"status": "invalid_evidence", "blockers": ["private_performance_ledger_invalid; preserve records and review"],
                      "portfolio_lifetime_return_pct": None}
+    portfolio["reconstructed_accounts"] = account_reconstruction()
     snapshots, outcomes = read_jsonl(SNAPSHOT_PATH), read_csv(OUTCOME_PATH)
     try:
         decision = read_json(DAILY_DECISION_JSON_PATH, {})
@@ -157,6 +165,7 @@ def build_report() -> dict:
         thesis = empty_thesis_review()
         thesis.update(status="invalid_evidence", validation_errors=[str(exc)])
     return {"schema_version": "workflow_evaluation_v1", "generated_at": iso_now(),
+            "scheduled_slot_coverage": slot_coverage(ROOT, now_et()),
             "operations": operational_summary(read_json(DAILY_SCHEDULER_STATE_PATH), read_csv(DAILY_RUN_LOG_PATH),
                  read_csv(ROOT / "00_project_control/run_logs/runtime_execution_log.csv"), read_jsonl(REFRESH_HISTORY_PATH), now=now_et()),
             "recommendation_outcomes": outcome_coverage(snapshots, outcomes, read_csv(HISTORY_PATH)),

@@ -34,6 +34,25 @@ relabelling or fabricated volume/range is admitted. The source label is
 the composite provenance. Its published price remains EOD context, not a live
 execution quote or a separately reconciled official closing-auction price.
 
+### December 2026 trade-date change
+
+The canonical Massive custom daily feed uses the Eastern trade date. Through the
+December 4 session, the retained custom bars start at midnight ET. Beginning with
+the December 7 session, the observed custom bars start at 21:00 ET on the
+preceding calendar date. The adapter admits that exact window start and still
+requires the complete ordered exchange-session sequence. A same-day Massive
+custom bar is eligible from the 20:15 ET end-of-day publication. Its regular-session OHLC and full-day volume follow the provider’s separate field definitions. The required regular
+close and the independently dated Nasdaq fallback retain their original clocks.
+Massive grouped daily uses its own dated endpoint and timestamp check. The
+December 8 grouped QQQ bar carried the 20:00 ET end of the trade date. See the
+[Massive cutover notice](https://massive.com/blog/us-equities-move-to-23-5-trading)
+and [Nasdaq trading-hours announcement](https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-77).
+
+Current decision and status dates distinguish the required exchange session
+from the last source-bound canonical snapshot. A missing or inconsistent
+snapshot receipt leaves the validated date unavailable. Archived decisions
+retain the rendering in effect when they were created.
+
 ## Retention, publication and recovery
 
 `03_source_data/equity_research/market_feed.local/` retains content-addressed
