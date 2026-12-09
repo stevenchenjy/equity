@@ -329,7 +329,8 @@ class ValuationInputBundleTests(unittest.TestCase):
                 "market_gate": {"passed": True, "complete_close_verified": True,
                                 "expected_market_session": "2026-07-27"},
                 "held_positions": [{"ticker": ticker, "action": "hold"}],
-                "eligible_action_review_candidates": []}), encoding="utf-8")
+                "pending_stability_candidates": [ticker, {"ticker": "QQQM"}],
+                "eligible_action_review_candidates": [{"ticker": "OTHER"}]}), encoding="utf-8")
             paths["ACCOUNT_STATE_PATH"].write_text(json.dumps({
                 "account_total_value": 4000, "prior_account_value": 4000, "new_external_cash": 0,
                 "cash_available": 3000, "cash_reserved": 0, "investment_horizon_years": 1,
@@ -381,6 +382,14 @@ class ValuationInputBundleTests(unittest.TestCase):
                     valuation_source_root=root,
                 )
                 self.assertEqual([row["ticker"] for row in baseline["entities"]], [ticker])
+                self.assertEqual(baseline["gates"]["deterministic_transition_pending_tickers"], [ticker])
+                self.assertEqual(baseline["gates"]["deterministic_transition_eligible_tickers"], [])
+                decision_path = paths["DAILY_DECISION_JSON_PATH"]
+                decision = json.loads(decision_path.read_bytes())
+                self.assertEqual(decision["pending_stability_candidates"], [ticker, {"ticker": "QQQM"}])
+                decision["pending_stability_candidates"] = ["QQQM"]
+                decision["eligible_action_review_candidates"] = [ticker, {"ticker": "OTHER"}]
+                decision_path.write_text(json.dumps(decision), encoding="utf-8")
                 bundle_path = (
                     root
                     / "04_data/equity_research/valuation_inputs.local.json"
@@ -395,6 +404,15 @@ class ValuationInputBundleTests(unittest.TestCase):
             [row["ticker"] for row in packet["valuation_evidence"]],
             [ticker],
         )
+        self.assertEqual(packet["gates"]["deterministic_transition_pending_tickers"], [])
+        self.assertEqual(packet["gates"]["deterministic_transition_eligible_tickers"], [ticker])
+        for gate in ("deterministic_transition_pending_tickers", "deterministic_transition_eligible_tickers"):
+            bad = copy.deepcopy(packet)
+            bad["gates"][gate].append("QQQM")
+            del bad["packet_id"]
+            bad["packet_id"] = packet_builder.canonical_sha256(bad)
+            with self.subTest(gate=gate), self.assertRaisesRegex(packet_builder.ContractError, gate):
+                packet_builder.validate_packet(bad)
         self.assertIn(ticker, packet["gates"]["valuation_action_grade_tickers"])
         self.assertFalse(packet["gates"]["market_data_action_grade"])
         self.assertFalse(packet["boundaries"]["canonical_effect"])

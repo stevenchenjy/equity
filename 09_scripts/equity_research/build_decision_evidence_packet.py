@@ -1272,11 +1272,13 @@ def build_packet(
             "deterministic_action_stability_distinct_closes": int(
                 decision.get("action_stability_distinct_closes", 0) or 0
             ),
+            # The canonical decision covers the full universe. These gates
+            # describe only the entities this bounded packet can adjudicate.
             "deterministic_transition_pending_tickers": sorted(
-                _decision_tickers(decision.get("pending_stability_candidates", []))
+                tickers & _decision_tickers(decision.get("pending_stability_candidates", []))
             ),
             "deterministic_transition_eligible_tickers": sorted(
-                _decision_tickers(
+                tickers & _decision_tickers(
                     decision.get("eligible_action_review_candidates", [])
                 )
             ),
