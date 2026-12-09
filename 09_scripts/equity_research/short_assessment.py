@@ -479,13 +479,21 @@ def build_context(root: Path, current: datetime, *, handoff: dict | None = None)
     stable["intraday_risk"]["positions"] = [{key: row.get(key) for key in (
         "ticker", "shares", "sleeve", "price", "baseline_price", "price_change_pct",
         "market_value", "weight_pct", "status")} for row in intraday.get("positions", [])]
+    held_cases = []
+    if "held_research_followthrough" in decision:
+        from held_research_followthrough import build as held_followthrough
+        for case in held_followthrough(decision, root=root, current=current)["rows"]:
+            held_cases.append({k: case.get(k) for k in ("ticker", "status", "valuation_input", "falsifier",
+                "next_review_at", "next_step", "record_sha256")})
+        stable["held_company_review_states"] = [
+            {k: case[k] for k in ("ticker", "status", "record_sha256")} for case in held_cases]
     fingerprint = canonical_sha256(stable)
     return {"schema_version": SCHEMA, "observed_at": current.isoformat(),
         "input_fingerprint": fingerprint, "input_bindings": stable,
         "public_handoff": handoff or {"status": "offline_only", "network_attempted": False},
         "evidence_errors": errors, "market_data_is_intraday_quote": False,
         "intraday_portfolio_risk": intraday,
-        "attention_context": {"upcoming_earnings": [{k: event.get(k) for k in (
+        "attention_context": {"held_company_research": held_cases, "upcoming_earnings": [{k: event.get(k) for k in (
             "event_id", "ticker", "company_name", "research_deadline_at", "status", "blockers", "next_step", "sources")}
             for event in upcoming], "capital_priority_tickers": stable["capital_priorities"],
             "strategy_research": {

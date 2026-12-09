@@ -521,8 +521,13 @@ def concise_cards(decision):
         lines.extend(_dated_sale_lines(row))
         if not has_draft and action == "WAIT":
             due = stamp(row["review_due_by"]).astimezone(ET) if row["review_due_by"] else None
-            lines.append(f"New orders 0. Analyst review due by {due:%b %d at %H:%M %Z}."
-                         if due else "New orders 0. Analyst review pending.")
+            if ticker in followthrough and due:
+                overdue = due <= stamp(decision["generated_at"])
+                label = "Risk-plan review was due" if overdue else "Risk-plan review due"
+                lines.append(f"New orders 0. {label} {due:%b %d at %H:%M %Z}.")
+            else:
+                lines.append(f"New orders 0. Analyst review due by {due:%b %d at %H:%M %Z}."
+                             if due else "New orders 0. Analyst review pending.")
         sources = []
         priority = priorities.get(ticker)
         note = notes.get(ticker)

@@ -11,7 +11,7 @@ from assessment_slot_coverage import (
     next_window,
     slot_coverage,
 )
-from daily_common import ET, atomic_write_json
+from daily_common import ET, atomic_write_json, canonical_sha256
 from short_assessment import RECEIPTS_REL
 
 
@@ -104,6 +104,42 @@ class ScheduledSlotCoverageTests(TestCase):
             (result["disposition"], result["failed_dependency"]),
             ("expired_awaiting_terminal_receipt", "changed_inputs"),
         )
+
+    def test_publication_stage_is_bound_to_claim_and_cutoff(self):
+        from short_publication import SCHEMA
+
+        claimed = self.receipt(
+            "claimed", 1, "b", publication_validation_error="changed_inputs"
+        )
+        ended = self.moment + timedelta(minutes=4)
+        publication = {
+            "schema_version": SCHEMA,
+            "claim_id": claimed["claim_id"],
+            "completed_at": ended.isoformat(),
+            "outcome": "failed",
+            "reason": "short_publication_stage_failed:market_refresh",
+            "email_sent": False,
+            "trade_placed": False,
+        }
+        digest = canonical_sha256(publication)
+        publication["receipt_sha256"] = digest
+        path = (self.root / claimed["receipt_path"]).parent / (
+            "publication-" + digest + ".json"
+        )
+        atomic_write_json(path, publication)
+
+        def at(stamp):
+            return _short_result(self.root, self.moment, self.close, claimed, stamp)
+
+        self.assertEqual(
+            at(ended - timedelta(seconds=1))["failed_dependency"], "changed_inputs"
+        )
+        after = at(ended + timedelta(seconds=1))
+        self.assertEqual(after["failed_dependency"], publication["reason"])
+        self.assertEqual(after["initial_publication_error"], "changed_inputs")
+        publication["reason"] = "invented"
+        atomic_write_json(path, publication)
+        self.assertEqual(at(ended)["disposition"], "unverified_review")
 
     def test_trading_sessions_and_as_of_recovery(self):
         cutoff = datetime(2026, 11, 30, 9, 40, tzinfo=ET)

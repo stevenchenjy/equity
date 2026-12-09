@@ -91,4 +91,6 @@ def lines(row):
     if row["status"] in {"unverified", "review_missing"}:
         return ["Current held-company valuation review and falsifier require a source-bound analyst update."]
     return [f"Valuation input ({row['status'].replace('_', ' ')}): {row['valuation_input']}",
-            "Falsifier: " + row["falsifier"], "Next analyst review: " + row["next_review_at"] + ". " + row["next_step"]]
+            "Falsifier: " + row["falsifier"],
+            ("Company research review was due " if row["status"] == "review_due" else "Company research checkpoint ")
+            + row["next_review_at"] + ". " + row["next_step"]]

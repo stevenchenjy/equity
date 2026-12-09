@@ -135,6 +135,43 @@ def _brief_result(root, day, window, rows, state, cutoff):
     }
 
 
+def _publication_failure(root, transition_path, claim_id, cutoff):
+    """Use the last claim-bound publication receipt available at this cutoff."""
+    from short_publication import SCHEMA
+
+    latest = None
+    for path in transition_path.parent.glob("publication-*.json"):
+        if not re.fullmatch("publication-[0-9a-f]{64}", path.stem):
+            continue
+        if path.absolute() != path.resolve():
+            raise ValueError("short_publication_receipt_path_invalid")
+        receipt = read_json(path)
+        finished = datetime.fromisoformat(receipt["completed_at"])
+        if finished > cutoff:
+            continue
+        digest = canonical_sha256(
+            {k: v for k, v in receipt.items() if k != "receipt_sha256"}
+        )
+        if (
+            receipt.get("schema_version") != SCHEMA
+            or receipt.get("claim_id") != claim_id
+            or path.name != "publication-" + digest + ".json"
+            or receipt.get("receipt_sha256") != digest
+            or receipt.get("email_sent") is not False
+            or receipt.get("trade_placed") is not False
+        ):
+            raise ValueError("short_publication_receipt_mismatch")
+        if latest is None or latest[0] < finished:
+            latest = (finished, receipt, str(path.relative_to(root)))
+    if latest and latest[1].get("outcome") == "failed":
+        return {
+            "failed_dependency": latest[1]["reason"],
+            "publication_receipt_path": latest[2],
+            "publication_failed_at": latest[1]["completed_at"],
+        }
+    return {}
+
+
 def _short_result(root, moment, close, row, cutoff):
     slot = moment.strftime("%Y-%m-%d/%H:%M")
     try:
@@ -155,6 +192,8 @@ def _short_result(root, moment, close, row, cutoff):
                 raise ValueError("short_claim_receipt_path_invalid")
             earlier = []
             for path in folder.glob("*.json"):
+                if not re.fullmatch("[0-9a-f]{32}", path.stem):
+                    continue
                 if path.resolve() != path.absolute():
                     raise ValueError("short_transition_receipt_path_invalid")
                 prior = read_json(path)
@@ -218,7 +257,9 @@ def _short_result(root, moment, close, row, cutoff):
         if status == "claimed" and cutoff >= datetime.fromisoformat(row["expires_at"]):
             disposition = "expired_awaiting_terminal_receipt"
         failed = None
+        publication = {}
         if disposition not in ("completed_review", "unchanged_review"):
+            publication = _publication_failure(root, actual, ids[0], cutoff)
             failed = row.get("publication_validation_error") or row.get("reason")
             if not failed and disposition == "expired_awaiting_terminal_receipt":
                 failed = "claim_expired_without_terminal_receipt"
@@ -228,6 +269,8 @@ def _short_result(root, moment, close, row, cutoff):
             "receipt_at": row["recorded_at"],
             "receipt_path": str(relative),
             "terminal_reason": row.get("reason"),
+            "initial_publication_error": row.get("publication_validation_error"),
+            **publication,
         }
     except (ValueError, TypeError, KeyError, OSError) as exc:
         return {"disposition": "unverified_review", "failed_dependency": str(exc)}
@@ -295,7 +338,8 @@ def slot_coverage(root: Path, cutoff, *, start=None):
         if row["failed_dependency"]:
             kind = "short_review" if row["kind"] == "short_review" else "full_refresh"
             observed = datetime.fromisoformat(
-                row.get("receipt_at")
+                row.get("publication_failed_at")
+                or row.get("receipt_at")
                 or row.get("window_ended_at")
                 or row["scheduled_at"]
             )
