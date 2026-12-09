@@ -117,7 +117,12 @@ def render(report: dict) -> str:
             lines.append(f"First matched original: **{first['ticker']}**, {first['score']} {first['value']:.2f} "
                          f"captured {first['captured_at']}. Its {first['forecast_origin_session']} to "
                          f"{first['evaluation_session']} closes produced {first['spy_excess_pct']:+.2f} "
-                         f"percentage points versus SPY. Price evidence was observed by {first['outcome_available_at']}.")
+                         f"percentage points versus SPY. Price evidence was available by {first['outcome_available_at']}. "
+                         f"Evaluated at {calibration.get('evaluated_at', calibration['cutoff_exclusive_et'])}.")
+            evidence = first.get("price_evidence")
+            if isinstance(evidence, dict) and evidence.get("collection_started_at"):
+                lines.append(f"Source collection began {evidence['collection_started_at']}. "
+                             f"The evaluator verified the retained bytes at {evidence['verified_at']}.")
         for band in calibration["bands"]:
             lines.append(f"- {band['score']} {band['band_lower']} to {band['band_upper']}, {band['decision']} ({band['price_basis']}): "
                          f"{band['nonoverlapping_windows']} non-overlapping windows, "

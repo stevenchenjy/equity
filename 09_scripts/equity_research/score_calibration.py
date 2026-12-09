@@ -20,7 +20,7 @@ from daily_common import (
 )
 from track_recommendation_outcomes import number
 
-VERSION = "prospective_score_calibration_v3"
+VERSION = "prospective_score_calibration_v4"
 HORIZON = 5
 
 
@@ -78,7 +78,7 @@ def forward_window(created):
     return days
 
 
-def verified_native_outcomes(root, snapshots, outcomes):
+def verified_native_outcomes(root, snapshots, outcomes, as_of=None):
     """Recover the availability clock only when the exact retained source rows still agree."""
     history = read_csv(root / "03_source_data/equity_research/market_close_history.local.csv")
     by_key = {(row["ticker"], row["market_session"]): row for row in history}
@@ -113,11 +113,23 @@ def verified_native_outcomes(root, snapshots, outcomes):
                 continue
         except (KeyError, ValueError, TypeError):
             continue
-        verified.append({**outcome, "available_at": max(clocks).isoformat()})
+        witnessed = now_et()
+        if max(clocks) > witnessed or (as_of is not None and witnessed > as_of):
+            continue
+        verified.append({
+            **outcome,
+            "available_at": witnessed.isoformat(),
+            "price_evidence": {
+                "availability_basis": "current_read_of_hash_verified_native_rows",
+                "latest_provider_record_at": max(clocks).isoformat(),
+                "verified_at": witnessed.isoformat(),
+                "input_observations_sha256": digest,
+            },
+        })
     return verified
 
 
-def recovered_prices(root, snapshots, outcomes, cutoff, as_of):
+def recovered_prices(root, snapshots, outcomes, cutoff, as_of=None):
     """Use a verified later observation of missing closes. Never re-create a missing decision."""
     import market_backup
 
@@ -127,15 +139,26 @@ def recovered_prices(root, snapshots, outcomes, cutoff, as_of):
     rows = read_csv(quote_path)
     symbols = [row["ticker"] for row in rows]
     try:
-        pointer = read_json(root / market_backup.CURRENT)
+        pointer_path = root / market_backup.CURRENT
+        pointer_hash = sha256_file(pointer_path)
+        pointer = read_json(pointer_path)
         bundle = market_backup.load_baseline(root, symbols)
-        if pointer != read_json(root / market_backup.CURRENT):
-            return []
         history_sha = pointer["history_sha256"]
-        if bundle.get("snapshot_sha256") != sha256_file(quote_path):
+        snapshot_hash = sha256_file(quote_path)
+        if bundle.get("snapshot_sha256") != snapshot_hash:
             return []
-        observed = aware_clock(bundle["generated_at"])
-        if observed > as_of:
+        source_clock = aware_clock(bundle["generated_at"])
+        published = market_backup.publication_clock(
+            root, pointer_sha256=pointer_hash, snapshot_sha256=snapshot_hash
+        )
+        if published is None and (pointer.get("publication_id") or
+                                  any((root / market_backup.REL / "publications").glob("*/receipt.json"))):
+            return []
+        if sha256_file(pointer_path) != pointer_hash:
+            return []
+        witnessed = now_et()
+        observed = published or witnessed
+        if source_clock > observed or observed > witnessed or (as_of is not None and observed > as_of):
             return []
     except (KeyError, OSError, TypeError, ValueError):
         return []
@@ -177,6 +200,13 @@ def recovered_prices(root, snapshots, outcomes, cutoff, as_of):
                 "available_at": observed.isoformat(),
                 "price_evidence": {
                     "history_sha256": history_sha,
+                    "pointer_sha256": pointer_hash,
+                    "snapshot_sha256": snapshot_hash,
+                    "collection_started_at": bundle.get("collection_started_at") or source_clock.isoformat(),
+                    "source_reported_at": source_clock.isoformat(),
+                    "published_at": published.isoformat() if published else None,
+                    "verified_at": witnessed.isoformat(),
+                    "availability_basis": "hash_bound_published_receipt" if published else "current_read_of_verified_bundle",
                     "data_source": bundle["data_source"],
                     "origin_through_maturity_closes": prices,
                     "method": "subsequently_observed_raw_close_history",
@@ -186,7 +216,7 @@ def recovered_prices(root, snapshots, outcomes, cutoff, as_of):
     return supplementary
 
 
-def calibration(snapshots: list[dict], outcomes: list[dict], cutoff: date, as_of=None) -> dict:
+def calibration(snapshots: list[dict], outcomes: list[dict], cutoff: date, as_of=None, evaluated_at=None) -> dict:
     """Seal issuer/score cohorts by time before examining outcomes. Compare exact exchange closes."""
     as_of = as_of or datetime.combine(cutoff, time.min, ET)
     observations, observation_dates, cohorts = {}, {}, {}
@@ -340,6 +370,8 @@ def calibration(snapshots: list[dict], outcomes: list[dict], cutoff: date, as_of
         "coverage": coverage,
         "version": VERSION,
         "cutoff_exclusive_et": cutoff.isoformat(),
+        "evidence_cutoff_at": as_of.isoformat(),
+        "evaluated_at": (evaluated_at or as_of).isoformat(),
         "horizon_sessions": HORIZON,
         "benchmark": "SPY matched price change",
         "snapshots_in_scope": len(observations),
@@ -376,19 +408,20 @@ def retain_calibration(root: Path, snapshots: list[dict], outcomes: list[dict], 
         "corporate_action_review_required",
     )
     # Future rows are excluded at evaluation time. Bind the exact observed inputs for a later replay.
-    as_of = now_et()
-    if as_of.date() != cutoff:
-        as_of = datetime.combine(cutoff, time.min, ET)
-    outcomes = verified_native_outcomes(root, snapshots, outcomes)
-    outcomes.extend(recovered_prices(root, snapshots, outcomes, cutoff, as_of))
+    historical_cutoff = datetime.combine(cutoff, time.min, ET) if now_et().date() != cutoff else None
+    outcomes = verified_native_outcomes(root, snapshots, outcomes, historical_cutoff)
+    outcomes.extend(recovered_prices(root, snapshots, outcomes, cutoff, historical_cutoff))
+    evaluated_at = now_et()
+    as_of = historical_cutoff or evaluated_at
     inputs = {
         "as_of": as_of.isoformat(),
+        "evaluated_at": evaluated_at.isoformat(),
         "snapshots": [{k: row[k] for k in snapshot_keys if k in row} for row in snapshots],
         "outcomes": [{k: row[k] for k in outcome_keys if k in row} for row in outcomes],
         "cutoff": cutoff.isoformat(),
         "method_sha256": sha256_file(Path(__file__)),
     }
-    result = calibration(inputs["snapshots"], inputs["outcomes"], cutoff, as_of)
+    result = calibration(inputs["snapshots"], inputs["outcomes"], cutoff, as_of, evaluated_at)
     packet = {"inputs": inputs, "result": result}
     digest = canonical_sha256(packet)
     dest = root / "08_reviews/score_calibration.local" / (digest + ".json.gz")
@@ -431,6 +464,7 @@ def replay(path: Path) -> dict:
         inputs["outcomes"],
         date.fromisoformat(inputs["cutoff"]),
         aware_clock(inputs["as_of"]),
+        aware_clock(inputs["evaluated_at"]),
     )
     if result != packet["result"]:
         raise ValueError("score_calibration_replay_disagrees")

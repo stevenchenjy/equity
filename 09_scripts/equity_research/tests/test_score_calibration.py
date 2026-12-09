@@ -74,14 +74,33 @@ class ProspectiveCalibrationTests(unittest.TestCase):
             original = {"created_at": "2026-09-01T17:00:00-04:00", "snapshot_id": "frozen", "ticker": "XYZ",
                         "classification": "HOLD", "prospective_scores": {"conviction": {"score": 6, "formula": "v1"}}}
             cutoff = date(2026, 10, 20)
-            def capture(clock):
-                return recovered_prices(root, [original], [], cutoff, datetime.fromisoformat(clock))
-            self.assertEqual(capture("2026-10-19T07:00:00-04:00"), [])
-            observed = capture("2026-10-19T12:00:00-04:00")
+            from unittest.mock import patch
+            completed = datetime.fromisoformat("2026-10-19T08:07:00-04:00")
+            witnessed = datetime.fromisoformat("2026-10-19T09:00:00-04:00")
+            def capture(clock=None, publication=completed):
+                as_of = datetime.fromisoformat(clock) if clock else None
+                with patch.object(backup, "publication_clock", return_value=publication, create=True) as receipt, \
+                        patch("score_calibration.now_et", return_value=witnessed):
+                    result = recovered_prices(root, [original], [], cutoff, as_of)
+                    if result:
+                        receipt.assert_called_once_with(root, pointer_sha256=sha256_file(root / backup.CURRENT),
+                                                       snapshot_sha256=sha256_file(source))
+                    return result
+            self.assertEqual(capture("2026-10-19T08:06:59-04:00"), [])
+            observed = capture("2026-10-19T08:07:00-04:00")
             self.assertEqual(observed[0]["price_evidence"]["history_sha256"], pointer["history_sha256"])
-            self.assertEqual(observed[0]["available_at"], history["generated_at"])
+            self.assertEqual(observed[0]["price_evidence"]["collection_started_at"], history["generated_at"])
+            self.assertEqual(observed[0]["price_evidence"]["verified_at"], witnessed.isoformat())
+            self.assertEqual(observed[0]["available_at"], completed.isoformat())
             self.assertAlmostEqual(observed[0]["spy_relative_return_pct"], (102/101-1)*100, places=4)
             self.assertEqual(len(calibration([original], observed, cutoff)["matches"]), 1)
+            self.assertFalse(capture("2026-10-19T08:30:00-04:00", publication=None))
+            witness = capture(publication=None)[0]
+            self.assertEqual(witness["available_at"], witnessed.isoformat())
+            self.assertIsNone(witness["price_evidence"]["published_at"])
+            prepared = root / backup.REL / "publications/20261019T080700000000/receipt.json"
+            atomic_write_json(prepared, {"status": "prepared"})
+            self.assertFalse(capture(publication=None))
             source.write_text("ticker\nXYZ\n")
             self.assertFalse(capture("2026-10-19T12:00:00-04:00"))
 
@@ -101,7 +120,8 @@ class ProspectiveCalibrationTests(unittest.TestCase):
             path = root / summary["replay_packet"]
             with gzip.open(path, "rt") as f:
                 packet = json.load(f)
-            self.assertEqual(packet["result"], calibration(packet["inputs"]["snapshots"], packet["inputs"]["outcomes"], cutoff))
+            self.assertEqual(packet["result"], calibration(packet["inputs"]["snapshots"], packet["inputs"]["outcomes"], cutoff,
+                             datetime.fromisoformat(packet["inputs"]["as_of"]), datetime.fromisoformat(packet["inputs"]["evaluated_at"])))
             self.assertEqual(replay(path), packet["result"])
             self.assertEqual(summary["coverage"]["missing_scored_outcome_pct"], 100)
             self.assertEqual(calibration([], [], cutoff)["coverage"]["missing_scored_outcome_pct"], None)
@@ -109,7 +129,7 @@ class ProspectiveCalibrationTests(unittest.TestCase):
             with gzip.open(path, "wt") as f:
                 json.dump({}, f)
             with self.assertRaisesRegex(ValueError, "integrity"):
-                retain_calibration(root, rows, [], cutoff)
+                replay(path)
 
     def test_technical_observation_needs_a_bound_canonical_snapshot(self):
         self.assertEqual(technical_observations(PROJECT_ROOT, {}, "2026-09-01"), {})
