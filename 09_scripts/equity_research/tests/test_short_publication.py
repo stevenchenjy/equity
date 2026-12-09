@@ -73,7 +73,7 @@ class ShortPublicationTests(unittest.TestCase):
             cap = kwargs["maximum_child_seconds"]
             if name == "daily_decision":
                 self.assertEqual(cap, 150)
-                self.assertGreaterEqual((expiry - self.current).total_seconds() - cap, 180)
+                self.assertGreaterEqual((expiry - self.current).total_seconds() - cap, 125)
                 self.current += elapsed
                 self.fixture.typed_publication(self.current.strftime("%H:%M"))
             else:
@@ -89,24 +89,25 @@ class ShortPublicationTests(unittest.TestCase):
         self.assertEqual(publication.validate_receipt(self.root, self.row, self.current)["receipt_sha256"],
                          receipt["receipt_sha256"])
 
-    def test_decision_cannot_consume_the_remaining_publication_and_completion_time(self):
+    def test_extra_decision_time_reserves_the_tail_and_preserves_late_retries(self):
         expiry = short.aware(self.row["expires_at"])
-        self.current = expiry - timedelta(seconds=190)
         calls = []
 
         def bounded(name, script, allowed_to_fail, **kwargs):
             calls.append((name, kwargs["maximum_child_seconds"]))
             return {"name": name, "exit_code": 124 if name == "daily_decision" else 0}
 
-        failed = self.run_publication(bounded)
-        self.assertEqual(calls[-1], ("daily_decision", 10))
-        self.assertEqual(failed["reason"], "short_publication_stage_failed:daily_decision")
-        calls.clear()
-        self.current = expiry - timedelta(seconds=180)
-        refused = self.run_publication(bounded)
-        self.assertEqual(refused["reason"], "short_publication_decision_tail_reserve_unavailable")
-        self.assertNotIn("daily_decision", [name for name, _ in calls])
-        self.assertEqual(short._state(self.root)["slots"][self.row["slot_id"]]["expires_at"], self.row["expires_at"])
+        for seconds_left, expected_cap in [(275, 150), (240, 115), (200, 75), (170, 75), (40, 35)]:
+            with self.subTest(seconds_left=seconds_left):
+                self.current = expiry - timedelta(seconds=seconds_left)
+                calls.clear()
+                failed = self.run_publication(bounded)
+                self.assertEqual(calls[-1], ("daily_decision", expected_cap))
+                self.assertEqual(failed["reason"], "short_publication_stage_failed:daily_decision")
+                if expected_cap > 75:
+                    self.assertGreaterEqual(seconds_left - expected_cap, 125)
+                self.assertEqual(short._state(self.root)["slots"][self.row["slot_id"]]["expires_at"],
+                                 self.row["expires_at"])
 
     def test_exact_artifact_tamper_and_resealed_receipt_cannot_pass(self):
         receipt = self.run_publication()

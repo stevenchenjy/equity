@@ -15,7 +15,7 @@ import short_assessment as short
 SCHEMA = "equity_short_publication_refresh_v1"
 STATE_REL = Path("00_project_control/run_logs/short_publication_refresh.local.json")
 DECISION_CHILD_SECONDS = 150
-DECISION_TAIL_RESERVE_SECONDS = 180
+DECISION_TAIL_RESERVE_SECONDS = 125
 ARTIFACTS = ("04_research/company_research/daily_decision.json",
              "07_automation/email_briefs/daily_email_brief.txt",
              "07_automation/email_briefs/daily_email_brief.html")
@@ -125,9 +125,10 @@ def run(root: Path, claim_id: str, *, clock: Callable[[], datetime] = now_et,
                 if allowance <= 0:
                     raise ValueError("short_publication_outside_claim_budget")
                 if name == "daily_decision":
-                    allowance = min(DECISION_CHILD_SECONDS, remaining - DECISION_TAIL_RESERVE_SECONDS)
-                    if allowance <= 0:
-                        raise ValueError("short_publication_decision_tail_reserve_unavailable")
+                    # Additional composition time is available only when the
+                    # downstream work fits. Keep the existing late-retry budget.
+                    extended = min(DECISION_CHILD_SECONDS, remaining - DECISION_TAIL_RESERVE_SECONDS)
+                    allowance = max(allowance, extended)
                 spec = specs[name]
                 result = runner(spec[0], spec[1], False, market_snapshot_mode=MARKET_SNAPSHOT_REUSE,
                                 maximum_child_seconds=allowance, publication_only=True)
