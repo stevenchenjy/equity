@@ -2,6 +2,7 @@
 from datetime import datetime, timedelta
 import json
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -9,10 +10,37 @@ from unittest.mock import patch
 from _support import SCRIPT_DIR  # noqa: F401
 import capital_escalation
 import create_daily_decision_and_brief as composer
+import research_opportunities as opportunities
 from test_capital_escalation import fixture, sealed
+from test_capital_work_queue import WHEN, write_valid_opportunity_report
 
 
 class DecisionCompositionClockTests(unittest.TestCase):
+    def test_publication_entrypoint_reuses_proof_with_independent_clock_checks(self):
+        class StopAfterReads(Exception):
+            pass
+
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name).resolve()
+            write_valid_opportunity_report(root)
+
+            def run_opportunity_readers():
+                first = opportunities.read_report(root, current=WHEN, publication_view=True)
+                later = WHEN + timedelta(seconds=1)
+                self.assertEqual(opportunities.read_report(root, current=later, publication_view=True), first)
+                with self.assertRaisesRegex(ValueError, "research_opportunity_report_stale_clock"):
+                    opportunities.read_report(root, current=later + timedelta(days=1), publication_view=True)
+                raise StopAfterReads
+
+            with patch.object(sys, "argv", ["composer", "--publication-only"]), \
+                 patch.object(composer, "ROOT", root), \
+                 patch("account_access.expected_version", return_value="0" * 64), \
+                 patch.object(composer, "load_active_state", side_effect=run_opportunity_readers), \
+                 patch.object(opportunities, "validate_journal", wraps=opportunities.validate_journal) as proof:
+                with self.assertRaises(StopAfterReads):
+                    composer.main()
+                self.assertEqual(proof.call_count, 1)
+
     def test_second_boundary_uses_completed_clock_and_preserves_session_counter(self):
         started = datetime.fromisoformat("2026-10-14T14:11:18.975724-04:00")
         generated = datetime.fromisoformat("2026-10-14T14:11:19-04:00")

@@ -835,7 +835,6 @@ def compose_strategy_research(decision: dict[str, Any], *, root: Path,
     decision["strategy_framework"] = view
 
 
-@report_proof_scope()
 def publish_decision_artifacts(root, decision, report, plain, html_body, state):
     from decision_publication import DECISION, REPORT, TEXT, HTML, STATE, CAPITAL, RISK, QUEUE, encode, publish
     from decision_dependencies import publication_queue
@@ -846,6 +845,7 @@ def publish_decision_artifacts(root, decision, report, plain, html_body, state):
                           QUEUE: encode(publication_queue(capital) if capital else {})}, kind="decision")
 
 
+@report_proof_scope()
 def main() -> int:
     parser = argparse.ArgumentParser()
     mode = parser.add_mutually_exclusive_group()
