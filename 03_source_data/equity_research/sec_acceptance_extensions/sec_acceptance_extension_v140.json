@@ -1,0 +1,34 @@
+{
+  "admitted_at": "2026-12-10T08:18:46.000-05:00",
+  "artifact_sha256": "c6cc59202f019bd340df0d7d98a3c9bd0fc0e51f8049e88f6c5e8a91ddb53734",
+  "boundaries": {
+    "broker_used": false,
+    "email_used": false,
+    "model_used": false,
+    "order_code_created": false,
+    "public_sec_only": true,
+    "smtp_used": false
+  },
+  "extension_version": "v140",
+  "prior_extension_set_sha256": "6d664468c06f336614266c45753ca9a5f506f6155be4edda12773aa639f452ec",
+  "prior_immutable_index_sha256": "bd4dd00ecf0f9d3d2b697cf2860821ad4dd8ef99cbdcd55088130b94c76f33f6",
+  "records": [
+    {
+      "accepted_at": "2026-12-09T21:01:24.000+00:00",
+      "accession_number": "0001193125-26-492021",
+      "admission_decision": "admitted",
+      "admitted_at": "2026-12-10T08:18:46.000-05:00",
+      "cik": "1297996",
+      "entity_name": "DIGITAL REALTY TRUST, INC.",
+      "extension_record_sha256": "29955816a8758dd9b9ef35e9ce50ad02a955873ac8000ea8e4421d9aec194160",
+      "extension_version": "v140",
+      "filing_date": "2026-12-09",
+      "form": "8-K",
+      "prior_immutable_index_sha256": "bd4dd00ecf0f9d3d2b697cf2860821ad4dd8ef99cbdcd55088130b94c76f33f6",
+      "record_sha256": "ee5c439537bac7ee7f5a9aa8a1e833a2e9a40f7e7b88e28de01d33bbf7e6e1c2",
+      "source_url": "https://data.sec.gov/submissions/CIK0001297996.json",
+      "ticker": "DLR"
+    }
+  ],
+  "schema_version": "phase5r_sec_acceptance_extension_artifact_v1"
+}
