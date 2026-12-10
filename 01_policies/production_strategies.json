@@ -118,7 +118,7 @@
         "09_scripts/equity_research/validate_execution_fill.py": "91a48888da8e26ee03f4217fafdd5424482cde4ff763b00564a87294c337e512",
         "09_scripts/equity_research/validation_cache.py": "335fb8f8240a969632ba21947a178a4a401eaea6e648aa62fa4ad9ac54ead559",
         "09_scripts/equity_research/valuation_research_inputs.py": "166e461833bd9068c612cbf878a147c8ae543f59f0dae8f7287da3d306fe1a58",
-        "09_scripts/equity_research/verify_active_state_guard.py": "4f1b35401ab33a64c1fff754a1fc028e83987e2c6205c5f5572ca15654ff9b95",
+        "09_scripts/equity_research/verify_active_state_guard.py": "c5a4392f81cc64cd38bf38b2e01e5c12678db4657878ec6fca6a3b6b346d3e1b",
         "09_scripts/equity_research/workflow_inputs.py": "48bb7d2da243d4e041300011746103d65ab3ca147a0e8ba7e7180c09eba7f8bb",
         "09_scripts/equity_research/workflow_integrity.py": "887dbe5ea171c33cf9b458ecdae6c9cb8b28258a55e9452c682dc1136e32970b"
       }
@@ -235,7 +235,7 @@
         "09_scripts/equity_research/validate_execution_fill.py": "91a48888da8e26ee03f4217fafdd5424482cde4ff763b00564a87294c337e512",
         "09_scripts/equity_research/validation_cache.py": "335fb8f8240a969632ba21947a178a4a401eaea6e648aa62fa4ad9ac54ead559",
         "09_scripts/equity_research/valuation_research_inputs.py": "166e461833bd9068c612cbf878a147c8ae543f59f0dae8f7287da3d306fe1a58",
-        "09_scripts/equity_research/verify_active_state_guard.py": "4f1b35401ab33a64c1fff754a1fc028e83987e2c6205c5f5572ca15654ff9b95",
+        "09_scripts/equity_research/verify_active_state_guard.py": "c5a4392f81cc64cd38bf38b2e01e5c12678db4657878ec6fca6a3b6b346d3e1b",
         "09_scripts/equity_research/workflow_inputs.py": "48bb7d2da243d4e041300011746103d65ab3ca147a0e8ba7e7180c09eba7f8bb",
         "09_scripts/equity_research/workflow_integrity.py": "887dbe5ea171c33cf9b458ecdae6c9cb8b28258a55e9452c682dc1136e32970b"
       }
@@ -352,7 +352,7 @@
         "09_scripts/equity_research/validate_execution_fill.py": "91a48888da8e26ee03f4217fafdd5424482cde4ff763b00564a87294c337e512",
         "09_scripts/equity_research/validation_cache.py": "335fb8f8240a969632ba21947a178a4a401eaea6e648aa62fa4ad9ac54ead559",
         "09_scripts/equity_research/valuation_research_inputs.py": "166e461833bd9068c612cbf878a147c8ae543f59f0dae8f7287da3d306fe1a58",
-        "09_scripts/equity_research/verify_active_state_guard.py": "4f1b35401ab33a64c1fff754a1fc028e83987e2c6205c5f5572ca15654ff9b95",
+        "09_scripts/equity_research/verify_active_state_guard.py": "c5a4392f81cc64cd38bf38b2e01e5c12678db4657878ec6fca6a3b6b346d3e1b",
         "09_scripts/equity_research/workflow_inputs.py": "48bb7d2da243d4e041300011746103d65ab3ca147a0e8ba7e7180c09eba7f8bb",
         "09_scripts/equity_research/workflow_integrity.py": "887dbe5ea171c33cf9b458ecdae6c9cb8b28258a55e9452c682dc1136e32970b"
       }
@@ -467,7 +467,7 @@
         "09_scripts/equity_research/validate_execution_fill.py": "91a48888da8e26ee03f4217fafdd5424482cde4ff763b00564a87294c337e512",
         "09_scripts/equity_research/validation_cache.py": "335fb8f8240a969632ba21947a178a4a401eaea6e648aa62fa4ad9ac54ead559",
         "09_scripts/equity_research/valuation_research_inputs.py": "166e461833bd9068c612cbf878a147c8ae543f59f0dae8f7287da3d306fe1a58",
-        "09_scripts/equity_research/verify_active_state_guard.py": "4f1b35401ab33a64c1fff754a1fc028e83987e2c6205c5f5572ca15654ff9b95",
+        "09_scripts/equity_research/verify_active_state_guard.py": "c5a4392f81cc64cd38bf38b2e01e5c12678db4657878ec6fca6a3b6b346d3e1b",
         "09_scripts/equity_research/workflow_inputs.py": "48bb7d2da243d4e041300011746103d65ab3ca147a0e8ba7e7180c09eba7f8bb",
         "09_scripts/equity_research/workflow_integrity.py": "887dbe5ea171c33cf9b458ecdae6c9cb8b28258a55e9452c682dc1136e32970b"
       }
