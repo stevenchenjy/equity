@@ -1,5 +1,9 @@
 # Recurring analyst follow-through
 
+On every full review and admitted short assessment, check the
+[held-company research checkpoints](#held-company-research-checkpoints)
+after urgent held-position risk and before ordinary candidate research.
+
 Account planning authority now follows [the October 9 owner-approved local-record policy](account_record_authority.md). When its private approval is active, use local cash, holdings and known order commitments for conditional manual plans. Do not request a fresh broker snapshot solely for age, completeness flags or estimated-cash labels; preserve those facts as execution checks. Actual arithmetic/order/feedback contradictions and company/strategy requirements remain effective.
 
 The October 27 [multi-strategy workflow](multi_strategy_workflow.md) separates
@@ -385,6 +389,44 @@ late email or a renewed expired DAY draft. The existing sender checks every
 15 minutes inside each window; a quiet first check does not consume a later
 materially changed report. Machine/app availability and task runtime remain
 external dependencies.
+
+### Held-company research checkpoints
+
+Read `held_research_followthrough.rows` in the current published decision.
+The short claim also supplies `attention_context.held_company_research`.
+For each due company, match its ticker and recorded shares to the current
+approved holdings. Read its prior record hash, sources, requested evidence and
+due time. If the shares changed, reconcile the inventory before using the old
+case. Respect the existing claim's time and item limits.
+
+Check the existing SEC filing index, issuer-news receipts and any later
+bounded analyst work for that company. Extended-hours reviews are under
+`/Users/messssi/Documents/equity/long-term-entry-watch.local/extended-hours/`
+in dated `bounded-review-receipt.local.json` files. Match the issuer, fiscal
+period, accession and exhibit, or the dated issuer event and source URL.
+Check the receipt's original bytes, SHA-256 and availability time against the
+review cutoff. A release, a webcast invitation and management's subsequent
+remarks can satisfy different parts of the same checkpoint.
+
+Reuse a matching completed analysis. Bind its receipt and the supporting
+original sources, along with the current decision and holding. For a private
+receipt outside the production root, retain a byte-identical copy under the
+dated `08_reviews/analyst_followthrough.local/` folder with its original
+locator, SHA-256 and observation time. Compare the latest held record for
+this ticker using the source identity and the actual judgment. If it already
+covers the evidence and conclusion, cite that record in the assessment receipt
+and finish the check without a duplicate append.
+
+For a substantive change, use the existing research-only priority writer
+under its normal locks. Supply the dated valuation input, concrete falsifier,
+verified share count and next action in the held entry. Set the record's
+`next_review_at` to an existing applicable review time and keep cases with
+different deadlines in separate proposals. If evidence is incomplete, record
+what arrived, exactly which disclosure or measurement is still missing, and
+the next scheduled check in the full or short assessment receipt. Retain
+unfinished work there and roll the held record forward only when the writer
+can accept a substantive change. After admission verify the normal no-send
+publication and the owner-facing held row against the admitted record.
 
 ### Short assessments and mandatory briefs
 
