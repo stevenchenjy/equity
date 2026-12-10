@@ -427,7 +427,8 @@ def _plist_issues() -> list[str]:
             and payload.get("ProcessType") == "Standard"
             and payload.get("KeepAlive") is False
             and payload.get("StartInterval") == 900
-            and "StartCalendarInterval" not in payload
+            and (payload.get("StartCalendarInterval") == [{"Hour": 13, "Minute": 30}, {"Hour": 14, "Minute": 25}]
+                 if job_name == "dailyrefresh" else "StartCalendarInterval" not in payload)
             and payload.get("WorkingDirectory") == str(PRODUCTION_RUNTIME_ROOT)
             and arguments == expected_arguments
         ):

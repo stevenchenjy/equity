@@ -135,6 +135,12 @@ The owner normally has time 09:45–10:45 and 14:45–15:20 ET. On exchange sess
 
 Research runs at 08:00 with bounded recovery at 08:30/09:00/09:45, and separately
 at 13:30 with 14:00 recovery. Morning success retires only morning retries.
+The refresh agent keeps its 15-minute poll and also wakes at 13:30 and 14:25
+on the Eastern-time production Mac. The first wake leaves room for the full
+bounded run before the 14:00 short assessment. The second is the earliest
+recovery wake after its protected interval. Both go through the same slot
+journal, locks and 14:30 admission cutoff. A wake delayed past the cutoff
+retains the missed slot in the journal.
 Weekends retain research/recomposition for historical experimental outcomes,
 without automatic trading-session email. The Codex analyst follow-up runs at
 08:45 and 13:45 weekdays. Material outcomes completed after a window carry

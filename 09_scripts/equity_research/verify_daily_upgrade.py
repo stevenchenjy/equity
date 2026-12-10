@@ -216,7 +216,8 @@ def plist_checks(checks: list[dict[str, str]]) -> None:
             and payload.get("ProcessType") == "Standard"
             and payload.get("KeepAlive") is False
             and payload.get("StartInterval") == 900
-            and "StartCalendarInterval" not in payload
+            and (payload.get("StartCalendarInterval") == [{"Hour": 13, "Minute": 30}, {"Hour": 14, "Minute": 25}]
+                 if job_name == "dailyrefresh" else "StartCalendarInterval" not in payload)
             and payload.get("WorkingDirectory") == str(PRODUCTION_RUNTIME_ROOT)
             and arguments == expected_arguments
             and launcher_ready
@@ -230,7 +231,8 @@ def plist_checks(checks: list[dict[str, str]]) -> None:
             f"{label}.invariants",
             invariant,
             "ProcessType=Standard for both jobs; RunAtLoad=false for dailydecision; "
-            "RunAtLoad=true for dailyrefresh; KeepAlive=false StartInterval=900 "
+            "RunAtLoad=true and local calendar wakes 13:30/14:25 for dailyrefresh; "
+            "KeepAlive=false StartInterval=900 "
             "locked runtime-wrapper arguments",
         )
 

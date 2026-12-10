@@ -16,6 +16,17 @@
     <false/>
     <key>StartInterval</key>
     <integer>900</integer>
+    <key>StartCalendarInterval</key>
+    <array>
+        <dict>
+            <key>Hour</key><integer>13</integer>
+            <key>Minute</key><integer>30</integer>
+        </dict>
+        <dict>
+            <key>Hour</key><integer>14</integer>
+            <key>Minute</key><integer>25</integer>
+        </dict>
+    </array>
     <key>ProcessType</key>
     <string>Standard</string>
     <key>StandardOutPath</key>

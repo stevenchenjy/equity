@@ -59,6 +59,7 @@ expected = {
     "RunAtLoad": True,
     "KeepAlive": False,
     "StartInterval": 900,
+    "StartCalendarInterval": [{"Hour": 13, "Minute": 30}, {"Hour": 14, "Minute": 25}],
     "ProcessType": "Standard",
     "StandardOutPath": "/Users/messssi/Library/Logs/equity_research_dailyrefresh.out.log",
     "StandardErrorPath": "/Users/messssi/Library/Logs/equity_research_dailyrefresh.err.log",
@@ -90,6 +91,7 @@ fi
     "dailyrefresh_installed=true" \
     "run_at_load=true" \
     "start_interval_seconds=900" \
+    "calendar_wakes_local=13:30,14:25" \
     "bootstrap_refresh_may_run=true" \
     "sender_invoked=false" \
     "other_jobs_modified=false"

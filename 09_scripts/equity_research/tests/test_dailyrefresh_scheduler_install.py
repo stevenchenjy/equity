@@ -133,6 +133,7 @@ class DailyrefreshInstallerTests(unittest.TestCase):
         self.assertIs(plistlib.loads(installed.read_bytes())["RunAtLoad"], True)
         self.assertEqual(self.launcher.read_bytes(), self.launcher_template.read_bytes())
         self.assertEqual(self.launcher.stat().st_mode & 0o777, 0o700)
+        self.assertIn("calendar_wakes_local=13:30,14:25", result.stdout)
         self.assertIn("bootstrap_refresh_may_run=true", result.stdout)
         self.assertEqual(self.other.read_bytes(), b"unchanged-delivery-job")
         self.assertIn("sender_invoked=false", result.stdout)
@@ -160,7 +161,8 @@ class DailyrefreshInstallerTests(unittest.TestCase):
         self.assert_no_mutation()
 
     def test_old_background_altered_cadence_and_run_at_load_are_refused(self):
-        for field, value in (("ProcessType", "Background"), ("RunAtLoad", False), ("StartInterval", 60)):
+        for field, value in (("ProcessType", "Background"), ("RunAtLoad", False), ("StartInterval", 60),
+                             ("StartCalendarInterval", [{"Hour": 14, "Minute": 31}])):
             with self.subTest(field=field):
                 self.events.unlink(missing_ok=True)
                 self.configure(["idle", "idle"])

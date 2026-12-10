@@ -207,19 +207,19 @@ class DailydecisionVerifierTests(unittest.TestCase):
                 checks = []; upgrade.plist_checks(checks)
                 self.assertTrue(all(item["result"] == "PASS" for item in checks), checks)
                 for label in (LABEL, REFRESH_LABEL):
-                    for field, value in (("ProcessType", "Background"), ("RunAtLoad", label == LABEL)):
+                    for field, value in (("ProcessType", "Background"), ("RunAtLoad", label == LABEL),
+                                         ("StartCalendarInterval", [{"Hour": 14, "Minute": 31}])):
                         with self.subTest(label=label, field=field):
                             target = scheduler / f"{label}.plist.template"
                             current = plistlib.loads(target.read_bytes())
-                            original = current[field]
+                            original = current.copy()
                             current[field] = value
                             raw = plistlib.dumps(current)
                             target.write_bytes(raw); (installed / f"{label}.plist").write_bytes(raw)
                             self.assertIn(f"{label}:invariants", guard._plist_issues())
                             checks = []; upgrade.plist_checks(checks)
                             self.assertEqual(next(item for item in checks if item["id"] == f"{label}.invariants")["result"], "FAIL")
-                            current[field] = original
-                            raw = plistlib.dumps(current)
+                            raw = plistlib.dumps(original)
                             target.write_bytes(raw); (installed / f"{label}.plist").write_bytes(raw)
 
 
