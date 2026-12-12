@@ -787,6 +787,75 @@ class OpportunityTests(unittest.TestCase):
         self.assertEqual([r["ticker"] for r in second["metrics"]["attempts"]], ["OTH"])
         self.assertEqual(second["metrics"]["unchanged_items_skipped"], 1)
 
+    def _empty_issuer_receipts(self):
+        from earnings_incorporation import retain_sec_response
+        self.discovery(["SYN"])
+        item = intake(self.root, current=NOW)["opportunities"][0]
+        atomic_write_json(self.root / "03_source_data/equity_research/sec_ticker_map.local.json", {"SYN": 1})
+        metrics = {"network_requests": 0, "external_issuers_attempted": 0, "request_limit": 4}
+
+        def fetch(root, url, current, counters):
+            counters["network_requests"] += 1
+            data = ({"cik": 1, "facts": {}} if "companyfacts" in url else
+                    {"cik": "1", "tickers": ["SYN"], "name": "Synthetic test company", "filings": {}})
+            receipt = retain_sec_response(json.dumps(data).encode(), url=url, retrieved_at=current.isoformat(), root=root)
+            return data, receipt
+
+        with patch.dict("os.environ", {"PHASE5R_SEC_USER_AGENT": "Synthetic test test@example.test"}):
+            result = objective_research(self.root, item, current=NOW, policy=read_json(self.root / POLICY_REL),
+                canonical_rows={}, market_session="2026-10-02", allow_network=True, metrics=metrics, fetcher=fetch)
+        self.assertEqual(result, (None, "issuer_financial_period_or_provenance_unresolved"))
+        self.assertEqual((metrics["external_issuers_attempted"], metrics["network_requests"]), (1, 2))
+        dossier = read_json(self.root / EVIDENCE_REL / "SYN.json")
+        self.assertEqual(dossier["facts_available"], [])
+        return item, dossier
+
+    def test_empty_cached_issuer_preserves_blocker_receipts_and_fetch_budget(self):
+        from opportunity_contract import MARKDOWN_REL
+        from opportunity_evidence import ATTEMPTS_REL
+        _, dossier = self._empty_issuer_receipts()
+        files = [self.root / ATTEMPTS_REL, self.root / EVIDENCE_REL / "SYN.json",
+                 self.root / EVIDENCE_REL / "history" / (dossier["dossier_hash"] + ".json")]
+        prior = [p.read_bytes() for p in files]
+        with patch("urllib.request.OpenerDirector.open", side_effect=AssertionError("unexpected retry")):
+            for i, network in enumerate((False, True), 1):
+                report = objective(self.root, current=NOW+timedelta(minutes=i), allow_network=network)
+                item, = report["opportunities"]
+                self.assertEqual(item["state"], "data_blocked")
+                self.assertEqual(item["reason_code"], "issuer_financial_period_or_provenance_unresolved")
+                self.assertEqual(item["objective_status"], "not_attached")
+                self.assertFalse(item["objective_completed_at"])
+                self.assertIn("| SYN | data_blocked |", (self.root / MARKDOWN_REL).read_text())
+                for key in ("network_requests", "external_issuers_attempted", "objective_attachments_accepted",
+                            "canonical_fields_admitted", "new_research_numeric_fields"):
+                    self.assertEqual(report["metrics"][key], 0)
+                self.assertEqual(prior, [p.read_bytes() for p in files])
+                if i == 1:
+                    blocked = (self.root / STORE_REL).read_bytes()
+                else:
+                    self.assertEqual(blocked, (self.root / STORE_REL).read_bytes())
+
+    def test_prior_empty_attachment_cannot_supply_current_evidence(self):
+        from opportunity_evidence import validate_dossier
+        item, dossier = self._empty_issuer_receipts()
+        old = read_json(self.root / STORE_REL)
+        legacy = copy.deepcopy(old)
+        path = self.root / EVIDENCE_REL / "history" / (dossier["dossier_hash"] + ".json")
+        source = retain_input(self.root, path, available_at=NOW.isoformat())
+        for state, reason in (("researching", "objective_source_inspection_started"),
+                              ("evidence_attached", "objective_dossier:" + dossier["dossier_hash"])):
+            transition(legacy, item["opportunity_id"], state, owner="objective_research", reason=reason,
+                       sources=[source], blockers=[], current=NOW)
+        publish_store(self.root, legacy, previous=old, current=NOW)
+        report = objective(self.root, current=NOW+timedelta(minutes=1))
+        projected, = report["opportunities"]
+        self.assertEqual(projected["state"], "data_blocked")
+        self.assertEqual(projected["objective_status"], "unverified")
+        self.assertEqual(projected["research_objective_facts"], {})
+        self.assertEqual(read_json(self.root / STORE_REL)["events"][:len(legacy["events"])], legacy["events"])
+        with self.assertRaisesRegex(ValueError, "research_dossier_no_available_facts"):
+            validate_dossier(dossier, self.root, NOW, 48)
+
     def test_cached_primary_research_progresses_and_repeat_does_not_republish(self):
         intake(self.root, current=NOW)
         self.evidence()

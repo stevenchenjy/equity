@@ -52,7 +52,9 @@ def request_sec(root: Path, url: str, current: datetime, metrics: dict) -> tuple
     return data, receipt
 
 
-def validate_dossier(dossier: dict, root: Path, current: datetime, max_age: int) -> dict:
+def validate_dossier(dossier: dict, root: Path, current: datetime, max_age: int, *,
+                     allow_empty: bool = False) -> dict:
+    """Only retention and cache inspection may accept receipts without an observable fact."""
     from opportunity_contract import validate_receipts
     require(dossier.get("schema_version") == "equity_opportunity_objective_v1"
         and all(dossier.get(k) is False for k in AUTHORITY), "research_objective_contract_invalid")
@@ -81,7 +83,11 @@ def validate_dossier(dossier: dict, root: Path, current: datetime, max_age: int)
             and s.get("companyfacts", {}).get("raw_sha256") == primary[facts_url]["sha256"] for s in selections), "research_dossier_canonical_selection_unbound")
     else:
         raise ValueError("research_dossier_scope_invalid")
-    require(dossier["facts"] == source_facts(row, dossier["observed_at"]), "research_dossier_fact_contract_invalid")
+    facts = source_facts(row, dossier["observed_at"])
+    require(dossier["facts"] == facts, "research_dossier_fact_contract_invalid")
+    available = [key for key, fact in facts.items() if fact["value"] is not None]
+    require(sorted(dossier["facts_available"]) == sorted(available), "research_dossier_available_facts_invalid")
+    require(allow_empty or available, "research_dossier_no_available_facts")
     return dossier
 
 
@@ -90,7 +96,7 @@ def _seal(root: Path, ticker: str, row: dict, sources: list, current: datetime, 
     previous = read_json(root / EVIDENCE_REL / (ticker+".json"), {})
     if previous and {k: v for k, v in previous.get("financial_row", {}).items() if k != "fetched_at"} == {k: v for k, v in row.items() if k != "fetched_at"}:
         try:
-            return validate_dossier(previous, root, current, maximum_age)
+            return validate_dossier(previous, root, current, maximum_age, allow_empty=True)
         except (ValueError, KeyError, OSError, TypeError):
             pass
     facts = source_facts(row, current.isoformat())
@@ -102,7 +108,7 @@ def _seal(root: Path, ticker: str, row: dict, sources: list, current: datetime, 
             + ["business_durability", "counterevidence", "company_specific_valuation"],
         "canonical_fields_admitted": 0, **AUTHORITY}
     dossier["dossier_hash"] = canonical_sha256(dossier)
-    validate_dossier(dossier, root, current, maximum_age)
+    validate_dossier(dossier, root, current, maximum_age, allow_empty=True)
     atomic_write_json(root / EVIDENCE_REL / "history" / (dossier["dossier_hash"] + ".json"), dossier)
     atomic_write_json(root / EVIDENCE_REL / (ticker + ".json"), dossier)
     return dossier
@@ -126,7 +132,12 @@ def objective_research(root: Path, item: dict, *, current: datetime, policy: dic
     previous = read_json(dossier_path, {})
     if previous:
         try:
-            return validate_dossier(previous, root, current, policy["research_source_max_age_hours"]), "retained_research_only_objective_evidence"
+            cached = validate_dossier(previous, root, current, policy["research_source_max_age_hours"], allow_empty=True)
+            # A fresh but empty receipt has already consumed its bounded fetch.
+            # Preserve the original blocker without reattaching or fetching again.
+            if not cached["facts_available"]:
+                return None, "issuer_financial_period_or_provenance_unresolved"
+            return cached, "retained_research_only_objective_evidence"
         except (ValueError, KeyError, OSError, TypeError):
             # Preserve the version; a failed current validation is not negative
             # business evidence and may be resolved by another official fetch.
