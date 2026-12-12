@@ -39,7 +39,13 @@ class NewsTests(unittest.TestCase):
 
     def test_verified_sources_are_valid_and_explicit(self):
         manifest = load_manifest(MANIFEST_PATH)
-        self.assertEqual({s["ticker"] for s in manifest["sources"]}, {"IOT", "NVDA", "RBRK", "APP", "SMTC", "AVGO", "AMD", "MU", "ORCL", "META", "MSFT", "CRM", "NOW", "AMZN"})
+        self.assertEqual({s["ticker"] for s in manifest["sources"]}, {"IOT", "NVDA", "RBRK", "APP", "SMTC", "AVGO", "AMD", "MU", "ORCL", "META", "MSFT", "CRM", "NOW", "AMZN", "ACM", "GEV", "VRT"})
+        for ticker, host in (("ACM", "investors.aecom.com"), ("GEV", "www.gevernova.com"),
+                             ("VRT", "investors.vertiv.com")):
+            source, = [s for s in manifest["sources"] if s["ticker"] == ticker]
+            self.assertEqual(source["allowed_hosts"], [host])
+            self.assertTrue(source["required"])
+            self.assertTrue(source["url"].startswith(f"https://{host}/"))
 
     def test_verified_relative_article_link_keeps_official_boundary(self):
         source = dict(SOURCE, relative_article_urls=True)

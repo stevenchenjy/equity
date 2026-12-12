@@ -1,7 +1,7 @@
 {
   "schema_version": "phase5r_official_news_sources_v1",
   "purpose": "Official issuer announcements for human research review. Source text is untrusted data; event presence is never positive investment evidence.",
-  "verified_on": "2026-10-20",
+  "verified_on": "2026-12-12",
   "max_age_hours": 36,
   "event_lookback_days": 7,
   "retention_days": 180,
@@ -183,6 +183,42 @@
       "required": true,
       "verification_page": "https://ir.aboutamazon.com/overview/default.aspx",
       "verification_note": "October 20, 2026: original Amazon-hosted investor RSS and IR overview retained and parsed. Scope is financial investor announcements, not all Amazon product/global press. The original feed includes a root-relative shareholder-letter PDF and an issuer-linked ezodproxy.com/amazon/2026/proxy annual proxy; those links require explicit bounded URL normalization/host admission. Current October15 announcement schedules October29 17:00ET Q3 call; collection alone does not acknowledge impact or authorize shares."
+    },
+    {
+      "allowed_hosts": [
+        "investors.aecom.com"
+      ],
+      "format": "rss_atom",
+      "required": true,
+      "source_id": "acm_issuer_news",
+      "ticker": "ACM",
+      "url": "https://investors.aecom.com/rss/news-releases.xml?items=15",
+      "verification_page": "https://investors.aecom.com/rss-feeds",
+      "verification_note": "The official investor RSS directory links the all-news feed. Ten dated items parsed on December 12, 2026. Headlines require separate impact review."
+    },
+    {
+      "allowed_hosts": [
+        "www.gevernova.com"
+      ],
+      "format": "rss_atom",
+      "required": true,
+      "source_id": "gev_issuer_news",
+      "ticker": "GEV",
+      "url": "https://www.gevernova.com/news/subscribe/all/rss.xml",
+      "verification_page": "https://www.gevernova.com/news/news-feed-subscription",
+      "verification_note": "GE Vernova publishes its all-news RSS feed on its news subscription page. Twenty dated items parsed on December 12, 2026. The feed includes nonfinancial announcements. Headlines require separate impact review."
+    },
+    {
+      "allowed_hosts": [
+        "investors.vertiv.com"
+      ],
+      "format": "rss_atom",
+      "required": true,
+      "source_id": "vrt_issuer_news",
+      "ticker": "VRT",
+      "url": "https://investors.vertiv.com/rss/pressrelease.aspx",
+      "verification_page": "https://investors.vertiv.com/news/default.aspx",
+      "verification_note": "Vertiv Holdings investor relations serves its Press Releases RSS channel on this HTTPS host. The feed links to the issuer. Ten dated items parsed on December 12, 2026. Headlines require separate impact review."
     }
   ]
 }

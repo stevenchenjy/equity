@@ -4,6 +4,7 @@ No test invokes a production scheduler, launchctl mutation, SMTP or a provider.
 """
 from __future__ import annotations
 
+import contextlib
 import importlib.util
 import json
 import os
@@ -189,11 +190,13 @@ class DailydecisionVerifierTests(unittest.TestCase):
     def test_both_guards_accept_new_contract_and_reject_old_contract(self):
         guard = load_verifier("verify_active_state_guard")
         upgrade = load_verifier("verify_daily_upgrade")
-        with tempfile.TemporaryDirectory() as directory:
+        # Random temporary paths can contain forbidden legacy job tokens
+        # such as c2. Keep the fixture's launcher argument deterministic.
+        with tempfile.TemporaryDirectory() as directory, contextlib.chdir(directory):
             base = Path(directory)
             scheduler, installed = base / "scheduler", base / "installed"
             scheduler.mkdir(); installed.mkdir()
-            launcher = base / "dailyrefresh_launcher.py"
+            launcher = Path("dailyrefresh_launcher.py")
             launcher.write_text("# fixture\n"); launcher.chmod(0o700)
             for label in (LABEL, REFRESH_LABEL):
                 payload = plistlib.loads((SCHEDULER / f"{label}.plist.template").read_bytes())
