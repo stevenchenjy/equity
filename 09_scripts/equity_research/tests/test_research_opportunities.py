@@ -1022,6 +1022,26 @@ class OpportunityTests(unittest.TestCase):
         self.assertIn("existing_account_risk_and_execution_contracts", item["blockers"])
         self.assertFalse(item["capital_authority"])
 
+    def test_simultaneous_requests_keep_deferred_issuer_until_capacity_or_expiry(self):
+        from candidate_pricing import requests
+
+        intake(self.root, current=NOW)
+        dossiers = {ticker: self.evidence(ticker) for ticker in ("SYN", "NEW", "OTH")}
+        objective(self.root, current=NOW)
+        for item in summary(self.root, current=NOW)["decision_candidates"]:
+            ticker = item["ticker"]
+            proposal = dict(self.assessment(), request_eligibility_review=True, valuation_status="reviewed",
+                            missing_evidence=[], ticker=ticker, opportunity_id=item["opportunity_id"])
+            for key in ("supporting_points", "counterpoints"):
+                proposal[key][0]["sources"] = [dossiers[ticker]["sources"][0]]
+            apply_assessment(self.root, proposal, current=NOW, apply=True)
+        batch = requests(self.root, NOW, set())
+        self.assertEqual([(r["ticker"], r["status"]) for r in batch],
+                         [("NEW", "queued"), ("OTH", "queued"), ("SYN", "pending")])
+        self.assertEqual(batch[-1]["reason"], "request_capacity_deferred")
+        self.assertEqual(requests(self.root, NOW, {"NEW"})[-1]["status"], "queued")
+        self.assertEqual(requests(self.root, NOW + timedelta(days=6), {"NEW"})[-1]["status"], "rejected")
+
     def test_reviewed_outsider_uses_the_market_trio_and_scoped_failure(self):
         from contextlib import ExitStack
         from unittest.mock import Mock
@@ -1069,15 +1089,58 @@ class OpportunityTests(unittest.TestCase):
                   patch.object(baseline, "approved_core_tickers", return_value=())):
                 self.assertIn("SYN", baseline.selected_tickers()[0])
             self.assertIn("SYN", market_admission._facts(self.root, NOW)["candidate_tickers"])
+            from _support import visible_html_text
+            from decision_summary import build_summary, render_summary, summary_markdown
+            from portfolio_comparison import investment_cases
+            from research_progress import build
+
+            decision.update(generated_at=NOW.isoformat(), cycle_date=NOW.date().isoformat(),
+                            market_gate=dict(passed=True, expected_market_session=receipt()["market_session"]))
+            rows = [dict(ticker="SYN", decision="BLOCKED", blockers=["current_issuer_scan_missing"])]
+            decision["capital_decision"] = dict(decisions=rows, portfolio_comparison=dict(
+                investment_cases=investment_cases(decision, rows, NOW)))
+
+            def render():
+                decision["research_progress"] = build(decision, root=self.root, current=NOW)
+                decision["decision_summary"] = build_summary(decision)
+                _, text, html = render_summary(decision)
+                return text, visible_html_text(html), summary_markdown(decision)
+
+            for body in render():
+                self.assertIn("SYN · Verified close", body)
+                self.assertIn("Investment case incomplete", body)
+                self.assertIn("Complete the issuer scan", body)
+            self.assertIn("current_source_bound_model_required", summary_markdown(decision))
             self.assertEqual(market.main(["--reuse-validated-snapshot"]), 0)
             client.fetch_daily_bars.side_effect = lambda ticker, **kw: (
                 fixture._valid_bars(NOW)[:-1] if ticker == "SYN" else fixture._valid_bars(NOW))
             self.assertEqual(market.main([]), 0)
             self.assertEqual(receipt()["status"], "pending")
+            for body in render():
+                self.assertIn("SYN · Pricing pending", body)
+                self.assertNotIn("SYN · Verified close", body)
             self.assertNotIn("SYN", market_admission._facts(self.root, NOW)["candidate_tickers"])
             self.assertEqual(len(market.read_csv(paths["candidates"])), 31)
             self.assertEqual(candidate_pricing.requests(self.root, NOW + timedelta(days=6), set())[0]["status"],
                              "rejected")
+
+            # After the market close is published, a new financial selection
+            # can reopen the evidence check before the decision is composed.
+            client.fetch_daily_bars.side_effect = lambda ticker, **kw: fixture._valid_bars(NOW)
+            self.assertEqual(market.main([]), 0)
+            (paths["data"] / "daily_fundamentals.csv").write_text("ticker\nSYN\n")
+            objective(self.root, current=NOW)
+            decision["research_opportunities"] = summary(self.root, current=NOW)
+            self.assertEqual(receipt()["reason"], "issuer_reassessment_required")
+            self.assertEqual(candidate_pricing.requests(self.root, NOW, set()), [])
+            for body in render():
+                self.assertIn("SYN · Verified close", body)
+                self.assertIn("Reassess changed or unverified issuer evidence", body)
+            self.assertIn("canonical_official_fact_source_binding_unverified", summary_markdown(decision))
+            candidate = next(r for r in decision["research_opportunities"]["decision_candidates"]
+                             if r["ticker"] == "SYN")
+            candidate["assessment_at"] = (NOW - timedelta(seconds=1)).isoformat()
+            self.assertNotIn("market_session", receipt())
 
     def test_experiment_approval_countercases_and_registered_research_boundary(self):
         import momentum_experiment_review as review_module

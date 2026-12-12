@@ -21,6 +21,7 @@ from household_planning import MANIFEST, RESEARCH_MANIFEST, marked_allocation, p
 from core_entry import eligible_core_tranche
 from account_authority import POLICY_REL, load_authority
 import portfolio_comparison
+import paired_research
 import replacement_followup
 
 SCHEMA = 'equity_capital_decision_v1'
@@ -207,10 +208,13 @@ def build(decision: dict, *, root: Path, current: datetime, strategies: dict | N
         [dict(ticker=t, research_case=projections.get(t)) for t in ordered], current)
     follow_up = replacement_followup.review(read_csv(root / replacement_followup.RECONCILIATION),
         root=root, cases=cases, plans=plans, held=held, order_review=order_review, current=current, account=account)
+    sale_budget = Decimal(0)
     if follow_up:
         # An estimated ledger increase from a linked sale is never buying power.
         settled = num(follow_up['verified_settled_cash_usd'])
         cash_remaining = min(cash_remaining, max(Decimal(0), settled - reserve - num(order_review['cash_reservation_usd'])))
+        sale_budget = replacement_followup.reserve_proceeds(follow_up, cash_remaining)
+        cash_remaining -= sale_budget
     for ticker in ordered:
         h,w,p=held.get(ticker,{}),watch.get(ticker,{}),plans.get(ticker,{})
         entry_codes=codes(w.get('gate_blockers'))
@@ -311,6 +315,7 @@ def build(decision: dict, *, root: Path, current: datetime, strategies: dict | N
             issues=global_codes+local+entry_codes+errors
             numeric_reasons=[]
             linked = follow_up and follow_up['proposal']['challenger'] == ticker
+            entry_cash = sale_budget if linked else cash_remaining
             if linked:
                 issues.extend(follow_up['blockers'])
             if ticker in order_review['active_tickers']:issues.append('existing_order_requires_reconciliation')
@@ -372,7 +377,7 @@ def build(decision: dict, *, root: Path, current: datetime, strategies: dict | N
                         limit_value=role_room=entry*core_shares
                     else:
                         cap=cfg.get('single_stock_hard_cap_pct')
-                        limit_value=max(Decimal(0),allocation_total*num(cap)/100-before_value) if cap is not None else cash_remaining
+                        limit_value=max(Decimal(0),allocation_total*num(cap)/100-before_value) if cap is not None else entry_cash
                         if growth:
                             limit_value=min(limit_value,max(Decimal(0),allocation_total*num(p['reviewed_allocation']['target_position_pct'])/100-before_value))
                         role_room=allocation_total*num(cfg['research_risk_limits']['active_stock_hard_cap_pct'])/100-active_value
@@ -390,24 +395,26 @@ def build(decision: dict, *, root: Path, current: datetime, strategies: dict | N
                                     core_unit_prices=core_prices))
                             elif growth:
                                 raise ValueError('core_floor_price_unverified')
-                        role_room=min(role_room,max(Decimal(0),cash_remaining-core_gap))
+                        role_room=min(role_room,max(Decimal(0),entry_cash-core_gap))
                     per_loss=entry if core else entry-num(draft['stop_price'])
                     if per_loss<=0:raise ValueError('price_invalidation_invalid')
-                    ceilings=[qty,int((cash_remaining/entry).to_integral_value(rounding=ROUND_FLOOR)),int((max(Decimal(0),min(limit_value,role_room))/entry).to_integral_value(rounding=ROUND_FLOOR))]
+                    ceilings=[qty,int((entry_cash/entry).to_integral_value(rounding=ROUND_FLOOR)),int((max(Decimal(0),min(limit_value,role_room))/entry).to_integral_value(rounding=ROUND_FLOOR))]
                     if not core and not growth:ceilings.extend([int((risk_remaining/per_loss).to_integral_value(rounding=ROUND_FLOOR)),int((num(draft['risk_limit_usd'])/per_loss).to_integral_value(rounding=ROUND_FLOOR))])
                     if linked:
                         valid_end = min(valid_end, stamp(follow_up['proposal']['expires_at']))
                         if valid_end <= max(current, starts_at):
                             raise ValueError('replacement_expired')
                         ceilings.extend([follow_up['maximum_shares'],
-                            int(cash_remaining // (entry * (1 + portfolio_comparison.COST)))])
+                            replacement_followup.affordable_shares(follow_up, max(Decimal(0), entry_cash-core_gap), entry)])
                     qty=max(0,min(ceilings))
                     if linked:
                         qty = replacement_followup.confirm_size(follow_up, cases, p, qty, entry)
                         issues.extend(follow_up['blockers'])
                     if qty==0:
+                        if not linked and entry_cash < entry <= entry_cash + sale_budget:
+                            issues.append('linked_sale_proceeds_held_for_review')
                         issues.append('cash_concentration_or_risk_budget_below_one_share')
-                        numeric_reasons.append(f'0 shares: limit ${entry:.2f}; uncommitted cash ${cash_remaining:.2f}; name/role headroom ${max(Decimal(0),min(limit_value,role_room)):.2f}; whole-share ceilings {ceilings} (canonical, cash, concentration'+(', combined risk, per-trade risk' if not core and not growth else '')+').')
+                        numeric_reasons.append(f'0 shares: limit ${entry:.2f}; uncommitted cash ${entry_cash:.2f}; name/role headroom ${max(Decimal(0),min(limit_value,role_room)):.2f}; whole-share ceilings {ceilings} (canonical, cash, concentration'+(', combined risk, per-trade risk' if not core and not growth else '')+').')
                         if not core and not growth:numeric_reasons.append(f'Planned loss per share ${per_loss:.2f}; remaining combined risk ${risk_remaining:.2f}; per-trade budget ${num(draft["risk_limit_usd"]):.2f}.')
                     else:
                         amount=entry*qty; loss=per_loss*qty
@@ -419,7 +426,7 @@ def build(decision: dict, *, root: Path, current: datetime, strategies: dict | N
                           reassessment_rule=p.get('purpose',{}).get('exit_rule','') if core or growth else 'Review at the observed target; exit/reassess no later than '+draft['time_exit_session']+' close. No purpose conversion.',
                           invalidation_rule=p.get('purpose',{}).get('invalidation','Core case/material fund evidence or allocation policy failure requires reassessment; no tactical price stop is prescribed.') if core else draft['invalidation_rule'],
                           portfolio_weight_before=round(float(before_value/allocation_total*100),4),portfolio_weight_after=round(float((before_value+amount)/allocation_total*100),4),
-                          cash_before=money(cash_remaining),estimated_cash_after=money(cash_remaining-amount),account_value=money(total),
+                          cash_before=money(entry_cash),estimated_cash_after=money(entry_cash-amount),account_value=money(total),
                           cancel_conditions=['Skip if current holdings, complete order inventory or execution funds differ from the recorded inputs.',
                           'Skip if the current executable quote or estimated all-in cost exceeds the limit/budget; no chasing.',
                           'Skip on material adverse evidence or any failed strategy/data/risk gate.',
@@ -436,7 +443,8 @@ def build(decision: dict, *, root: Path, current: datetime, strategies: dict | N
                                    thesis_summary=p.get('reason') if core or growth else w.get('strongest_positive_evidence','Reviewed canonical company case and source-bound observed tactical plan.'),
                                    key_evidence=[str(w.get('strongest_positive_evidence') or 'Validated strategy-specific evidence'),str(w.get('strongest_negative_evidence') or 'Recorded counterevidence remains relevant')],
                                    reasons=['All existing eligibility gates passed; exact size is capped by shared cash, portfolio headroom and strategy risk.'])
-                        cash_remaining-=amount
+                        if not linked:
+                            cash_remaining-=amount
                         if core:core_value+=amount
                         else:
                             active_value+=amount
@@ -486,6 +494,7 @@ def build(decision: dict, *, root: Path, current: datetime, strategies: dict | N
                   single_stock_hard_cap_pct=cfg.get('single_stock_hard_cap_pct'))
     result['portfolio_comparison'] = portfolio_comparison.compare(decision, result, current=current,
         cases=cases, policy=policy, secondary=secondary_positions, follow_up=follow_up, order_review=order_review)
+    paired_research.attach(result['portfolio_comparison'], decision, root, current)
     result['content_sha256']=canonical_sha256(result)
     validate(result,current=current)
     return result

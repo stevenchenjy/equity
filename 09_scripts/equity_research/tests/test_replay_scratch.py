@@ -75,7 +75,7 @@ class ReplayScratchTests(unittest.TestCase):
         self.assertEqual(path.stat().st_mode & 0o777, 0o750)
 
     def test_real_cross_device_link_and_configured_child_when_two_test_volumes_are_available(self):
-        other = Path('/dev/shm')
+        other = Path(os.environ.get('EQUITY_TEST_SECOND_VOLUME') or '/dev/shm')
         if not other.is_dir() or not os.access(other, os.W_OK) or other.stat().st_dev == self.root.stat().st_dev:
             self.skipTest('a separate writable test volume is required for a real EXDEV')
         with tempfile.TemporaryDirectory(dir=other) as external:

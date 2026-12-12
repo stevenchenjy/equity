@@ -322,6 +322,9 @@ def _capital_lines(decision):
         "add_review": "The evidence supports reviewing an addition.",
     }.get(preference, "The portfolio comparison requires review.")
     lines = [lead]
+    if comparison.get("research_comparisons"):
+        from paired_research import lines as paired_lines
+        lines.extend(paired_lines(pair) for pair in comparison["research_comparisons"])
     failed = [ticker for ticker, result in summary["investment_judgment"].items() if result == "economics_or_thesis_fail"]
     if failed:
         lines.append("The economics or thesis failed review for " + ", ".join(sorted(failed)) + ".")
@@ -445,7 +448,19 @@ def render_summary(decision, changes=None):
     priority = _priority_lines(decision, changes)
     if changes is None and decision.get("analyst_priority_review", {}).get("order_review_basis") == "verified_policy_only_migration":
         priority.append("The policy changed. The earlier ticket checks still apply, but the investment case needs fresh review.")
-    if changes is None and summary["analyst_tasks"]:
+    # A verified market handoff must remain visible even behind urgent holding work.
+    # It does not generate a separate alert or change any investment authority.
+    if changes is None:
+        handoffs = [r for r in summary["analyst_tasks"] if r.get("pricing_requested")]
+        if handoffs:
+            lines = [f"{r['ticker']} · {r['task']}" for r in handoffs if r["status"] == "priced"]
+            pending = {}
+            for row in handoffs:
+                if row["status"] != "priced":
+                    pending.setdefault(row["task"], []).append(row["ticker"])
+            lines.extend(", ".join(names) + " · " + task for task, names in pending.items())
+            sections.append(section("Research candidates", lines, group="attention"))
+    if changes is None and summary["analyst_tasks"] and not summary["analyst_tasks"][0].get("pricing_requested"):
         row = summary["analyst_tasks"][0]
         task = row.get("task")
         if not presentation_issue(task):
@@ -487,7 +502,12 @@ def summary_markdown(decision):
         lines.extend("- " + line for line in _holding_lines(row))
     lines += ["", "### Analyst checkpoints", ""]
     for row in summary["analyst_tasks"]:
-        lines.append(f"- {row.get('ticker', 'Portfolio')} · {row.get('task')} · {row.get('first_due_at') or 'deadline unavailable'}")
+        clock = row.get("first_due_at") or "deadline unavailable"
+        if row.get("queue_age_hours") is not None:
+            clock = f"queued for {row['queue_age_hours']:g} hours"
+        lines.append(f"- {row.get('ticker', 'Portfolio')} · {row.get('task')} · {clock}")
+        if row.get("pricing_requested") and row["blockers"]:
+            lines.append("  Open checks · " + ", ".join(f"`{code}`" for code in row["blockers"]))
     lines += ["", "### Original research evidence", "", "Verbatim analyst inputs, including any text flagged for editing.", ""]
     for row in [*_priorities(decision), *decision.get("held_research_followthrough", {}).get("rows", [])]:
         lines.append("#### " + row["ticker"])

@@ -10,7 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from daily_common import ExclusiveFileLock, atomic_write_text, now_et
-from household_planning import CONFIG, MANIFEST, RESEARCH_MANIFEST, SOURCE_DIR, planning_context, research_context
+from household_planning import MANIFEST, RESEARCH_MANIFEST, SOURCE_DIR, planning_context, research_context
 from run_runtime_scheduler import RUNTIME_LOCK_PATH
 
 
@@ -47,17 +47,12 @@ def record(root, kind, proposed, source, *, expected=None, apply=False):
             raise ValueError("Active household input changed since preview.")
         with TemporaryDirectory() as directory:
             preview = Path(directory)
-            for path in (Path(CONFIG), Path("05_risk_and_positions/current_account_state.local.json"),
-                         Path("05_risk_and_positions/current_positions.local.csv")):
-                (preview / path).parent.mkdir(parents=True, exist_ok=True)
-                (preview / path).symlink_to(root / path)
-            (preview / SOURCE_DIR).mkdir(mode=0o700, exist_ok=True)
+            (preview / SOURCE_DIR).mkdir(mode=0o700, parents=True, exist_ok=True)
             (preview / relative).write_bytes(raw)
             (preview / dest).write_bytes(payload)
-            if not is_assets:
-                context = planning_context(root, now_et())
-            else:
-                context = planning_context(preview, now_et())
+            # Stage only the proposal. Positions, orders and the inventory
+            # receipt must be checked together under the real ledger root.
+            context = planning_context(root, now_et(), assets_root=preview if is_assets else None)
             if not context or context["status"] != "observed" or not context["chase_ledger_matches"]:
                 raise ValueError("Current Chase ledger and source-bound household observation must reconcile.")
             view = context if is_assets else research_context(preview, now_et(), context)

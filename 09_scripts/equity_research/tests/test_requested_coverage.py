@@ -100,6 +100,8 @@ class RequestedCoverageTests(unittest.TestCase):
             self.assertEqual(by_ticker[ticker]["recommendation_label"], "watch_for_valuation")
             self.assertEqual(by_ticker[ticker]["human_action_required"], "no")
             self.assertEqual(by_ticker[ticker]["primary_source_url"], "")
+            self.assertEqual(by_ticker[ticker]["theme"], "Unclassified")
+            self.assertIn("unavailable for this issuer", by_ticker[ticker]["filing_check"])
         for ticker in ("QQQM", "XLI"):
             self.assertEqual(by_ticker[ticker]["research_role"], "core_allocation_candidate" if ticker == "QQQM" else "etf_research_candidate")
             self.assertEqual(by_ticker[ticker]["recommendation_label"], "core_allocation_candidate" if ticker == "QQQM" else "watch_for_allocation_review")

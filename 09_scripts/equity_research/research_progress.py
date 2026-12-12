@@ -106,6 +106,44 @@ def _hours(current, stamp):
     return round(max(0, (current - stamp).total_seconds() / 3600), 2) if stamp else None
 
 
+def _handoff(decision, request):
+    """Keep the verified quote separate from issuer review and portfolio gates."""
+    ticker = request["ticker"]
+    reopened = request["reason"] == "issuer_reassessment_required"
+    if reopened and not request.get("market_session"):
+        return "Reassess issuer evidence before requesting a price again.", [request["reason"], *request["research_blockers"]]
+    if request["status"] != "priced" and not reopened:
+        reason = request["reason"]
+        task = ("Pricing deferred because the refresh limit was reached. Recheck capacity and source validity."
+                if reason == "request_capacity_deferred" else
+                f"Pricing {request['status']}. Check {reason.replace('_', ' ')}.")
+        return task, [reason]
+    capital = decision.get("capital_decision", {})
+    case = capital.get("portfolio_comparison", {}).get("investment_cases", {}).get(ticker, {})
+    outcome = next((r for r in capital.get("decisions", []) if r["ticker"] == ticker), {})
+    gaps = list(dict.fromkeys([*case.get("blockers", []), *outcome.get("blockers", [])]))
+    if not case:
+        gaps.append("investment_case_unavailable")
+    if not outcome:
+        gaps.append("capital_decision_unavailable")
+    task = [f"Verified close on {request['market_session']}.",
+            "Investment case " + case.get("judgment", "unavailable").replace("_", " ") + "."]
+    if reopened:
+        task.append("Reassess changed or unverified issuer evidence before renewing the request.")
+        gaps = list(dict.fromkeys([request["reason"], *request["research_blockers"], *gaps]))
+    if "current_issuer_scan_missing" in gaps:
+        task.append("Complete the issuer scan.")
+    if "company_review_not_recorded" in gaps:
+        task.append("Record a company review.")
+    if "current_source_bound_model_required" in gaps:
+        task.append("Verify a current valuation model against its sources.")
+    if len(task) == 2 and gaps:
+        task.append("Check " + gaps[0].split(":")[0].replace("_", " ") + ".")
+    if outcome:
+        task.append("Capital decision " + outcome["decision"].lower().replace("_", " ") + ".")
+    return " ".join(task), gaps
+
+
 def _queue(decision, current, dates, admissions):
     rows = []
     notes = {r["ticker"]: r for r in decision.get("held_research_followthrough", {}).get("rows", [])}
@@ -136,17 +174,24 @@ def _queue(decision, current, dates, admissions):
                          blockers=sorted(set(risk.get("capital_blockers", []) + risk.get("dependencies", [])))))
     queue = decision.get("research_opportunities", {}).get("priority_queue", [])
     first_seen = {r["ticker"]: r.get("first_seen_at") for r in queue}
+    handoffs = {r["ticker"] for r in decision.get("research_opportunities", {}).get("decision_candidates", [])
+                if r["state"] == "eligibility_review"}
     for request in admissions:
         ticker = request["ticker"]
         if ticker in held:
             continue
         stamp = request.get("first_seen_at") or first_seen.get(ticker)
-        gaps = request["research_blockers"]
+        pricing_requested = ticker in handoffs or bool(request.get("requested_at"))
+        if pricing_requested:
+            task, blockers = _handoff(decision, request)
+        else:
+            gaps = request["research_blockers"]
+            task = "Review " + ", ".join(g.replace("_", " ") for g in gaps or [request["reason"]]) + "."
+            blockers = [request["reason"], *gaps]
         rows.append(dict(ticker=ticker, category="outsider", status=request["status"], urgent=False,
-                         task="Review " + ", ".join(g.replace("_", " ") for g in gaps or [request["reason"]]) + ".",
-                         first_due_at=None, overdue_hours=None, first_seen_at=stamp,
+                         task=task, blockers=blockers, first_due_at=None, overdue_hours=None, first_seen_at=stamp,
                          queue_age_hours=_hours(current, aware(stamp)) if stamp else None,
-                         blockers=[request["reason"], *gaps]))
+                         pricing_requested=pricing_requested))
     return sorted(rows, key=lambda r: (not r["urgent"], -(r["overdue_hours"] or r.get("queue_age_hours") or 0),
                                        r["ticker"]))
 

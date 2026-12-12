@@ -51,8 +51,10 @@ def investment_cases(decision, rows, current):
         review = view.get("review_record") or {}
         research = row.get("research_case") or {}
         missing = list(research.get("pending_requirements", []))
-        if not marked or research.get("reference_close") != session:
+        if not marked:
             missing.append("current_completed_close_unverified")
+        elif research.get("reference_close") != session:
+            missing.append("company_model_reference_close_missing_or_mismatched")
         if not company_review_complete(view) or research.get("review_status") != "current":
             missing.extend(view.get("reopen_reasons", []))
             missing.append("company_review_incomplete_or_due")

@@ -101,12 +101,15 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual(result["investment_cases"]["ABC"]["business_case_status"], "provisionally_supported")
         self.assertEqual(result["investment_cases"]["ABC"]["judgment"], "supported")
 
-    def test_mutually_exclusive_proposals_and_existing_orders(self):
+    def add_competing_candidate(self):
         self.views["OTHER"] = copy.deepcopy(self.views["TEST"])
         self.views["OTHER"]["review_record"].update(ticker="OTHER", review_id="review-OTHER")
         self.projections["OTHER"] = dict(self.projections["TEST"], ticker="OTHER", review_id="review-OTHER")
         self.d["watch_candidates"].append(dict(self.d["watch_candidates"][0], ticker="OTHER"))
-        self.d["plan_continuity"]["plans"].append(dict(self.plan, ticker="OTHER"))
+        self.d["plan_continuity"]["plans"].append(copy.deepcopy(dict(self.plan, ticker="OTHER")))
+
+    def test_mutually_exclusive_proposals_and_existing_orders(self):
+        self.add_competing_candidate()
         result = self.build()
         self.assertEqual(len(result["proposals"]), 1)
         self.assertEqual(result["completed_comparisons"], 2)
@@ -169,10 +172,10 @@ class ComparisonTests(unittest.TestCase):
         self.now += timedelta(hours=6)
         self.assertIn("replacement_expired_or_late_fill", self.build()["follow_up"]["blockers"])
 
-    def confirm_cash(self, settled):
+    def confirm_cash(self, settled, *, cash=200):
         self.submit(self.store.payload(status="account", date="2026-09-23", time="", account_observed=True,
             holdings=[dict(ticker="ABC", shares="5"), dict(ticker="SPY", shares="3")],
-            inventory_complete=True, no_open_orders=True, cash="200", available_settled_cash=str(settled)))
+            inventory_complete=True, no_open_orders=True, cash=str(cash), available_settled_cash=str(settled)))
 
     def reassess(self, *, costs=4, assessed=None):
         # The validated investment-plan writer owns the new review identity.
@@ -198,6 +201,60 @@ class ComparisonTests(unittest.TestCase):
         self.store.put("05_risk_and_positions/investment_plans.local.json", ledger)
         published = evaluate_plans(ledger, [], current=self.now, open_orders=self.orders, root=self.root)
         self.plan.update(published["plans"][0])
+
+    def test_failed_or_funded_pair_never_releases_proceeds_to_a_deferred_challenger(self):
+        self.add_competing_candidate()
+        self.projections["OTHER"]["scenario_prices"] = dict(bear=96, base=140, bull=180)
+        self.assertEqual({p["challenger"]: p["status"] for p in self.build()["comparisons"]},
+                         {"TEST": "selected", "OTHER": "mutually_exclusive"})
+        self.record_sale()
+        self.confirm_cash(200)
+        self.d["eligible_new_position_review_candidates"].append("OTHER")
+        for costs, quantity, remainder in [(6.5, 0, 200), (4, 1, 95.5)]:
+            self.reassess(costs=costs)
+            for first in ("TEST", "OTHER"):
+                with self.subTest(costs=costs, first=first):
+                    self.d["watch_candidates"].sort(key=lambda r: r["ticker"] != first)
+                    c = self.build()
+                    rows = {r["ticker"]: r for r in self.d["capital_decision"]["decisions"]}
+                    self.assertEqual(rows["OTHER"]["shares"], 0)
+                    self.assertIn("linked_sale_proceeds_held_for_review", rows["OTHER"]["blockers"])
+                    self.assertEqual(rows["TEST"]["shares"], quantity)
+                    self.assertEqual(c["follow_up"]["reserved_proceeds_after_costs_usd"], remainder)
+                    self.assertEqual(c["uncommitted_cash_usd"], 0)
+                    self.assertEqual(c["proposals"], [])
+
+    def test_all_in_cash_threshold_counts_entry_stress_and_reviewed_extra_costs(self):
+        self.record_sale()
+        for settled, expected in ((104.49, 0), (104.50, 1)):
+            with self.subTest(settled=settled):
+                self.confirm_cash(settled)
+                self.reassess(costs=4)
+                f = self.build()["follow_up"]
+                self.assertEqual(f["funded_draft_shares"], expected)
+                if expected:
+                    self.assertEqual(f["reserved_proceeds_after_costs_usd"], 0)
+                    self.assertEqual(f["entry_cost_stress_usd"], 0.5)
+                else:
+                    self.assertIn("linked_proceeds_below_all_in_entry", f["blockers"])
+
+    def test_unrelated_verified_cash_survives_failed_pair(self):
+        from effective_policy import propose
+        self.cfg = propose(self.cfg)
+        self.d["allocation_policy"].update(core_minimum_pct=15, stock_maximum_pct=85)
+        self.add_competing_candidate()
+        self.projections["OTHER"]["scenario_prices"] = dict(bear=96, base=140, bull=180)
+        self.record_sale()
+        self.confirm_cash(301, cash=301)
+        self.reassess(costs=9)
+        self.d["eligible_new_position_review_candidates"].append("OTHER")
+        c = self.build()
+        rows = {r["ticker"]: r for r in self.d["capital_decision"]["decisions"]}
+        self.assertEqual(rows["OTHER"]["shares"], 1)
+        self.assertEqual(rows["OTHER"]["order_draft"]["cash_before"], 101)
+        self.assertEqual(rows["TEST"]["shares"], 0)
+        self.assertEqual(c["follow_up"]["reserved_proceeds_after_costs_usd"], 200)
+        self.assertEqual(c["uncommitted_cash_usd"], 1)
 
     def test_lower_affordable_quantity_must_still_outperform_retaining_in_all_cases(self):
         self.projections["TEST"].update(reference_price=40, scenario_prices=dict(bear=39, base=54, bull=56))

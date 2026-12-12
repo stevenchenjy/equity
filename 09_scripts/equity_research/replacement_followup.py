@@ -2,11 +2,11 @@
 from __future__ import annotations
 
 import json
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, ROUND_CEILING
 
 from daily_common import canonical_sha256
 from investment_plans import stamp
-from portfolio_comparison import COST, amount, comparison_terms, shares, usd
+from portfolio_comparison import CENT, COST, amount, comparison_terms, shares, usd
 
 RECONCILIATION = "06_execution_records/reconciliation_report.csv"
 PREFIX = "equity_replacement_sale_v1 "
@@ -115,6 +115,7 @@ def review(reconciliations, *, root, cases, plans, held, order_review, current, 
     if settled == 0:
         blocks.append("no_verified_settled_execution_funds")
     quantity = 0
+    additional = Decimal(0)
     terms = None
     try:
         a, b = cases[old], cases[new]
@@ -128,6 +129,7 @@ def review(reconciliations, *, root, cases, plans, held, order_review, current, 
         # A post-sale update through the normal source-bound plan writer
         # must address both tagged overlap and unknown look-through explicitly.
         assessment = allocation.get("replacement_review") or {}
+        additional = amount(assessment.get("additional_costs_and_tax_usd", 0)).quantize(CENT, rounding=ROUND_CEILING)
         # A new holding since the comparison can add another shared risk
         # or an unknown exposure. A stale overlap review must not clear it.
         required = set(p["exposure_review_required"])
@@ -149,7 +151,7 @@ def review(reconciliations, *, root, cases, plans, held, order_review, current, 
             if quantity:
                 # Test the worst allowed entry price, including execution stress.
                 terms = comparison_terms(a, {**b, "price": limit}, sold, quantity, net_proceeds=net)
-                if Decimal(str(terms["minimum_advantage_usd"])) <= amount(assessment.get("additional_costs_and_tax_usd", 0)):
+                if Decimal(str(terms["minimum_advantage_usd"])) <= additional:
                     blocks.append("advantage_lost_after_fill_or_repricing")
             else:
                 blocks.append("net_sale_below_one_share_after_costs")
@@ -159,8 +161,28 @@ def review(reconciliations, *, root, cases, plans, held, order_review, current, 
                 sale_status="partial" if sold < p["sale_shares"] else "filled",
                 remaining_incumbent_shares=float(remaining), verified_settled_cash_usd=usd(settled),
                 current_comparison=terms, maximum_shares=0 if blocks else quantity, blockers=blocks,
+                reviewed_additional_costs_and_tax_usd=usd(additional),
                 funded_draft_shares=0, summary=f"The account records a sale of {shares(sold)} of {old}, with {remaining} remaining. "
                 f"Keep uncommitted proceeds in cash pending a fresh review of {new}, available settled funds and Core.")
+
+
+def reserve_proceeds(follow_up, available):
+    """Keep the linked sale separate even when another candidate is sized first."""
+    reserved = min(available, max(Decimal(0), Decimal(str(follow_up["net_proceeds_usd"]))))
+    follow_up.update(reserved_proceeds_usd=usd(reserved),
+                     reserved_proceeds_after_costs_usd=usd(reserved), entry_cost_stress_usd=0.0)
+    return reserved
+
+
+def affordable_shares(follow_up, available, entry):
+    """Both the purchase stress and reviewed extra costs must fit verified proceeds."""
+    additional = amount(follow_up["reviewed_additional_costs_and_tax_usd"])
+    quantity = int(max(Decimal(0), available - additional) // (entry * (1 + COST)))
+    if not quantity:
+        threshold = (entry * (1 + COST) + additional).quantize(CENT, rounding=ROUND_CEILING)
+        follow_up["summary"] += f" One share requires ${threshold:,.2f} including purchase cost stress, extra costs and tax."
+        follow_up["blockers"].append("linked_proceeds_below_all_in_entry")
+    return quantity
 
 
 def confirm_size(follow_up, cases, plan, quantity, entry):
@@ -186,8 +208,21 @@ def finalize(follow_up, rows):
     row = next((r for r in rows if r["ticker"] == ticker), {})
     if row.get("decision") in {"ACTIONABLE_ADD", "ACTIONABLE_BUY"}:
         follow_up["funded_draft_shares"] = row["shares"]
+        principal = amount(row["estimated_notional"])
+        stress = (principal * COST).quantize(CENT, rounding=ROUND_CEILING)
+        additional = amount(follow_up["reviewed_additional_costs_and_tax_usd"])
+        remaining = amount(follow_up["reserved_proceeds_usd"]) - principal - stress - additional
+        if remaining < 0:
+            raise ValueError("linked_proceeds_below_all_in_entry")
+        follow_up.update(entry_cost_stress_usd=usd(stress), reserved_proceeds_after_costs_usd=usd(remaining))
         follow_up["summary"] = (f"Remaining {follow_up['proposal']['incumbent']} exposure after the recorded sale "
             f"is {shares(follow_up['remaining_incumbent_shares'])}. A fresh conditional draft covers "
-            f"{shares(row['shares'])} of {ticker}. Any unused proceeds remain in cash.")
+            f"{shares(row['shares'])} of {ticker}. After ${stress:,.2f} purchase cost stress and "
+            f"${additional:,.2f} reviewed extra costs and tax, ${remaining:,.2f} of reserved funds would remain in cash.")
     else:
+        if {"advantage_lost_after_fill_or_repricing", "advantage_lost_at_final_quantity"}.intersection(follow_up["blockers"]):
+            follow_up["summary"] += " The switch no longer improves every scenario after costs and tax."
+        if follow_up["reserved_proceeds_usd"]:
+            follow_up["summary"] += (f" ${follow_up['reserved_proceeds_usd']:,.2f} of verified proceeds "
+                                     "remain reserved for this review.")
         follow_up["blockers"] = sorted(set(follow_up["blockers"] + (row.get("blockers") or ["fresh_canonical_entry_not_eligible"])))

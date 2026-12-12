@@ -196,7 +196,7 @@ def view(decision, root, current):
     outside = [r for r in decision.get("research_opportunities", {}).get("decision_candidates", [])
                if r["ticker"] not in APPROVED_CANDIDATE_TICKERS and r["ticker"] not in held]
     attempts = {}
-    if any(r["state"] == "eligibility_review" for r in outside):
+    if any(r["state"] == "eligibility_review" or r.get("assessment_at") for r in outside):
         try:
             attempts = {r["ticker"]: r for r in retained(root, data / "market_data_snapshot.csv")}
         except ERRORS:
@@ -211,13 +211,19 @@ def view(decision, root, current):
                    eligible_quantity=0, capital_authority=False)
         if candidate.get("instrument_kind") != "stock":
             row.update(status="rejected", reason="independent_common_stock_identity_required")
-        elif candidate["state"] == "eligibility_review":
-            row.update(reason="awaiting_next_primary_market_refresh")
-            receipt = attempts.get(ticker, attempts.get(None))
+        elif candidate["state"] == "eligibility_review" or candidate.get("assessment_at"):
+            active = candidate["state"] == "eligibility_review"
+            if active:
+                row.update(reason="awaiting_next_primary_market_refresh")
+            receipt = attempts.get(ticker, attempts.get(None) if active else None)
             if receipt and (not receipt.get("ticker") or receipt.get("opportunity_id") == candidate.get("opportunity_id")
                             and receipt.get("requested_at") == candidate.get("assessment_at")):
                 row.update({k: v for k, v in receipt.items() if k != "ticker"})
-                if row["status"] == "priced" and (row["market_session"] != str(latest_published_market_session(current))
+                # Objective work runs after pricing. A changed dossier reopens
+                # research without erasing this close or renewing the request.
+                if not active:
+                    row.update(status="pending", reason="issuer_reassessment_required")
+                if receipt["status"] == "priced" and (row["market_session"] != str(latest_published_market_session(current))
                         or current >= aware(row["next_review_at"])):
                     row.update(status="pending", reason="price_or_assessment_expired")
         result.append(row)

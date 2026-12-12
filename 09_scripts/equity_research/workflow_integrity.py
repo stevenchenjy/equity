@@ -418,6 +418,8 @@ def validate_published_workflow(decision: dict[str, Any], *, root: Path, current
     if decision.get("capital_decision"):
         from capital_decision import validate as validate_capital_decision
         validate_capital_decision(decision["capital_decision"], root=root, current=current)
+        from paired_research import validate_published_pairs
+        validate_published_pairs(decision, root, current)
     contract = decision.get("workflow_integrity")
     if contract is None:
         return  # Dated legacy artifacts retain their original validation path.

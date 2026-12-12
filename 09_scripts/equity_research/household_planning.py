@@ -68,12 +68,71 @@ def allocation_gaps(total, core, stocks, core_pct, stock_pct):
     return _cash(max(Decimal(0), gap)), _cash(max(Decimal(0), room))
 
 
-def _observed(root, current, manifest):
+def _cash_matches(root, current, approval, chase, state, ledger):
+    """Reconcile gross planning cash. This grants no buying power or settlement evidence."""
+    balances = chase["balances_usd"]
+    gross = _amount(balances["cash_and_sweep_funds"])
+    available = _amount(balances["cash_available_to_trade"])
+    committed = _amount(balances.get("committed_to_open_orders", 0))
+    if _amount(state["cash_available"]) != gross or gross != available + committed:
+        return False
+    if not committed:
+        return True
+
+    from held_position_risk import _bound_order_observation
+    from tactical_review import review_open_orders
+
+    try:
+        orders = json.loads((root / "05_risk_and_positions/current_open_orders.local.json").read_bytes())
+        eastern = ZoneInfo("America/New_York")
+        day = current.astimezone(eastern).date()
+        source = chase["source"]
+        stamps = (source["positions_and_balances_reported_asof_et"],
+                  source.get("order_status_reported_asof_et", source.get("order_list_reported_asof_et")),
+                  orders["as_of"], state["last_updated"])
+        if any(_clock(stamp, approval).astimezone(eastern).date() != day for stamp in stamps):
+            return False
+        path = orders["current_inventory_observation"]["source"]["path"]
+        if not path.startswith("06_execution_records/dashboard_feedback.local/observations/"):
+            return False
+        held = [dict(ticker=symbol, current_shares=qty) for symbol, qty in ledger.items()]
+        review = review_open_orders(orders, current, day, held)
+        observation = _bound_order_observation(root, orders, review, current)
+        if not observation or review["ticker_blockers"]:
+            return False
+        # Require the retained complete account receipt and every ticket identity.
+        # The reviewed rows separately bind limits, remainders, status and expiry.
+        raw = (root / path).read_bytes()
+        if sha256(raw).hexdigest() != observation["source"]["sha256"]:
+            return False
+        receipt = json.loads(raw)
+        feedback = receipt["feedback"]
+        shown = observation["orders_shown"]
+        ticket_ids = sorted(row["order_id"] for row in shown)
+        buys = [row for row in shown if row["side"] == "buy"]
+        if any(row["order_type"].upper() != "LIMIT" or row["status"] not in
+               {"open", "partial_fill", "partially_filled"} for row in buys):
+            return False
+        exact = sum(_amount(row["limit_price"]) * _amount(row["remaining_quantity"]) for row in buys)
+        inventory = {row["ticker"]: _amount(row["shares"]) for row in feedback["holdings"]}
+        return (receipt["observed_at"] == observation["as_of"] == state["last_updated"]
+                and feedback["status"] == "account" and feedback["date"] == day.isoformat()
+                and len(inventory) == len(feedback["holdings"]) and inventory == ledger
+                and feedback["account_observed"] is True and feedback["inventory_complete"] is True
+                and feedback["orders_match"] is True and feedback["no_open_orders"] is False
+                and sorted(feedback["observed_order_ids"]) == ticket_ids
+                and _amount(feedback["cash"]) == gross
+                and committed == exact == _amount(review["cash_reservation_usd"]))
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, InvalidOperation):
+        return False
+
+
+def _observed(root, current, manifest, assets_root):
     _check(manifest["schema_version"] == "equity_household_planning_input_v1", "household_manifest_invalid")
     path, digest = manifest["broker_observation_path"], manifest["broker_observation_sha256"]
     _check(isinstance(digest, str) and re.fullmatch("[0-9a-f]{64}", digest)
            and path == str(SOURCE_DIR / (digest + ".json")), "household_source_binding_invalid")
-    raw = (root / path).read_bytes()
+    raw = (assets_root / path).read_bytes()
     _check(sha256(raw).hexdigest() == digest, "household_broker_observation_changed")
     observation = json.loads(raw)
     _check(observation["schema"] == "private_brokerage_observation_v1", "household_observation_invalid")
@@ -122,7 +181,7 @@ def _observed(root, current, manifest):
         records = list(csv.DictReader(stream))
     ledger = {r["ticker"]: _amount(r["shares_optional"]) for r in records}
     same_chase = (len(ledger) == len(records) and ledger == {s: q for s, (q, _) in c.items()}
-                  and _amount(state["cash_available"]) == _amount(balances["cash_available_to_trade"]))
+                  and _cash_matches(root, current, approval, chase, state, ledger))
     gap, room = allocation_gaps(household_total, core, stocks, core_pct, stock_pct)
     return dict(schema_version=SCHEMA, status="observed", observed_at=manifest["observed_at"],
                 broker_observation_sha256=digest, chase_observation_at=chase_time, moomoo_observed_at=moomoo_time,
@@ -137,9 +196,10 @@ def _observed(root, current, manifest):
                 positions=rows)
 
 
-def planning_context(root: Path, current: datetime):
+def planning_context(root: Path, current: datetime, *, assets_root: Path | None = None):
     """Return only source-verified observations or a scoped unavailable result."""
-    path = root / MANIFEST
+    assets_root = assets_root or root
+    path = assets_root / MANIFEST
     try:
         config_path = root / CONFIG
         config = json.loads(config_path.read_bytes()).get("account", {}) if config_path.is_file() else {}
@@ -149,7 +209,7 @@ def planning_context(root: Path, current: datetime):
             if not config.get("household_planning_required"):
                 return None
             raise ValueError("household_manifest_missing")
-        return _observed(root, current, json.loads(path.read_bytes()))
+        return _observed(root, current, json.loads(path.read_bytes()), assets_root)
     except (OSError, ValueError, KeyError, TypeError, AttributeError, InvalidOperation) as exc:
         code = str(exc) if isinstance(exc, ValueError) and str(exc).startswith("household_") else "household_input_unverified"
         return dict(schema_version=SCHEMA, status="unavailable", reason=code)

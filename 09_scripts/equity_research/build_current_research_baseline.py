@@ -219,7 +219,10 @@ def main() -> int:
         # Until source-bound interpretation exists, both good and adverse news
         # remain neutral in conviction and trigger the separate event review.
         catalyst_score = 5.0
-        theme = universe.get(ticker, {}).get("theme", "Current holding") or "Current holding"
+        theme = universe.get(ticker, {}).get("theme") or ("Current holding" if ticker in held else "Unclassified")
+        filing = ("SEC companyfacts not applicable to this fund" if is_benchmark else
+                  f"SEC companyfacts refreshed {fundamental['fetched_at']}" if fundamental.get("fetched_at") else
+                  "SEC companyfacts unavailable for this issuer")
         position = position_rows.get(ticker, {})
         role = (
             "current_position" if ticker in held and (not is_benchmark or is_core_allocation_ticker(ticker)) else
@@ -246,7 +249,7 @@ def main() -> int:
                 "company_valuation_not_applicable_to_etf; allocation_policy_and_portfolio_checks_required"
                 if is_benchmark else "deterministic_source_bound_valuation_follows_this_step"
             ),
-            "filing_check": f"SEC companyfacts refreshed {fundamental.get('fetched_at', 'not_applicable_to_etf')}",
+            "filing_check": filing,
             "earnings_check": f"revenue_yoy_pct={fundamental.get('revenue_yoy_pct') or 'unavailable'}; net_margin_pct={fundamental.get('net_margin_pct') or 'unavailable'}",
             "news_check": "new_material_official_filing" if ticker in material_today else "no_new_material_official_filing_detected",
             "technical_check": f"completed_session={expected_session}; deterministic_market_score={market_score:.2f}",
@@ -256,7 +259,9 @@ def main() -> int:
             "recommendation_label": recommendation,
             "recommendation_confidence": "medium_high" if fundamental.get("data_quality") == "ok" or is_benchmark else "medium",
             "human_action_required": "no",
-            "notes": "Generated from the current completed close, current SEC evidence, and current local position truth; no stale C5 narrative used.",
+            "notes": ("Current completed close and local positions only. Company financial evidence is missing."
+                      if not is_benchmark and not fundamental.get("fetched_at") else
+                      "Generated from the current completed close, current SEC evidence, and current local position truth; no stale C5 narrative used."),
             "business_quality_score": f"{business_score:.1f}",
             "earnings_revenue_trend_score": f"{earnings_score:.1f}",
             "valuation_reasonableness_score": "4.0",
