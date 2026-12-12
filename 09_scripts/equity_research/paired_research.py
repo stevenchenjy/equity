@@ -13,7 +13,8 @@ import json
 
 from daily_common import ET, last_completed_market_session, sha256_file
 from investment_plans import stamp
-from portfolio_comparison import COST, SCENARIOS, amount, usd
+from portfolio_comparison import (COST, REVIEW_OUTCOMES, SCENARIO_POLICY, SCENARIOS, amount,
+                                  scenario_conclusion, scenario_differences, usd)
 from thesis_evidence import _inside
 from valuation_input_bundle import _verified_source, validate_and_materialize_bundle
 
@@ -127,11 +128,10 @@ def matched(old, new, shares):
         keep = qty * amount(old["scenario_prices"][name])
         switch = units * amount(new["scenario_prices"][name])
         outcomes[name] = dict(retain_usd=usd(keep), switch_usd=usd(switch), difference_usd=usd(switch-keep))
-    differences = [v["difference_usd"] for v in outcomes.values()]
-    outcome = ("retain_over_switch" if max(differences) < 0 else
-               "challenger_for_review" if min(differences) > 0 else "no_consistent_advantage")
+    outcome = scenario_conclusion(outcomes)
     return dict(incumbent=old, challenger=new, capital_usd=usd(capital), recorded_shares=float(qty),
                 cost_stress_bps_per_leg=int(COST*10000), outcomes=outcomes, conclusion=outcome,
+                **({"scenario_policy": SCENARIO_POLICY} if outcome in REVIEW_OUTCOMES else {}),
                 both_below_price=all(c["scenario_prices"]["bull"] < c["price"] for c in (old,new)),
                 whole_share_switch_possible=bool(int(qty)*amount(old["price"])*(1-COST) >= amount(new["price"])*(1+COST)),
                 probabilities=None, tax_effect="unknown_excluded", funded_shares=0, capital_authority=False,
@@ -180,18 +180,23 @@ def validate_published_pairs(decision, root, current):
 def lines(pair):
     a,b = pair["incumbent"],pair["challenger"]
     label = {"retain_over_switch":"Retain in this comparison", "challenger_for_review":"Review the challenger",
-             "no_consistent_advantage":"No consistent advantage"}[pair["conclusion"]]
+             "no_consistent_advantage":"No consistent advantage", "mixed_tradeoff":"Mixed tradeoff",
+             "review_required":"Tied scenario, review required"}[pair["conclusion"]]
     text = (f"{a['ticker']} vs {b['ticker']} · {label}. {a['session']} research closes "
             f"${a['price']:.2f} and ${b['price']:.2f}. For ${pair['capital_usd']:.2f} at a "
             f"{a['horizon_years']}-year, {a['annual_hurdle']:.0%} hurdle, discounted bear, base and bull values are ")
     def values(k):
         return " / ".join(f"${pair['outcomes'][name][k]:.2f}" for name in SCENARIOS)
     text += f"{values('retain_usd')} vs {values('switch_usd')} after {COST:.1%} per switch leg."
+    if pair["conclusion"] in REVIEW_OUTCOMES:
+        text += (f" Compared with keeping {a['ticker']}, the switch changes value by "
+                 f"{scenario_differences(pair['outcomes'])}. {pair['scenario_policy']}")
     if pair["both_below_price"]:
         text += " Even the bull cases fall short of both prices."
     if not pair["whole_share_switch_possible"]:
         text += " The holding cannot fund a whole-share switch."
     if not (a["issuer_news_complete"] and b["issuer_news_complete"]):
         text += " News review incomplete."
-    text += " Research only. Probabilities and taxes unknown."
+    text += (" Research only. Tax impact unknown." if pair["conclusion"] in REVIEW_OUTCOMES
+             else " Research only. Probabilities and taxes unknown.")
     return text

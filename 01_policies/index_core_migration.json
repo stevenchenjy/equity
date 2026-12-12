@@ -1,6 +1,6 @@
 {
   "schema": "equity_index_core_review_v1",
-  "status": "proposal_only",
+  "status": "allocation_authorized_existing_delivery_windows_retained",
   "prior": {
     "allocation_policy_version": "owner-index-core-spy-qqqm-20261019",
     "core_allocation_tickers": ["SPY", "QQQM"],

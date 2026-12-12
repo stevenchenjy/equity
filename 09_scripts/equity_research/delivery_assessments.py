@@ -141,6 +141,53 @@ def _priority_meaning(entries):
         'next_step': ' '.join(e['next_step'].split())} for e in entries]
 
 
+def _validate_reviewed_event(entry, *, root, reviewed, retained=False):
+    """Bind the analyst's selection to the issuer and actual retained event."""
+    if 'material_event' not in entry:
+        return
+    event = entry['material_event']
+    require(isinstance(event, dict) and set(event) == {'event_id', 'source_sha256', 'assumption', 'materiality'}
+            and all(isinstance(value, str) for value in event.values())
+            and HEX.fullmatch(event['source_sha256'])
+            and event['materiality'] in {'informational', 'material', 'critical'}
+            and event['assumption'] in {'customer_credit', 'customer_concentration', 'revenue_growth',
+                'unit_economics', 'cash_conversion', 'balance_sheet', 'capital_structure', 'valuation',
+                'earnings_expectations', 'guidance', 'regulatory_risk', 'business_model'}
+            and len((entry['reason'] + ' ' + entry['next_step']).split()) <= 65,
+            'priority_event_selector_invalid')
+    sources = [s for s in entry['sources'] if s['sha256'] == event['source_sha256']]
+    require(len(sources) == 1, 'priority_event_source_unbound')
+    source, ticker, identity = sources[0], entry['ticker'], event['event_id']
+    raw = inside(root, source['path']).read_bytes()
+    require(hashlib.sha256(raw).hexdigest() == source['sha256'], 'priority_event_source_changed')
+    # For a filing, the issuer's accession survives a new local byte encoding.
+    if retained:
+        require(source['path'] == str(PRIORITY_BASE / 'inputs' / source['sha256']),
+                'priority_event_not_retained')
+    locator = source.get('original_locator') if retained else source['path']
+    if re.fullmatch(r'[0-9]{10}-[0-9]{2}-[0-9]{6}', identity):
+        require(isinstance(locator, str) and '..' not in Path(locator).parts and raw.strip()
+                and locator.startswith('02_filings/issuer_filings/' + ticker + '/' + identity + '/')
+                and locator.endswith('/primary_document.raw'), 'priority_filing_event_unbound')
+        return
+    require(HEX.fullmatch(identity), 'priority_event_identity_invalid')
+    document = json.loads(raw)
+    require(locator == '03_source_data/equity_research/official_news_events.local.json'
+            and isinstance(document, dict) and document.get('schema_version') == 'phase5r_official_news_events_v1'
+            and isinstance(document.get('events'), list), 'priority_event_document_invalid')
+    matches = [r for r in document.get('events', []) if isinstance(r, dict)
+               and r.get('ticker') == ticker and r.get('event_id') == identity]
+    require(len(matches) == 1, 'priority_issuer_event_unbound')
+    row = matches[0]
+    from thesis_evidence import substantive_news
+    require(row.get('source_type') == 'official_issuer_announcement'
+            and row.get('review_required') is True and row.get('title') and substantive_news(row)
+            and isinstance(row.get('url'), str) and row['url'].startswith('https://')
+            and hashlib.sha256((ticker + '\n' + row['url']).encode()).hexdigest() == identity
+            and aware(row['published_at']) <= aware(source['available_at']) <= reviewed,
+            'priority_issuer_event_invalid')
+
+
 def _priority_store(root: Path, current: datetime) -> dict:
     value = read_json(root / STORE_REL, {'schema_version': 'equity_priority_review_store_v1',
         'records': [], **AUTHORITY})
@@ -156,6 +203,7 @@ def _priority_store(root: Path, current: datetime) -> dict:
         require(aware(record['reviewed_at']) <= stamp, 'priority_history_clock_invalid')
         for entry in record['entries']:
             validate_receipts(entry['sources'], root=root, current=aware(record['reviewed_at']))
+            _validate_reviewed_event(entry, root=root, reviewed=aware(record['reviewed_at']), retained=True)
         previous, last = record['record_sha256'], stamp
     return value
 
@@ -182,6 +230,7 @@ def validate_priority_proposal(root: Path, proposal: dict, *, current: datetime)
             from held_research_followthrough import validate_held_review
             validate_held_review(entry)
         validate_receipts(entry.get('sources'), root=root, current=reviewed)
+        _validate_reviewed_event(entry, root=root, reviewed=reviewed)
     require(HEX.fullmatch(str(proposal.get('basis_decision_sha256', '')))
         and sha256_file(root / DECISION_REL) == proposal['basis_decision_sha256'], 'priority_basis_decision_changed')
     priority_input_bindings(root, current=current)

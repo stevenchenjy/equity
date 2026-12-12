@@ -13,7 +13,10 @@ from opportunity_contract import inside
 # Flag presentation issues. Never try to repair or rescale financial numbers.
 _JOINED = re.compile(
     r"\b(?:[A-Za-z]{4,}|FCF|SBC|at|to|of|by|in|on|as|or)(?=\d)"
-    r"|\d(?=[a-z]{3,}\b|[BMT]SBC\b)|(?-i:[a-z]{3,}(?=[A-Z][a-z]{2,}))"
+    r"|\d(?=[a-z]{3,}\b|[BMT]SBC\b)"
+    # A change of case alone is normal in issuer names. Match fused date
+    # fragments such as ExistingOctober-quarter without a brand allowlist.
+    r"|(?-i:[a-z](?:January|February|March|April|May|June|July|August|September|October|November|December)\b)"
     r"|\b(?:asset|system|customer|recovery|price|share|owner|cash|risk|entry|position|annual|actual)"
     r"(?:cash|funding|economics|terms|limits?|review|assumptions?|issuance|growth|ownership|orders?)\b"
     r"|\b(?:the|an|a)\d+\b", re.I)
@@ -157,7 +160,11 @@ def _signals(decision, tasks):
             sorted([[x.get("kind"), x.get("reference"), x.get("direction")] for x in observed], key=str)]
     if decision.get("held_position_risk", {}).get("inventory_available") is False:
         risk["Inventory"] = ["UNVERIFIED", None, []]
+    events = {row["ticker"]: [event["event_id"], event["assumption"], event["materiality"]]
+              for row in _priorities(decision) if (event := row.get("material_event"))
+              and event["materiality"] in {"material", "critical"}}
     return {
+        **({"material_events": events} if events else {}),
         "priority": {e["ticker"]: e.get("judgment", "routine") for e in _priorities(decision)},
         "risk": risk,
         "tasks": {t["id"]: [t.get(k) for k in ("kind", "status", "ticker", "side", "remaining", "limit", "quantity")]
@@ -184,6 +191,9 @@ def material_changes(before, after, *, root=None):
     basis = after.get("analyst_priority_review", {}).get("change_basis")
     priority = [k for k in changed("priority") if basis != "unchanged_review" and
                 (new["priority"][k] != "routine" or basis in {"risk_reassessment", "source_bound_event_change"})]
+    if basis != "unchanged_review":
+        priority = sorted(set(priority) | {ticker for ticker, event in new.get("material_events", {}).items()
+                          if old.get("material_events", {}).get(ticker) != event})
     prior = {r["ticker"]: r for r in _actions(before)}
     current = {r["ticker"]: r for r in _actions(after)}
     result = dict(changed_priority_tickers=priority, changed_risk_tickers=changed("risk"),
@@ -321,7 +331,8 @@ def _capital_lines(decision):
         "cash_or_core": "The comparison favors available cash or the Index Core.",
         "add_review": "The evidence supports reviewing an addition.",
     }.get(preference, "The portfolio comparison requires review.")
-    lines = [lead]
+    from portfolio_comparison import review_lines
+    lines = [lead, *review_lines(comparison)]
     if comparison.get("research_comparisons"):
         from paired_research import lines as paired_lines
         lines.extend(paired_lines(pair) for pair in comparison["research_comparisons"])
@@ -355,6 +366,9 @@ def _priority_lines(decision, changes):
         ticker = row["ticker"]
         if changes is not None and ticker not in changes["changed_priority_tickers"]:
             continue
+        event = summary["signals"].get("material_events", {}).get(ticker)
+        if event:
+            lines.append(f"{ticker} · {event[2].capitalize()} development affecting {event[1].replace('_', ' ')}.")
         if ticker in summary["presentation_issues"] or len((row["reason"] + " " + row["next_step"]).split()) > 65:
             if changes is not None and ticker in holdings and ticker not in changes["changed_risk_tickers"]:
                 lines.extend(_holding_lines(holdings[ticker]))

@@ -128,8 +128,49 @@ class ComparisonTests(unittest.TestCase):
         return dict(ticker="ABC", side="sell", order_id="bound-sale", quantity=2, remaining_quantity=2,
             order_type="LIMIT", limit_price=100, time_in_force="DAY", session_date="2026-09-23", status="open")
 
-    def test_economic_failure_incomplete_and_incomparable_horizon(self):
+    def test_split_sensitivities_remain_visible_without_funding_a_switch(self):
+        from _support import visible_html_text
+        from decision_summary import build_summary, summary_markdown
+        from email_brief import render_email
+        self.projections["TEST"]["scenario_prices"] = dict(bear=80, base=145, bull=185)
+        c = self.build()
+        self.assertEqual(c["portfolio_preference"], "mixed_tradeoff")
+        self.assertTrue(all(c["investment_cases"][k]["judgment"] == "supported" for k in ("ABC", "TEST")))
+        pair, = c["comparisons"]
+        self.assertEqual(pair["status"], "mixed_tradeoff")
+        self.assertEqual([pair["outcomes"][k]["difference_usd"] for k in ("bear", "base", "bull")],
+                         [-11.5, 23.5, 33.5])
+        self.assertEqual((pair["sale_shares"], pair["conditional_shares"], pair["residual_cash_usd"]), (2, 1, 98.5))
+        self.assertEqual(c["proposals"], [])
+        self.assertTrue(all(not r["order_draft"] and not r["shares"] for r in self.d["capital_decision"]["decisions"]))
+        self.d["decision_summary"] = build_summary(self.d, root=self.root)
+        subject, plain, html = render_email(self.d)
+        self.assertIn("mixed tradeoff", subject.lower())
+        for body in (summary_markdown(self.d), plain, visible_html_text(html)):
+            self.assertIn("bear -$11.50, base +$23.50, bull +$33.50", body)
+            self.assertIn("2 shares of ABC", body)
+            self.assertIn("1 share of TEST", body)
+            self.assertIn("$98.50 in cash after 0.5% per leg", body)
+            self.assertIn("verified settled cash", body)
+            self.assertIn(c["scenario_policy"], body)
+            self.assertNotIn("Retaining the current exposure is favored", body)
+
+    def test_tie_or_other_eligible_pair_cannot_erase_a_split_comparison(self):
+        self.projections["ABC"]["scenario_prices"]["bull"] = 139.25
+        c = self.build()
+        self.assertEqual(c["portfolio_preference"], "review_required")
+        self.assertFalse(c["proposals"])
+        self.add_competing_candidate()
         self.projections["ABC"]["scenario_prices"]["bull"] = 180
+        self.projections["OTHER"]["scenario_prices"] = dict(bear=97, base=160, bull=300)
+        c = self.build()
+        self.assertEqual(c["portfolio_preference"], "conditional_replacement")
+        self.assertEqual([p["challenger"] for p in c["proposals"]], ["OTHER"])
+        self.assertEqual({p["challenger"]:p["status"] for p in c["comparisons"]},
+                         {"TEST": "mixed_tradeoff", "OTHER": "selected"})
+
+    def test_economic_failure_incomplete_and_incomparable_horizon(self):
+        self.projections["ABC"]["scenario_prices"] = dict(bear=99, base=130, bull=180)
         self.assertEqual(self.build()["portfolio_preference"], "retain")
         self.projections["TEST"]["horizon"] = "FY2030"
         self.assertIn("ABC/TEST:different_horizons", self.build()["blockers"])

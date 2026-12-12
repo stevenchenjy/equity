@@ -261,3 +261,4 @@ graphify-out/reflections/
 04_research/company_research/recommendation_outcome_versions.local/
 # Temporary proof work for registered swing readers on external data volumes.
 /03_source_data/equity_research/swing_replay_scratch.local/
+/00_project_control/run_logs/assignment_policy.local/

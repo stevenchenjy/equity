@@ -14,6 +14,10 @@ from workflow_integrity import company_review_complete
 
 SCHEMA = "equity_portfolio_comparison_v1"
 SCENARIOS = ("bear", "base", "bull")
+REVIEW_OUTCOMES = {"mixed_tradeoff", "review_required"}
+SCENARIO_POLICY = ("The current policy requires a switch to improve all three scenarios after costs. "
+                   "A split or tie requires review. Weigh downside tolerance and the evidence for each scenario. "
+                   "Scenario probabilities are unknown.")
 # Proposed review stress, not observed brokerage costs or a policy threshold.
 COST = Decimal("0.005")
 CENT = Decimal(".01")
@@ -96,6 +100,51 @@ def investment_cases(decision, rows, current):
     return cases
 
 
+def scenario_conclusion(outcomes):
+    """Classify the signed switch-minus-retain differences at displayed precision."""
+    differences = [outcomes[k]["difference_usd"] for k in SCENARIOS]
+    low, high = min(differences), max(differences)
+    if low > 0:
+        return "challenger_for_review"
+    if high < 0:
+        return "retain_over_switch"
+    return "mixed_tradeoff" if low < 0 < high else "review_required"
+
+
+def scenario_differences(outcomes):
+    def signed(value):
+        sign = "+" if value > 0 else "-" if value < 0 else ""
+        return f"{sign}${abs(value):,.2f}"
+    return ", ".join(f"{k} {signed(outcomes[k]['difference_usd'])}" for k in SCENARIOS)
+
+
+def review_lines(comparison):
+    """Keep each split comparison visible alongside other independent choices."""
+    lines = []
+    for pair in comparison.get("comparisons", []):
+        if pair.get("status") not in REVIEW_OUTCOMES:
+            continue
+        label = "Mixed tradeoff" if pair["status"] == "mixed_tradeoff" else "Tied scenario"
+        stress = pair["cost_stress_bps_per_leg"] / 10000
+        lines.append(f"{label} · {pair['horizon']}. A hypothetical sale of {shares(pair['sale_shares'])} of "
+                     f"{pair['incumbent']} for ${pair['capital_usd']:,.2f} would cover "
+                     f"{shares(pair['conditional_shares'])} of {pair['challenger']} and leave "
+                     f"${pair['residual_cash_usd']:,.2f} in cash after {stress:.1%} per leg. "
+                     f"Compared with keeping {pair['incumbent']}, the switch changes value by "
+                     f"{scenario_differences(pair['outcomes'])}.")
+    if lines:
+        lines.append("This comparison funds zero shares. A purchase requires a confirmed sale, verified settled cash "
+                     "and a fresh review of price, evidence, taxes and exposure.")
+    follow = comparison.get("follow_up") or {}
+    terms = follow.get("current_comparison")
+    if terms and scenario_conclusion(terms["outcomes"]) in REVIEW_OUTCOMES:
+        lines.append("The updated switch has no consistent advantage. Switch minus retain using recorded net proceeds "
+                     f"and purchase stress is {scenario_differences(terms['outcomes'])} before additional costs and tax.")
+    if lines:
+        lines.append(comparison.get("scenario_policy", SCENARIO_POLICY))
+    return lines
+
+
 def comparison_terms(incumbent, challenger, sale_shares, buy_shares, *, net_proceeds=None):
     """Compare equal initial dollars. Uninvested residual stays in cash at par."""
     total = amount(incumbent["price"]) * sale_shares
@@ -110,8 +159,10 @@ def comparison_terms(incumbent, challenger, sale_shares, buy_shares, *, net_proc
         switch = amount(challenger["scenario_prices"][label]) * buy_shares + remainder
         outcomes[label] = dict(retain_usd=usd(retain), replace_usd=usd(switch),
                                difference_usd=usd(switch - retain))
+    bps = COST * 10000
     return dict(capital_usd=usd(total), residual_cash_usd=usd(remainder),
-                cost_stress_bps_per_leg=50, net_sale_usd=usd(received), purchase_usd=usd(spent),
+                cost_stress_bps_per_leg=int(bps) if bps == int(bps) else float(bps),
+                net_sale_usd=usd(received), purchase_usd=usd(spent),
                 outcomes=outcomes, minimum_advantage_usd=min(v["difference_usd"] for v in outcomes.values()))
 
 
@@ -241,20 +292,26 @@ def _compare(decision, capital, current, cases, policy, secondary, follow_up, or
             bought = price * quantity
             after = {**values, old: values[old] - sold, name: values.get(name, 0) + bought}
             after_total = total - (sold + bought)*COST
-            dominated = terms["minimum_advantage_usd"] > 0
+            conclusion = scenario_conclusion(terms["outcomes"])
             reason = None
-            if not dominated:
-                reason = "no_advantage_across_all_matched_scenarios_after_costs"
+            if conclusion in REVIEW_OUTCOMES:
+                reason = "scenario_tradeoff_requires_review"
+            elif conclusion == "retain_over_switch":
+                reason = "incumbent_ahead_in_all_matched_scenarios_after_costs"
             elif core < floor or stocks - sold + bought > after_total * amount(policy["stock_maximum_pct"]) / 100:
                 reason = "combined_core_or_aggregate_stock_constraint"
             elif after[name] > after_total * target / 100:
                 reason = "combined_target_exceeded_after_costs"
             elif capital.get("global_blockers") or "combined_account_marks_unverified" in blocks:
                 reason = "portfolio_or_account_integrity_unverified"
+            status = conclusion
+            if conclusion == "retain_over_switch":
+                status = "retain"
+            elif conclusion == "challenger_for_review":
+                status = "blocked" if reason else "candidate"
             pair = dict(incumbent=old, challenger=name, sale_shares=count, conditional_shares=quantity,
                         horizon=case["horizon"], session=case["session"], **terms,
-                        status="retain" if not dominated else "blocked" if reason else "candidate",
-                        blocker=reason)
+                        status=status, blocker=reason)
             pairs.append(pair)
             if reason:
                 continue
@@ -301,8 +358,13 @@ def _compare(decision, capital, current, cases, policy, secondary, follow_up, or
         preference, text = "add_review", "A separately funded addition has a conditional draft. No assumed sale proceeds are included."
     elif core < floor and not capital.get("global_blockers"):
         preference, text = "cash_or_core", "Core is below its floor. Check whole-share restoration before increasing stock exposure."
+    elif any(p["status"] in REVIEW_OUTCOMES for p in pairs):
+        mixed = any(p["status"] == "mixed_tradeoff" for p in pairs)
+        preference = "mixed_tradeoff" if mixed else "review_required"
+        text = ("The scenarios favor different choices." if mixed else "At least one scenario is tied.") + (
+            " Review the tradeoff before considering a switch. No replacement is proposed.")
     elif pairs and active <= complete.keys() and all(p["status"] == "retain" for p in pairs):
-        preference, text = "retain", "Retaining the current exposure is favored. No replacement improved all three scenarios after costs."
+        preference, text = "retain", "Retaining the current exposure leads in all three scenarios after costs."
     else:
         preference, text = "incomplete", "The available evidence does not establish a supported replacement. Keep unused cash uncommitted pending review."
         if not complete:
@@ -325,7 +387,7 @@ def compare(decision, capital, *, current, cases, policy, secondary, follow_up=N
         result = dict(portfolio_preference="incomplete", blockers=[f"comparison_inputs_unverified:{error}"],
                       summary="Comparable portfolio marks, policy or reviewed assumptions are missing.",
                       completed_comparisons=0, comparisons=[], proposals=[], cash_alternatives=[])
-    result.update(schema_version=SCHEMA, investment_cases=cases, follow_up=follow_up,
+    result.update(schema_version=SCHEMA, investment_cases=cases, follow_up=follow_up, scenario_policy=SCENARIO_POLICY,
                   execution_readiness="independent_conditional_draft" if any(r.get("order_draft") for r in capital.get("decisions", [])) else "no_funded_draft",
                   interpretation="Matched bear, base and bull sensitivities at one completed close. Probabilities unknown. No expected return inferred.",
                   automatic_action_allowed=False)

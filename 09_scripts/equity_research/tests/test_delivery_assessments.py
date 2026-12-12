@@ -188,6 +188,26 @@ class DeliveryAssessmentTests(unittest.TestCase):
         retained.write_text('corrupt primary bytes')
         self.assertEqual(delivery.priority_review_context(self.root, NOW)['status'], 'unverified')
 
+    def test_issuer_names_survive_priority_and_held_review_in_both_email_alternatives(self):
+        from decision_summary import build_summary, summary_markdown
+        from email_brief import render_email
+
+        proposal = self.priority_proposal()
+        note = "Compare CoreWeave and CrowdStrike with ServiceNow and NextEra Energy."
+        step = "Check BlackRock and DoorDash disclosures in the 10-K. The FCF example is $1.25."
+        proposal["review_summary"] = note
+        proposal["entries"][0].update(reason=note, next_step=step,
+            held_research=dict(valuation_input=step, falsifier=note, recorded_shares=1))
+        delivery.apply_priority_review(self.root, proposal, current=NOW, apply=True)
+        decision = dict(self.decision, analyst_priority_review=delivery.priority_review_context(self.root, NOW))
+        self.assertEqual(decision["analyst_priority_review"]["entries"][0]["held_research"]["valuation_input"], step)
+        decision["decision_summary"] = build_summary(decision)
+        self.assertFalse(decision["decision_summary"]["presentation_issues"])
+        _, text, html = render_email(decision)
+        for body in (text, visible_html_text(html), summary_markdown(decision)):
+            self.assertIn(note, body)
+            self.assertIn(step, body)
+
     def test_priority_prose_checked_before_writing_and_without_rewriting_units(self):
         proposal = self.priority_proposal()
         entry = proposal["entries"][0]
@@ -195,6 +215,11 @@ class DeliveryAssessmentTests(unittest.TestCase):
         entry.update(reason=note, held_research=dict(valuation_input=note, recorded_shares=1,
                                                      falsifier="Claims exceed the modeled amount."))
         for field, key, bad in ((entry, "reason", "ExistingOctober-quarter research FCF43.777B less2.088BSBC"),
+                                (entry, "reason", "ExistingOctober-quarter research"),
+                                (entry, "reason", "New verifiedDecember11sales of0.4and0.3shares leave0.3"),
+                                (entry, "next_step", "Before17:15review, reconcile any actual cancellation or fill readback"),
+                                (entry, "next_step", "Check CrowdStrike unfilled5-share125DAY"),
+                                (entry["held_research"], "valuation_input", "remaining1sharebuy320.80and"),
                                 (entry, "next_step", "**Unrendered markdown**"),
                                 (entry["held_research"], "falsifier", "Verify assetfunding and recoveryeconomics."),
                                 (entry["held_research"], "valuation_input", "The base requires forward90.52.")):

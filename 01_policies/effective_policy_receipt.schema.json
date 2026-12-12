@@ -7,7 +7,7 @@
   "required": [
     "schema", "requested", "proposed", "separate_cap_proposal", "published_revision",
     "selected_runtime_revision", "actual_job_revision", "latest_decision_generation",
-    "selected_policy", "complete", "unfinished", "config_sha256", "qualification_sha256",
+    "worker_generation", "heartbeat_revision", "selected_policy", "complete", "unfinished", "config_sha256", "qualification_sha256",
     "latest_decision_at", "job_observed_at", "effective_floor_pct", "summary"
   ],
   "$defs": {
@@ -17,7 +17,7 @@
     "percent": {"type": "number", "minimum": 0, "maximum": 100}
   },
   "properties": {
-    "schema": {"const": "equity_effective_policy_v1"},
+    "schema": {"const": "equity_effective_policy_v2"},
     "requested": {"const": {"core_minimum_pct": 15}},
     "proposed": {"const": {
       "allocation_policy_version": "index-core-spy-qqqm-review-20261211",
@@ -26,11 +26,13 @@
     }},
     "separate_cap_proposal": {"const": {"active_stock_hard_cap_pct": 85}},
     "published_revision": {"$ref": "#/$defs/revision"},
-    "selected_runtime_revision": {"$ref": "#/$defs/revision"},
+    "selected_runtime_revision": {"anyOf": [{"$ref": "#/$defs/revision"}, {"type": "null"}]},
+    "heartbeat_revision": {"anyOf": [{"$ref": "#/$defs/revision"}, {"type": "null"}]},
+    "worker_generation": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
     "actual_job_revision": {"anyOf": [{"$ref": "#/$defs/revision"}, {"type": "null"}]},
     "latest_decision_generation": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
     "selected_policy": {
-      "type": "object",
+      "type": ["object", "null"],
       "required": ["version", "core_tickers", "core_minimum_pct", "core_target_pct", "stock_target_pct", "cash_target_pct", "stock_maximum_pct"],
       "additionalProperties": false,
       "properties": {
@@ -45,8 +47,8 @@
     },
     "complete": {"type": "boolean"},
     "unfinished": {"type": "array", "items": {"type": "string", "minLength": 1}},
-    "config_sha256": {"$ref": "#/$defs/sha256"},
-    "qualification_sha256": {"$ref": "#/$defs/sha256"},
+    "config_sha256": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+    "qualification_sha256": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
     "latest_decision_at": {"anyOf": [{"$ref": "#/$defs/date"}, {"type": "null"}]},
     "job_observed_at": {"anyOf": [{"$ref": "#/$defs/date"}, {"type": "null"}]},
     "effective_floor_pct": {"anyOf": [{"$ref": "#/$defs/percent"}, {"type": "null"}]},
@@ -55,6 +57,11 @@
   "if": {"properties": {"complete": {"const": true}}},
   "then": {"properties": {
     "unfinished": {"maxItems": 0},
+    "selected_runtime_revision": {"$ref": "#/$defs/revision"},
+    "qualification_sha256": {"$ref": "#/$defs/sha256"},
+    "config_sha256": {"$ref": "#/$defs/sha256"},
+    "heartbeat_revision": {"$ref": "#/$defs/revision"},
+    "worker_generation": {"$ref": "#/$defs/sha256"},
     "actual_job_revision": {"$ref": "#/$defs/revision"},
     "latest_decision_generation": {"$ref": "#/$defs/sha256"},
     "latest_decision_at": {"$ref": "#/$defs/date"},

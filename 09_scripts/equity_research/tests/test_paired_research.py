@@ -28,7 +28,12 @@ class PairedResearchTests(unittest.TestCase):
         self.assertIn("News review incomplete", research.lines(result))
         self.assertIn("0.5% per switch leg", research.lines(result))
         self.new["scenario_prices"]["bull"] = 120
-        self.assertEqual(research.matched(self.old, self.new, .3)["conclusion"], "no_consistent_advantage")
+        mixed = research.matched(self.old, self.new, .3)
+        self.assertEqual(mixed["conclusion"], "mixed_tradeoff")
+        self.assertIn("bear -$3.03, base -$3.12, bull +$11.64", research.lines(mixed))
+        self.assertIn(mixed["scenario_policy"], research.lines(mixed))
+        self.assertFalse(mixed["capital_authority"])
+        self.assertEqual(mixed["funded_shares"], 0)
         self.new["scenario_prices"].update(bear=30, base=80)
         preferred = research.matched(self.old, self.new, .3)
         self.assertEqual(preferred["conclusion"], "challenger_for_review")

@@ -21,13 +21,13 @@
     "household_planning_required": true,
     "household_planning_effective_from": "2026-11-17T22:37:08.489394-05:00",
     "investment_horizon_years": 1,
-    "core_target_pct": 30.0,
-    "active_target_pct": 70.0,
+    "core_target_pct": 15.0,
+    "active_target_pct": 85.0,
     "cash_target_pct": 0.0,
     "single_stock_default_cap_pct": null,
     "single_stock_hard_cap_pct": null,
     "research_risk_limits": {
-      "active_stock_hard_cap_pct": 70.0,
+      "active_stock_hard_cap_pct": 85.0,
       "single_stock_default_cap_pct": null,
       "single_stock_hard_cap_pct": null
     },
@@ -78,9 +78,9 @@
     },
     "state_source": "05_risk_and_positions/current_account_state.local.json",
     "positions_source": "05_risk_and_positions/current_positions.local.csv",
-    "core_minimum_pct": 30.0,
+    "core_minimum_pct": 15.0,
     "sizing_method": "source_bound_company_allocation",
-    "allocation_policy_version": "owner-index-core-spy-qqqm-20261019",
+    "allocation_policy_version": "index-core-spy-qqqm-review-20261211",
     "core_allocation_tickers": [
       "SPY",
       "QQQM"

@@ -71,7 +71,7 @@ class EffectivePolicyTests(unittest.TestCase):
     def test_published_branch_is_never_the_job_receipt(self):
         for published, selected, job, generation, complete in (
                 ("next", "old", "old", "a", False), ("next", "next", "old", "a", False),
-                ("next", "next", "next", None, False), ("next", "next", "next", "a", True)):
+                ("next", "next", "next", None, False), ("next", "next", "next", "a", False)):
             status = reconcile(published=published, selected=selected, job=job, generation=generation,
                                policy=allocation(self.proposal), issues=[])
             self.assertEqual(status["complete"], complete)
