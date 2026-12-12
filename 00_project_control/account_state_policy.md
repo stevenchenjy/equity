@@ -5,7 +5,7 @@ Account planning authority now follows [the October 9 owner-approved local-recor
 ## Canonical Inputs
 
 - Shares, entry date, entry price, thesis, horizon, and invalidation context: `05_risk_and_positions/current_positions.local.csv`.
-- Reported account-total reference, prior value, external cash, available cash, reserve, horizon, and allocation limits: gitignored `05_risk_and_positions/current_account_state.local.json`.
+- Reported account-total reference, prior value, external cash, available cash, reserve, horizon and policy metadata: gitignored `05_risk_and_positions/current_account_state.local.json`.
 - Current prices and provenance: `03_source_data/equity_research/market_data_snapshot.csv`.
 - Current public research evidence: controlled C5 packet fields; portfolio-fit fields from the old packet are not authoritative.
 
@@ -26,16 +26,17 @@ truth or renews that plan. Predecessor archival alone is not this registration.
 ## Runtime State
 
 No dollar amount, share count, or position weight in this policy is current
-account truth. Runtime effective total is `cash_available + current shares *
-canonical close`. The reported account-total field is a reconciliation
+account truth. The account-level total is
+`cash_available + sum(current shares × canonical close)`. The reported account-total field is a reconciliation
 reference. Contribution-history fields remain provenance and can never become
 the current calculation denominator.
 
 ## Validation
 
-The account JSON must contain exactly the C9 fields, use finite non-negative
-numbers, include a timezone-aware `last_updated`, keep reserved cash at or
-below available cash, and make core/active/cash targets total 100%.
+The account JSON must contain the required C9 fields and only supported
+optional fields. Validate it with `account_common.validate_account_state`.
+Use finite non-negative numbers and a timezone-aware `last_updated`. Keep
+reserved cash at or below available cash and target weights totaling 100%.
 Contribution-history fields need not equal current equity after market movement,
 cash flows, or fees and are never silently rewritten to force equality.
 
@@ -52,25 +53,22 @@ If the local account file is absent, production fails closed. It never creates a
 
 ## Effective research allocation and risk limits
 
-Owner-approved reserve rule, 2026-09-27: there is no mandatory internal
-cash reserve. The canonical account `cash_reserved` and configuration reserve
-metadata are zero. No additional external reserve amount is recorded or added
-to investment capital. This supersedes earlier reserve requirements; historical
-snapshots retain their original values. Cash is still limited by actual funds,
-order commitments, evidence and position limits. Allocation targets are
-subject to the [maintained allocation policy](allocation_policy.md), including
-the October 19 SPY-and-QQQM amendment: 30% combined index-core minimum/baseline target, 70% aggregate stock target/maximum,
-zero cash target and no fixed single-stock cap. A target is not a direction to
-buy without evidence or a statement of current broker funds.
+Use the selected [active configuration](active_production_config.json) and
+[allocation policy](allocation_policy.md). Private account fields must pass
+the policy checks but cannot override the selected settings. The December 11
+household version sets `core_minimum_pct` and `core_target_pct` to 15 for SPY
+and QQQM together. `active_target_pct` and
+`research_risk_limits.active_stock_hard_cap_pct` are 85 in aggregate. Both
+single-stock caps are `null`, which disables the fixed name limit. Never
+coerce that value to zero, revive an old cap or invent missing settings.
 
-`account.research_risk_limits` supplies the effective research limits. Under
-the October 6 policy, `active_stock_hard_cap_pct` is 70, while
-`single_stock_default_cap_pct` and `single_stock_hard_cap_pct` are both `null`:
-null explicitly disables a fixed name limit; it is never coerced to zero or
-replaced by an archived cap. The configured core minimum and baseline target
-are 30, individual-stock target is 70, and cash target is zero. A non-null
-supported limit must be finite and internally consistent; an absent or invalid
-required policy is not permission to invent a permissive fallback.
+The cash target and mandatory internal reserve are zero. Preserve historical
+account observations and do not assume a deposit, outside reserve or buying
+power. The [household calculation](core_allocation_policy.md) includes both
+accounts and separately recorded outside assets once for strategic weights.
+Account-specific spending still depends on actual funds and commitments.
+Check household reconciliation separately from local-ledger approval and
+keep any blocker visible. A policy receipt alone cannot establish funding.
 
 Private financial records retain their actual historical values and timestamps.
 Effective policy overrides apply to research consumers without making those

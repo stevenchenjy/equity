@@ -5,13 +5,10 @@ The owner explicitly requested these four workflow changes. This document
 does not change allocation targets, risk limits, cash reserve, trading
 authority, or the experimental status of the momentum adaptation.
 
-Subsequent explicit owner approval on the same date removes the mandatory
-internal cash reserve. See `account_state_policy.md`: the reserve floor is
-zero, no additional reserve asset is recorded, and existing allocation targets
-and position risk limits remained unchanged by that September reserve change.
-The subsequent [October 6 allocation policy](allocation_policy.md) supersedes
-the earlier asset targets and fixed name cap; this workflow follows the current
-approved policy rather than preserving the old numerical profile.
+Use the [current allocation policy](allocation_policy.md) and
+[account authority](account_record_authority.md). A recorded cash estimate,
+observation age or historical completeness flag alone cannot block approved
+conditional planning. Preserve genuine contradictions and final broker checks.
 
 ## Blocker scope
 
@@ -55,9 +52,9 @@ owner review appointments are not additional automated jobs or entry windows.
 
 The existing full refresh runs the backlog step after SEC artifact collection
 and before earnings incorporation, baseline generation and valuation. It
-selects at most three issuers per run using held/reopened evidence and the
-existing fundamental research queue. Three is a processing budget, not an
-investment rule. Completed attempts and unchanged source sets are retained,
+uses the [configured objective work ceiling](objective_research_budget_20260928.md)
+for changed issuers, including held and reopened evidence. This is a
+processing budget. Completed attempts and unchanged source sets are retained,
 so lower-priority work can advance without restarting research each day.
 
 Objective completion attaches verified numerical evidence from retained
@@ -79,8 +76,8 @@ and a recorded sourced reassessment; changing purpose continues to use the
 existing position-purpose evidence requirements. Old DAY drafts and prices
 are never renewed merely by refreshing the queue.
 
-Daily artifacts show progress even when no trade qualifies. Scheduled email
-retains its current meaningful-change policy. Queue timestamps and ordinary
+Daily artifacts show progress even when no trade qualifies. The [assessment cadence](assessment_cadence.md)
+requires both trading-day briefs even without a change. Queue timestamps and ordinary
 ranking movement do not create repeat mail. A newly invalid account-wide
 order inventory remains a material gate change. Eligible core additions
 for already-held ETFs are rendered and compared from their candidate rows,

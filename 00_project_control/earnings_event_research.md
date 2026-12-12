@@ -92,9 +92,10 @@ with existing 2:1 minimum plausible reward/risk and human-only execution.
 The final decision, separate email research section and
 production status show the same source-bound event lifecycle. Research belongs
 below the actionable BUY/SELL cards. Unreviewed detections never appear as order
-instructions. The ordinary sender may recognize a newly completed, current
-event-specific advice outcome under its existing meaningful-change policy;
-bulk detections, refetch clocks and queue churn do not authorize filler email.
+instructions. Apply the [current delivery rules](daily_delivery_policy.md) to an
+event review. An admitted action or material priority change can qualify
+for a separate alert. Bulk detections, refetch clocks and queue churn
+provide no additional delivery authority.
 Delivery windows, deduplication, recipients and sending authority are unchanged.
 
 After accepted research, release mutation locks and run the existing full

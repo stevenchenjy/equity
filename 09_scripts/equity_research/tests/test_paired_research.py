@@ -56,3 +56,23 @@ class PairedResearchTests(unittest.TestCase):
             with patch.object(research, "_read", side_effect=[missing, self.old]):
                 with self.assertRaisesRegex(ValueError, "study_changed_or_expired"):
                     research.validate_published_pairs(self.data, None, None)
+
+    def test_daily_session_timestamp_is_independent_of_last_trade_clock(self):
+        from datetime import datetime
+        for session, hour in (("2026-12-11", 16), ("2026-11-27", 13)):
+            start = datetime.fromisoformat(session + "T09:30:00-05:00")
+            end = start.replace(hour=hour, minute=0).timestamp()
+            regular = dict(start=start.timestamp(), end=end)
+            meta = dict(regularMarketTime=end+3, currentTradingPeriod=dict(regular=regular))
+            valid = lambda stamp: research._session_bar(dict(meta=meta, timestamp=[stamp]), start.date())
+            self.assertTrue(valid(start.timestamp()))
+            self.assertTrue(valid(end+3))
+            self.assertFalse(valid(start.timestamp()-86400))
+            self.assertFalse(valid(start.timestamp()+1))
+            regular["start"] -= 86400
+            self.assertFalse(valid(start.timestamp()))
+            regular["start"] = start.timestamp()
+            meta["regularMarketTime"] = end-61
+            self.assertFalse(valid(start.timestamp()))
+            regular["end"] = meta["regularMarketTime"]
+            self.assertFalse(valid(start.timestamp()))

@@ -1,6 +1,12 @@
 # Equity Research — MacBook → GitHub → Mac mini workflow
 
-## Production boundary
+## Main Equity production boundary
+
+This release process governs the household pipeline. [Separate Moomoo
+installations](repository_layout.md#moomoo-services) have their own release
+manifests. The [recurring assignments](ai_operating_decision.md#recurring-assignments)
+live in Codex and verify the selected household policy at assignment start.
+Changing the source checkout does not rewrite a saved assignment.
 
 | Role | Path or service | Purpose |
 |---|---|---|
@@ -90,8 +96,8 @@ rollback leaves financial records, generated publications and delivery
 history at their current versions. If the prior code cannot safely read
 current state or cannot validate retained inputs, qualify a forward repair.
 
-Do not edit the production runtime to author code. Each production
-LaunchAgent invokes the shared wrapper:
+Do not edit the production runtime to author code. Both daily
+LaunchAgents use the shared wrapper through their configured entrypoints.
 
 ```text
 /Users/messssi/LocalRuntime/equity/09_scripts/equity_research/run_runtime_scheduler.py
@@ -249,9 +255,5 @@ remain untouched.
 The two active daily plist templates and their installer/status tooling point
 to `LocalRuntime`. Phase5R Python runtime paths derive `ROOT` from the checked
 out script location and therefore work in both authoring and runtime clones.
-Older `dailybrief`, `weeklyconviction`, `weeklycatchup`, and standalone
-`llmshadow` plist templates are under
-the recovery tag, at original paths listed in
-`11_archive/phase5r_retired_20260831/recovery_manifest.csv`. Those jobs are
-retired/uninstalled, are rejected by the active status guards, and are not
-production entrypoints.
+The [historical recovery index](../11_archive/README.md) records retired
+launchers and their original paths. They are excluded from production entrypoints.

@@ -60,9 +60,9 @@ full histories and original Nasdaq JSON responses. The original Massive
 baseline is a labelled normalized provider observation, not claimed raw HTTP
 bytes. `current.json` binds the selected immutable history and canonical CSV
 hash. It and the feed policy participate in final publication fingerprints.
-Backup reuse and market-gate composition revalidate source bindings. The
-dashboard reads the same publication and displays the backup source separately
-from dated action cards. Email provenance belongs in supporting information.
+Backup reuse and market-gate composition revalidate source bindings. Verify
+the provider and session in the current publication. Email provenance belongs
+in supporting information, separate from dated action cards.
 
 Publication stages snapshot, quality, candidate, history-sidecar and history
 pointer bytes under the existing locks. Prior bytes and a prepared receipt

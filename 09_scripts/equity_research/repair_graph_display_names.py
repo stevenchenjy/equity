@@ -34,13 +34,11 @@ OLD_HEADINGS = {
     "00_project_control/price_guidance_policy.md": "Phase 5R-C9B Price Guidance Policy",
     "00_project_control/return_objective_policy.md": "Phase 5R Long-Horizon Return Objective Policy",
     "00_project_control/sec_acceptance_index_extension_policy.md": "Phase 5R SEC Acceptance-Index Extension Policy v1",
-    "00_project_control/shadow_llm_evaluation_policy.md": "Phase 5R SHADOW_LLM Evaluation Policy",
-    "08_reviews/shadow_llm/README.md": "Phase 5R SHADOW_LLM",
 }
 LEGACY_LABEL = re.compile(r"^Phase ?5R\b")
 
 
-def plan_repair(root, graph, labels):
+def plan_repair(root, graph, labels, *, previous_graph=None):
     """Return repaired copies plus source-bound changes; never alter input objects."""
     result, named = deepcopy(graph), dict(labels)
     changes, replacements = [], {}
@@ -74,8 +72,16 @@ def plan_repair(root, graph, labels):
     for link in graph.get("links", graph.get("edges", [])):
         degree[link["source"]] += 1
         degree[link["target"]] += 1
+    # Graphify may reuse a numeric community ID after retiring its old hub.
+    # Only replace labels backed by an actual member in the prior graph
+    # and absent everywhere in the new graph, preserving custom labels.
+    retired = set()
+    if previous_graph is not None:
+        def member_titles(items):
+            return {n["label"].strip().removesuffix("()") for n in items if n.get("label")}
+        retired = member_titles(previous_graph["nodes"]) - member_titles(nodes)
     for cid, old in labels.items():
-        if not LEGACY_LABEL.match(old):
+        if not LEGACY_LABEL.match(old) and old not in retired:
             continue
         members = communities.get(str(cid), [])
         # A real historical member is supporting evidence. Never rename its title.
@@ -162,13 +168,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
     parser.add_argument("--apply", action="store_true", help="apply and regenerate the report")
+    parser.add_argument("--previous-graph", type=Path,
+                        help="identify retired member labels using the pre-update graph.json")
     args = parser.parse_args()
     root = args.root.resolve()
     out = root / "graphify-out"
     graph_path, label_path = out / "graph.json", out / ".graphify_labels.json"
     graph = json.loads(graph_path.read_text(encoding="utf-8"))
     labels = json.loads(label_path.read_text(encoding="utf-8"))
-    fixed, named, changes = plan_repair(root, graph, labels)
+    previous = (json.loads(args.previous_graph.read_text(encoding="utf-8"))
+                if args.previous_graph is not None else None)
+    fixed, named, changes = plan_repair(root, graph, labels, previous_graph=previous)
     receipt = {
         "applied": args.apply, "changes": changes,
         "node_ids_preserved": [n["id"] for n in graph["nodes"]] == [n["id"] for n in fixed["nodes"]],

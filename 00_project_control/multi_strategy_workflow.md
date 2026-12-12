@@ -26,10 +26,10 @@ method, executable entry or permission to allocate. Keep these findings in their
 own route. New production entry authority or a longer actual tactical holding
 limit requires the exact strategy/policy review and explicit owner adoption.
 
-The existing $4,000 planning basis, zero mandatory reserve, combined SPY/QQQM
-core minimum, aggregate stock maximum, absence of fixed single-name growth caps,
-numerical quality/entry/tactical limits, account authority, delivery rules and
-human-only execution remain governed by their current contracts.
+Use the [household allocation policy](allocation_policy.md) and each
+account's own available funds. Retain the existing evidence, quality, entry
+and tactical controls. The owner executes main Equity trades. None of these
+research routes modifies the separate Moomoo Pilot mandate.
 
 ## One explanation of existing decisions
 

@@ -1,15 +1,20 @@
 # Equity Research — Daily Delivery Policy
 
-## Mandatory daily briefs and intraday assessments (October 21 approval)
+## Main delivery authority
 
-Effective October 22, 2026, the owner-approved
-[assessment cadence](assessment_cadence.md) supersedes the quiet-window rule
-and the restriction of all routine mail to the two attention windows. Keep
-the full 08:45/13:45 ET reviews. Short research checks run every 90 minutes
-from 09:30 through the actual market close. The morning and afternoon windows
-each require one brief even with no action. Separately identified intraday
-action/priority alerts require a material action or source-bound analyst priority change;
-they do not require a positive allocation, and raw ranking churn stays quiet.
+The [assessment cadence](assessment_cadence.md) requires a morning and an
+afternoon brief attempt on trading days, including when no action changes.
+The installed sender owns these attempts. Full and short Codex reviews supply
+validated research. A changed action or a source-bound priority judgment
+can qualify separately for an intraday alert. A newly reviewed material
+filing or issuer announcement can change an assumption at the same judgment.
+Preserve its stable event ID, source hash, affected assumption and materiality
+under the [material event contract](decision_usefulness_review.md).
+Ranking movement, raw collection or changed wording alone stays quiet.
+
+This policy covers main delivery. The [two private watch assignments](ai_operating_decision.md#recurring-assignments)
+retain their distinct Gmail eligibility, shared episode checks and exact
+Sent verification. Neither watch can invoke this sender.
 
 The November 8, 2026 owner approval additionally permits the separately typed
 [standalone held-risk review notification](standalone_risk_review_notifications.md)
@@ -53,9 +58,9 @@ No previous successful decision, price, DAY draft or stale quantity is reused.
 The email labels this a **Limited evidence update**, separate from the action
 cards. It grants no new order authority and does not claim the research passed.
 The sender rechecks the handoff before credentials and again before a durable
-send claim. Existing meaningful-change filtering, one-message-per-window
-deduplication, unknown-send fences and final clock checks still apply. This is
-not an automatic resend or permission to send outside the owner's windows.
+send claim. Check the purpose, window, duplicate claims, uncertain attempts and
+final clock. A limited handoff never waives a gate. The separate typed
+status-only brief covers an unavailable handoff under the assessment rules.
 
 ## Same-day continuation under the owner's full-fill assumption (2026-09-28)
 
@@ -82,7 +87,7 @@ Watch/no-action messages do not create assumed trades. Narrative owner reviews,
 quantity ceilings without a complete structured draft, missing archives and
 uncertain delivery do not provide invented quantities. A later status message or
 partial correction cannot erase earlier unresolved instructions. Continuation
-metadata itself never triggers an email; the existing meaningful-change rule,
+metadata itself cannot trigger an extra email. The scheduled purposes,
 attention windows and durable delivery fences still govern sending.
 
 The actual account, positions, orders, execution reports and performance facts
@@ -96,28 +101,20 @@ fresh actual-state basis without claiming which fill caused it; all existing
 canonical evidence and risk checks still apply. No previous day's hypothetical
 fill is silently carried into today's account.
 
-## Owner attention windows (2026-09-28; first new cycle September 29)
+## Owner attention windows
 
-This section supersedes the former single after-13:30 schedule and one-normal-
-message-per-day rule. Exact prior policies/configuration are retained under
-`11_archive/schedule_before_owner_windows_20260928/`; archived settings are not
-active. Existing completed legacy calendar cycles and send receipts retain
-all original meaning and are not relabelled as missed new windows.
+The owner normally has time 09:45–10:45 and 14:45–15:20 ET. The sender
+uses the configured windows on exchange sessions.
 
-The owner normally has time 09:45–10:45 and 14:45–15:20 ET. On exchange sessions:
-
-- Morning delivery may begin at 09:30 and must pass its final preclaim clock
-  check by 10:30. It requires a fully passed current-cycle refresh, or the
-  narrowly validated limited-status handoff above, started at or after 08:00,
-  with the exact required previous-session REST data validated.
-- Afternoon delivery may begin at 14:30 and must pass the final clock check by
-  15:05. It requires its own passed refresh or limited-status handoff started
-  at or after 13:30; a morning handoff alone cannot satisfy this checkpoint.
-- Each stable window can send at most one materially changed ordinary email.
-  Unchanged evaluations consume no send-attempt budget and remain eligible for
-  later meaningful analyst updates inside that same window. A quiet window
-  closes quietly. Missing required research closes with a precise local alert;
-  it never catches up as a late evening trade instruction.
+- Morning runs from 09:30 through 10:30 ET. Check for the current-cycle
+  research handoff from 08:00 or later.
+- Afternoon runs from 14:30 through 15:05 ET. Require its own handoff from
+  13:30 or later. A morning success cannot satisfy the afternoon checkpoint.
+- Use a passed refresh or the validated limited-status path with the exact
+  required session. When a safe handoff is unavailable, follow the validated
+  status-only path. Do not reuse stale drafts or silently skip an unchanged
+  checkpoint. Each window owns one brief. Check the clock before claiming.
+  Preserve missed windows and failures. Never send a late catch-up.
 - Existing 15-minute launchd polling means these are eligible windows, not
   guaranteed arrival times. SMTP acceptance is not inbox-arrival evidence.
 - Cross-date comparison uses the latest verified durable delivery meaning.
@@ -190,11 +187,10 @@ mini, review measured capacity and restore the former 1,020/1,080-second pair
 through the same tested deployment process if supported. Do not change either
 timer independently or infer that a loaded schedule proves future execution.
 
-## Current delivery and presentation rule (2026-09-26)
+## Delivery comparison and presentation
 
-This section supersedes earlier same-calendar-day coverage and long scheduled
-email presentation requirements for the maintained workflow. The owner reported
-repeated old-format automatic emails and requested a full fix.
+Apply semantic comparison to the relevant alert or historical purpose.
+A requested review never replaces either required brief.
 
 - Preserve daily research, current plan states, eligibility and history.
   Compare notification meaning with the latest durable delivery receipt across
@@ -214,28 +210,22 @@ repeated old-format automatic emails and requested a full fix.
 - Legacy delivery receipts can be compared only using an archived decision
   whose exact bytes match the receipt's recorded SHA-256. Missing or invalid
   evidence does not suppress a message. Preserve original bodies and ledgers.
-- Current automatic messages use the same six-card layout as compact requested
-  reviews, with English summaries, dated references, held plans, order checks,
-  cash provenance, research candidates and concise risk rules. Do not append
-  the full diagnostic report or raw mixed-language thesis text. Label automatic
-  status updates separately from fresh analyst reviews. Legacy historical
-  schemas retain their renderer compatibility; production uses the maintained
-  workflow path.
+- Follow the [current presentation preferences](owner_review_preferences.md).
+  Lead with validated actions or the no-action outcome, then give the
+  relevant conditions, evidence, blockers and next check in English. Keep
+  full diagnostics in the local report. Distinguish an automated update
+  from a fresh analyst review. Preserve historical bodies and renderers.
 - Formatting repairs do not authorize a resend or a test message. Regression
   checks must use local previews and mocked SMTP.
 
 ## Eligibility
 
-The only authorized sender is `send_daily_email.py`. It requires:
-
-- `daily_decision / phase5r_daily / phase5r_daily_only`;
-- maintenance inhibit cleared only for `phase5r_daily`;
-- the ET date on or after `operational_from`;
-- a current decision artifact with truthful notification-policy fields
-  (`send_recommended=true` for ordinary/correction delivery; the explicit
-  owner-review path below also accepts a truthfully suppressed decision);
-- all broker/order boundaries set to false;
-- no existing blocking delivery state for the ET cycle.
+The main sender is `send_daily_email.py`. It verifies active state, maintenance,
+the operational date, the current payload and purpose, the applicable clock,
+the manual execution boundary and the durable ledger. Use the typed path
+for mandatory briefs, action, priority and held-risk notices. The legacy
+ordinary comparison uses `send_recommended`. Never change this flag to
+make a checkpoint, requested review or alert eligible.
 
 ## Legacy notification comparison (retained for historical validation)
 
@@ -276,43 +266,20 @@ ordinary delivery; new purpose identities still share all uncertainty fences.
   independent of this regular research cadence.
 - No catch-up is allowed before the configured operational date.
 
-## Action-email presentation (v2, 2026-09-05)
+## Rendering and historical verification
 
-`email_brief.py` renders the subject, plain text and HTML from one
-deterministic decision snapshot. This changes presentation, not portfolio
-decisions, eligibility, thresholds, stability, scheduling or recipients.
-
-- Lead with a short status subject, one conclusion, the verified reference
-  close and the generation time in ET. Then show what needs attention,
-  recorded positions/cash, evidence and limitations, and the next research step.
-- Account conflicts and failed data gates override all lower-level proposals.
-  Do not display trade-like quantities or hypothetical post-action cash while
-  blocked. A pending order is not a fill. Recent applied fills are a separate
-  receipt, based on structured reconciliation rather than historical notes.
-- Only already eligible proposals may show quantities, trigger reasons and
-  adjacent limitations. Adds still need two different valid closes. HOLD and
-  pending stability do not request transaction approval. Missing valuation
-  remains missing; passing basic financial checks does not certify valuation.
-- Use readable Chinese, ordinary currency/share formatting, a small semantic
-  holdings table, inline styles, no scripts/assets/trackers and no attachments.
-  Detailed screening, calculations and raw reasons stay in the local daily
-  decision report. Official filing links are HTTPS SEC links; ingestion date
-  is not presented as disclosure date.
-- AI experiments do not supply the conclusion or notification eligibility.
-  Do not imply that a deterministic $0 model route describes total SHADOW
-  spending. No new LLM calls or costs are introduced by rendering.
-- Before SMTP configuration access or a delivery claim, v2 text and HTML must
-  exactly match a fresh render of the decision; unsupported versions fail
-  closed. Legacy unversioned artifacts retain their existing validation path.
-  A format change does not authorize a correction or test send.
+The current composer binds the decision and both bodies in one generation.
+The sender verifies the purpose-specific artifacts before claiming delivery.
+Codex research can affect an admitted record. Rendering itself makes no
+model call. Keep the original payload, text, HTML and digests when validating
+older receipts. A formatting change cannot authorize a resend.
 
 ### Visible watch candidates (2026-09-14)
 
-Every rendered report includes the actual canonical nonheld `watch_candidates`
-under a watch/new-position section, even when none are eligible. Already held
-names (including held SPY or QQQM) stay in holdings, rather than being duplicated as new
-positions. Display the reference price and its exact canonical session date;
-missing prices stay unknown and failed market gates remain labelled unverified.
+The detailed decision records canonical nonheld `watch_candidates`.
+The compact brief follows current presentation limits. Keep held names in
+holdings, distinguish their review plans from candidates and give the
+reference price and canonical session date. Flag unavailable prices.
 
 Blocked or incomplete names explicitly show zero suggested new shares and no
 buy order, with readable evidence, valuation, portfolio, cash or stability
@@ -332,17 +299,16 @@ updater retains before/after snapshots and hashes privately. Only an exact
 match to the current account, positions and confirmed-execution ledger may
 supersede the old fill's state anchor; new pending/unapplied fills still block.
 
-`cash_basis=ledger_estimate` identifies arithmetic from the last recorded cash,
-not a verified broker balance. Optional planning-capital endpoints describe
-research scenarios only and never increase cash or replace the production
-denominator. Email may continue research with those scenarios, while omitting
-precise trade quantities that depend on the unverified balance. Real trading
-still requires the owner to verify available funds outside this system.
+`cash_basis=ledger_estimate` records arithmetic from the local ledger.
+Follow the [account authority](account_record_authority.md) for conditional
+manual plans. This label alone cannot block research. Preserve real
+contradictions, known commitments and broker-specific execution checks.
+Hypothetical proceeds and funding scenarios do not increase verified cash.
 
 A user-requested one-off research appendix may be bound to the current
 decision fingerprint and rendered with explicit separation from deterministic
 decisions. The composer never reads or carries it forward; it cannot change
-eligibility, thresholds, sizing or SHADOW evidence. Only the existing sender
+eligibility, thresholds or sizing. Only the existing sender
 and its normal/correction or explicit owner-review deduplication rules may
 deliver that email.
 
@@ -360,10 +326,9 @@ that this system is a regulated adviser or has obtained regulatory approval.
 
 ## Refresh handoff and recovery
 
-- Only the existing Keychain-backed dailyrefresh launcher supplies market and
-  SEC identities. Dailydecision consumes the current complete validated handoff
-  or the explicitly limited, zero-order status handoff described above,
-  and requires its window-specific refresh checkpoint before composing/sending.
+- The existing launcher supplies external provider identities to the refresh.
+  The decision job checks the window-specific handoff and uses only the
+  applicable validated decision, limited update or typed status-only brief.
 - The required REST session is a calendar target, not a provider publication
   promise. Data must pass the existing complete one-year session, OHLCV, source,
   universe and atomic publication checks. A HTTP200 partial response fails.
@@ -382,45 +347,22 @@ that this system is a regulated adviser or has obtained regulatory approval.
 
 ## Duplicate Protection
 
-### Same-day requested-review precedence (2026-09-23)
-
-A requested review sent or durably claimed on the current ET calendar date
-covers routine scheduled screening for that date. The normal sender checks
-the actual ledger timestamp, not the review's possibly previous-day canonical
-cycle, under the existing delivery lock and before reading SMTP configuration.
-Routine watch/discovery changes alone do not produce a second report.
-
-New official material events, account conflicts, failed data gates, fundamental
-weakening, or validated action plans remain eligible for the normal notification
-checks unless the exact canonical decision was already covered by a same-day
-owner review. New owner-review claims, completed sends and uncertain sends
-include an `owner_review_coverage_sha256` marker in the existing reason field.
-It hashes the entire canonical decision, including timestamps, gates, account,
-orders, action details and material events, excluding only the separate owner
-research appendix. Matching coverage prevents a second email describing the
-same risk or plan; any canonical change retains the normal critical-content
-checks. Historical rows without the marker keep their conservative behavior.
-Explicit owner reviews and authorized corrections retain their own request and
-content deduplication rules. This does not roll forward analyst prices, change
-decision eligibility, or suppress a future day's research.
-
-Scheduled messages use six compact cards with a clear automatic-data-update
-label. They do not claim to replace a separately researched stop or exit date.
-Rejected mechanical tactical price scenarios and raw diagnostic codes remain
-in the local canonical decision rather than being mailed as alternative plans.
-Validated positive drafts retain their complete conditions and risk limits.
-The historical sent message bodies and delivery hashes must be preserved before
-re-rendering current artifacts after a presentation change.
+Current typed deliveries check their own purpose, slot or episode,
+cross-purpose conflicts and unknown-send fences. Older unscoped receipts
+retain their historical protection. Same-day screening coverage and
+`owner_review_coverage_sha256` apply to legacy validation. They do not
+replace a mandatory brief. Preserve original ledger rows, decision bytes,
+bodies and hashes.
 
 The sender uses a process lock and a durable append-only delivery ledger.
 
-Blocking states for the same ET date:
+Check the applicable scope for any of these blocking states.
 
 - `send_claimed`
 - `sent`
 - `delivery_unknown`
 
-The sender sequence is:
+The sender proceeds in this order.
 
 1. active-state and date eligibility;
 2. decision eligibility;
@@ -436,8 +378,8 @@ therefore favors a missed status confirmation over a duplicate email.
 
 ### Explicit correction resend
 
-- The scheduler never invokes a correction resend; the automatic path remains
-  limited to one ordinary email per stable attention window.
+- The scheduler never invokes a correction resend. Corrections have their
+  own eligibility and cannot reset scheduled delivery history.
 - `--resend-correction` is a manual, user-authorized recovery path for a
   materially corrected brief.
 - It requires a prior successful normal delivery for the same cycle date and
@@ -466,7 +408,7 @@ distinct real user request; retries keep the same ID.
   `mode=explicit_one_off_research`, and the same `request_id` supplied to the
   CLI. IDs use 8–128 ASCII letters/digits/`_.:-`, beginning with a letter/digit.
 - `reviewed_at` must include a timezone, be on the current ET date, and be no
-  more than six hours old or in the future. `market_as_of` is an ISO trading
+  more than six hours old. Reject future times. `market_as_of` is an ISO trading
   session date between the latest provider-published close and the latest
   completed close, inclusive, using existing holiday and publication helpers.
   A holiday weekend does not make the most recent valid close stale.
@@ -513,7 +455,7 @@ runtime user with no group or other permissions. The sender opens it with
   invocation.
 - C6/C7 and D1/D2/D3 are not authorized by the active state and are unloaded.
 - Verification does not open SMTP configuration or invoke a sender.
-- No email attachment, broker connection, account read, order code, or trade
+- No email attachment, broker connection, live broker-account read, order code, or trade
   execution is permitted.
 
 ## Display naming

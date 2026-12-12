@@ -1,5 +1,30 @@
 # Recurring analyst follow-through
 
+Codex performs the source review, investment analysis, comparison and thesis
+maintenance for main Equity. Use validated writers for changes. Deterministic
+components reconcile accounts, calculate exposure, enforce policy and check
+execution prerequisites. The owner decides and executes main Equity trades.
+No assignment here operates or expands the separate Moomoo Pilot.
+
+At each assignment start, run the installed `assignment_policy.py --assignment ID`
+as specified by the recurring prompt. The four IDs are `automation`,
+`market-hours-short-equity-assessments`, `extended-hours-equity-research` and
+`long-term-equity-entry-watch`. Record `policy.version`, `config_sha256`,
+`revision` and `receipt_path` even on a quiet run. A rollout check cannot
+replace this receipt. Follow the verified cadence and the individual prompt's
+work and write scope. On verification failure retain the exact failure, withhold
+dependent allocation conclusions and publication, and continue independent
+read-only research. Recheck if the installed inputs change.
+
+The production writer, claim and no-send instructions below apply to full
+reviews and admitted short assessments within their respective scopes. The
+extended-hours and long-term watch assignments retain their own private
+records and hand off production changes for validation. Only their existing,
+separately authorized alert paths may use Gmail, under the applicable watch
+rules and duplicate checks. Keep provider acceptance, exact Sent verification
+and inbox arrival distinct. Those assignments do not use the production sender
+or SMTP.
+
 On every full review and admitted short assessment, check the
 [held-company research checkpoints](#held-company-research-checkpoints)
 after urgent held-position risk and before ordinary candidate research.
@@ -35,7 +60,7 @@ do not invoke it while already holding those locks in a parent process. The
 analyst obtains and validates the official evidence; do not ask the owner to
 invent a release clock or research case. Missing or unsupported evidence stays
 an explicit dependency. This adds no review slot, delivery purpose, capital
-authority or change to the approved five-session live mandate.
+authority or change to the five-session tactical review limit.
 
 For an active `daily_decision.json:capital_deployment_escalation`, immediately
 prioritize its `research_priority_tickers` and exact evidence/valuation gates.
@@ -51,11 +76,10 @@ batch success alone does not complete this analyst duty. Account-wide integrity
 blockers remain mandatory; this escalation cannot invent account facts or a new
 above-floor ETF sizing policy. See [the capital contract](capital_decision_contract.md).
 
-The September 28 pipeline audit found that the deterministic refresh collects
-facts and queues work, but cannot itself author a reasoned valuation or plan
-reassessment. The owner requested that this gap be fixed. A scheduled follow-up
-in the existing Codex chat supplies that analysis using the existing plan,
-thesis, valuation and publication validators. It is research, not execution.
+A completed deterministic refresh supplies facts and queues. Codex must
+still assess sources, model the company, test the countercase and determine
+whether a thesis or plan has changed. Keep the reasoned conclusion, its
+sources and the validated record of any accepted change.
 
 The October 11 passing-friction audit found that source-bound company reviews
 were hidden until numerical eligibility, ETF roles were lost downstream, and
@@ -65,9 +89,10 @@ eligible shares. A recorded review, a current review, an attractive observed
 price and an admitted allocation plan are separate states. Report the exact
 remaining state; do not describe an existing company case as absent merely
 because the policy comparator rejects its price. Retained manual valuation
-bundles remain research-only and do not replace canonical policy scenarios.
-Use their immutable assumptions for a labelled comparison at a verified current
-close; any amendment must still pass the existing source-bound writers.
+bundles alone cannot replace canonical policy scenarios. A separately
+[admitted company valuation](company_valuation_admission.md) can replace that
+ticker's comparator under its own checks. Use the verified close and original
+assumptions for comparisons. Amendments must pass the validated writers.
 An otherwise current completed mixed/challenged/rejected case is a zero-share
 `NO_ACTION` conclusion, not missing company research. Expired reviews, invalid
 source bindings, unincorporated filings and unreviewed issuer news remain
@@ -188,8 +213,8 @@ does not acknowledge or incorporate its events.
    then verify the final decision,
    cash projection, per-ticker blockers, renderer, queues and current status.
    Record exact before/after hashes and changed conclusions. Do not invoke
-   the mail sender; the existing scheduled sender owns normal delivery and
-   its meaningful-change policy. A recurring wake is not a new explicit
+   the mail sender. The scheduled sender owns both mandatory briefs and
+   separately eligible alerts. A recurring wake is not a new explicit
    owner-review email request.
 
 ## Retained review request receipts
@@ -385,10 +410,9 @@ provider/broker-dependent task is blocked, continue independent sourced work.
 Prioritize useful risk/plan conclusions before the attention window ends, and
 carry longer valuation work forward through durable inputs and receipts.
 Completion after a window improves future research but does not authorize a
-late email or a renewed expired DAY draft. The existing sender checks every
-15 minutes inside each window; a quiet first check does not consume a later
-materially changed report. Machine/app availability and task runtime remain
-external dependencies.
+late email or a renewed expired DAY draft. Verify the applicable handoff,
+scheduled sender receipt and duplicate protection separately. Machine availability and task runtime
+remain external dependencies.
 
 ### Held-company research checkpoints
 
@@ -481,18 +505,17 @@ work, use the documented full no-send recomposition and verify current views.
 
 ## Authority
 
-Preserve the approved capital basis, zero mandatory internal reserve,
-the current [owner-approved allocation policy](allocation_policy.md), aggregate
-and strategy-specific tactical limits, evidence thresholds and human-only
-execution. The October 6 standard, amended October 19 to count SPY and QQQM
-together, uses a 30% combined index-core floor/baseline target,
-70% aggregate stock target/maximum, zero cash target and no fixed single-stock
-cap. Core membership does not require equal weights or an automatic rotation;
-evaluate QQQM growth concentration and direct-stock overlap. Do not restore
-SPY-only core membership or superseded name limits from old heartbeat wording, account
-snapshots or historical reviews. Do not promote experimental momentum observations,
-retune after a streak, purchase services, enable leverage, access the broker
-unattended, invent broker facts or clear a genuine account-wide blocker.
+Apply the selected [household allocation policy](allocation_policy.md).
+Under the December 11 version, SPY and QQQM share a 15% minimum and
+baseline target. Individual stocks have an 85% aggregate target and hard
+ceiling. Cash target and mandatory reserve are zero. No fixed single-stock
+cap applies. Keep the $4,000 planning reference separate from observed
+household value and actual funds. Respect the verified assignment receipt
+and all strategy risk budgets. Assess QQQM concentration and overlap without prescribing a split or
+automatic rotation. Preserve genuine evidence, order and account blockers.
+Do not promote experimental observations, retune after a streak, purchase
+services, enable leverage, access a broker unattended or invent broker facts.
+
 For otherwise supported growth opportunities, complete the company-specific
 maintained plan's optional `reviewed_allocation` using the existing plan writer:
 `target_position_pct`, `maximum_entry_price`, `invalidation_price`,
@@ -508,9 +531,8 @@ allocation. Never force a positive share count to reduce cash. Research can
 conclude that no opportunity qualifies, but must distinguish an adverse
 investment conclusion from unfinished analysis or a missing execution prerequisite.
 
-The deterministic engine remains the eligibility authority. The chat worker
-provides auditable analyst inputs through existing validators; it does not
-replace the retired production model or grant a new model trading authority.
+Deterministic eligibility checks remain authoritative after a Codex research
+amendment. Any positive conditional draft must pass the capital contract.
 
 ## Household planning for the two daily briefs
 

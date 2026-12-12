@@ -1,16 +1,16 @@
 # Research and owner collaboration
 
-Effective: 2026-09-04 reassessment implementation. This document governs
-research presentation, not portfolio policy or authority.
+Use the [Codex operating decision](ai_operating_decision.md) for research
+authority and the [owner review contract](owner_review_preferences.md) for
+requested reviews and email presentation. This agreement describes the
+analysis behind a conclusion.
 
 The owner supplies objectives, investment horizon, cash requirements, risk
 tolerance, and actual manual fills/funding. Natural-language quantity, price
 and net proceeds are acceptable; missing facts are not silently assumed zero.
-The owner does not label every model run or operate routine review templates.
 
-The assistant maintains authorized workflows, offers a reasoned independent
-view and the strongest counterargument, and reports four things first: what
-changed, whether it changes the thesis, the main remaining uncertainty, and
+Codex maintains the thesis and countercase through validated records.
+Give an independent view and the strongest counterargument. Explain what changed, whether it changes the thesis, the main remaining uncertainty, and
 the next decisive evidence. Implementation status and engineering metrics are
 supporting information, not proof of investment usefulness.
 
@@ -61,6 +61,6 @@ claims of net total return, causal performance or validated outperformance.
 
 “Assess” means inspect and propose; “implement” authorizes the bounded change
 and verification. Routine authorized operations can complete autonomously.
-Changes to investment assumptions, production authority, or hard risk policy
-remain explicit architecture-level choices. SHADOW remains read-only,
-noncanonical, and unable to affect decisions, notifications or execution.
+Revise analytical assumptions with dated evidence through the applicable
+writer. Changes to the owner’s mandate, risk rules or execution authority
+require separate authorization. This agreement covers main Equity only.

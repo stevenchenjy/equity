@@ -1,24 +1,65 @@
-# 长期研究、倍增情景与证据边界
+# Long-horizon research, price sensitivities and evidence
 
-生效：2026-09-20。执行参数为 `01_policies/long_horizon_research_policy.json`。
+The [research parameters](../01_policies/long_horizon_research_policy.json)
+govern the local calculations. Codex reviews company evidence and maintains
+the investment case. Keep dated financial facts, unverified business
+hypotheses and conditional sensitivities separate.
 
-研究候选使用所有已有且质量合格的公司基本面，以收入增长、现金转化和稀释分配研究优先级。前六个基本面候选与原来的前三个市场信号候选合并，并始终保留当前持仓和获批指数核心 ETF（SPY、QQQM）。研究优先级不是交易排序，未覆盖和不可用公司在报告中单列；静态研究池仍不等于整个市场。
+## Research coverage and review
 
-新重大文件仅触发事件复核。文件存在或重大程度不能证明利好，因此当前确定性生成器的事件得分保持中性 5。只有独立且有来源的方向性分析建立后才应讨论新计分规则，本次没有自动推断事件方向。
+Rank eligible company fundamentals by revenue growth, cash conversion and
+dilution. The report covers current holdings and up to six leading fundamental
+candidates. Keep market-signal research separate from this ranking. Identify
+coverage gaps. Research priority alone cannot justify allocation. Held SPY
+and QQQM use the fund route.
 
-公司研究分为三部分：有财务期间和官方可得时间的事实、未获验证的公司商业假设、明确给定的条件敏感性。IOT、RBRK、NVDA 具有独立假设与反证检查。收入同比减速、相对 TTM 的增长落差、利润率下降、负现金流与稀释超线触发研究复核；这些数值信号本身不构成已确认的投资逻辑失效。相邻季度比较要求可比季度证据，年度数字或缺失的前季不能替代。
+Review new material filings without inferring direction from their existence.
+The baseline catalyst score remains neutral at 5. An independently sourced
+directional assessment must precede any proposed change. IOT, RBRK and NVDA
+have distinct hypotheses and counterevidence checks. Reassess slowing revenue
+growth, gaps versus trailing growth, falling margins, negative cash flow and
+dilution above threshold. None establishes a broken thesis alone. Compare
+adjacent quarters only with compatible quarterly evidence.
 
-3/5 年计算将当前 TTM 收入按显式收入 CAGR 推进，乘以显式期末现金流率，再乘股权 P/FCF 倍数；摊薄股数按显式年度稀释推进，不另加现金或减债务。反向情景求解给定这些条件实现 2×/3× 价格所需的收入 CAGR。经营现金流减资本开支是杠杆后现金流代理口径，不等同于可分配股东现金，因此使用股权倍数而不使用企业价值倍数；未计分红、中途分配、未来融资、现金再投资、回购或未来估值分布。因此输出是透明敏感性，不是 DCF、目标价、公司预测、总回报或倍增概率。三个参数组合及其最小/最大范围不是置信区间，不应把“中间组合”理解为最可能结果。
+## Conditional price calculations
 
-缺失收入、股数、价格、来源、可得时间或对齐期间会阻断相关每股情景；债务和现金缺失仍然是研究与资产负债风险证据缺口，但不作为股权 P/FCF 敏感性的机械加减项。明确披露且有来源的零值可以使用；缺失值不得当作零。历史 FCF 缺失不会被假设填成事实；独立标示的未来现金流率敏感性可以计算，但不能消除历史证据缺口或使研究状态自动完成。
+For three and five years, grow trailing revenue at the stated annual rate.
+Apply the assumed terminal free cash flow margin and equity P/FCF multiple.
+Divide by shares adjusted for annual dilution. Solve the reverse case for
+the growth rate needed to double or triple the price. Operating cash flow
+less capital spending is a levered proxy. It does not establish cash
+distributable to shareholders. Apply no separate cash or debt adjustment.
+The calculation excludes dividends, interim distributions, future financing,
+reinvestment, buybacks and valuation distributions. The three combinations
+illustrate sensitivity. They supply no probability, confidence interval,
+target, total return, discounted cash flow valuation or company forecast.
+The middle case has no privileged probability.
 
-`high` 信心仍须独立证据支持，不由确定性生成器批量输出。完整数据只能支持数据质量较高，不能证明已经独立审阅的公司高确信度。2026-10-06 起取消固定 3%/5%/6% 初始配置层级上限：仓位由公司专属、来源绑定的维护计划说明目标比例、投资理由、下行情景、反证和退出条件，再经过现行组合、现金及策略风险校验；不能用数据齐全、high 标签或空闲资金直接推导重仓。
+Missing revenue, shares, price, provenance, availability or aligned periods
+blocks dependent calculations. Keep missing cash, debt and historical free
+cash flow visible. A future margin assumption cannot fill a historical gap.
+Use a zero only when a source reports it.
 
-没有审阅记录的公司继续保持 `pending_research`。2026-09-24 起，独立的维护观点记录可以将商业研究推进到已审阅，而估值仍保持未完成；不能因为有数字或列出了问题就视为投资假设已成立。报告的 `canonical_influence_allowed=false`、`recommendation_authority=false`、`automatic_action_allowed=false` 保持不变。决策展示可以据此解释已记录的商业观点、研究缺口或需要复核的变化，报告不得直接产生增仓、退出或修改风险参数。
+## Decision boundary
 
-产物为 `04_research/company_research/long_horizon_research.local.json` 和 `08_reviews/current/long_horizon_research.local.md`。`create_long_horizon_research.py` 只读本地快照，可指定不同输入/输出根目录进行离线验证，不调用模型、网络、邮箱或券商。
+High confidence requires independent review. Complete fields cannot supply
+conviction, a company weight or a fixed starting tier. Record the desired
+weight, rationale, downside, countercase and exit conditions in the maintained
+plan. Apply the [household allocation](allocation_policy.md), current evidence,
+account-specific funds and strategy checks. The owner executes main Equity
+trades. Routine research requires no extra daily owner review.
 
-配置遵循[现行用户批准标准](allocation_policy.md)：2026-10-19 起，SPY 与 QQQM 合计计入指数底仓，最低及基准目标均为 30%；其他 ETF 不自动获得核心资格。QQQM 的成长集中度及其与个股的重叠需单独评估，不规定两只基金的固定比例或自动换仓。个股合计目标及上限 70%、现金目标及内部强制储备为零、不设固定单股比例上限。允许有证据支持的集中成长仓位；高波动本身不证明高预期回报。战术风险预算、当前证据和人工执行边界继续有效。本文件没有新增日常人工批准步骤或要求用户每天完成研究任务。
+An unreviewed company remains `pending_research`. A reviewed business thesis
+can coexist with unresolved valuation. This report keeps
+`canonical_influence_allowed`, `recommendation_authority` and
+`automatic_action_allowed` false. It explains evidence and changes without
+setting risk parameters or issuing orders. A separately validated
+[company valuation](company_valuation_admission.md) follows its own admission.
+
+`create_long_horizon_research.py` reads local snapshots. It writes
+`04_research/company_research/long_horizon_research.local.json` and
+`08_reviews/current/long_horizon_research.local.md`. Use separate roots for
+offline checks. The script makes no model, network, mail or broker calls.
 
 ## Maintained company research, effective 2026-09-24
 
@@ -41,7 +82,7 @@ The daily evaluator reads the ledger without rewriting it. An authored `reviewed
 
 Financial incorporation and thesis incorporation are separate checks. Downloading a new filing or selecting current revenue does not mean an analyst reviewed it. Conversely, an analyst may review the latest filing while automated financial selection is pending; that authored view is preserved, but the current report remains `reassess` until both checks are resolved.
 
-Valuation remains independently `unresolved` until there is a retained, hashed company-specific valuation bundle that passes the existing `valuation_input_bundle` validator, complete valuation observations, explicitly reviewed target/downside assumptions sourced as `human_valuation_scenario`, and a company-specific supporting and countercase rationale. Generic deterministic policy assumptions cannot complete this gate. A reviewed scenario is not a forecast or a new trade authorization. The first four held-company dossiers retain unresolved valuations rather than invent missing debt, cash-flow or dilution inputs.
+Valuation remains independently `unresolved` until there is a retained, hashed company-specific valuation bundle that passes the existing `valuation_input_bundle` validator, complete valuation observations, explicitly reviewed target/downside assumptions sourced as `human_valuation_scenario`, and a company-specific supporting and countercase rationale. Generic deterministic policy assumptions cannot complete this gate. A reviewed scenario is not a forecast or a new trade authorization. Keep missing debt, cash flow or dilution evidence explicit.
 
 The long-horizon report exposes `companies[TICKER].maintained_view`, including `thesis_id`, `thesis_version`, `review_id`, `review_record_sha256`, effective `status`, `business_case_status`, `valuation_readiness`, conclusion, next review, validation errors and reopening reasons. The current-decision publisher uses this same view. Outcome records can reference the exact thesis version without retroactively editing prior observations. Existing unreviewed companies and the original sensitivity arithmetic remain useful and unchanged.
 

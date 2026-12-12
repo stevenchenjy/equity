@@ -66,6 +66,25 @@ class GraphDisplayNamesTests(unittest.TestCase):
             self.assertEqual(len(changes), 1)
             self.assertEqual(repair.plan_repair(root, again, renamed)[2], [])
 
+    def test_retired_labels_require_prior_support_and_current_absence(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            graph, _ = self.fixture(root)
+            previous = deepcopy(graph)
+            previous['nodes'].append({'id': 'removed', 'label': 'old_evaluator()'})
+            labels = {'1': 'curated title', '2': 'old_evaluator',
+                      '3': 'old_evaluator', '4': 'current_documents.md'}
+            graph['nodes'][1]['label'] = 'historical title'
+            fixed, named, _ = repair.plan_repair(root, graph, labels, previous_graph=previous)
+            self.assertEqual(named['1'], 'curated title')
+            self.assertEqual(named['3'], 'current_documents.md')
+            self.assertEqual(named['2'], 'historical title')
+            self.assertEqual(named['4'], labels['4'])
+            self.assertEqual(fixed['links'], graph['links'])
+            self.assertEqual(repair.plan_repair(root, fixed, named, previous_graph=previous)[2], [])
+            # Without provenance, custom labels must be left alone.
+            self.assertEqual(repair.plan_repair(root, graph, labels)[1], labels)
+
     def test_missing_or_unmigrated_source_is_not_silently_relabelled(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

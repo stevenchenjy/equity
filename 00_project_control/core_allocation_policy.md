@@ -2,36 +2,35 @@
 
 ## Approved index core
 
-On 2026-10-19 ET the owner approved both **SPY and QQQM** for the index-core
-sleeve. Their combined market value counts toward the 30% minimum and baseline
-target. SPY remains the broad-market benchmark; QQQM supplies a more concentrated
-large-company growth tilt. ETF is a product structure, not automatic core
-eligibility: this approval does not include every ETF, sector fund or leveraged
-product. The compatibility identifier `broad_core` remains valid for this
-approved index-core purpose.
+SPY and QQQM share a single index-core allocation under the October 19, 2026
+membership approval. The [December 11 household policy](allocation_policy.md)
+sets a **15% combined minimum and baseline target** and an **85% aggregate
+individual-stock target and ceiling**. Cash target and mandatory reserve are
+zero. There is no fixed single-stock cap. Read the selected
+[configuration](active_production_config.json) for actual settings. Historical
+account fields cannot select policy.
 
-The two funds do not have separate 30% requirements. Calculate:
+For current household sizing, `household_planning.marked_allocation` uses
+the reconciled Chase ledger and the retained Moomoo observation, replacing
+observed Moomoo position values with the same session's canonical marks. Add
+separately recorded external assets once. Do not count a transfer at both ends.
+The combined core percentage is
 
-`core_weight_pct = (SPY shares × SPY canonical close + QQQM shares × QQQM canonical close) / current validated account value × 100`
+`100 × (total SPY shares × SPY close + total QQQM shares × QQQM close) / marked household value`
 
-An unheld approved fund contributes zero. Use each fund's own validated price;
-never substitute SPY's price or entry evidence for QQQM. Direct company holdings
-are counted in the individual-stock sleeve, not added again to the core total.
-Assess their economic overlap with both funds separately when evaluating
-concentration, particularly QQQM's large technology and growth exposures.
+Use each fund's own validated price. An unheld fund contributes zero. Keep
+account-specific weights distinct from household exposure. Missing evidence,
+conflicting inventory or mismatched marks can block sizing independently of
+the approved percentages. Household headroom cannot fund an account's order.
 
-Targets come from the validated current account state. Dollar amounts are
-calculated from that state at runtime; this policy does not preserve a dated
-account total or a fixed deployment amount. The active production configuration
-defines the effective percentage targets and aggregate allocation controls.
-The [owner allocation policy](allocation_policy.md) sets the combined index-core
-minimum and baseline at 30%, individual stocks at up to 70%, zero cash
-target/reserve, and no fixed single-stock cap. Core above its baseline is
-permitted; it must not produce a ceiling-based trim. New stock sizing preserves
-room for the combined core minimum. Whole-share rounding may cross above the
-baseline target to meet the floor when the remaining evidence, cash and
-aggregate checks pass; an already-above-floor combined core is not forced down
-to 30%. Historical target fields never override this policy.
+SPY remains the broad-market benchmark. Assess QQQM's growth concentration
+and overlap with direct holdings separately. Count direct holdings once in
+their own sleeve. Other funds do not automatically qualify as core.
+`broad_core` remains the compatibility identifier for this approved purpose.
+
+Stock sizing preserves room for the combined minimum. Whole-share rounding
+may cross the floor when the remaining evidence, funds and aggregate checks
+pass. Merely exceeding the floor does not trigger a trim.
 
 Approval does not prescribe equal fund weights, a separate QQQM cap, automatic
 rebalancing or a sale of SPY. A proposed substitution must state both legs,

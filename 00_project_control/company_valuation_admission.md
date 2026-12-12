@@ -5,7 +5,8 @@ defined in `01_policies/company_valuation_admission.json`. An individually
 admitted reviewed company model replaces the generic EV/revenue comparator for
 that ticker. This implements the company's price assessment; it does not relax
 the approved evidence thresholds, allocation rules or human-only execution.
-Momentum experiments and SHADOW remain separate and experimental.
+Codex can prepare and submit the sourced case through the approved writer.
+Momentum observations alone cannot admit a model.
 
 The immutable model, all original sources and the research-only valuation
 bundle remain unchanged. Admission requires the current accepted company

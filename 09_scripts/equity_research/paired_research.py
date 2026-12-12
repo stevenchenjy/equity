@@ -11,7 +11,7 @@ from datetime import datetime
 from decimal import Decimal, InvalidOperation
 import json
 
-from daily_common import ET, last_completed_market_session, sha256_file
+from daily_common import ET, last_completed_market_session, market_session_close, sha256_file
 from investment_plans import stamp
 from portfolio_comparison import (COST, REVIEW_OUTCOMES, SCENARIO_POLICY, SCENARIOS, amount,
                                   scenario_conclusion, scenario_differences, usd)
@@ -24,6 +24,19 @@ SCHEMA = "equity_paired_cash_study_v1"
 def _check(condition, reason):
     if not condition:
         raise ValueError(reason)
+
+
+def _session_bar(market, day):
+    """A one-day bar can be stamped at the open while the last trade is at the close."""
+    meta = market["meta"]
+    close = market_session_close(day)
+    end = close.timestamp()
+    start = close.replace(hour=9, minute=30).timestamp()
+    trade = meta["regularMarketTime"]
+    regular = meta["currentTradingPeriod"]["regular"]
+    return (regular["end"] == end and abs(trade - end) <= 60
+            and (market["timestamp"] == [trade] or
+                 (market["timestamp"] == [start] and regular.get("start") == start)))
 
 
 def _read(root, ticker, view, current):
@@ -77,9 +90,8 @@ def _read(root, ticker, view, current):
     close, = bar["close"]
     _check(quote.get("error") is None and meta["symbol"] == ticker and meta["currency"] == "USD"
            and meta["instrumentType"] == "EQUITY" and meta["dataGranularity"] == "1d"
-           and market["timestamp"] == [meta["regularMarketTime"]]
+           and _session_bar(market, observed.date())
            and observed <= reviewed and str(observed.date()) == session == study["session"]
-           and abs((observed.timestamp() - meta["currentTradingPeriod"]["regular"]["end"])) <= 60
            and bar["volume"][0] > 0 and not (market.get("events") or {}).get("splits")
            and amount(bar["low"][0]) <= price <= amount(bar["high"][0])
            and abs(amount(close) - price) < Decimal(".005") and price > 0

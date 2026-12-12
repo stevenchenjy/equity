@@ -90,8 +90,10 @@ requires the existing evidence, account, order, capital, risk, sizing, price and
 human-execution contracts. The approved planning basis, zero mandatory internal
 reserve and allocation/risk settings remain governed by the current
 [owner-approved allocation policy](allocation_policy.md), rather than frozen
-by this architecture. The October 6 policy supersedes earlier numerical targets
-and fixed name caps without granting the research queue trading authority.
+by this architecture. Use the [selected release and effective receipt](decision_usefulness_review.md)
+for current weights. Codex investigates the queue and records conclusions
+through validated research writers. The capital engine independently checks
+admitted inputs before a draft can carry an eligible quantity.
 
 ## State transitions and blockers
 

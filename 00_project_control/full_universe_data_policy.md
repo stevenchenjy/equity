@@ -2,7 +2,10 @@
 
 ## Purpose
 
-Phase 5R-B2 creates one read-only daily research dataset for the canonical Phase 5R universe. It supports an AI Investment Research Assistant workflow with low daily attention and manual execution only.
+The daily market collector supplies checked prices and observations for
+[recurring Codex research](ai_operating_decision.md) and the deterministic
+household workflow. The owner reviews and executes main Equity trades.
+This dataset grants no authority to operate the [separate Pilot](repository_layout.md#moomoo-services).
 
 "Full universe" in legacy B2 filenames means the configured 31 candidates plus
 the current local held-only symbols. It does not mean the entire listed market. The separate

@@ -1,25 +1,22 @@
-# Brokerage Boundary
+# Brokerage boundary by workflow
 
-This project must remain separate from brokerage systems.
+**Main Equity** uses public research and approved private records for
+conditional plans. The owner reviews and executes each trade outside the
+pipeline. Main scripts and analyst assignments must never connect to a
+brokerage API or place, route, modify or cancel orders. Keep the existing
+cash-account restrictions in [manual approval](manual_approval_policy.md).
+Dated owner evidence can inform [planning](../00_project_control/account_record_authority.md)
+without providing broker access or confirming an unobserved fill.
 
-## Prohibited
+**The separate integration** has scoped broker reads for observation and a
+distinct, authorized autonomous Moomoo cash Pilot for qualifying orders.
+The installed service alone operates under its specific mandate. Keep
+account identity, available funds, authorizations, reservations, monitoring,
+STOP and reconciliation intact. Research readers have no order authority.
+The [architecture map](../00_project_control/repository_layout.md#moomoo-services)
+distinguishes pending Advanced Trading from the current Pilot.
 
-- Connecting to brokerage APIs.
-- Reading, requesting, storing, or generating broker credentials.
-- Reading, requesting, storing, or generating bank, debit card, credit card, password, API key, token, cookie, or broker login information.
-- Placing trades.
-- Submitting, modifying, canceling, or routing live orders.
-- Adding live trading, margin, options, short selling, or automatic execution features.
-
-## Allowed
-
-- Educational research.
-- Local CSV watchlists.
-- Public filing downloads from sources such as SEC endpoints.
-- Position-size and risk calculations.
-- Paper trade journaling.
-- Drafting trade plans for human review.
-
-## Human Responsibility
-
-Any real trade decision and any interaction with a brokerage account must happen outside this repo by the human account owner.
+Keep broker authentication and all bank, payment, password, API key,
+token and cookie data out of the repository and research artifacts.
+Use the established external authentication boundary. This document cannot
+expand account access, modify a mandate or activate a capability.

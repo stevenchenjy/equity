@@ -1,11 +1,10 @@
 # Trading Checklist
 
-Scope note (2026-09-04): this is a manual trade-planning reference. It is not a
-required per-run SHADOW_LLM review template and does not apply to routine
-HOLD/WATCH research. See [current documents](../00_project_control/current_documents.md)
-for the active deterministic gates; this checklist does not authorize trades.
-
-Use this checklist before any paper trade plan or real trade plan. A real trade requires explicit human approval outside this repo.
+Use this manual planning reference for main Equity paper and real trade
+plans. Routine HOLD and WATCH research has no checklist requirement.
+[Manual approval](manual_approval_policy.md) governs real trades.
+[Current documents](../00_project_control/current_documents.md) identifies
+the applicable gates. The separate Moomoo Pilot has its own mandate.
 
 ## Research Completeness
 

@@ -2,7 +2,7 @@
 
 ## Current-Weight Formula
 
-For every held ticker:
+For each held ticker in the account-level report, calculate
 
 `current_weight_pct = current_shares × latest_canonical_B2_price ÷ account_total_value × 100`
 
@@ -17,22 +17,20 @@ for the current local state.
 
 ## Concentration and Sleeve Rules
 
-The [owner allocation policy](allocation_policy.md), amended October 19, is
-authoritative: SPY and QQQM combined have a 30% index-core minimum and baseline
-target; aggregate individual stocks
-have a 70% target and maximum, and cash target/reserve are zero. Fixed default
-and hard single-stock caps are disabled. Historical account-record percentages
-and archived policy values must not become fallback active limits.
+Apply the [December 11 allocation policy](allocation_policy.md) to
+[reconciled household weights](core_allocation_policy.md). Preserve the
+account-level calculation above as a separate view. Do not substitute
+historical account percentages or a single account for household sizing.
 
-- A held stock has no allocation-cap breach merely because its own weight is
-  large. Report its current weight, loss exposure and evidence separately;
-  do not manufacture a name-cap trim or concentration-only score penalty.
-- Combined individual-stock weight at or below 70% is within its aggregate
-  target/cap. Above 70% remains an aggregate breach and blocks additions.
-- Combined SPY-and-QQQM index-core weight below 30% is an allocation shortfall to address through
-  qualified research. At or above 30% satisfies the floor; being above the
-  baseline target is not an automatic reduction condition.
-- Strategy-specific tactical exposure and planned-loss budgets still apply.
+- For individual stocks, 85% is the aggregate target and hard ceiling.
+  A weight above that ceiling blocks stock additions. Being within it
+  does not establish buying power or investment eligibility.
+- SPY and QQQM together have a 15% minimum and baseline target. Report
+  shortfalls for research. A higher weight does not cause an automatic trim.
+- The cash target and mandatory internal reserve are zero. Evaluate the
+  current weight, downside and overlap of large positions. No fixed
+  single-stock cap or concentration-only scoring penalty applies.
+- Strategy-specific tactical planned-loss budgets still apply.
 
 Current positions are recalculated independently from validated account facts.
 A combined sleeve within its effective cap cannot be described as above it.

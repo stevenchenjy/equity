@@ -1,17 +1,18 @@
 # Risk Policy
 
-Current allocation authority is the [owner-approved allocation policy](../00_project_control/allocation_policy.md),
-updated October 19, 2026 for SPY-and-QQQM combined core membership. The preceding manual reference is
-[retained as history](../11_archive/allocation_policy_before_20261006/risk_policy.md).
-It does not supply active numerical limits.
+This manual-planning policy applies to main Equity. The
+[owner-approved household allocation](../00_project_control/allocation_policy.md)
+and selected [active configuration](../00_project_control/active_production_config.json)
+supply its current limits. The [former manual reference](../11_archive/allocation_policy_before_20261006/risk_policy.md)
+is retained for historical review only.
 
 ## Allocation and position risk
 
-- SPY and QQQM together form the approved index core, with a combined 30%
-  minimum and baseline target; larger core exposure is permitted. Other ETFs
-  do not automatically qualify. Aggregate individual stocks have a 70% target
-  and maximum. QQQM's growth concentration and overlap need separate analysis;
-  no fixed fund split or automatic rotation is required.
+- SPY and QQQM together have a 15% household minimum and baseline target.
+  Individual stocks have an 85% aggregate target and hard ceiling. Core
+  exposure above the minimum is permitted. No other fund qualifies
+  automatically. Assess QQQM's growth concentration and overlap separately.
+  No fixed fund split or automatic rotation is required.
 - Cash target and mandatory internal reserve are zero. Unallocated cash is
   permitted while evidence, account facts or executable opportunities are missing.
 - There is no fixed single-stock cap or fixed initial-size tier. Concentrated
@@ -30,17 +31,19 @@ It does not supply active numerical limits.
 
 ## Account and execution boundary
 
-The approved planning basis is $4,000. Current valuation and cash/share facts
-come from validated private account records, not this policy's prose. Cash
-availability, settlement, complete current orders, share availability and
-whole-share feasibility must be established before an actionable draft. No
-external reserve is added to investment capital.
+Use the [account record authority](../00_project_control/account_record_authority.md)
+for conditional manual plans. The reconciled household total sets strategic
+weights. Account-specific cash, holdings, commitments, whole shares and
+current evidence constrain actual size. Retain $4,000 as a planning
+reference only. Neither that figure nor an outside asset establishes the
+household total or settled buying power. Verify current quotes, funds,
+orders and available shares before execution.
 
-No live trading, brokerage API integration, credentials, margin, options,
-short selling or automatic execution is enabled. Every real trade is manually
-chosen and placed by the owner. Research labels and policy approval do not
-assert a submitted order or a fill. Experimental methods retain their separate
-version-specific review/adoption requirements.
+Only the owner chooses and places main Equity trades. This policy grants
+no brokerage API access, automated execution, margin, options or shorting.
+The separately authorized Moomoo Pilot follows its own mandate. Research
+labels cannot establish an order or fill. Experimental methods retain their
+version-specific adoption requirements.
 
 ## Review
 

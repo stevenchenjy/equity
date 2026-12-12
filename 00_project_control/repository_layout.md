@@ -1,91 +1,84 @@
-# Repository layout and path ownership
+# Equity Research — Architecture map
 
-This is the maintained topology contract. Use [current documents](current_documents.md)
-for policy authority; this contract does not set investment thresholds or schedules.
-The dated hygiene diagnosis and per-directory inventory are [archived separately](../11_archive/repository_hygiene_20261003/README.md).
+## From question to evidence
 
-## Checkouts and authority
-
-`/Users/messssi/Desktop/equity` is the authoring Git checkout.
-`/Users/messssi/LocalRuntime/equity` is the independent production clone.
-`/Users/messssi/Documents/equity` contains local audit evidence. Deployment flows
-through GitHub `main`, under the [runtime synchronization contract](macbook_github_macmini_workflow.md).
-An authoring edit or generated authoring report does not prove deployment.
-
-## Numbered directory contract
-
-| Directory | Role and tracked content | Runtime/private content and owner |
+| Stage | Owner and inputs | Result and next consumer |
 |---|---|---|
-| `.codex` | ACTIVE_CONFIG: Graphify skill and hooks | Agent tooling; not investment authority |
-| `00_project_control` | ACTIVE_DOCUMENTATION / ACTIVE_CONFIG: current guidance, authoritative active state/config and input/retirement registries | Generated status and `run_logs/`; workflow/scheduler owners |
-| `01_policies` | ACTIVE_CONFIG: executable policies, display config, frozen implementation registry; manual references have bounded authority | Policy owners; do not substitute illustrative manual risk examples for active config |
-| `02_filings` | EXPERIMENT_EVIDENCE: admitted SEC source bytes needed by tracked acceptance evidence | Additional issuer/companyfacts caches are ignored; SEC collector owns admission |
-| `03_source_data/equity_research` | COMPATIBILITY_PATH: universe seed, official ledger, acceptance index/extensions and audit evidence | Generated market/evidence snapshots, discovery and news state; public evidence pipeline |
-| `04_data/equity_research` | RUNTIME_NAMESPACE: tracked valuation bundle example | Private versioned valuation inputs, retained source receipts and scenarios; valuation bundle writer |
-| `04_research/company_research` | RUNTIME_NAMESPACE: intentionally absent from tracked Git at audit baseline | Maintained dossiers, opportunities and append-only outcomes alongside generated decisions; research writers |
-| `05_risk_and_positions` | RUNTIME_NAMESPACE: README and examples | Approved private account truth, plans, snapshots and generated calculations; manual account writer/C9 |
-| `06_execution_records` | RUNTIME_NAMESPACE: execution example/template | Confirmed manual records, reconciliation and account feedback; manual writer, never broker access |
-| `07_automation` | ACTIVE_CONFIG: launchd templates, installers/checks, delivery configuration example | Email briefs, exact sent artifacts, ledgers, scheduler locks/state |
-| `08_reviews` | RUNTIME_NAMESPACE: `shadow_llm/README.md` documents the isolated evaluator | Current reports, owner reviews, SHADOW run bundles, capital queues and frozen momentum evidence; respective producers |
-| `09_scripts/equity_research` | ACTIVE_SOURCE / COMPATIBILITY_PATH: Python modules and tests | Checkout-relative execution; never flatten independently of consumers |
-| `11_archive` | HISTORICAL_UNIQUE plus HISTORICAL_GIT_RECOVERABLE pointers | `portfolio_versions.local/` and migration snapshots are private retained evidence, not active inputs |
-| `graphify-out` | GENERATED_REGENERABLE: retained graph/report/manifest/labels are useful navigation artifacts | Local AST cache, reflections and interactive exports; Graphify owns relationships |
+| Collect | `dailyrefresh`, official filings and news, market data, validated local accounts | Dated source bytes, observed facts and research queues for Codex and deterministic readers |
+| Investigate | [Four Codex assignments](ai_operating_decision.md#recurring-assignments) and authorized interactive work | Company thesis, countercase, valuation, comparison, rejection or conditional plan with explicit dependencies |
+| Admit | [Research writers](analyst_followthrough.md), source hashes, dates, locks, [input registry](allowed_active_inputs.csv) | Versioned records for the next generation. Private watches hand off changes to regular analysts. |
+| Calculate | [Admitted strategies](../01_policies/production_strategies.json), [account authority](account_record_authority.md), [household policy](allocation_policy.md) | Reconciled exposures, risk checks, funding, eligible whole shares, scoped blockers and manual drafts |
+| Publish | `create_daily_decision_and_brief.py` and `decision_publication.py` | One verified generation for decision, queue, capital, risk, text and HTML. The [main sender](daily_delivery_policy.md) verifies eligibility and claims. |
+| Follow up | Human review, confirmed feedback, outcome and thesis reviews | Account updates from evidence, performance observations and the next research question |
 
-A runtime namespace is a contract, not a promise that Git materializes it.
-Writers create required parent directories; absence before first use is normal
-only where the reader explicitly permits it. Optionality is governed by the
-active input registry and verifier, never inferred from this table.
+The separate publisher can consume verified evidence from main. Only the
+authorized Pilot service controls its orders. Its ledger, simulated portfolios
+and hypothetical proceeds cannot overwrite the main account.
 
-## Tracked evidence versus regenerable output
+## Checkouts and installations
 
-Generated does not mean disposable. The official evidence ledger, SEC acceptance
-index, immutable extensions and their admitted filing artifacts are tracked
-provenance inputs. Preserve them. Companyfacts caches and current market snapshots
-are generated locally; immutable source snapshots, evaluation packets, histories
-and private account records have separate retention requirements. `.local` alone
-does not prove regenerability. Examples never replace missing private state.
-
-`08_reviews/shadow_llm/` remains a documented evaluation namespace. It is isolated
-from production decisions and delivery. `08_reviews/momentum_experiment.local/`
-contains frozen observations and replay inputs; preserve all bytes and identities.
-`11_archive/portfolio_versions.local/` has active write-only predecessor retention
-and tests, but is prohibited as a decision input. Do not conflate it with retired
-tracked source copies.
-
-## Current guidance and dated history
-
-`current_documents.md` indexes maintained policy, operations, configuration and
-architecture. Dated implementation, repair and measurement records live in
-`11_archive/project_control_history/` or their existing dated archive. A dated
-filename is not sufficient reason to move a still-effective decision: momentum
-integration, workflow follow-through, research budgets, source manifests and the
-active operations guidance remain current. Historical records can describe prior
-paths and thresholds; they cannot override current contracts.
-
-## Path ownership and bounded future migrations
-
-| Contract | Existing owner / legitimate consumers |
+| Location | What it establishes |
 |---|---|
-| Checkout-relative repository root and shared artifact constants | `09_scripts/equity_research/daily_common.py`; pipeline modules and patched test fixtures |
-| Production checkout, external runtime lock and strict Git sync | `run_runtime_scheduler.py`; scheduler templates/installer and independent verifier |
-| Admitted active inputs and optionality | `00_project_control/allowed_active_inputs.csv`; `verify_active_state_guard.py` |
-| Versioned valuation input location/admission | `valuation_input_bundle.py`; valuation producers/readers |
-| Private portfolio predecessor location | `portfolio_archive.py`; account writers |
-| Frozen implementation closure | `frozen_momentum_runtime.py` plus `momentum_implementation_archives.json`; replay tests and retained input hashes |
-| Display/branding | `01_policies/equity_display_names.json`; `equity_naming.py` |
+| `/Users/messssi/Desktop/equity` on `main` | Maintained household source, instructions, tests and versioned policies |
+| `/Users/messssi/LocalRuntime/equity` | Selected production release and private state. Check the actual worker, generation and effective receipt. [Release controls](macbook_github_macmini_workflow.md) govern transitions. |
+| `/Users/messssi/Documents/equity` | Audit materials and private watch evidence. The directory itself is outside Git. |
+| `Documents/equity/earnings-alpha-research` on `integration/equity-20261203` | [Integration source and recovery](/Users/messssi/Documents/equity/earnings-alpha-research/00_project_control/research_integration_and_recovery.md). Inherited household settings here are historical. |
+| `review/moomoo-advanced-1212`, `experiments/pilot/advanced/` | [Offline review](/Users/messssi/.codex/worktrees/moomoo-advanced-1212/equity/experiments/pilot/advanced/README.md). Verify the current worktree and pending changes before evaluating a proposal. |
 
-Retain these owners. Duplicated root/path strings in independent guards, launchd
-contracts and test fixtures are intentional checks. Moving shared constants in
-`daily_common.py` can change a frozen implementation hash even if values remain
-equal, so a cosmetic extraction would require experiment-version admission.
-No new universal path configuration layer is needed for this cleanup.
+## Moomoo services
 
-Keep all three `equity_research` wrappers. Source data owns tracked/public evidence,
-valuation data owns private inputs, and scripts own implementation; their common
-name does not make them redundant. `08_reviews/shadow_llm` is a domain namespace.
+The following paths are under `~/Library/Application Support/`. Check each
+loaded job's arguments against its own `releases/<digest>/release.json`,
+listed file hashes and current receipt. A loaded job alone proves neither
+completed research nor a trade.
 
-Any later flattening is a separate migration: enumerate graph and direct consumers;
-map registry, scheduler/template, documentation, test and private runtime paths;
-retain receipts and hashes; define experiment-version treatment; update each owner
-and all consumers together; test on an isolated clone; rehearse a fast-forward with
-ignored state; deploy under the external runtime lock. Do not accumulate aliases.
+- **Research publisher** — `org.equity.research.integration-reports-v1`
+  uses `EquityOperationalReports`. It combines public and authorized
+  read-only observations with material-change Codex reviews. See the
+  [integration policy](/Users/messssi/Documents/equity/earnings-alpha-research/00_project_control/ai_operating_decision.md).
+- **Autonomous cash Pilot** — `org.equity.pilot.cash-monitor-v1` uses
+  `EquityLivePilot`. Its [formal and experimental mandates](/Users/messssi/Documents/equity/earnings-alpha-research/experiments/pilot/README.md)
+  have separate qualification rules and a shared USD 290 ceiling. The
+  execution service owns reservations, working orders, fee and fill
+  reconciliation, risk monitoring and STOP. Native cash DAY limits and
+  eligible scanner routes have different gates. A permitted session or
+  instrument alone cannot establish forecast coverage or order eligibility.
+- **Pending Advanced Trading** — the proposed stock selection and funded
+  replacements, expanded daily-reset products, long options, debit and credit
+  verticals, covered calls, cash-secured puts, margin and direct shorts are
+  outside current Advanced authority. Existing qualifying cash Pilot activity
+  remains governed by its own rules. The [rollout plan](/Users/messssi/.codex/worktrees/moomoo-advanced-1212/equity/experiments/pilot/advanced/ROLLOUT.md)
+  separates the initial proposal from later class decisions. It calls for an
+  owner-signed mandate, qualified routes, selected release, tested feeds,
+  lifecycle monitoring and escalation, and a reconciled handoff to a single
+  writer. The signed projection for the four assignments is also pending.
+  The [latest readiness review](/Users/messssi/.codex/worktrees/moomoo-advanced-1212/equity/experiments/pilot/advanced/READINESS.md)
+  supersedes the earlier synthetic report procedure for the dated package.
+  The [continuity design](/Users/messssi/.codex/worktrees/moomoo-advanced-1212/equity/experiments/pilot/advanced/CONTINUITY.md)
+  still requires actual independent monitoring and escalation evidence.
+  The proposed formal one-share closeout exception also remains inactive.
+  Fixtures, proposal amounts and paper results cannot authorize activation.
+
+## Directory ownership on main
+
+| Paths | Ownership and retention |
+|---|---|
+| `.codex/`, `graphify-out/` | Local tooling and generated navigation. Preserve graph relationships through Graphify. |
+| `00_project_control/`, `01_policies/` | [Current operating authority](current_documents.md), executable settings and strategy registrations. Runtime logs and receipts stay private. |
+| `02_filings/issuer_filings/`, `03_source_data/equity_research/` | Tracked admitted SEC bytes, ledger, index and extensions alongside generated data. Keep receipt identities and history. |
+| `04_data/equity_research/` | Valuation inputs, observations and admissions. The composed valuation bundle differs from the durable analyst store. |
+| `04_research/company_research/` | Dossiers, opportunities, priorities, research views, decisions and outcome history |
+| `05_risk_and_positions/`, `06_execution_records/` | Private account and household records, plans and confirmed manual execution evidence. Examples have no account authority. |
+| `07_automation/` | LaunchAgent templates and installers, briefs, exact sent copies and delivery ledgers |
+| `08_reviews/` | Current publication generations, research queues, private reviews and frozen observations |
+| `09_scripts/equity_research/` | Implementation and tests. `daily_common.py` owns checkout-relative paths. Keep all three `equity_research` directory wrappers. |
+| `11_archive/` | [Historical recovery](../11_archive/README.md) and private predecessor retention. No decision inputs. |
+
+A fresh clone lacks many runtime directories. Follow the registry and writer
+for optionality. Generated files can include unique receipts. Preserve
+`portfolio_archive.py` predecessors, `valuation_input_bundle.py` history and
+[frozen momentum versions](momentum_reproducibility.md). Check strategy and
+experiment hashes before moving a shared dependency. Use the
+[display configuration](../01_policies/equity_display_names.json) for branding.
+For path changes, check registries, readers, service arguments and ignored
+runtime files and rehearse the release away from live state.

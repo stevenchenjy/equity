@@ -1,11 +1,11 @@
 # Current portfolio files
 
-Start with [the daily decision](../04_research/company_research/daily_decision.md)
+Start with [the daily decision](/Users/messssi/LocalRuntime/equity/08_reviews/decision_publications.local/current/daily_decision.md)
 and [the maintained plans](/Users/messssi/LocalRuntime/equity/08_reviews/current/maintained_plans.local.md).
 These are research views; no file authorizes an automatic trade.
 
 The root of this folder contains private current inputs: positions, account
-state, open orders, investment plans, and their receipts. Do not use the
+state, open orders, household observations, investment plans and receipts. Do not use the
 examples as current account data.
 
 - `generated/current/` contains replaceable calculations and execution
@@ -35,10 +35,12 @@ writer after deploying the matching configuration:
 
 ```sh
 python3 09_scripts/equity_research/migrate_allocation_policy.py --root /Users/messssi/LocalRuntime/equity --check
-python3 09_scripts/equity_research/migrate_allocation_policy.py --root /Users/messssi/LocalRuntime/equity --apply --request-reference "Owner allocation instruction 2026-10-06"
 ```
 
-It acquires runtime, pipeline and policy-writer locks itself; do not invoke it
+Use the [adoption procedure](../00_project_control/decision_usefulness_review.md)
+and the actual matching owner request reference for any approved application.
+Do not reuse a dated example. The writer acquires runtime, pipeline and
+policy-writer locks itself. Do not invoke it
 while already holding those locks in a parent process. It changes allocation
 metadata only, preserving cash, holdings, orders, planning capital and the
 original account `last_updated`. Exact predecessors and a private receipt are

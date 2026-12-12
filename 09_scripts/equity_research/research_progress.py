@@ -51,6 +51,8 @@ def _history(kind, records, current):
                       row.get("setup_status") == "unverified" or row.get("state") == "proposed")
         changed = meaning != last.get(identity)
         last[identity] = meaning
+        previous_due = open_dates.get(identity)
+        completed = changed and not unresolved and previous_due is not None and previous_due <= stamp
         if changed and not unresolved:
             resolved[ticker] = stamp
             open_dates.pop(identity, None)
@@ -58,6 +60,8 @@ def _history(kind, records, current):
             open_dates[identity] = min(due, open_dates.get(identity, due))
         if current - stamp <= timedelta(days=LOOKBACK_DAYS):
             updates.append(dict(writer=kind, ticker=ticker, version=row["version"], recorded_at=stamp.isoformat(),
+                                completed_due_at=previous_due.isoformat() if completed else None,
+                                hours_due_to_structured_change=_hours(stamp, previous_due) if completed else None,
                                 record_hash=row.get("record_hash") or row["record_sha256"],
                                 result="unresolved" if unresolved else
                                 "changed_judgment" if changed else "no_structured_change"))
@@ -215,6 +219,7 @@ def build(decision, *, root, current):
     admissions = view(decision, root, current)
     dates, updates, errors = _writers(root, current)
     tasks = _queue(decision, current, dates, admissions)
+    suggested = select(tasks)
     held = {r["ticker"] for r in decision.get("held_position_risk", {}).get("holdings", [])}
     from run_full_universe_market_data import APPROVED_CANDIDATE_TICKERS
     for row in updates:
@@ -225,7 +230,9 @@ def build(decision, *, root, current):
         counts[row["category"]][row["result"]] += 1
     backlog = decision.get("research_backlog", {})
     return dict(schema_version="equity_research_progress_v1", as_of=current.isoformat(),
-                candidate_admissions=admissions, analyst_tasks=tasks, suggested_next=select(tasks),
+                candidate_admissions=admissions, analyst_tasks=tasks, suggested_next=suggested,
+                outside_suggested_queue=[dict(ticker=t["ticker"], category=t["category"],
+                                             reason="outside_current_priority_cut") for t in tasks if t not in suggested],
                 lookback_calendar_days=LOOKBACK_DAYS, writer_history_errors=errors, writer_updates=updates,
                 writer_counts_by_current_membership={k: dict(v) for k, v in counts.items()},
                 queue_counts=dict(Counter(t["category"] for t in tasks)),

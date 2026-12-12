@@ -1,10 +1,12 @@
 # Manual Approval Policy
 
-This repo may support research and planning, but it does not authorize or execute real trades.
+This policy governs human approval of **main Equity** plans. It preserves
+the [brokerage boundary](brokerage_boundary.md). The separate Moomoo Pilot
+executes under its own authorization. This checklist cannot modify it.
 
 ## Approval Boundary
 
-- Every real trade requires human approval outside this repo.
+- Every main Equity trade requires human approval and manual execution outside this workflow.
 - Approval must happen after the memo, red-team note, risk calculation, and checklist are complete.
 - A script output, AI response, watchlist label, or trade plan is not approval.
 - Approval records should avoid sensitive information. Do not store broker logins, account passwords, bank data, card data, API keys, session cookies, or private tokens.

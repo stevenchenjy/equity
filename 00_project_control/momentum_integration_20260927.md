@@ -1,6 +1,6 @@
 # Momentum integration decision — 2026-09-27
 
-Current allocation authority is the [October 6 owner policy](allocation_policy.md).
+Current allocation authority is the [current household policy](allocation_policy.md).
 The September audit below retains dated findings; its former allocation numbers
 do not govern current recommendations. The experiment remains separate, with
 its original versioned observations and no automatic capital authority.
@@ -39,7 +39,7 @@ The earlier sections below retain the original audit and promotion constraints.
 The new minimum changes when an owner can review the evidence, not whether the
 strategy has been validated for use with capital.
 
-The production strategy remains the deterministic, fundamentals-led daily research workflow. This upgrade adds prospective position-purpose controls and an autonomous **experimental EOD research study**. It does not replace the strategy with Ross Cameron's intraday trading, change approved allocation or risk, purchase services, or enable orders. A successful software run is not evidence of profitable investing.
+At adoption, the main daily workflow supplied the fundamentals-led baseline. This upgrade adds prospective position-purpose controls and an autonomous **experimental EOD research study**. It does not replace the strategy with Ross Cameron's intraday trading, change approved allocation or risk, purchase services, or enable orders. A successful software run is not evidence of profitable investing.
 
 ## What was verified
 
@@ -51,7 +51,7 @@ Actual cash is manually recorded and its planning basis is an estimate. Settled 
 
 Historical allocation snapshot (superseded on October 6): the September audit used 40% broad core / 50% active / 10% cash, a 50% aggregate stock cap and 15% single-name cap. These are retained historical context, not current limits. The current allocation and zero-reserve contract is linked above. On November 24 the owner removed the remaining 5% tactical per-name exposure ceiling. Tactical strategy limits remain 0.5% ordinary planned risk, 0.25% event risk, 2% aggregate planned risk and a five-session maximum. No fixed per-name exposure ceiling remains; supported canonical sizing, cash and aggregate/core allocation still constrain a draft. Frozen experiments retain their original rules solely for reproducibility. Stops may gap and are not guaranteed loss limits. No short winning or losing streak changes those controls.
 
-The separate AI shadow evaluator is installed but its latest observed run failed archived evidence-contract validation. It is outside canonical decision and email authority. Older prose saying it is not installed is stale. Its repair is outside this momentum change; evidence validation is not bypassed. Current portfolio evidence has one actual NAV observation and no usable return interval. Operational reliability and recommendation price paths do not establish actual investment performance.
+At the time of this audit, one actual NAV observation provided no usable return interval. Operational reliability and recommendation price paths do not establish actual investment performance.
 
 ## Source-grounded integration choices
 

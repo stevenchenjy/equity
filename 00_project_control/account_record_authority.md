@@ -4,8 +4,10 @@ The owner authorized local-record planning on October 9, 2026: account-record
 age, a historical inventory completeness marker and a ledger-estimate cash label
 must not stop conditional manual buy/sell recommendations. This supersedes the
 verified-current-snapshot requirement for research planning when the private
-approval is active. It does not change the $4,000 planning basis, zero mandatory
-reserve, allocation targets, strategy budgets or human-only execution.
+approval is active. The [household allocation contract](allocation_policy.md)
+still requires reconciled current inputs for household sizing. An actual
+ledger mismatch is a separate blocker. Cash and commitments stay specific
+to the account, and only the owner executes main Equity trades.
 
 `05_risk_and_positions/account_record_policy.local.json` is the durable private
 approval. `account_authority.load_authority` validates its schema, instruction,
@@ -49,4 +51,6 @@ orders from a hypothetical fill. Frozen momentum cohorts keep their original
 implementation, input authority and version identity; this is not experiment
 promotion or a retune of historical results.
 
-The composer and dashboard share `workflow_inputs.WORKFLOW_INPUTS`. Bound private approval inputs must be accepted by both paths; arbitrary or changed publication inputs remain rejected. Verify the rendered production page after every input-contract migration.
+The composer uses `workflow_inputs.WORKFLOW_INPUTS` to bind the private
+approval. Verify the published decision and both rendered email bodies after
+an input migration. Arbitrary or changed publication inputs remain rejected.

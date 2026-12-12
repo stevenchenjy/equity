@@ -10,7 +10,9 @@ Nothing here is an active decision input or executable workflow.
 | `schedule_before_owner_windows_20260928/` | Prior schedule bytes, manifests and evidence; frozen replay has its own registered commits |
 | `project_control_history/` | Dated plan/repair/timing records moved with hashes |
 | `repository_hygiene_20261003/` | Dated architecture inventory and cleanup evidence |
-| `portfolio_versions.local/` (ignored) | Private predecessor retention written by active account/dashboard code; never an active input |
+| `portfolio_versions.local/` (ignored) | Private predecessor retention written by account writers; never an active input |
+| [Operating guidance](operating_guidance_20261212/README.md) | Original instructions, strategy bindings and the dated reconciliation |
+| [Retired evaluation](shadow_llm_20261212/README.md) | Dedicated evaluator, schedulers, original configuration and private evidence inventory |
 | Other `*.local/` namespaces (ignored) | Private migration evidence; preserve independently of Git |
 
 See [the maintained layout contract](../00_project_control/repository_layout.md)
