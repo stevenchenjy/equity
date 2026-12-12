@@ -5,6 +5,10 @@ outputs; it does not freeze balances, test counts, call counts, schedules, or
 open-item counts. Verify the current branch, files, runtime timestamps and
 relevant checks before relying on any linked claim.
 
+## Change review
+
+- [Allocation migration, receipt and decision evaluation](decision_usefulness_review.md) covers the review procedure. The active configuration and selected release remain authoritative.
+
 ## Authoritative policy and boundaries
 
 - [Held-position risk visibility](held_position_risk_visibility.md): independent

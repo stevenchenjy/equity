@@ -168,13 +168,16 @@ def validate_priority_proposal(root: Path, proposal: dict, *, current: datetime)
     _text(proposal.get('reviewer'), 160)
     require(proposal.get('change_basis') in {'new_primary_evidence', 'completed_analysis', 'risk_reassessment',
         'source_bound_event_change', 'unchanged_review'}, 'priority_review_basis_invalid')
-    _text(proposal.get('review_summary'))
+    from decision_summary import presentation_issue, validate_priority_entry
+    require(not presentation_issue(_text(proposal.get('review_summary'))), 'priority_review_summary_unreadable')
     entries = proposal.get('entries')
     require(isinstance(entries, list) and 1 <= len(entries) <= 3, 'priority_review_entries_invalid')
     require(len({e.get('ticker') for e in entries}) == len(entries), 'priority_review_duplicate_ticker')
     for entry in entries:
         require(TICKER.fullmatch(str(entry.get('ticker', ''))), 'priority_review_ticker_invalid')
         _text(entry.get('reason')); _text(entry.get('next_step'))
+        orders = read_json(root / '05_risk_and_positions/current_open_orders.local.json', {}).get('orders', [])
+        validate_priority_entry(entry, orders)
         if 'held_research' in entry:
             from held_research_followthrough import validate_held_review
             validate_held_review(entry)
@@ -242,7 +245,22 @@ def priority_review_context(root: Path, current: datetime) -> dict:
             'priority_meaning_sha256': canonical_sha256(_priority_meaning(record['entries']))}
         if current >= aware(record['next_review_at']):
             return {**context, 'status': 'review_due'}
-        if _bindings_meaning(record['input_bindings']) != _bindings_meaning(priority_input_bindings(root, current=current)):
+        original = record['input_bindings']
+        latest = priority_input_bindings(root, current=current)
+        if _bindings_meaning(original) != _bindings_meaning(latest):
+            from execution_common import allocation_policy_migration_equivalence
+            from migrate_allocation_policy import ACCOUNT, POSITIONS
+            changed = {key for key, value in _bindings_meaning(latest).items()
+                       if _bindings_meaning(original).get(key) != value}
+            # Only the outstanding ticket check survives a *proven* policy-only
+            # rebind. The prior investment recommendation is still stale.
+            if (changed == {ACCOUNT} and original.get(ACCOUNT)
+                    and allocation_policy_migration_equivalence(root,
+                        expected_account_sha256=original[ACCOUNT]['sha256'],
+                        current_account_sha256=latest[ACCOUNT]['sha256'],
+                        current_positions_sha256=latest[POSITIONS]['sha256'],
+                        current_account_last_updated=read_json(root / ACCOUNT).get('last_updated')) is True):
+                context['order_review_basis'] = 'verified_policy_only_migration'
             return {**context, 'status': 'inputs_changed'}
         return {**context, 'status': 'current'}
     except (ValueError, KeyError, TypeError, OSError):
@@ -276,6 +294,8 @@ def _actions(decision: dict) -> list:
 
 
 def advice_projection(decision: dict) -> dict:
+    if 'decision_summary' in decision:
+        return {'actions': _actions(decision), **decision['decision_summary']['signals']}
     priority = decision.get('analyst_priority_review', {})
     return {'actions': _actions(decision), 'priority': _priority_meaning(priority.get('entries', []))
         if priority.get('status') == 'current' else []}
@@ -363,6 +383,9 @@ def _archived_receipt_baseline(row: dict, *, root: Path) -> dict:
             require(hashlib.sha256(canonical).hexdigest() == canonical_digest
                 and canonical_sha256(json.loads(canonical)) == old['delivery_assessment']['canonical_content_sha256'],
                 'baseline_alert_canonical_reference_unverified')
+        elif 'decision_summary' in old:
+            from email_brief import render_email
+            require(tuple(bodies) == render_email(old)[1:], 'baseline_summary_render_mismatch')
         else:
             from attention_email import displayed_action
             text, document = bodies
@@ -377,7 +400,7 @@ def _archived_receipt_baseline(row: dict, *, root: Path) -> dict:
                     for entry in projection['priority']):
                 projection['priority'] = []
         return {'status': 'verified', 'receipt_sha256': canonical_sha256(row),
-            'decision_sha256': digest, 'projection': projection}
+            'decision_sha256': digest, 'projection': projection, 'prior_text_sha256': row['brief_text_sha256']}
     except (OSError, ValueError, KeyError, TypeError):
         return {'status': 'unverified', 'receipt_sha256': canonical_sha256(row)}
 
@@ -544,6 +567,22 @@ def delivery_eligibility(decision: dict, *, root: Path, current: datetime, rows:
                    or _economic_rejection_changed(decision, actual_rows.get(t, {}), baseline, root=root)]
         removed = [t for t in removed if not _retained_instruction_only(
             decision, t, old_actions[t], baseline, root=root, current=current)]
+        if 'decision_summary' in decision:
+            from decision_summary import material_changes
+            prior = _delivered_canonical(root, baseline)
+            delta = material_changes(prior, decision, root=root)
+            # Keep the existing execution/expiry exclusions above. The extra
+            # comparison is for priority, risk, task and portfolio facts only.
+            extra = {key: delta[key] for key in DELTA_FIELDS if key != 'prior_text_sha256'}
+            eligible = bool(changed or removed or any(extra.values()))
+            purpose = 'alert:' + local.date().isoformat() + ':' + base['meaning_key'].removeprefix(MEANING_MARKER) + ':' + baseline['receipt_sha256']
+            return {**base, **extra, 'eligible': eligible, 'purpose_key': purpose,
+                'baseline_status': 'verified', 'baseline_receipt_sha256': baseline['receipt_sha256'],
+                'prior_text_sha256': baseline['prior_text_sha256'],
+                'priority_changed': bool(extra['changed_priority_tickers']),
+                'action_changed': bool(changed or removed),
+                'changed_action_tickers': changed, 'removed_action_tickers': removed,
+                'reason': 'material_decision_change' if eligible else 'no_material_decision_change'}
         priority_context = decision.get('analyst_priority_review', {})
         priority_changed = (priority_context.get('status') == 'current'
             and priority_context.get('change_basis') != 'unchanged_review' and before['priority'] != after['priority'])
@@ -701,6 +740,22 @@ def _risk_receipt_state(row: dict, *, root: Path) -> dict:
     require(report.get('content_sha256') == canonical_sha256({k: v for k, v in report.items()
         if k != 'content_sha256'}), 'risk_prior_projection_hash_invalid')
     visible = ' '.join(html.unescape(re.sub(r'<[^>]+>', '', document)).split())
+    from held_position_risk import HOLDINGS_BRIEF_VERSION
+    legacy_concise = ('decision_summary' not in prior and 'delivery_assessment' not in prior
+        and prior.get('email_holdings_display') == HOLDINGS_BRIEF_VERSION)
+    if 'decision_summary' in prior or legacy_concise:
+        from email_brief import render_email
+        require((plain, document) == render_email(prior)[1:], 'risk_prior_card_not_displayed')
+        # An unrelated delta does not cover any undisplayed holding episode.
+        displayed = prior.get('delivery_assessment', {}).get('changed_risk_tickers',
+            prior.get('decision_summary', {}).get('holding_states', {}))
+        # The old WAIT label never identified which risk was present. Validate
+        # both complete alternatives, but do not mark those episodes covered.
+        conditions = [c for c in coverage_conditions_from_decision(prior) if c['ticker'] in displayed]
+        return {'active': sorted(c['episode_key'] for c in conditions if c['active'] is True),
+                'recovered': sorted(c['episode_key'] for c in conditions if c['active'] is False),
+                'observed_at': aware(report['generated_at']),
+                'moments': moments(conditions, aware(report['generated_at']))}
     for card in cards(prior):
         for line in (card['title'], *card['body'].splitlines()):
             require(line in plain and ' '.join(line.split()) in visible, 'risk_prior_card_not_displayed')
@@ -1017,6 +1072,10 @@ def _render_failure_brief(artifact: dict, *, historical_capital_copy: bool = Fal
         footer='No earlier price, DAY order or trading quantity is renewed by this status update.')
 
 
+DELTA_FIELDS = {'changed_priority_tickers', 'changed_risk_tickers', 'changed_task_ids',
+                'portfolio_changed', 'prior_text_sha256'}
+
+
 def delivery_envelope(decision: dict, eligibility: dict, *, canonical_decision_sha256: str,
                        mode: str | None = None) -> dict:
     require(eligibility.get('eligible') is True and eligibility.get('mode') == 'intraday_alert', 'alert_envelope_not_eligible')
@@ -1026,6 +1085,9 @@ def delivery_envelope(decision: dict, eligibility: dict, *, canonical_decision_s
     result.update(schema_version='equity_intraday_delivery_envelope_v1',
         canonical_decision_sha256=canonical_decision_sha256,
         canonical_content_sha256=canonical_sha256({k: v for k, v in decision.items() if k != 'delivery_assessment'}))
+    if 'decision_summary' in decision:
+        result.update({key: deepcopy(eligibility[key]) for key in DELTA_FIELDS})
+        result['schema_version'] = 'equity_intraday_delivery_envelope_v2'
     result['envelope_sha256'] = canonical_sha256(result)
     return result
 
@@ -1035,7 +1097,22 @@ def validate_envelope(decision: dict) -> dict:
     allowed = {'schema_version', 'canonical_decision_sha256', 'canonical_content_sha256', 'envelope_sha256',
         'mode', 'purpose_key', 'meaning_key', 'action_changed', 'priority_changed',
         'changed_action_tickers', 'removed_action_tickers'}
-    require(envelope.get('schema_version') == 'equity_intraday_delivery_envelope_v1'
+    version = 'equity_intraday_delivery_envelope_v1'
+    additional = False
+    if 'decision_summary' in decision:
+        version = 'equity_intraday_delivery_envelope_v2'
+        allowed |= DELTA_FIELDS
+        signals = decision['decision_summary']['signals']
+        for field, name in (('changed_priority_tickers', 'priority'), ('changed_risk_tickers', 'risk'),
+                            ('changed_task_ids', 'tasks')):
+            values = envelope.get(field)
+            require(isinstance(values, list) and sorted(set(values)) == values and set(values) <= signals[name].keys(),
+                    'alert_delta_scope_invalid')
+        require(type(envelope.get('portfolio_changed')) is bool
+                and envelope.get('priority_changed') == bool(envelope['changed_priority_tickers'])
+                and HEX.fullmatch(str(envelope.get('prior_text_sha256', ''))), 'alert_delta_invalid')
+        additional = bool(envelope['changed_risk_tickers'] or envelope['changed_task_ids'] or envelope['portfolio_changed'])
+    require(envelope.get('schema_version') == version
         and set(envelope) == allowed
         and envelope.get('mode') == 'intraday_alert'
         and HEX.fullmatch(str(envelope.get('canonical_decision_sha256', '')))
@@ -1053,7 +1130,7 @@ def validate_envelope(decision: dict) -> dict:
     require(changed <= positives and not (removed & positives) and not (changed & removed)
         and type(envelope.get('action_changed')) is bool and type(envelope.get('priority_changed')) is bool
         and envelope['action_changed'] == bool(changed or removed)
-        and (envelope['action_changed'] or envelope['priority_changed']), 'alert_envelope_scope_invalid')
+        and (envelope['action_changed'] or envelope['priority_changed'] or additional), 'alert_envelope_scope_invalid')
     if envelope['priority_changed']:
         require(decision.get('analyst_priority_review', {}).get('status') == 'current'
             and bool(decision['analyst_priority_review'].get('entries')), 'alert_envelope_priority_invalid')
@@ -1062,6 +1139,9 @@ def validate_envelope(decision: dict) -> dict:
 
 def render_intraday_alert(decision: dict, eligibility: dict | None = None) -> tuple[str, str, str]:
     envelope = eligibility if eligibility is not None else validate_envelope(decision)
+    if 'decision_summary' in decision:
+        from decision_summary import render_summary
+        return render_summary(decision, envelope)
     from held_position_risk import cards as held_risk_cards
     # This is context in an already-authorized action/priority alert. It does
     # not enter eligibility or the delivery-purpose comparison, and absent

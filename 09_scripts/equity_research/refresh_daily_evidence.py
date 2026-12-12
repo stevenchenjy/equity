@@ -308,6 +308,12 @@ def researched_tickers() -> tuple[list[str], list[str]]:
         if row.get("ticker", "").strip()
         and row.get("is_benchmark", "").strip().lower() != "yes"
     )
+    # An admitted price puts the issuer through normal SEC selection even
+    # when the watchlist heuristic ranks it below the first eight.
+    from candidate_pricing import priced_tickers
+    from run_full_universe_market_data import APPROVED_CANDIDATE_TICKERS
+    watched.update(priced_tickers(ROOT, universe_path.with_name("market_data_snapshot.csv"),
+                                  APPROVED_CANDIDATE_TICKERS))
     for source in (POSITION_RECOMMENDATION_PATH, NEW_CANDIDATE_PATH):
         for row in read_csv(source):
             ticker = row.get("ticker", "").strip().upper()

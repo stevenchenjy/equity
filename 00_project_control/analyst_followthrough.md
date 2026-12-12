@@ -519,3 +519,32 @@ Use both observed brokerage account values and the owner's separately recorded o
 At each existing full review, update genuinely changed household research through `09_scripts/equity_research/record_household_planning.py`. This keeps the same research available to the morning and afternoon brief. Start with the current `05_risk_and_positions/household_research.local.json` schema. Preserve the original dated analysis in a private Markdown source and bind its exact SHA-256, the broker observation digest, the named broker, buy/sell side, share count, price condition, Eastern review window, expiry, invalidation and next check. For a new balance observation use the assets schema, explicitly reconcile the outside contribution, and provide the original brokerage observation JSON. Keep the reports and proposals private.
 
 Run `record_household_planning.py --root ROOT --kind research --input PROPOSAL --source ORIGINAL` first, then repeat with `--apply --expected PRIOR_DIGEST` from the preview. Use `--kind assets` for balance changes. The writer owns its mutation locks. Release other locks before invoking it. After an accepted change use the approved full no-send recomposition and read the final decision and both renderings. Expired scenarios require fresh analysis. Only a canonical, fully eligible manual action supplies an order in a daily brief. The status-only fallback identifies the combined planning basis and reports zero eligible shares when the normal publication cannot be validated.
+
+## Review branch for analyst workload and accepted changes
+
+The decision's `research_progress` view separates objective attachments and
+numeric fields from the plan, thesis and company model writers. The last 14
+days of accepted versions are grouped by current portfolio membership.
+A changed judgment requires a change in the structured decision, company
+assessment or modeled facts and cases. Unverified setups, proposed plans and
+incomplete theses remain unfinished. A change to the deadline or prose alone
+does not close an overdue checkpoint. A genuinely new narrative may still
+need a structured writer update to register in this conservative measure.
+The current approval, eligible size and publication checks are independent.
+
+Read `analyst_tasks` for individual checkpoints, earliest unresolved dates,
+queue ages and dependencies. In a short claim inspect
+`attention_context.suggested_work`. The ten-minute, two-item maximum remains.
+The suggestion falls to one item when publication repair is required or
+less than five minutes remain. Urgent risk work has priority. With two
+available places, include an independently useful outsider when possible.
+Keep account reconciliation with the owner and continue verifiable company
+work. Record missing inputs explicitly when the existing writers cannot
+accept a conclusion.
+
+Check the scheduled slot coverage in workflow evaluation for actual completed
+items by holding status, accepted amendments and recorded judgment changes.
+Historical classification requires the exact inventory hash from the claim.
+The reference universe is the approved seed. A missing historical inventory
+leaves ownership unknown. Older receipts without a progress measure remain
+unmeasured. No schedule or delivery authority changes through this view.

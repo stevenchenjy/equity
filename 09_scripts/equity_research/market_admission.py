@@ -38,6 +38,10 @@ def _facts(root: Path, current: datetime) -> dict:
     if (len(candidates) != len(market.APPROVED_CANDIDATE_TICKERS)
             or set(candidates) != market.APPROVED_CANDIDATE_TICKERS):
         raise ValueError("market_admission_candidate_coverage_invalid")
+    from candidate_pricing import prior_scope
+    universe = prior_scope(root, root / DATA / "market_data_snapshot.csv",
+                           root / DATA / "candidates_with_market_data.csv", universe)
+    candidates = [row["ticker"].upper() for row in universe]
     positions = market.read_csv(_regular(root, Path("05_risk_and_positions/current_positions.local.csv")))
     held = sorted(row.get("ticker", "").strip().upper() for row in positions)
     if (len(set(held)) != len(held)

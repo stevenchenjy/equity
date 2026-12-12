@@ -5,7 +5,7 @@ import json
 import math
 import os
 from datetime import date, datetime, timedelta, timezone
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
 from typing import Iterable
 
@@ -426,23 +426,23 @@ def dynamic_candidate_fit(theme: str, active_weight: float, account: dict[str, o
     return max(1.0, min(10.0, fit))
 
 
-def score_from_packet(packet: dict[str, str], portfolio_fit: float) -> float:
-    components = [
-        as_float(packet["business_quality_score"], "business_quality_score"),
-        as_float(packet["earnings_revenue_trend_score"], "earnings_revenue_trend_score"),
-        as_float(packet["valuation_reasonableness_score"], "valuation_reasonableness_score"),
-        as_float(packet["catalyst_news_quality_score"], "catalyst_news_quality_score"),
-        as_float(packet["technical_entry_discipline_score"], "technical_entry_discipline_score"),
-    ]
-    return round(
-        0.25 * components[0]
-        + 0.20 * components[1]
-        + 0.15 * components[2]
-        + 0.15 * components[3]
-        + 0.15 * components[4]
-        + 0.10 * portfolio_fit,
-        2,
-    )
+# Keep the five relative research weights and the established 0–10 scale.
+# Current inventory, cash and caps are separate portfolio gates.
+RESEARCH_WEIGHTS = (
+    ("business_quality_score", Decimal("0.25")),
+    ("earnings_revenue_trend_score", Decimal("0.20")),
+    ("valuation_reasonableness_score", Decimal("0.15")),
+    ("catalyst_news_quality_score", Decimal("0.15")),
+    ("technical_entry_discipline_score", Decimal("0.15")),
+)
+RESEARCH_FORMULA = "(0.25*business+0.20*earnings+0.15*valuation+0.15*catalyst+0.15*technical)/0.90"
+
+
+def score_from_packet(packet: dict[str, str], portfolio_fit: float | None = None) -> float:
+    """Standalone score. The optional fit argument preserves caller compatibility."""
+    numerator = sum(Decimal(str(as_float(packet[field], field))) * weight
+                    for field, weight in RESEARCH_WEIGHTS)
+    return float((numerator / Decimal("0.90")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
 
 def next_thursday(reference: date | None = None) -> str:

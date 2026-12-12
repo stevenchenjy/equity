@@ -285,10 +285,16 @@ def retain_observations(*, root: Path, scenarios: list[dict], report: dict, curr
 
 
 def template(root: Path, ticker: str, current: datetime) -> dict:
-    thesis = validate_theses(read_json(root/THESIS_REL))[ticker]
-    latest = validate_store(read_json(root/STORE_REL, {'schema_version': SCHEMA, 'records': []})).get(ticker)
+    thesis = validate_theses(read_json(root/THESIS_REL)).get(ticker)
+    require(thesis is not None, 'company_model_review_missing:' + ticker)
+    require(isinstance(thesis.get('valuation_model'), dict), 'company_model_reviewed_bundle_missing:' + ticker)
     model = thesis['valuation_model']
-    inputs = next(r for r in read_json(root/model['relative_path'])['records'] if r['ticker'] == ticker)['inputs']
+    path = _inside(root, model['relative_path'])
+    require(sha256_file(path) == model['sha256'], 'company_model_original_changed')
+    latest = validate_store(read_json(root/STORE_REL, {'schema_version': SCHEMA, 'records': []})).get(ticker)
+    matched = [r for r in read_json(path)['records'] if r['ticker'] == ticker]
+    require(len(matched) == 1, 'company_model_bundle_ticker_missing_or_duplicate:' + ticker)
+    inputs = matched[0]['inputs']
     return {'schema_version': RECORD_SCHEMA, 'ticker': ticker, 'version': latest['version']+1 if latest else 1,
         'case_id': '', 'reviewer': '', 'reviewed_at': current.isoformat(), 'next_review_at': thesis['next_review_at'],
         'supersedes_sha256': latest['record_sha256'] if latest else '', 'record_sha256': '',

@@ -118,6 +118,15 @@ class CompanyValuationTests(unittest.TestCase):
             return models.apply_company_models(root=self.root, scenarios=[deepcopy(self.comparator)],
                 baseline=self.baseline, fundamentals={'ABC': self.fact}, market={'ABC': self.quote}, current=current)
 
+    def test_missing_model_names_the_review_dependency_without_mutating_history(self):
+        thesis = read_json(self.root/THESIS_REL)
+        thesis["records"][-1]["valuation_model"] = None
+        thesis["records"][-1] = seal_review(thesis["records"][-1])
+        write_json(self.root, THESIS_REL, thesis)
+        with self.assertRaisesRegex(ValueError, "company_model_reviewed_bundle_missing:ABC"):
+            models.template(self.root, "ABC", CURRENT)
+        self.assertEqual(read_json(self.root/THESIS_REL), thesis)
+
     def test_original_review_source_and_cases_are_admitted_over_generic_comparator(self):
         rows, report = self.project()
         row = rows[0]

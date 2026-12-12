@@ -112,6 +112,50 @@ class AssessmentSenderTests(unittest.TestCase):
                 self.assertIn("No new or repeated trading instruction", text)
                 self.assertNotIn("BUY LIMIT", text)
 
+    def test_synthesis_delta_receipts_replay_and_rewrites_do_not_notify(self):
+        from decision_summary import build_summary
+        with adopted_sender() as (root, clock, decision, credentials, smtp):
+            decision["capital_decision"] = {"decisions": []}
+            priorities = [{"ticker": ticker, "reason": ticker + " needs a cash review.",
+                           "next_step": "Check current issuer disclosures."} for ticker in ("NVDA", "ETN")]
+            decision["analyst_priority_review"] = {"status": "current", "change_basis": "risk_reassessment",
+                                                    "entries": priorities}
+
+            def compose():
+                decision["decision_summary"] = build_summary(decision)
+                save_decision(decision)
+
+            compose()
+            self.assertEqual(sender.send_once(smtp, delivery_mode="scheduled_brief", scheduled_slot="morning"), 0)
+            clock["now"] = at(11)
+            priorities.append(dict(ticker="PANW", reason="The share count changed.",
+                                   next_step="Check diluted share growth."))
+            compose()
+            self.assertEqual(sender.send_once(smtp, delivery_mode="intraday_alert"), 0)
+            sent = [r for r in sender.read_csv(sender.DAILY_DELIVERY_LEDGER_PATH) if r["status"] == "sent"]
+            self.assertEqual(len(sent), 2)
+            for row in sent:
+                self.assertEqual(contract._archived_receipt_baseline(row, root=root)["status"], "verified")
+            archived = json.loads((root / contract.ARCHIVE_REL / (sent[1]["decision_sha256"] + ".json")).read_bytes())
+            delta = contract.validate_envelope(archived)
+            self.assertEqual(delta["changed_priority_tickers"], ["PANW"])
+            self.assertEqual(delta["prior_text_sha256"], sent[0]["brief_text_sha256"])
+            message = smtp.return_value.__enter__.return_value.send_message.call_args.args[0]
+            self.assertIn("PANW", message["Subject"])
+            for part in message.iter_parts():
+                self.assertIn("The share count changed.", part.get_content())
+                self.assertNotIn("NVDA needs a cash review.", part.get_content())
+                self.assertIn("ETN, NVDA", part.get_content())
+            self.assertIn('href="#prior-review"', message.get_body("html").get_content())
+            self.assertIn('id="prior-review"', message.get_body("html").get_content())
+            credentials.reset_mock()
+            clock["now"] = at(11, 15)
+            decision["generated_at"] = at(11, 10).isoformat()
+            priorities[-1].update(reason="New wording for the same share count.", record_sha256="f" * 64)
+            compose()
+            self.assertEqual(sender.send_once(smtp, delivery_mode="intraday_alert"), 0)
+            credentials.assert_not_called()
+
     def test_first_alert_is_quiet_and_unknown_smtp_blocks_every_new_purpose(self):
         with adopted_sender() as (_, clock, _, credentials, smtp):
             clock["now"] = at(11)

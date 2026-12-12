@@ -80,7 +80,8 @@ def assessment_scheduler(current, notifications: dict) -> int:
         print("scheduler_action=none reason=delivery_status_unknown pipeline_invoked=false")
         return 0
     changed = False
-    for window in configured_delivery_windows(notifications):
+    from delivery_schedule import synthesis_windows
+    for window in synthesis_windows(notifications, current.date()):
         if current.strftime("%H:%M") > window["end"]:
             prior = slots.setdefault(window["id"], {})
             if not prior.get("decision_completed") and not prior.get("decision_terminal_failure"):

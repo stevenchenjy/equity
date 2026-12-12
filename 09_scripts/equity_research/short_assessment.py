@@ -608,6 +608,16 @@ def claim(root: Path, current: datetime, *, refresh_public: bool = False,
             atomic_write_json(root / STATE_REL, state)
             context = build_context(root, observed, handoff=handoff)
             context["pending_work"] = state.get("pending_work")
+            # Leave room for required recomposition and completion. A late
+            # handoff never extends the existing claim or suppresses risk.
+            from research_progress import select
+            tasks = _read(root, DECISION).get("research_progress", {}).get("analyst_tasks", [])
+            remaining = (expiry - observed).total_seconds()
+            limit = 0 if remaining <= 0 else 1 if required or remaining < 300 else 2
+            previous = (state.get("pending_work") or {}).get("tickers", [])
+            context["attention_context"]["suggested_work"] = select(
+                tasks, limit=limit, recently_checked=previous)
+            context["scope"]["suggested_items"] = limit
             row = _transition(root, row, observed, context=context,
                 publication_input_changes=public_changes, publication_recomposition_required=required,
                 publication_inputs_after=publication_after,
@@ -797,8 +807,15 @@ def complete(root: Path, proposal: dict, current: datetime, *, runtime_lock: Pat
             raise ValueError("short_assessment_completion_outside_budget")
         # Nothing here sends email or claims that an analyst dossier completed a
         # valuation. The scheduled sender evaluates accepted current semantics.
+        progress = _read(root, DECISION).get("research_progress", {})
+        accepted_ids = {a["record_identity"] for a in accepted}
+        changes = [r for r in progress.get("writer_updates", []) if r["record_hash"] in accepted_ids
+                   and r["result"] == "changed_judgment"]
         updated = _transition(root, row, ended, status="completed", ended_at=ended.isoformat(),
-            result=proposal, publication=publication, collector_changes=collector_changes)
+            result=proposal, publication=publication, collector_changes=collector_changes,
+            analytical_progress={"processed_tickers": [i["ticker"] for i in items],
+                "accepted_amendments": len(accepted), "changed_judgments": changes,
+                "writer_history_errors": progress.get("writer_history_errors", [])})
         state["slots"][slot_id] = updated
         state["pending_work"] = {**continuation, "tickers": [item["ticker"] for item in items],
                                  "from_claim_id": row["claim_id"]}

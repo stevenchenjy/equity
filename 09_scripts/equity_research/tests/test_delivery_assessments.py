@@ -188,6 +188,50 @@ class DeliveryAssessmentTests(unittest.TestCase):
         retained.write_text('corrupt primary bytes')
         self.assertEqual(delivery.priority_review_context(self.root, NOW)['status'], 'unverified')
 
+    def test_priority_prose_checked_before_writing_and_without_rewriting_units(self):
+        proposal = self.priority_proposal()
+        entry = proposal["entries"][0]
+        note = "The FY27 base sensitivity in the 10-K assumes FCF of $1.25 per share."
+        entry.update(reason=note, held_research=dict(valuation_input=note, recorded_shares=1,
+                                                     falsifier="Claims exceed the modeled amount."))
+        for field, key, bad in ((entry, "reason", "ExistingOctober-quarter research FCF43.777B less2.088BSBC"),
+                                (entry, "next_step", "**Unrendered markdown**"),
+                                (entry["held_research"], "falsifier", "Verify assetfunding and recoveryeconomics."),
+                                (entry["held_research"], "valuation_input", "The base requires forward90.52.")):
+            original = field[key]
+            field[key] = bad
+            with self.assertRaisesRegex(ValueError, "joined_tokens|bare_markdown"):
+                delivery.apply_priority_review(self.root, proposal, current=NOW, apply=True)
+            self.assertFalse((self.root / delivery.STORE_REL).exists())
+            field[key] = original
+        delivery.apply_priority_review(self.root, proposal, current=NOW, apply=True)
+        self.assertEqual(delivery.priority_review_context(self.root, NOW)["entries"][0]["reason"], note)
+
+    def test_order_review_survives_only_proved_policy_migration_not_new_investment_advice(self):
+        import migrate_allocation_policy as migration
+        from test_allocation_policy_migration import DurablePolicyMigrationTests
+        from decision_summary import build_summary
+        DurablePolicyMigrationTests().fixture(self.root, matching_snapshot=True)
+        order = dict(order_id="test-order", status="open", side="buy", ticker="SYN", remaining_quantity=2)
+        atomic_write_json(self.root / migration.ORDERS, {"orders": [order]})
+        proposal = self.priority_proposal()
+        proposal["entries"][0]["order_tasks"] = [dict(order_id="other", kind="review_cancellation")]
+        with self.assertRaisesRegex(ValueError, "priority_order_task_identity_invalid"):
+            delivery.apply_priority_review(self.root, proposal, current=NOW)
+        proposal["entries"][0]["order_tasks"][0]["order_id"] = order["order_id"]
+        delivery.apply_priority_review(self.root, proposal, current=NOW, apply=True)
+        proof = migration.migrate(self.root, apply=True, request_reference="Synthetic migration fixture")
+        decision = dict(self.decision, tactical_review={"open_orders": {"orders": [order]}})
+        def task():
+            decision["analyst_priority_review"] = delivery.priority_review_context(self.root, NOW)
+            self.assertEqual(decision["analyst_priority_review"]["status"], "inputs_changed")
+            summary = build_summary(decision, root=self.root)
+            self.assertEqual(summary["signals"]["priority"], {})
+            return summary["user_tasks"][0]["kind"]
+        self.assertEqual(task(), "review_cancellation")
+        Path(proof["receipt_path"]).write_text("{}")
+        self.assertEqual(task(), "verify_order_status")
+
     def test_priority_top_three_authority_clocks_and_changed_account(self):
         proposal = self.priority_proposal(('ONE', 'TWO', 'THREE'))
         for mutate in [lambda p: p.update(capital_authority=True),

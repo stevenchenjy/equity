@@ -1,10 +1,9 @@
 from __future__ import annotations
 
 import copy
-import json
 import unittest
 
-from _support import PROJECT_ROOT, SCRIPT_DIR  # noqa: F401
+from _support import prior_allocation_config
 import create_daily_decision_and_brief as decision
 from active_config import ActiveConfigError, validate_allocation_targets
 from daily_common import canonical_sha256
@@ -14,7 +13,7 @@ from regenerate_portfolio_outputs import rank_candidate_budget_rows, reviewed_al
 
 class SharedCandidateBudgetTests(unittest.TestCase):
     def setUp(self):
-        self.policy = json.loads((PROJECT_ROOT / '00_project_control/active_production_config.json').read_text())['account']
+        self.policy = prior_allocation_config()['account']
 
     def budget(self, core, committed=0):
         return shared_candidate_budget(policy=self.policy, core_plan=core,

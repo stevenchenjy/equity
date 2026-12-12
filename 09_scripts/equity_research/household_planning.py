@@ -61,6 +61,13 @@ def _positions(rows):
     return result
 
 
+def allocation_gaps(total, core, stocks, core_pct, stock_pct):
+    """Use the same conservative cent rounding for planning and no-send replay."""
+    gap = (total * core_pct / 100 - core).quantize(CENT, rounding=ROUND_CEILING)
+    room = (total * stock_pct / 100 - stocks).quantize(CENT, rounding=ROUND_FLOOR)
+    return _cash(max(Decimal(0), gap)), _cash(max(Decimal(0), room))
+
+
 def _observed(root, current, manifest):
     _check(manifest["schema_version"] == "equity_household_planning_input_v1", "household_manifest_invalid")
     path, digest = manifest["broker_observation_path"], manifest["broker_observation_sha256"]
@@ -116,14 +123,14 @@ def _observed(root, current, manifest):
     ledger = {r["ticker"]: _amount(r["shares_optional"]) for r in records}
     same_chase = (len(ledger) == len(records) and ledger == {s: q for s, (q, _) in c.items()}
                   and _amount(state["cash_available"]) == _amount(balances["cash_available_to_trade"]))
+    gap, room = allocation_gaps(household_total, core, stocks, core_pct, stock_pct)
     return dict(schema_version=SCHEMA, status="observed", observed_at=manifest["observed_at"],
                 broker_observation_sha256=digest, chase_observation_at=chase_time, moomoo_observed_at=moomoo_time,
                 chase_total_usd=_cash(reported), moomoo_total_usd=_cash(moomoo_total),
                 external_assets_usd=_cash(outside), household_total_usd=_cash(household_total),
                 core_value_usd=_cash(core), individual_stock_value_usd=_cash(stocks),
                 core_minimum_pct=_quantity(core_pct), stock_maximum_pct=_quantity(stock_pct),
-                core_gap_usd=_cash(max(Decimal(0), (household_total * core_pct / 100 - core).quantize(CENT, rounding=ROUND_CEILING))),
-                stock_headroom_usd=_cash(max(Decimal(0), (household_total * stock_pct / 100 - stocks).quantize(CENT, rounding=ROUND_FLOOR))),
+                core_gap_usd=gap, stock_headroom_usd=room,
                 chase_ledger_matches=same_chase,
                 moomoo_provisional=not bool(moomoo["source"].get("broker_account_data_asof"))
                     or bool(moomoo["source"].get("connection_notice")),

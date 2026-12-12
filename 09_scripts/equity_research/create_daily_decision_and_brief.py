@@ -56,6 +56,7 @@ from active_config import load_active_config
 from execution_common import applied_reconciliation_matches_current_state
 from email_brief import EMAIL_BRIEF_VERSION, build_discovery_view, render_email
 from household_planning import ORDER_DISPLAY_POLICY
+from effective_policy import allocation, decision_view
 from held_position_risk import HOLDINGS_BRIEF_VERSION
 from market_discovery import load_discovery
 from tactical_review import load_tactical_review
@@ -1271,14 +1272,8 @@ def main() -> int:
             "planning_capital_min": account.get("planning_capital_min"),
             "planning_capital_max": account.get("planning_capital_max"),
         },
-        "allocation_policy": {
-            "version": active_config["account"].get("allocation_policy_version"),
-            "core_tickers": active_config["account"].get("core_allocation_tickers", ["SPY"]),
-            "core_minimum_pct": active_config["account"].get("core_minimum_pct"),
-            "core_target_pct": active_config["account"]["core_target_pct"],
-            "core_weight_pct": portfolio_summary.get("current_core_weight_pct"),
-            "stock_maximum_pct": active_config["account"]["research_risk_limits"]["active_stock_hard_cap_pct"],
-        },
+        "allocation_policy": {**allocation(active_config),
+                              "core_weight_pct": portfolio_summary.get("current_core_weight_pct")},
         "capital_allocation": {
             "proposed_deployment_value": round(proposed_deployment, 2),
             "post_review_active_value": post_action.get("resulting_active_value", ""),
@@ -1412,6 +1407,9 @@ def main() -> int:
     from delivery_assessments import delivery_policy_context, priority_review_context
     decision["assessment_delivery_policy"] = delivery_policy_context(ROOT)
     decision["analyst_priority_review"] = priority_review_context(ROOT, current=now_et())
+    from research_progress import build as research_progress
+    decision["research_progress"] = research_progress(
+        decision, root=ROOT, current=datetime.fromisoformat(decision["generated_at"]))
     escalation_meaning = {key: decision["capital_deployment_escalation"].get(key) for key in (
         "status", "triggered", "consecutive_no_action_sessions", "cash", "routes",
         "ranked_capital_uses", "closest_candidate", "research_priority_tickers", "account_integrity_blockers")}
@@ -1424,6 +1422,12 @@ def main() -> int:
     # strategy or eligibility input. The receipt/content binding is rechecked
     # before delivery; renderers never read mutable delivery files.
     decision["delivery_followthrough"] = build_followthrough(decision, root=ROOT, current=now_et())
+    from decision_summary import build_summary, summary_markdown
+    decision["effective_policy"] = decision_view(ROOT, decision)
+    notifications = active_config["notifications"]
+    if notifications.get("regular_synthesis_from", "9999-12-31") <= decision["cycle_date"]:
+        decision["regular_synthesis_window"] = notifications["regular_synthesis_window"]
+    decision["decision_summary"] = build_summary(decision, prior_decision, root=ROOT)
     notification_mode = active_config["notifications"].get("regular_delivery_mode", LEGACY_NOTIFICATION_MODE)
     if "regular_delivery_mode" in active_config["notifications"]:
         decision["notification_policy"]["regular_delivery_mode"] = notification_mode
@@ -1576,6 +1580,7 @@ def main() -> int:
         if study.get("dependencies"):
             report += "\nMissing evidence: " + "; ".join(str(row.get("code", "unavailable")) for row in study["dependencies"]) + ".\n"
 
+    report += summary_markdown(decision)
     subject, plain, html_body = render_email(decision)
 
     state = {

@@ -20,7 +20,11 @@ def main() -> int:
     if args.template:
         if args.input or args.apply or args.seal:
             parser.error('template cannot mutate or combine with input')
-        print(json.dumps(template(root, args.template.upper(), now_et()), indent=2))
+        try:
+            value = template(root, args.template.upper(), now_et())
+        except (ValueError, OSError, TypeError, KeyError) as exc:
+            parser.error(str(exc))
+        print(json.dumps(value, indent=2))
         return 0
     if not args.input or (args.seal and args.apply):
         parser.error('input required; seal cannot apply')

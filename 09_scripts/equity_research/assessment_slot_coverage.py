@@ -14,7 +14,7 @@ from daily_common import (
     read_csv,
     read_json,
 )
-from delivery_schedule import configured_delivery_windows
+from delivery_schedule import synthesis_windows
 from investment_plans import regular_close
 from short_assessment import RECEIPTS_REL, SLOT_GRACE, STATE_REL
 
@@ -172,6 +172,44 @@ def _publication_failure(root, transition_path, claim_id, cutoff):
     return {}
 
 
+def _research_allocation(root, row):
+    """Historical workload only. Never infer yesterday's holdings from today's."""
+    import csv
+    import hashlib
+    import io
+    from portfolio_archive import ARCHIVE_RELATIVE
+    from run_full_universe_market_data import APPROVED_CANDIDATE_TICKERS
+
+    positions = "05_risk_and_positions/current_positions.local.csv"
+    digest = row.get("context", {}).get("input_bindings", {}).get("account_market", {}).get(positions)
+    held = None
+    if isinstance(digest, str) and re.fullmatch("[0-9a-f]{64}", digest):
+        for path in (root / ARCHIVE_RELATIVE / "current_positions.local.csv" / digest, root / positions):
+            try:
+                if path.resolve() != path.absolute():
+                    continue
+                data = path.read_bytes()
+                if hashlib.sha256(data).hexdigest() == digest:
+                    records = csv.DictReader(io.StringIO(data.decode("utf-8")))
+                    if "ticker" in (records.fieldnames or []):
+                        held = {r["ticker"] for r in records}
+                        break
+            except (OSError, ValueError, KeyError, csv.Error):
+                continue
+    counts = Counter()
+    result = row["result"]
+    for item in result.get("items", []):
+        ticker = item["ticker"]
+        role = ("portfolio" if ticker == "PORTFOLIO" else "unknown" if held is None else
+                "held" if ticker in held else "seed_nonheld" if ticker in APPROVED_CANDIDATE_TICKERS
+                else "outsider")
+        counts[role] += 1
+    progress = row.get("analytical_progress")
+    return {"processed_items": dict(counts), "positions_sha256": digest if held is not None else None,
+            "outcome": result.get("outcome"), "accepted_amendments": len(result.get("accepted_amendments", [])),
+            "changed_judgments": len(progress["changed_judgments"]) if progress else None}
+
+
 def _short_result(root, moment, close, row, cutoff):
     slot = moment.strftime("%Y-%m-%d/%H:%M")
     try:
@@ -258,6 +296,8 @@ def _short_result(root, moment, close, row, cutoff):
             disposition = "expired_awaiting_terminal_receipt"
         failed = None
         publication = {}
+        if disposition == "completed_review":
+            publication["analyst_work"] = _research_allocation(root, row)
         if disposition not in ("completed_review", "unchanged_review"):
             publication = _publication_failure(root, actual, ids[0], cutoff)
             failed = row.get("publication_validation_error") or row.get("reason")
@@ -299,7 +339,7 @@ def slot_coverage(root: Path, cutoff, *, start=None):
     while day <= cutoff.date():
         if is_us_market_session_date(day):
             close = regular_close(str(day))
-            for window in configured_delivery_windows(notes):
+            for window in synthesis_windows(notes, day):
                 moment = _at(day, window["start"])
                 if moment <= cutoff:
                     observed = _brief_result(
@@ -346,8 +386,16 @@ def slot_coverage(root: Path, cutoff, *, start=None):
             row["next_recovery_kind"] = kind
             row["next_configured_recovery_at"] = next_window(notes, observed, kind)
     slots.sort(key=lambda row: (row["scheduled_at"], row["kind"]))
+    work = [r["analyst_work"] for r in slots if "analyst_work" in r]
+    processed = Counter()
+    for receipt in work:
+        processed.update(receipt["processed_items"])
     return {
         "status": "reviewed",
+        "analyst_work": {"processed_items": dict(processed),
+                         "accepted_amendments": sum(r["accepted_amendments"] for r in work),
+                         "changed_judgments": sum(r["changed_judgments"] or 0 for r in work),
+                         "unmeasured_claims": sum(r["changed_judgments"] is None for r in work)},
         "from": str(first),
         "through": cutoff.isoformat(),
         "slots": slots,
@@ -383,6 +431,16 @@ def render_coverage(report):
         "| Scheduled ET | Window | Disposition | Failed dependency | Next configured recovery ET |",
         "|---|---|---|---|---|",
     ]
+    if work := report.get("analyst_work"):
+        counts = work["processed_items"]
+        lines[4:4] = [
+            f"Completed short claims covered {counts.get('held', 0)} held items, "
+            f"{counts.get('outsider', 0)} outside the seed, {counts.get('seed_nonheld', 0)} unheld seed items, "
+            f"{counts.get('portfolio', 0)} portfolio items and {counts.get('unknown', 0)} with unknown ownership.",
+            f"Accepted amendments totaled {work['accepted_amendments']}. "
+            f"Verified structured judgment changes totaled {work['changed_judgments']}. "
+            f"{work['unmeasured_claims']} older claims lack this progress measure."
+        ]
     for row in report["slots"][-14:]:
         cells = [
             row["scheduled_at"],

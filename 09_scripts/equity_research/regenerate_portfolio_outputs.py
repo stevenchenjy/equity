@@ -38,7 +38,7 @@ from account_common import (
     load_active_inhibit,
     load_packets,
     read_csv,
-    score_from_packet,
+    score_from_packet, RESEARCH_FORMULA,
     timestamp,
     write_csv,
     write_text,
@@ -350,7 +350,7 @@ def main() -> None:
             role = "current_position"
             weight = weight_row["current_weight_pct"]
             fit = as_float(weight_row["portfolio_fit_score"], f"{ticker}.portfolio_fit_score")
-            score = as_float(weight_row["current_research_score"], f"{ticker}.current_research_score")
+            score = score_from_packet(packet)
             label = weight_row["current_recommendation_label"]
             concentration = weight_row["concentration_status"]
             rule = (
@@ -397,7 +397,7 @@ def main() -> None:
                     "yes" if label in {"exit_review", "trim_review", "add_review"} else "no"
                 ),
                 "automatic_action_allowed": "no",
-                "score_formula": "0.25*business+0.20*earnings+0.15*valuation+0.15*catalyst+0.15*technical+0.10*dynamic_portfolio_fit",
+                "score_formula": RESEARCH_FORMULA,
             }
         )
     role_order = {"current_position": 0, "core_allocation_candidate": 1, "individual_stock_candidate": 2,

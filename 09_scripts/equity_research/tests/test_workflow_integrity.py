@@ -57,6 +57,15 @@ class WorkflowPublicationTests(unittest.TestCase):
         apply_workflow_integrity(decision, root=self.root, current=self.current)
         return decision
 
+    def test_progress_claim_cannot_be_invented_in_the_published_view(self):
+        from research_progress import build
+        decision = self.publish()
+        decision["research_progress"] = build(decision, root=self.root, current=self.current)
+        validate_published_workflow(decision, root=self.root, current=self.current)
+        decision["research_progress"]["writer_updates"].append({"result": "changed_judgment"})
+        with self.assertRaisesRegex(ValueError, "workflow_research_progress_changed"):
+            validate_published_workflow(decision, root=self.root, current=self.current)
+
     def test_publication_revalidates_source_bytes_not_only_ledger_hash(self):
         decision = self.publish()
         validate_published_workflow(decision, root=self.root, current=self.current)

@@ -391,6 +391,18 @@ class Store:
             archived=read(self.root,'07_automation/email_delivery/sent_decisions.local/'+email_id+'.json')
             if sha(archived)!=email_id or not any(r.get('decision_sha256')==email_id and r.get('status','').endswith('sent') for r in ledger):
                 raise FeedbackError('email_reference_unverified')
+        replacement = None
+        if payload.get('replacement_proposal_id') is not None:
+            if historical is not None:
+                raise FeedbackError('historical_adjustment_cannot_fund_replacement')
+            from replacement_followup import sale_reference
+            published = read(self.root, '04_research/company_research/daily_decision.json')
+            if payload.get('snapshot_id') != sha(published):
+                raise FeedbackError('replacement_snapshot_changed', status=409)
+            try:
+                replacement = sale_reference(json.loads(published), payload['replacement_proposal_id'], f)
+            except (KeyError, TypeError, ValueError, AttributeError) as exc:
+                raise FeedbackError('replacement_sale_reference_invalid') from exc
         plan = payload.get('plan')
         if plan is not None:
             if (not isinstance(plan,dict) or set(plan)!={'plan_id','version','record_hash'}
@@ -450,6 +462,8 @@ class Store:
                 missing.append('请选择对应挂单')
         changes = {'cash_before': account['cash_available'], 'cash_after': account['cash_available'],
                    'holdings_before': [{'ticker':r['ticker'],'shares':r['shares_optional']} for r in old_positions]}
+        if replacement:
+            changes['replacement_proposal'] = replacement
         def need(key, label, **kwargs):
             if not f[key].strip(): missing.append(label); return None
             return dec(f[key], key, **kwargs)
@@ -652,6 +666,17 @@ class Store:
                 except (ValueError, InvalidOperation) as exc:
                     raise FeedbackError('chase_statement_activity_unreconciled', {'reason': str(exc)}, 409) from exc
                 writes[STATEMENT_INDEX] = encoded(index)
+            if status == 'account' and f.get('inventory_complete'):
+                # An available cash balance alone never establishes settlement.
+                settled = f.get('available_settled_cash')
+                if statement is not None:
+                    settled = statement['available_to_trade'] if dec(statement['unsettled_proceeds'], 'unsettled', zero=True) == 0 else None
+                if settled is not None:
+                    value = dec(settled, 'available_settled_cash', zero=True)
+                    if value > reported_cash:
+                        raise FeedbackError('settled_cash_exceeds_reported_cash')
+                    orders['broker_balance_observation'] = dict(as_of=account['last_updated'], amount_usd=str(value),
+                        settled_cash_verified=True, source=orders['current_inventory_observation']['source'])
             account['account_total_value'] = float(total)
             validate_account_state(account)
             changes['valuation_complete'] = valuation_complete
@@ -931,6 +956,10 @@ class Store:
                         cash_reconciliation_difference='0',positions_sha256_before=sha(read(self.root,POSITIONS)),positions_sha256_after=sha(writes[POSITIONS]),
                         account_sha256_before=sha(read(self.root,ACCOUNT)),account_sha256_after=sha(writes[ACCOUNT]),reference_price_timestamp=now.isoformat(),
                         notes='Human facts applied by the account feedback coordinator; public valuation and research are separate.')
+                    if changes.get('replacement_proposal'):
+                        from replacement_followup import PREFIX
+                        recon['notes'] = PREFIX + json.dumps(dict(proposal=changes['replacement_proposal'],
+                            decision_sha256=payload['snapshot_id']), sort_keys=True, separators=(',', ':'))
                     writes[RECONCILED] = csv_bytes(rows(read(self.root,RECONCILED,optional=True))+[recon],RECONCILIATION_FIELDS)
                     record['execution_id'] = eid
                     if context is not None:
@@ -954,6 +983,8 @@ class Store:
                     writes[observation]=observed
                     if f['inventory_complete']:
                         orders['current_inventory_observation']['source']={'path':observation,'sha256':sha(observed)}
+                        if orders.get('broker_balance_observation'):
+                            orders['broker_balance_observation']['source'] = orders['current_inventory_observation']['source']
                         writes[ORDERS]=encoded(orders)
                     writes[MANUAL] = encoded(dict(schema_version='phase5r_owner_snapshot_v1',owner_snapshot=True,source_note='Owner confirmed full account',
                         observed_at=now.isoformat(),positions_sha256_before=sha(read(self.root,POSITIONS)),positions_sha256_after=sha(writes[POSITIONS]),

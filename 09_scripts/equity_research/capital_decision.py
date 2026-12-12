@@ -20,6 +20,8 @@ from workflow_integrity import reviewed_candidate_ready, company_review_complete
 from household_planning import MANIFEST, RESEARCH_MANIFEST, marked_allocation, planning_context, research_context, bounded_elective_terms
 from core_entry import eligible_core_tranche
 from account_authority import POLICY_REL, load_authority
+import portfolio_comparison
+import replacement_followup
 
 SCHEMA = 'equity_capital_decision_v1'
 OUTCOMES = {'ACTIONABLE_BUY','ACTIONABLE_ADD','HOLD','REDUCE_REVIEW','EXIT_REVIEW','NO_ACTION','BLOCKED'}
@@ -29,7 +31,7 @@ INPUTS = {
  '01_policies/earnings_event_policy.json',
  '03_source_data/equity_research/earnings_events.local.json',
  '03_source_data/equity_research/earnings_events_status.local.json',
- POLICY_REL,
+ POLICY_REL, replacement_followup.RECONCILIATION,
  REGISTRY, '00_project_control/active_production_config.json', '01_policies/tactical_trade_policy.json',
  '05_risk_and_positions/current_account_state.local.json','05_risk_and_positions/current_positions.local.csv',
  '05_risk_and_positions/current_open_orders.local.json','05_risk_and_positions/investment_plans.local.json',
@@ -86,6 +88,13 @@ def meaning(contract: dict) -> dict:
     for k in ('generated_at','content_sha256','source_bindings'): result.pop(k,None)
     for row in result.get('decisions',[]):
         row.pop('decision_timestamp',None)
+    comparison = result.pop('portfolio_comparison', None)
+    if comparison:
+        result['comparison'] = dict(preference=comparison['portfolio_preference'],
+            proposals=[{key: p[key] for key in ('incumbent', 'challenger', 'sale_shares', 'conditional_shares')}
+                       for p in comparison['proposals']],
+            follow_up={key: comparison['follow_up'][key] for key in ('actual_sale_shares', 'funded_draft_shares', 'blockers')}
+                      if comparison.get('follow_up') else None)
     return result
 
 
@@ -174,6 +183,34 @@ def build(decision: dict, *, root: Path, current: datetime, strategies: dict | N
     eligible=set(decision.get('eligible_new_position_review_candidates',[]))|set(decision.get('eligible_action_review_candidates',[]))
     candidates = dict.fromkeys([*held,*watch,*opportunities])
     ordered = dict.fromkeys([*(t for t in (priority_tickers or []) if t in candidates), *candidates])
+    # Reuse the verified presentation projection, including its current model
+    # admission and exact observation clock. Account feasibility is evaluated later.
+    from company_research_presentation import admission_details, presentation_case
+    projections = {}
+    for ticker in ordered:
+        research = decision.get('long_horizon_research', {})
+        view = research.get('candidate_views', {}).get(ticker, research.get('views', {}).get(ticker, {}))
+        if view.get('review_record'):
+            tiers = config.get('account', {}).get('candidate_sizing_tiers', [])
+            quote = next((q for q in read_csv(root/'03_source_data/equity_research/market_data_snapshot.csv') if q['ticker'] == ticker), {})
+            try: admission = read_json(root/'04_data/equity_research/company_valuation_admission_status.local.json', {}).get('records', [])
+            except (OSError, ValueError): admission = []
+            proof = next((r for r in admission if r.get('ticker') == ticker and r.get('status') == 'admitted_current'
+                          and r.get('review_record_sha256') == view['review_record']['record_sha256']), None)
+            if tiers:
+                case = presentation_case(view, root=root, current=current, quote=quote,
+                    minimum_reward_to_risk=min(num(t['minimum_reward_to_risk']) for t in tiers),
+                    admission=admission_details(proof, root=root))
+                if case:
+                    projections[ticker] = case
+    cases = portfolio_comparison.investment_cases(decision,
+        [dict(ticker=t, research_case=projections.get(t)) for t in ordered], current)
+    follow_up = replacement_followup.review(read_csv(root / replacement_followup.RECONCILIATION),
+        root=root, cases=cases, plans=plans, held=held, order_review=order_review, current=current, account=account)
+    if follow_up:
+        # An estimated ledger increase from a linked sale is never buying power.
+        settled = num(follow_up['verified_settled_cash_usd'])
+        cash_remaining = min(cash_remaining, max(Decimal(0), settled - reserve - num(order_review['cash_reservation_usd'])))
     for ticker in ordered:
         h,w,p=held.get(ticker,{}),watch.get(ticker,{}),plans.get(ticker,{})
         entry_codes=codes(w.get('gate_blockers'))
@@ -273,6 +310,9 @@ def build(decision: dict, *, root: Path, current: datetime, strategies: dict | N
             strategy,errors=select(root,adapter,strategies)
             issues=global_codes+local+entry_codes+errors
             numeric_reasons=[]
+            linked = follow_up and follow_up['proposal']['challenger'] == ticker
+            if linked:
+                issues.extend(follow_up['blockers'])
             if ticker in order_review['active_tickers']:issues.append('existing_order_requires_reconciliation')
             if h and not core and not growth and p.get('role')!='tactical':issues.append('position_purpose_change_requires_recorded_reassessment')
             if not core and not reviewed_candidate_ready(decision.get('long_horizon_research',{}).get('candidate_views',{}).get(ticker,decision.get('long_horizon_research',{}).get('views',{}).get(ticker,{}))):
@@ -355,7 +395,16 @@ def build(decision: dict, *, root: Path, current: datetime, strategies: dict | N
                     if per_loss<=0:raise ValueError('price_invalidation_invalid')
                     ceilings=[qty,int((cash_remaining/entry).to_integral_value(rounding=ROUND_FLOOR)),int((max(Decimal(0),min(limit_value,role_room))/entry).to_integral_value(rounding=ROUND_FLOOR))]
                     if not core and not growth:ceilings.extend([int((risk_remaining/per_loss).to_integral_value(rounding=ROUND_FLOOR)),int((num(draft['risk_limit_usd'])/per_loss).to_integral_value(rounding=ROUND_FLOOR))])
+                    if linked:
+                        valid_end = min(valid_end, stamp(follow_up['proposal']['expires_at']))
+                        if valid_end <= max(current, starts_at):
+                            raise ValueError('replacement_expired')
+                        ceilings.extend([follow_up['maximum_shares'],
+                            int(cash_remaining // (entry * (1 + portfolio_comparison.COST)))])
                     qty=max(0,min(ceilings))
+                    if linked:
+                        qty = replacement_followup.confirm_size(follow_up, cases, p, qty, entry)
+                        issues.extend(follow_up['blockers'])
                     if qty==0:
                         issues.append('cash_concentration_or_risk_budget_below_one_share')
                         numeric_reasons.append(f'0 shares: limit ${entry:.2f}; uncommitted cash ${cash_remaining:.2f}; name/role headroom ${max(Decimal(0),min(limit_value,role_room)):.2f}; whole-share ceilings {ceilings} (canonical, cash, concentration'+(', combined risk, per-trade risk' if not core and not growth else '')+').')
@@ -409,24 +458,11 @@ def build(decision: dict, *, root: Path, current: datetime, strategies: dict | N
                     'Research has not supplied a complete current investment case and entry contract.')
             row.update(decision='BLOCKED' if missing else 'NO_ACTION',blockers=sorted(set(global_codes+missing)) if missing else [],
                        reasons=observed if not missing else [reason])
-        from company_research_presentation import admission_details, presentation_case
-        research = decision.get('long_horizon_research', {})
-        view = research.get('candidate_views', {}).get(ticker, research.get('views', {}).get(ticker, {}))
-        if view.get('review_record'):
-            tiers = config.get('account', {}).get('candidate_sizing_tiers', [])
-            quote = next((q for q in read_csv(root/'03_source_data/equity_research/market_data_snapshot.csv') if q['ticker'] == ticker), {})
-            try: admission = read_json(root/'04_data/equity_research/company_valuation_admission_status.local.json', {}).get('records', [])
-            except (OSError, ValueError): admission = []
-            proof = next((r for r in admission if r.get('ticker') == ticker and r.get('status') == 'admitted_current'
-                          and r.get('review_record_sha256') == view['review_record']['record_sha256']), None)
-            if tiers:
-                case = presentation_case(view, root=root, current=current, quote=quote,
-                    minimum_reward_to_risk=min(num(t['minimum_reward_to_risk']) for t in tiers),
-                    admission=admission_details(proof, root=root))
-                if case:
-                    row['research_case'] = case
-                    if row['decision'] in {'NO_ACTION', 'BLOCKED'} and case.get('review_status') == 'current':
-                        row['reasons'] = [case['conclusion'], *[r for r in row['reasons'] if not r.startswith('Recorded company review remains visible;')]]
+        if ticker in projections:
+            case = projections[ticker]
+            row['research_case'] = case
+            if row['decision'] in {'NO_ACTION', 'BLOCKED'} and case.get('review_status') == 'current':
+                row['reasons'] = [case['conclusion'], *[r for r in row['reasons'] if not r.startswith('Recorded company review remains visible;')]]
         row['dependencies']=[classify(c,ticker=ticker) for c in row['blockers']]
         dependencies.extend(row['dependencies']);rows.append(row)
     result=dict(schema_version=SCHEMA,generated_at=current.isoformat(),market_data_timestamp=observed_session,
@@ -444,6 +480,12 @@ def build(decision: dict, *, root: Path, current: datetime, strategies: dict | N
             core_before_usd=money(starting_core), stocks_before_usd=money(starting_stocks),
             core_after_buys_usd=money(core_value), stocks_after_buys_usd=money(active_value))
             if allocation["status"] == "marked" else allocation)
+    replacement_followup.finalize(follow_up, rows)
+    policy = dict(core_tickers=sorted(approved_core), core_minimum_pct=cfg['core_minimum_pct'],
+                  stock_maximum_pct=cfg['research_risk_limits']['active_stock_hard_cap_pct'],
+                  single_stock_hard_cap_pct=cfg.get('single_stock_hard_cap_pct'))
+    result['portfolio_comparison'] = portfolio_comparison.compare(decision, result, current=current,
+        cases=cases, policy=policy, secondary=secondary_positions, follow_up=follow_up, order_review=order_review)
     result['content_sha256']=canonical_sha256(result)
     validate(result,current=current)
     return result
@@ -454,6 +496,19 @@ def validate(value: dict, *, current: datetime, root: Path | None=None) -> None:
     if value.get('automatic_action_allowed') is not False or value.get('broker_connected') is not False or value.get('order_placed') is not False:raise ValueError('capital_decision_execution_authority_invalid')
     if root is not None and value.get('source_bindings')!=binding(root):raise ValueError('capital_decision_inputs_changed_recompose_required')
     if root is not None and value.get('account_authority') != load_authority(root,current):raise ValueError('capital_decision_account_authority_invalid')
+    comparison = value.get('portfolio_comparison')
+    if comparison is not None:
+        proposals = comparison['proposals']
+        if (len(proposals) > 1 or comparison['automatic_action_allowed'] is not False
+                or any(p['funded_buy_shares'] != 0 or p['automatic_action_allowed'] is not False
+                       or p['proposal_id'] != canonical_sha256({k:v for k,v in p.items() if k != 'proposal_id'})
+                       for p in proposals)):
+            raise ValueError('replacement_proposal_invalid')
+        if any(current >= stamp(p['expires_at']) for p in proposals):
+            raise ValueError('replacement_proposal_expired')
+        reserved = {p[k] for p in proposals for k in ('incumbent', 'challenger')}
+        if any(r.get('order_draft') and r['ticker'] in reserved for r in value['decisions']):
+            raise ValueError('replacement_overlaps_current_draft')
     for row in value.get('decisions',[]):
         if row.get('decision') not in OUTCOMES:raise ValueError('capital_decision_outcome_invalid')
         if type(row.get('shares')) is not int or row['shares'] < 0:raise ValueError('capital_decision_quantity_invalid')

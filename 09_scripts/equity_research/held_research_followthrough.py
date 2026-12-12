@@ -4,7 +4,7 @@ from decimal import Decimal, InvalidOperation
 from workflow_evaluation import aware
 
 
-def validate_held_review(entry):
+def validate_held_review(entry, *, historical=False):
     value = entry.get("held_research")
     if not isinstance(value, dict) or set(value) != {"valuation_input", "falsifier", "recorded_shares"}:
         raise ValueError("held_research_fields_invalid")
@@ -12,6 +12,10 @@ def validate_held_review(entry):
         text = value[name]
         if not isinstance(text, str) or not text.strip() or len(text) > 1000 or "\n" in text:
             raise ValueError("held_research_text_invalid")
+        if not historical:
+            from decision_summary import presentation_issue
+            if issue := presentation_issue(text):
+                raise ValueError("held_research_" + name + "_" + issue)
     try:
         quantity = Decimal(str(value["recorded_shares"]))
     except InvalidOperation:
@@ -62,7 +66,7 @@ def build(decision, *, root, current):
             for record in _priority_store(root, current)["records"]:
                 for entry in record["entries"]:
                     if "held_research" in entry:
-                        validate_held_review(entry)
+                        validate_held_review(entry, historical=True)
                         latest[entry["ticker"]] = (record, entry)
         except (KeyError, TypeError, ValueError, OSError):
             invalid = True

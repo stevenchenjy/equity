@@ -1,0 +1,26 @@
+{
+  "schema": "equity_index_core_review_v1",
+  "status": "proposal_only",
+  "prior": {
+    "allocation_policy_version": "owner-index-core-spy-qqqm-20261019",
+    "core_allocation_tickers": ["SPY", "QQQM"],
+    "core_minimum_pct": 30.0,
+    "core_target_pct": 30.0,
+    "active_target_pct": 70.0,
+    "active_stock_hard_cap_pct": 70.0,
+    "cash_target_pct": 0.0
+  },
+  "requested": {"core_minimum_pct": 15.0},
+  "proposed": {
+    "allocation_policy_version": "index-core-spy-qqqm-review-20261211",
+    "core_allocation_tickers": ["SPY", "QQQM"],
+    "core_target_pct": 15.0,
+    "active_target_pct": 85.0,
+    "cash_target_pct": 0.0
+  },
+  "separate_cap_proposal": {"active_stock_hard_cap_pct": 85.0},
+  "separate_delivery_proposal": {
+    "regular_synthesis_window": "afternoon",
+    "regular_synthesis_from": "2026-12-14"
+  }
+}

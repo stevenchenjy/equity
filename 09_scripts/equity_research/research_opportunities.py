@@ -522,7 +522,7 @@ def _publication_report(report: dict) -> dict:
                               "account_authority", "metrics", *AUTHORITY))
     queue_fields = ("ticker", "state", "reason_code", "blockers", "owner", "first_seen_at",
                     "last_evidence_at", "queue_age_hours", "upcoming_earnings", "assessment",
-                    "opportunity_id", "first_observation")
+                    "opportunity_id", "assessment_at", "first_observation")
     for name in ("priority_queue", "reassessment_queue"):
         visible[name] = [fields(row, queue_fields) for row in report[name]]
     visible["opportunities"] = []
@@ -631,6 +631,8 @@ def summary(root: Path, *, current: datetime) -> dict:
                 "instrument_kind": i.get("first_observation", {}).get("instrument_kind"),
                 "company_name": (i.get("first_observation", {}).get("evidence", {}).get("metrics", {}).get("name")
                     or i.get("first_observation", {}).get("evidence", {}).get("event", {}).get("company_name")),
+                "opportunity_id": i["opportunity_id"], "assessment_at": i.get("assessment_at"),
+                "first_seen_at": i["first_seen_at"],
                 "identity_source_observation": i.get("first_observation", {}).get("observation_id"),
                 "eligible_quantity": 0,
                 **({"upcoming_earnings": i["upcoming_earnings"]} if i.get("upcoming_earnings") else {})}

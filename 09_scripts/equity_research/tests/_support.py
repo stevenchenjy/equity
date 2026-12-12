@@ -38,3 +38,14 @@ def visible_html_text(document: str) -> str:
     parser = BodyText()
     parser.feed(document)
     return ' '.join(''.join(parser.parts).split())
+
+
+def prior_allocation_config():
+    """Hold the historical allocation constant when testing its exact dollar examples."""
+    from active_config import allocation_review, load_active_config
+
+    config = load_active_config()
+    prior = allocation_review()["prior"].copy()
+    config["account"]["research_risk_limits"]["active_stock_hard_cap_pct"] = prior.pop("active_stock_hard_cap_pct")
+    config["account"].update(prior)
+    return config

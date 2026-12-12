@@ -121,6 +121,28 @@ def validate_risk_review_alerts(value: Any) -> dict[str, Any]:
     return value
 
 
+def allocation_review() -> dict[str, Any]:
+    """Version identities are immutable. Only active_production_config supplies runtime values."""
+    return read_json(ROOT / "01_policies/index_core_migration.json")
+
+
+def validate_policy_version(account: dict[str, Any]) -> None:
+    if account.get("sizing_method") != "source_bound_company_allocation":
+        return
+    review = allocation_review()
+    candidate = {**review["requested"], **review["proposed"], **review["separate_cap_proposal"]}
+    identity = account.get("allocation_policy_version")
+    for expected in (review["prior"], candidate):
+        if identity == expected["allocation_policy_version"]:
+            for key, value in expected.items():
+                source = account.get("research_risk_limits") if key == "active_stock_hard_cap_pct" else account
+                actual = source.get(key) if isinstance(source, dict) else None
+                if actual != value:
+                    raise ActiveConfigError(f"allocation_policy_mismatch:{identity}:{key}:expected={value}:actual={actual}")
+            return
+    raise ActiveConfigError(f"allocation_policy_version_unregistered:{identity}")
+
+
 def load_active_config(path: Path = ACTIVE_CONFIG_PATH) -> dict[str, Any]:
     config = read_json(path)
     if not isinstance(config, dict) or set(config) != _REQUIRED_TOP_LEVEL:
@@ -136,6 +158,7 @@ def load_active_config(path: Path = ACTIVE_CONFIG_PATH) -> dict[str, Any]:
         raise ActiveConfigError("review_by cannot precede effective_from")
     account = config.get("account", {})
     validate_core_allocation_tickers(account)
+    validate_policy_version(account)
     targets = validate_allocation_targets(account)
     research_budget = config.get("workflow", {}).get("objective_research_max_tickers", 3)
     if type(research_budget) is not int or not 1 <= research_budget <= 10:
@@ -218,6 +241,16 @@ def load_active_config(path: Path = ACTIVE_CONFIG_PATH) -> dict[str, Any]:
         or terminal_after != windows[-1]["end"]
     ):
         raise ActiveConfigError("owner delivery windows do not match approved schedule")
+    if {"regular_synthesis_from", "regular_synthesis_window"}.intersection(notifications):
+        try:
+            start = notifications["regular_synthesis_from"]
+            valid = (date.fromisoformat(start).isoformat() == start
+                     and notifications["regular_synthesis_window"] in ("morning", "afternoon")
+                     and start >= notifications["delivery_assessment_effective_from"])
+        except (KeyError, TypeError, ValueError):
+            valid = False
+        if not valid:
+            raise ActiveConfigError("regular_synthesis_window_or_start_invalid")
     assessment_keys = {
         "mandatory_daily_briefs", "intraday_alerts_enabled", "delivery_assessment_effective_from",
         "short_assessment_slots_et", "short_assessment_budget_minutes",

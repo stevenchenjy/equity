@@ -6,7 +6,8 @@ import tempfile
 from pathlib import Path
 import unittest
 from unittest.mock import patch
-from _support import SCRIPT_DIR
+from _support import prior_allocation_config
+from effective_policy import propose
 import test_capital_decision as capital_tests
 from test_investment_plans import record, ledger
 from investment_plans import evaluate_plans
@@ -15,7 +16,9 @@ import capital_decision as engine
 
 class ConcentratedAllocationTests(unittest.TestCase):
     def setUp(self):
-        self.base=capital_tests.CapitalDecisionTests();self.base.setUp();self.base._session_decision()
+        self.base=capital_tests.CapitalDecisionTests();self.base.setUp()
+        self.base.config = prior_allocation_config()
+        self.base._session_decision()
         self.d=self.base.d;self.now=self.base.v['current']
         self.d['held_positions']=[dict(ticker='SPY',current_shares=30,current_price=100,asset_role='core_allocation')]
         source={'path':'receipt.json','sha256':'a'*64}
@@ -52,6 +55,10 @@ class ConcentratedAllocationTests(unittest.TestCase):
         # $1200 fractional gap actually needs $1550 for 2 whole SPY shares.
         with patch.object(engine,'read_csv',return_value=[dict(ticker='SPY',last_price=775,data_quality_label='ok',market_session_date=self.d['market_gate']['expected_market_session'],data_source='fixture',data_timestamp=self.now.isoformat())]):
             self.assertEqual(self.result()['shares'],24)
+            # The proposed 15% floor needs one $775 share, leaving $3225.
+            self.base.config = propose(self.base.config)
+            self.plan['reviewed_allocation']['target_position_pct'] = 85
+            self.assertEqual(self.result()['shares'], 32)
 
     def test_missing_expired_or_excessive_entry_review_fails_closed(self):
         for change in ('missing','expired','price','reward'):

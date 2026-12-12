@@ -164,14 +164,26 @@ def _validate_rotation_review(row: dict[str, Any], root: Path | None = None) -> 
             or any(not isinstance(x, str) or not x.strip() for x in conditions)):
         raise ValueError("plan_rotation_review_skip_conditions_required")
     _required_text(review, ("incomplete_pair_rule", "rationale"), "plan_rotation_review")
-    if review.get("minimum_combined_core_pct") != 30:
+    floor = review.get("minimum_combined_core_pct")
+    if type(floor) not in (float, int) or not 0 < floor <= 100:
         raise ValueError("plan_rotation_review_core_policy_invalid")
     if root is not None:
-        from active_config import validate_core_allocation_tickers
-        config = json.loads((root / "00_project_control/active_production_config.json").read_text())
-        if (not {buy["ticker"], sell["ticker"]} <= set(validate_core_allocation_tickers(config["account"]))
-                or float(config["account"]["core_minimum_pct"]) != review["minimum_combined_core_pct"]):
-            raise ValueError("plan_rotation_review_core_policy_invalid")
+        from active_config import allocation_review, load_active_config, validate_core_allocation_tickers
+        config = load_active_config(root / "00_project_control/active_production_config.json")
+        policy = config["account"]
+        # Only sealed predecessors may use the earlier identity. A new
+        # proposal (including a reassessment) always uses the active policy.
+        prior = allocation_review()["prior"]
+        identity = review.get("allocation_policy_version")
+        if row.get("record_hash") and (identity == prior["allocation_policy_version"]
+                or (identity is None and floor == prior["core_minimum_pct"])):
+            policy = prior
+        if not {buy["ticker"], sell["ticker"]} <= set(validate_core_allocation_tickers(policy)):
+            raise ValueError("plan_rotation_review_core_membership_invalid")
+        if identity is not None and identity != policy["allocation_policy_version"]:
+            raise ValueError(f"plan_rotation_review_version_mismatch:{identity}")
+        if floor != policy["core_minimum_pct"]:
+            raise ValueError(f"plan_rotation_review_floor_mismatch:expected={policy['core_minimum_pct']}:actual={floor}")
     _bound_sources(review, row, "plan_rotation_review")
     assessment = review.get("assessment")
     if assessment is not None:
@@ -392,6 +404,11 @@ def append_plan(payload: dict[str, Any], proposal: dict[str, Any], *, root: Path
     latest = validate_ledger(payload, root=root)
     if any(key in proposal for key in ("version", "record_hash", "previous_hash", "supersedes")):
         raise ValueError("plan_writer_owns_version_fields")
+    if root is not None and proposal.get("conditional_rotation_review"):
+        from active_config import load_active_config
+        policy = load_active_config(root / "00_project_control/active_production_config.json")["account"]
+        proposal = copy.deepcopy(proposal)
+        proposal["conditional_rotation_review"].setdefault("allocation_policy_version", policy["allocation_policy_version"])
     validate_record(proposal, root=root)
     assessment = (proposal.get("conditional_rotation_review") or {}).get("assessment")
     if root is not None and assessment:
@@ -680,6 +697,11 @@ def evaluate_plans(payload: dict[str, Any], positions: list[dict[str, Any]], *,
             effective["share_units_reviewed_for_action"] = row["share_units_reviewed_for_action"]
         rotation = row.get("conditional_rotation_review")
         if rotation:
+            if root and current < stamp(rotation["ends_at"]):
+                from active_config import load_active_config
+                active_policy = load_active_config(root / "00_project_control/active_production_config.json")["account"]
+                if rotation["minimum_combined_core_pct"] != active_policy["core_minimum_pct"]:
+                    reasons.append(f"plan_rotation_review_floor_mismatch:expected={active_policy['core_minimum_pct']}:actual={rotation['minimum_combined_core_pct']}")
             pair = {rotation["buy"]["ticker"], rotation["sell"]["ticker"]}
             conflicts = any(order.get("ticker") in pair and order.get("status") not in
                             {"cancelled", "canceled", "filled", "rejected", "expired"}

@@ -45,7 +45,7 @@ from packet_contract import (
     PACKET_SCHEMA_VERSION, ContractError, _assert_no_sensitive_markers, validate_packet,
 )
 from active_config import load_active_config
-from account_common import load_research_account_state
+from account_common import RESEARCH_FORMULA, RESEARCH_WEIGHTS, load_research_account_state
 from refresh_sec_filing_artifacts import event_window_material, PERIODIC_FORMS
 from evidence_freshness import build_evidence_freshness_receipt
 from evidence_scope import ticker_scan_complete
@@ -84,14 +84,6 @@ C9_SCORE_PATH = (
     / "account_aware_conviction_scores.csv"
 )
 
-_C9_WEIGHTS = (
-    ("business_quality_score", Decimal("0.25")),
-    ("earnings_revenue_trend_score", Decimal("0.20")),
-    ("valuation_reasonableness_score", Decimal("0.15")),
-    ("catalyst_news_quality_score", Decimal("0.15")),
-    ("technical_entry_discipline_score", Decimal("0.15")),
-    ("portfolio_fit_score", Decimal("0.10")),
-)
 _PUBLIC_FORMS = {"10-K", "10-Q", "8-K", "20-F", "6-K", "40-F", "S-1", "S-1/A"}
 _UNTRUSTED_INSTRUCTION_PATTERNS = (
     "ignore previous instructions",
@@ -1072,19 +1064,15 @@ def _research_context(
         )
         components: list[Decimal] = []
         complete = True
-        for field, weight in _C9_WEIGHTS:
-            value = _decimal(
-                c9_row.get(field)
-                if field == "portfolio_fit_score"
-                else c5_row.get(field)
-            )
+        for field, weight in RESEARCH_WEIGHTS:
+            value = _decimal(c5_row.get(field))
             if value is None:
                 complete = False
                 break
             components.append(value * weight)
         supplied = _decimal(c9_row.get("account_aware_conviction_score"))
         if complete and supplied is not None:
-            recomputed = sum(components, Decimal("0"))
+            recomputed = sum(components, Decimal("0")) / Decimal("0.90")
             calculations.append(
                 {
                     "calculation_id": f"calc:c9_score:{ticker}:{cycle_date()}",
@@ -1094,10 +1082,7 @@ def _research_context(
                     "recomputed_value": _round(recomputed),
                     "unit": "score_0_to_10",
                     "period": cycle_date(),
-                    "formula": (
-                        "0.25*business+0.20*earnings+0.15*valuation+"
-                        "0.15*catalyst+0.15*technical+0.10*portfolio_fit"
-                    ),
+                    "formula": RESEARCH_FORMULA,
                     "source_ids": [source_id],
                     "reconciled": _round(supplied) == _round(recomputed),
                 }

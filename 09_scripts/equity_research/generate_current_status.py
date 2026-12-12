@@ -308,6 +308,7 @@ def main() -> int:
         row.get("status") == "complete" for row in valuation.get("records", [])
         if isinstance(row, dict)
     )
+    from delivery_schedule import synthesis_windows
     current = now_et()
     from market_evidence_clock import observed_clock
     market_clock = observed_clock(ROOT, current)
@@ -525,7 +526,7 @@ def main() -> int:
             config["notifications"]["eod_publication_retry_slots_et"] + config["notifications"]["afternoon_refresh_slots_et"]) + ".",
         "- Configured short reviews (ET): " + ", ".join(config["notifications"]["short_assessment_slots_et"]) + ".",
         "- Configured brief windows (ET): " + ", ".join(
-            f"{w['start']}–{w['end']}" for w in config["notifications"]["delivery_windows_et"]) + ".",
+            f"{w['start']}–{w['end']}" for w in synthesis_windows(config["notifications"], current.date())) + ".",
         f"- Assessment delivery policy: `{status['assessment_delivery']}`. This is configured policy, not proof of a completed assessment or email delivery.",
         f"- Valuation: `{status['valuation']['complete_records']}/{status['valuation']['total_records']}` complete records.",
         f"- Outcome evidence: `{status['outcomes']['recommendation_snapshots']}` snapshots, `{status['outcomes']['evaluated_horizon_rows']}` evaluated horizon rows.",

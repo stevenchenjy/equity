@@ -82,6 +82,25 @@ class ScheduledSlotCoverageTests(TestCase):
         atomic_write_json(self.root / complete["receipt_path"], {"status": "completed"})
         self.assertEqual(observed(20)["disposition"], "unverified_review")
 
+    def test_processed_items_use_claim_inventory_and_do_not_imply_new_analysis(self):
+        from daily_common import sha256_file
+        positions = "05_risk_and_positions/current_positions.local.csv"
+        path = self.root / positions
+        path.parent.mkdir()
+        path.write_text("ticker\nSYN\n")
+        complete = self.receipt("completed", 7, "d",
+            ended_at=(self.moment + timedelta(minutes=7)).isoformat(),
+            context={"input_bindings": {"account_market": {positions: sha256_file(path)}}},
+            result={"claim_id": "a" * 32, "items": [{"ticker": "SYN"}, {"ticker": "OTHER"}],
+                    "outcome": "unresolved", "accepted_amendments": []})
+        def work():
+            return _short_result(self.root, self.moment, self.close, complete, self.close)["analyst_work"]
+        self.assertEqual(work()["processed_items"], {"held": 1, "outsider": 1})
+        self.assertIsNone(work()["changed_judgments"])
+        self.assertEqual(work()["accepted_amendments"], 0)
+        path.write_text("ticker\nOTHER\n")
+        self.assertEqual(work()["processed_items"], {"unknown": 2})
+
     def test_late_unsupported_completion_and_expired_claim(self):
         row = self.receipt(
             "completed",

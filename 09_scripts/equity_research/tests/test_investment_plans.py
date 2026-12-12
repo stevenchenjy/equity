@@ -90,6 +90,36 @@ class InvestmentPlanTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "hash"):
             validate_ledger(second)
 
+    def test_postponed_plan_retains_original_due_and_an_outsider_slot(self):
+        from daily_common import atomic_write_json
+        from investment_plans import RELATIVE_PATH
+        from research_progress import build, select
+        first = record(role="long_term_growth")
+        first.update(action="hold", state="maintained", proposed_change_shares=0, order_draft=None,
+                     setup_status="unverified", setup_status_reason="Pending independent review")
+        update = dict(first, review_at="2026-09-28T12:00:00-04:00", instruction="Updated text only")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "receipt.json").write_bytes(b"receipt")
+            store = append_plan(ledger(first), update, root=root)
+            atomic_write_json(root / RELATIVE_PATH, store)
+            risk = dict(ticker="TEST", plan_id=first["plan_id"], state="REVIEW_REQUIRED",
+                        plan_review_at=update["review_at"], dependencies=["open_order_status_required"])
+            decision = dict(held_position_risk=dict(holdings=[risk]),
+                research_opportunities=dict(decision_candidates=[dict(ticker="SYN", instrument_kind="stock",
+                    state="evidence_attached", blockers=["valuation"], first_seen_at=first["recorded_at"])]))
+            current = datetime.fromisoformat("2026-09-25T15:00:00-04:00")
+            result = build(decision, root=root, current=current)
+            selected = result["suggested_next"]
+            self.assertEqual({r["category"] for r in selected}, {"held", "outsider"})
+            pending = next(t for t in selected if t["category"] == "held")
+            self.assertEqual(pending["overdue_hours"], 3)
+            self.assertEqual(pending["first_due_at"], first["review_at"])
+            self.assertEqual(result["writer_counts_by_current_membership"]["held"], {"unresolved": 2})
+            risk["state"] = "RISK_ALERT"
+            tasks = build(decision, root=root, current=current)["analyst_tasks"]
+            self.assertEqual(select(tasks, limit=1, recently_checked=["TEST"])[0]["ticker"], "TEST")
+
     def test_source_tampering_fails_closed(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

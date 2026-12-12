@@ -86,7 +86,7 @@ class ResearchRiskLimitsTests(unittest.TestCase):
         before = config.ACTIVE_CONFIG_PATH.read_bytes()
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "config.json"
-            limits = dict(active_stock_hard_cap_pct=70,
+            limits = dict(active_stock_hard_cap_pct=original["account"]["active_target_pct"],
                           single_stock_default_cap_pct=None, single_stock_hard_cap_pct=None)
             original["account"]["research_risk_limits"] = limits
             original["account"]["single_stock_default_cap_pct"] = None
@@ -102,7 +102,9 @@ class ResearchRiskLimitsTests(unittest.TestCase):
     def test_selected_profile_removes_old_size_blocks_not_evidence_or_cash_checks(self):
         policy = config.load_active_config()["account"]
         limits = config.validate_research_risk_limits(policy["research_risk_limits"])
-        self.assertEqual(limits, dict(active_stock_hard_cap_pct=70,
+        expected_cap = {"owner-index-core-spy-qqqm-20261019": 70,
+                        "index-core-spy-qqqm-review-20261211": 85}[policy["allocation_policy_version"]]
+        self.assertEqual(limits, dict(active_stock_hard_cap_pct=expected_cap,
                                     single_stock_default_cap_pct=None, single_stock_hard_cap_pct=None))
         state = {**self.state(), **limits}
         self.assertEqual(account.concentration_status(12.3, state), "no_fixed_single_stock_cap")
@@ -112,12 +114,12 @@ class ResearchRiskLimitsTests(unittest.TestCase):
                     confidence="medium_high", expected_upside_pct=20,
                     reward_to_risk=2.1, entry_score=6.2, portfolio_fit_score=5,
                     current_price=145, account_total=2500, deployable_cash=500,
-                    active_weight_pct=30.1, active_hard_cap_pct=70,
+                    active_weight_pct=30.1, active_hard_cap_pct=expected_cap,
                     single_stock_default_cap_pct=None, reviewed_target_pct=10,
                     current_core_value=1000)
         self.assertEqual(individual_sizing_decision(**args)["suggested_whole_shares"], 1)
         for changes in ({"active_hard_cap_pct": 30}, {"deployable_cash": 100},
-                        {"valuation_complete": False}, {"active_weight_pct": 70},
+                        {"valuation_complete": False}, {"active_weight_pct": expected_cap},
                         {"reviewed_target_pct": None}):
             with self.subTest(changes=changes):
                 self.assertEqual(individual_sizing_decision(**{**args, **changes})["suggested_whole_shares"], 0)

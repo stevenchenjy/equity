@@ -328,6 +328,18 @@ def main() -> None:
             "calculation_basis": "Chase cash divided by the allocation planning total",
         },
     ]
+    if household_error:
+        # A single account can be above the requested floor while the combined
+        # allocation is unknown. Never label that as a shortfall or excess room.
+        core_status = "household_allocation_unverified"
+        scope = f"Chase only. Combined allocation cannot be verified ({household_error})."
+        for row in allocation_rows:
+            row.update(policy_status=core_status, calculation_basis=scope)
+        for row in plan_rows:
+            row["cash_rationale"] = scope
+            row["reason"] = f"Reconcile dated balances and holdings before assessing the combined allocation ({household_error})."
+            if row["asset_role"] == "core_allocation":
+                row.update(status=core_status, maximum_entry_condition=scope)
     write_csv(CASH_DEPLOYMENT_PLAN, plan_rows, PLAN_FIELDS)
     write_csv(TARGET_ALLOCATION_REPORT, allocation_rows, ALLOCATION_FIELDS)
     write_csv(POST_ACTION_PORTFOLIO, post_rows, POST_ACTION_FIELDS)

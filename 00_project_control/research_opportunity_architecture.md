@@ -248,3 +248,28 @@ checks serve the read-only `--check` path; pending uncached work remains visible
 as missing coverage. The per-parent and network limits, SEC pacing, same-accession
 link restrictions and prohibition on recursive exhibit crawling still apply.
 This source progression changes neither strategy admission nor trading authority.
+
+## Candidate pricing proposal for review
+
+This branch retains the approved 31-symbol seed and the independent discovery
+ranking. It proposes a limited extension to the earlier price coverage rule.
+A supported assessment with reviewed economics and
+`request_eligibility_review=true` enters the existing journal's
+`eligibility_review` state. The next primary market refresh considers at most
+two unheld outsiders, in request order, after the regular batch passes.
+
+The collector verifies the original transition, analyst proposal, current SEC
+dossier, independent common-stock identity and instrument classification.
+A full year of unadjusted history must pass the normal session, split and
+price checks. The same atomic publication includes the quote, quality row,
+candidate row, history and request receipt. The official evidence stage checks
+the issuer even below the ordinary shortlist. No price or SEC fact is copied
+from a discovery score or research note. The account, model, comparison and
+execution gates still apply.
+
+Read `research_progress.candidate_admissions` in the decision for pending,
+rejected and priced names and their reasons. See `candidate_pricing` in the
+bound market history for the exact request and source evidence. A failed
+optional quote stays out of the trio. A backup-only run can preserve the base
+universe while a new request waits for complete primary history. Offline
+reuse checks existing admissions without issuing new requests.

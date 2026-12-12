@@ -17,12 +17,23 @@ def configured_delivery_windows(notifications: dict[str, Any]) -> list[dict[str,
     return [dict(row) for row in rows]
 
 
+def synthesis_windows(notifications: dict[str, Any], day: date) -> list[dict[str, str]]:
+    """Filter only the routine obligation. Leave refresh and intraday purposes independent."""
+    windows = configured_delivery_windows(notifications)
+    selected = notifications.get("regular_synthesis_window")
+    if selected is None or day < date.fromisoformat(notifications["regular_synthesis_from"]):
+        return windows
+    if selected not in {row["id"] for row in windows}:
+        raise ValueError("regular_synthesis_window_invalid")
+    return [row for row in windows if row["id"] == selected]
+
+
 def active_delivery_window(notifications: dict[str, Any], current: datetime) -> dict[str, str] | None:
     local = current.astimezone(ET)
     if local.weekday() >= 5:
         return None
     clock = local.strftime("%H:%M")
-    return next((row for row in configured_delivery_windows(notifications)
+    return next((row for row in synthesis_windows(notifications, local.date())
                  if row["start"] <= clock <= row["end"]), None)
 
 

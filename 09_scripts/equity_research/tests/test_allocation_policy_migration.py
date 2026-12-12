@@ -184,6 +184,15 @@ class CashPlanFloorReportingTests(unittest.TestCase):
         self.assertEqual(rows[1]["planned_shares"], "0")
         self.assertIn("not a trim instruction", rows[1]["reason"])
 
+    def test_unverified_household_does_not_mean_core_shortfall(self):
+        with patch.object(cash_plan, "current_allocation",
+                          return_value={"reason": "household_chase_ledger_requires_reconciliation"}):
+            output = self.output(1550)
+        for row in output[cash_plan.TARGET_ALLOCATION_REPORT]:
+            self.assertEqual(row["policy_status"], "household_allocation_unverified")
+            self.assertIn("Chase only", row["calculation_basis"])
+        self.assertTrue(all(r["planned_shares"] == "0" for r in output[cash_plan.CASH_DEPLOYMENT_PLAN]))
+
     def test_one_core_share_can_propose_the_whole_share_that_reaches_floor(self):
         output = self.output(775)
         core = next(row for row in output[cash_plan.TARGET_ALLOCATION_REPORT] if row["asset_role"] == "core_allocation")
@@ -253,7 +262,10 @@ class DurablePolicyMigrationTests(unittest.TestCase):
             self.assertEqual(current["last_updated"], recorded_account()["last_updated"])
             self.assertEqual(current["cash_available"], recorded_account()["cash_available"])
             self.assertEqual(current["cash_basis"], "ledger_estimate")
-            self.assertEqual(current["active_stock_target_pct"], 70)
+            expected = json.loads(before[migration.CONFIG])["account"]
+            self.assertEqual(current["active_stock_target_pct"], expected["active_target_pct"])
+            self.assertEqual(current["core_minimum_pct"], expected["core_minimum_pct"])
+            self.assertEqual(current["active_stock_hard_cap_pct"], expected["research_risk_limits"]["active_stock_hard_cap_pct"])
             self.assertIsNone(current["single_stock_hard_cap_pct"])
             self.assertEqual(Path(result["predecessor_archives"][migration.ACCOUNT]).read_bytes(), before[migration.ACCOUNT])
             second = migration.migrate(root, apply=True, request_reference="Owner allocation instruction 2026-10-06")

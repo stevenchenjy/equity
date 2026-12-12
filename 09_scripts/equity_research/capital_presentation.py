@@ -220,7 +220,7 @@ def cards(decision, view=None):
         result.append(dict(title='Index-core allocation policy',group='background',kind='',sources=[],
             body='指数底仓（'+' + '.join(allocation['core_tickers'])+'）合计至少 '
                  +f"{float(allocation['core_minimum_pct']):.0f}%；当前合计 {observed}。"
-                 +'两只基金共用一个底仓目标，不要求各占 30%，也不自动换仓。'
+                  +f"两只基金共用一个底仓目标，不要求各占 {float(allocation['core_minimum_pct']):g}%，也不自动换仓。"
                  +f"个股合计上限 {float(allocation['stock_maximum_pct']):.0f}%；其余现行风险规则不变。"))
     authority=c.get('account_authority',{})
     if authority.get('local_planning_enabled'):

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Combined Index Core allocation and release evidence",
+  "description": "Receipt format only. effective_policy.receipt verifies proof chains and cross-field equality.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "requested", "proposed", "separate_cap_proposal", "published_revision",
+    "selected_runtime_revision", "actual_job_revision", "latest_decision_generation",
+    "selected_policy", "complete", "unfinished", "config_sha256", "qualification_sha256",
+    "latest_decision_at", "job_observed_at", "effective_floor_pct", "summary"
+  ],
+  "$defs": {
+    "revision": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "date": {"type": "string", "format": "date-time"},
+    "percent": {"type": "number", "minimum": 0, "maximum": 100}
+  },
+  "properties": {
+    "schema": {"const": "equity_effective_policy_v1"},
+    "requested": {"const": {"core_minimum_pct": 15}},
+    "proposed": {"const": {
+      "allocation_policy_version": "index-core-spy-qqqm-review-20261211",
+      "core_allocation_tickers": ["SPY", "QQQM"],
+      "core_target_pct": 15, "active_target_pct": 85, "cash_target_pct": 0
+    }},
+    "separate_cap_proposal": {"const": {"active_stock_hard_cap_pct": 85}},
+    "published_revision": {"$ref": "#/$defs/revision"},
+    "selected_runtime_revision": {"$ref": "#/$defs/revision"},
+    "actual_job_revision": {"anyOf": [{"$ref": "#/$defs/revision"}, {"type": "null"}]},
+    "latest_decision_generation": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+    "selected_policy": {
+      "type": "object",
+      "required": ["version", "core_tickers", "core_minimum_pct", "core_target_pct", "stock_target_pct", "cash_target_pct", "stock_maximum_pct"],
+      "additionalProperties": false,
+      "properties": {
+        "version": {"type": "string", "minLength": 1},
+        "core_tickers": {"const": ["SPY", "QQQM"]},
+        "core_minimum_pct": {"$ref": "#/$defs/percent"},
+        "core_target_pct": {"$ref": "#/$defs/percent"},
+        "stock_target_pct": {"$ref": "#/$defs/percent"},
+        "cash_target_pct": {"$ref": "#/$defs/percent"},
+        "stock_maximum_pct": {"$ref": "#/$defs/percent"}
+      }
+    },
+    "complete": {"type": "boolean"},
+    "unfinished": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "config_sha256": {"$ref": "#/$defs/sha256"},
+    "qualification_sha256": {"$ref": "#/$defs/sha256"},
+    "latest_decision_at": {"anyOf": [{"$ref": "#/$defs/date"}, {"type": "null"}]},
+    "job_observed_at": {"anyOf": [{"$ref": "#/$defs/date"}, {"type": "null"}]},
+    "effective_floor_pct": {"anyOf": [{"$ref": "#/$defs/percent"}, {"type": "null"}]},
+    "summary": {"type": "string", "minLength": 1}
+  },
+  "if": {"properties": {"complete": {"const": true}}},
+  "then": {"properties": {
+    "unfinished": {"maxItems": 0},
+    "actual_job_revision": {"$ref": "#/$defs/revision"},
+    "latest_decision_generation": {"$ref": "#/$defs/sha256"},
+    "latest_decision_at": {"$ref": "#/$defs/date"},
+    "job_observed_at": {"$ref": "#/$defs/date"},
+    "effective_floor_pct": {"const": 15},
+    "selected_policy": {"const": {
+      "version": "index-core-spy-qqqm-review-20261211", "core_tickers": ["SPY", "QQQM"],
+      "core_minimum_pct": 15, "core_target_pct": 15, "stock_target_pct": 85,
+      "cash_target_pct": 0, "stock_maximum_pct": 85
+    }}
+  }},
+  "else": {"properties": {"unfinished": {"minItems": 1}}}
+}

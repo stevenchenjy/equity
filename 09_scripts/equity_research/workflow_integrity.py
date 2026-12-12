@@ -400,6 +400,18 @@ def apply_workflow_integrity(decision: dict[str, Any], *, root: Path, current: d
 def validate_published_workflow(decision: dict[str, Any], *, root: Path, current: datetime) -> None:
     from account_access import validate_account_publication
     validate_account_publication(decision, root)
+    if "effective_policy" in decision:
+        from effective_policy import decision_view
+        if decision_view(root, decision) != decision["effective_policy"]:
+            raise ValueError("decision_effective_policy_changed_recompose_required")
+    if "research_progress" in decision:
+        from research_progress import build as research_progress
+        generated = datetime.fromisoformat(decision["generated_at"])
+        if generated > current or research_progress(decision, root=root, current=generated) != decision["research_progress"]:
+            raise ValueError("workflow_research_progress_changed_recompose_required")
+    if "decision_summary" in decision:
+        from decision_summary import validate_summary
+        validate_summary(decision, root)
     if "held_position_risk" in decision:
         from held_position_risk import validate_publication as validate_held_risk
         validate_held_risk(decision, root=root, current=current)

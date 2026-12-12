@@ -1022,6 +1022,63 @@ class OpportunityTests(unittest.TestCase):
         self.assertIn("existing_account_risk_and_execution_contracts", item["blockers"])
         self.assertFalse(item["capital_authority"])
 
+    def test_reviewed_outsider_uses_the_market_trio_and_scoped_failure(self):
+        from contextlib import ExitStack
+        from unittest.mock import Mock
+        import candidate_pricing
+        import market_admission
+        import run_full_universe_market_data as market
+        import test_market_refresh_failure_commit as fixture
+
+        intake(self.root, current=NOW)
+        self.evidence()
+        objective(self.root, current=NOW)
+        self.assertEqual(candidate_pricing.requests(self.root, NOW, set()), [])
+        proposal = dict(self.assessment(), request_eligibility_review=True, valuation_status="reviewed",
+                        missing_evidence=[])
+        apply_assessment(self.root, proposal, current=NOW, apply=True)
+        decision = {"research_opportunities": summary(self.root, current=NOW)}
+        harness = fixture.B2MarketRefreshFailureCommitTests()
+        paths = harness._paths(self.root)
+        harness._write_prior_outputs(paths)
+        client = Mock()
+        client.fetch_daily_bars.side_effect = lambda ticker, **kw: fixture._valid_bars(NOW)
+        client.fetch_split_events.return_value = {"status": "OK", "results": [{
+            "ticker": "SYN", "execution_date": "2026-10-02", "adjustment_type": "forward_split",
+            "split_from": 1, "split_to": 2}]}
+        load_splits = market.market_splits.load
+        with ExitStack() as stack:
+            harness._patch_paths(stack, paths)
+            stack.enter_context(patch.object(market.market_splits, "load", side_effect=load_splits))
+            stack.enter_context(patch.object(market, "now_et", return_value=NOW))
+            stack.enter_context(patch.object(market.MassiveBasicEODClient, "from_environment", return_value=client))
+            def receipt():
+                return next(row for row in candidate_pricing.view(decision, self.root, NOW) if row["ticker"] == "SYN")
+            self.assertEqual(market.main([]), 0)
+            self.assertEqual(receipt()["status"], "priced", receipt())
+            self.assertEqual(receipt()["eligible_quantity"], 0)
+            self.assertIn("adjusted=false", receipt()["source_url"])
+            self.assertEqual(client.fetch_split_events.call_count, 1)
+            self.assertEqual(receipt()["last_share_change_session"], "2026-10-02")
+            import refresh_daily_evidence as evidence
+            import build_current_research_baseline as baseline
+            with patch.object(evidence, "ROOT", self.root), patch.object(evidence, "approved_core_tickers", return_value=()):
+                self.assertIn("SYN", evidence.researched_tickers()[1])
+            with (patch.object(baseline, "ROOT", self.root), patch.object(baseline, "MARKET_SNAPSHOT_PATH", paths["snapshot"]),
+                  patch.object(baseline, "requested_coverage_tickers", return_value=set()),
+                  patch.object(baseline, "approved_core_tickers", return_value=())):
+                self.assertIn("SYN", baseline.selected_tickers()[0])
+            self.assertIn("SYN", market_admission._facts(self.root, NOW)["candidate_tickers"])
+            self.assertEqual(market.main(["--reuse-validated-snapshot"]), 0)
+            client.fetch_daily_bars.side_effect = lambda ticker, **kw: (
+                fixture._valid_bars(NOW)[:-1] if ticker == "SYN" else fixture._valid_bars(NOW))
+            self.assertEqual(market.main([]), 0)
+            self.assertEqual(receipt()["status"], "pending")
+            self.assertNotIn("SYN", market_admission._facts(self.root, NOW)["candidate_tickers"])
+            self.assertEqual(len(market.read_csv(paths["candidates"])), 31)
+            self.assertEqual(candidate_pricing.requests(self.root, NOW + timedelta(days=6), set())[0]["status"],
+                             "rejected")
+
     def test_experiment_approval_countercases_and_registered_research_boundary(self):
         import momentum_experiment_review as review_module
         import momentum_experiment as experiment

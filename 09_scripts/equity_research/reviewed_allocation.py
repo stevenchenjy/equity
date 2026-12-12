@@ -8,6 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 from datetime import datetime
 import math
+import re
 
 
 def validate_allocation(row: dict) -> None:
@@ -26,6 +27,15 @@ def validate_allocation(row: dict) -> None:
         raise ValueError('allocation_target_invalid')
     if not 0 < value['invalidation_price'] < value['maximum_entry_price'] < value['reassessment_price']:
         raise ValueError('allocation_price_order_invalid')
+    if 'replacement_review' in value:
+        review = value['replacement_review']
+        _required_text(review, ('proposal_id', 'tax_and_overlap_rationale'), 'replacement_review')
+        costs = review.get('additional_costs_and_tax_usd')
+        exposures = review.get('assessed_exposures')
+        if (not re.fullmatch('[0-9a-f]{64}', review['proposal_id'])
+                or type(costs) not in (int, float) or not math.isfinite(costs) or costs < 0
+                or not isinstance(exposures, list) or any(not isinstance(x, str) or not x.strip() for x in exposures)):
+            raise ValueError('replacement_review_terms_invalid')
     if stamp(value['reviewed_at']) > stamp(row['recorded_at']):
         raise ValueError('allocation_review_after_recording')
     if not row.get('valid_until') or stamp(row['valid_until']) <= stamp(row['recorded_at']):

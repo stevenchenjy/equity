@@ -138,7 +138,11 @@ def selected_tickers() -> tuple[list[str], set[str]]:
     # expired/failed judgments that must retain their reassessment history.
     # This does not admit a new market-data universe or grant any shares.
     retained = retained_company_tickers(held | requested | set(APPROVED_CANDIDATE_TICKERS))
-    return sorted(held | requested | retained | {*approved_core_tickers(), *candidates, *fundamental_candidates}), held
+    # A validated handoff gets the same price-dependent packet even if it
+    # falls outside the three heuristic leaders. Never infer a financial row.
+    from candidate_pricing import priced_tickers
+    priced = priced_tickers(ROOT, MARKET_SNAPSHOT_PATH, APPROVED_CANDIDATE_TICKERS)
+    return sorted(held | requested | retained | priced | {*approved_core_tickers(), *candidates, *fundamental_candidates}), held
 
 
 def retained_company_tickers(allowed: set[str]) -> set[str]:

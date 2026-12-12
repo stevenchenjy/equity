@@ -660,7 +660,7 @@ def write_decision(
             ]
         )
     lines.extend([
-        "", "## Boundary", "", "- Candidate rows come only from the configured equity universe.",
+        "", "## Boundary", "", "- Candidate rows require the approved seed or a validated research handoff and canonical price history.",
         f"- Current-position price-monitoring rows: `{','.join(held_tickers) if held_tickers else 'none'}`; only current local ticker symbols were added to the public snapshot.",
         "- Provider authentication was supplied only by the external runtime; no API key value was printed, logged, persisted, hashed, or written to repository configuration.",
         "- No stored position percentage, position note, archived holding file, broker, account, order, or email workflow was used.",
@@ -1292,6 +1292,15 @@ def _run_main(args: argparse.Namespace) -> int:
         ticker for ticker in held_tickers if ticker not in set(candidate_tickers)
     )
 
+    from candidate_pricing import collect, prior_scope
+    root = SNAPSHOT_PATH.parents[2]
+    if args.recompose_current_coverage or args.reuse_validated_snapshot:
+        try:
+            universe = prior_scope(root, SNAPSHOT_PATH, CANDIDATES_PATH, universe)
+        except (OSError, ValueError, KeyError, TypeError, csv.Error):
+            print("snapshot_reuse_validated=false; reason=candidate_pricing_unverified")
+            return 1
+        tickers.extend(row["ticker"] for row in universe if row["ticker"] not in tickers)
     if args.recompose_current_coverage:
         return recompose_current_coverage(universe=universe, tickers=tickers, held_tickers=held_tickers)
     if args.reuse_validated_snapshot:
@@ -1454,12 +1463,17 @@ def _run_main(args: argparse.Namespace) -> int:
 
     if source_failure and market_backup.enabled(SNAPSHOT_PATH.parents[2]):
         primary_failure = current_source_failure_code
-        current_ready, _, _ = validated_snapshot_reuse(universe=universe, tickers=tickers,
-            held_tickers=held_tickers, current=refresh_time)
+        try:
+            previous = prior_scope(root, SNAPSHOT_PATH, CANDIDATES_PATH, universe)
+            scope = tickers + [row["ticker"] for row in previous if row["ticker"] not in tickers]
+            current_ready, _, _ = validated_snapshot_reuse(universe=previous, tickers=scope,
+                held_tickers=held_tickers, current=refresh_time)
+        except (OSError, ValueError, KeyError, TypeError, csv.Error):
+            current_ready = False
         if current_ready:
             append_audit("primary_failed_current_close_retained", "current_validated_snapshot", "unchanged",
                 "complete", f"primary_failure_code={primary_failure}; latest_required_session_already_validated=yes; no_new_observation_claimed=yes")
-            return reuse_validated_snapshot(universe=universe, tickers=tickers, held_tickers=held_tickers)
+            return reuse_validated_snapshot(universe=previous, tickers=scope, held_tickers=held_tickers)
         try:
             if ledger is None:
                 raise market_backup.BackupError("corporate_action_coverage_unverified")
@@ -1516,6 +1530,24 @@ def _run_main(args: argparse.Namespace) -> int:
     # gates keep rejecting those unchanged bytes until a complete Massive
     # batch passes every commit check.
     if not source_failure:
+        def fetch_candidate(ticker, events):
+            history, full = {}, {}
+            rows, _, passed, reason, _ = retrieve_full_universe(
+                [ticker], now, client=client, current=refresh_time, history_out=history,
+                full_history_out=full, split_events={ticker: events})
+            return rows, history, full, None if passed else reason
+
+        requests, additions = collect(root, refresh_time, set(tickers), ledger,
+                                      fetch_candidate if selected_source == MASSIVE_DATA_SOURCE else None)
+        for seed, quote, history, full, events in additions:
+            ticker = seed["ticker"]
+            universe.append(seed)
+            tickers.append(ticker)
+            candidate_tickers.append(ticker)
+            ledger["events"][ticker] = events
+            market_rows.append(quote)
+            tactical_history[ticker] = history
+            full_history[ticker] = full
         # This batch's quotes cannot be observed before its last response arrives.
         # The later completed publication receipt separately proves availability.
         collected_at = now_et().isoformat()
@@ -1606,6 +1638,9 @@ def _run_main(args: argparse.Namespace) -> int:
             history_bundle["collection_started_at"] = refresh_time.isoformat()
             history_bundle["generated_at"] = collected_at
             history_bundle["split_ledger"] = ledger
+            history_bundle.pop("candidate_pricing", None)
+            if requests:
+                history_bundle["candidate_pricing"] = requests
             market_backup.checked_bundle(history_bundle, tickers)
             market_backup.publish(SNAPSHOT_PATH.parents[2], files, history_bundle, SNAPSHOT_PATH)
         else:

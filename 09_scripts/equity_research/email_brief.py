@@ -732,7 +732,7 @@ def build_email_view(decision: dict[str, Any]) -> dict[str, Any]:
     if policy.get("core_tickers") and policy.get("core_minimum_pct") is not None:
         account_lines.append("指数底仓（" + " + ".join(policy["core_tickers"]) + "）合计至少 "
             + percent(policy["core_minimum_pct"]) + "；当前合计 " + percent(policy.get("core_weight_pct"))
-            + "。两只基金共用一个底仓目标，不要求各占 30%，也不自动换仓。")
+            + "。两只基金共用一个底仓目标，不要求各占 " + number(policy["core_minimum_pct"], trim=True) + "%，也不自动换仓。")
     funding_lines = []
     low, high = _decimal(account.get("planning_capital_min")), _decimal(account.get("planning_capital_max"))
     if low is not None and high is not None and 0 < low <= high:
@@ -815,6 +815,9 @@ def build_email_view(decision: dict[str, Any]) -> dict[str, Any]:
 def email_subject(
     decision: dict[str, Any], *, correction: bool = False, owner_review: bool = False
 ) -> str:
+    if "decision_summary" in decision:
+        from decision_summary import summary_subject
+        return f"{subject_prefix(correction=correction)} {summary_subject(decision)}"
     view = build_email_view(decision)
     if (decision.get("email_brief_version") == "equity_direct_action_email_v5"
             and decision.get("capital_decision")):
@@ -1368,6 +1371,9 @@ def render_email(decision: dict[str, Any]) -> tuple[str, str, str]:
         # were shown. They do not mutate the canonical published decision.
         from delivery_assessments import render_intraday_alert
         return render_intraday_alert(decision)
+    if "decision_summary" in decision:
+        from decision_summary import render_summary
+        return render_summary(decision)
     subject, plain, document = _render_email_without_dashboard(decision)
     risk_card = intraday_risk_card(decision)
     if (risk_card and decision.get("email_brief_version") != "equity_direct_action_email_v5"
