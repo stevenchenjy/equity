@@ -6,12 +6,13 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from _support import SCRIPT_DIR
 from test_momentum_experiment import fixture, write_fixture, ET
 from tactical_review import _last_sessions
 import momentum_experiment as experiment
+import frozen_momentum_runtime as runtime
 import momentum_price_coverage as coverage
 
 
@@ -72,6 +73,51 @@ class OutcomeCoverageTests(unittest.TestCase):
             ledger = (root / experiment.OUTPUT / 'ledger.jsonl').read_bytes()
             experiment.run(root, current.replace(hour=14))
             self.assertEqual((root / experiment.OUTPUT / 'ledger.jsonl').read_bytes(), ledger)
+
+    def _retired_correction_fixture(self, root):
+        current, market, series, before, observation = self.matured_fixture(root)
+        history = {r['session_date'] for r in observation['bars_at_observation']}
+        next(row for row in series['bars'] if row['session_date'] in history)['volume'] += 1
+        coverage.collect_outcome_prices(root, ['NEXT'], current,
+            Mock(return_value=(market, series, 'none')))
+        return current, before
+
+    def test_v4_supplementary_correction_stays_unmodeled(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            current, before = self._retired_correction_fixture(root)
+            report = experiment.run(root, current)
+            ledger = root / experiment.OUTPUT / 'ledger.jsonl'
+            after = ledger.read_bytes()
+            self.assertTrue(after.startswith(before))
+            rows = [json.loads(line) for line in after.splitlines()]
+            experiment.validate_chain(rows, current)
+            corrections = [r for r in rows if r['kind'] == 'outcome']
+            self.assertEqual(len(corrections), 1)
+            row = corrections[0]
+            self.assertEqual(row['status'], 'corporate_action_or_correction_review_required')
+            self.assertIs(row['automatic_action_allowed'], False)
+            self.assertNotIn('models', row)
+            self.assertIs(report['outcome_price_coverage']['canonical_effect'], False)
+            experiment.run(root, current.replace(hour=14))
+            self.assertEqual(ledger.read_bytes(), after)
+
+    def test_v4_supplementary_correction_never_overrides_unsafe_flags(self):
+        original = runtime._execute_outcomes
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            current, before = self._retired_correction_fixture(root)
+            for edit in ({'automatic_action_allowed': True}, {'automatic_action_allowed': None},
+                         {'automatic_action_allowed': 0}, {'models': {}},
+                         {'status': 'matured_price_path_study'}):
+                def altered(snapshot, request):
+                    data = original(snapshot, request)
+                    data['outcomes'][0].update(edit)
+                    return data
+                with self.subTest(edit=edit), patch.object(runtime, '_execute_outcomes', altered):
+                    with self.assertRaisesRegex(ValueError, 'frozen_experiment_report_mismatch'):
+                        experiment.run(root, current)
+                    self.assertEqual((root / experiment.OUTPUT / 'ledger.jsonl').read_bytes(), before)
 
     def test_unavailable_retired_series_remains_missing_and_preserves_observation(self):
         with tempfile.TemporaryDirectory() as directory:

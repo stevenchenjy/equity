@@ -100,6 +100,20 @@ def _supplement_outcomes(*, raw, records, snapshots, bindings, current, canonica
         if response.get('deferred'):
             coverage['deferred'].append({'experiment_version': version, **response['deferred']})
         returned = response['outcomes']
+        # The registered v4 evaluator omits this flag only on its exact
+        # non-modeled correction result. Preserve the frozen response and
+        # make that restriction explicit on the staged copy. Never infer
+        # permission from an absent, null or explicitly enabled flag.
+        correction_keys = {'kind', 'observation_id', 'ticker', 'experiment_version',
+                           'policy_sha256', 'recorded_at', 'status', 'forward_bars',
+                           'cohorts', 'evaluation_inputs'}
+        if (version == 'eod-breakout-v4-20260928'
+                and request['commit'] == 'ad5b57e4d68d5cc1f1ffd57f1a06e5d424bee0c9'):
+            returned = [
+                {**row, 'automatic_action_allowed': False}
+                if (set(row) == correction_keys and row['status'] ==
+                    'corporate_action_or_correction_review_required') else row
+                for row in returned]
         expected = {r['observation_id'] for r in observations}
         identities = [r.get('observation_id') for r in returned]
         if (len(set(identities)) != len(identities) or not set(identities) <= expected

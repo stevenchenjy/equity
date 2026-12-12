@@ -351,8 +351,6 @@
   "349": "_PlainText",
   "350": "Trade recording during research refresh",
   "351": "Position purpose and reassessment",
-  "352": "OwnerSnapshotTests",
-  "353": "run",
   "354": "create_long_horizon_research.py",
   "355": "NamingCompatibilityTests",
   "356": "Prospective swing research during owner review windows",
@@ -370,6 +368,5 @@
   "372": "Standalone held-risk review notifications",
   "374": "CoordinatedAttentionRoutingTests",
   "375": "runtime_mount_guard.md",
-  "376": "latest_decision_at",
   "377": "job_observed_at"
 }
