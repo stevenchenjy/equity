@@ -9,7 +9,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -28,6 +28,17 @@ def payload(ticker="MSFT", price="$500.00", change="-10.00", pct="-1.96%", stamp
             "primaryData": {"lastSalePrice": price, "netChange": change, "percentageChange": pct,
                             "lastTradeTimestamp": stamp, "isRealTime": True, "currency": None}},
             "status": {"rCode": 200, "bCodeMessage": None}}
+
+
+def cnbc(ticker="MSFT", **fields):
+    stock = ticker == "MSFT"
+    row = dict(symbol=ticker, code=0, type="STOCK", subType="Common Stock" if stock else "Exchange Traded Fund",
+               countryCode="US", provider="CNBC QUOTE CACHE", source="Last NYSE Arca, VOL From CTA",
+               realTime="true", curmktstatus="REG_MKT", timeZone="EDT", currencyCode="USD",
+               last_time="2026-10-22T11:00:30.123-0400", last="500.00" if stock else "760.00",
+               previous_day_closing="510.00" if stock else "770.00", change="-10.00",
+               change_pct="-1.96%" if stock else "-1.30%", ExtendedMktQuote={"last": "990"})
+    return {"FormattedQuoteResult": {"FormattedQuote": [{**row, **fields}]}}
 
 
 def seed_admitted_history(root: Path) -> dict:
@@ -106,6 +117,85 @@ class IntradayPricesTests(unittest.TestCase):
     def validate(self, snapshot, **kwargs):
         return feed.validate_snapshot(self.root, snapshot, current=self.current,
                                      account_version="account-1", symbols=self.scope, claim_id="claim-1", **kwargs)
+
+    def backup(self, **fields):
+        def get(url):
+            ticker = url.split("symbols=")[1].split("&")[0]
+            return json.dumps(cnbc(ticker, **fields)).encode()
+        return feed.CnbcIntradayClient(self.root, get=get, sleep=lambda _: None, now=lambda: self.current)
+
+    def test_current_nasdaq_session_and_system_transport(self):
+        body = payload()
+        body["data"]["marketStatus"] = "U.S. Trading Session"
+        response = Mock(returncode=0, stderr=b'200\n{"content-type":["application/json"]}',
+                        stdout=json.dumps(body).encode())
+        self.scope = {"MSFT": "stocks"}
+        with patch.object(feed.subprocess, "run", return_value=response) as run:
+            result = feed.collect(self.root, self.scope, current=self.current, account_version="account-1",
+                                  claim_id="claim-1", client=feed.NasdaqIntradayClient(
+                                      self.root, now=lambda: self.current), backup_client=Mock())
+        self.assertEqual(self.validate(result), result)
+        args = run.call_args.args[0]
+        self.assertEqual(args[:2], ["/usr/bin/curl", "-q"])
+        self.assertIn("=https", args)
+        self.assertNotIn("--location", args)
+        self.assertNotIn("--insecure", args)
+        self.assertEqual(len(result["attempts"]), 1)
+
+    def test_live_entry_403_retains_primary_validates_both_assets_and_replays_offline(self):
+        primary = Mock(returncode=0, stderr=b'403\n{}', stdout=b'Access Denied')
+        with (patch.object(feed.subprocess, "run", return_value=primary),
+              patch.object(feed, "_now", side_effect=lambda v=None: feed._stamp(v or self.current)),
+              patch.object(feed, "CnbcIntradayClient", return_value=self.backup())):
+            client = feed.NasdaqIntradayClient(self.root, now=lambda: self.current, sleep=lambda _: None)
+            with patch.object(feed, "NasdaqIntradayClient", return_value=client):
+                result = feed.collect(self.root, self.scope, account_version="account-1", claim_id="claim-1")
+        self.assertEqual(self.validate(result), result)
+        self.assertEqual(len(result["attempts"]), 4)
+        self.assertIn("CNBC", result["rows"]["SPY"]["source_label"])
+        self.assertEqual(result["rows"]["MSFT"]["price"], 500)
+        self.assertEqual(result["expires_at"], "2026-10-22T11:05:30.123000-04:00")
+        attempt = result["attempts"][0]
+        self.assertEqual(json.loads((self.root / attempt["path"]).read_bytes())["http_status"], 403)
+        denied = self.root / attempt["response"]["path"]
+        self.assertEqual(denied.read_bytes(), b"Access Denied")
+        denied.write_bytes(b"altered")
+        with self.assertRaisesRegex(feed.IntradayPriceError, "retained_source_invalid"):
+            self.validate(result)
+
+    def test_backup_rejects_wrong_delay_currency_identity_clock_session_and_price(self):
+        for key, value in (("realTime", "false"), ("realTime", True), ("curmktstatus", "PRE_MKT"),
+                           ("last_time", "2026-10-22"), ("last_time", "2026-10-22T11:00:30.123-0500"),
+                           ("last_time", "2026-10-22T10:54:30.123-0400"),
+                           ("last_time", "2026-10-22T11:02:30.123-0400"), ("currencyCode", "CAD"),
+                           ("symbol", "AMD"), ("countryCode", "CA"), ("subType", "Exchange Traded Fund"),
+                           ("previous_day_closing", "509.99"), ("change", "-9.99"), ("change_pct", "-2.30%"),
+                           ("source", "Unknown"), ("provider", "stale"), ("code", 10)):
+            with self.subTest(key=key), self.assertRaises(feed.IntradayPriceError):
+                feed.normalize_cnbc(cnbc(**{key: value}), "MSFT", "stocks", 510, self.current)
+
+    def test_conflict_never_overridden_and_delayed_fallback_cannot_preserve_prior_mark(self):
+        prior = self.collect()
+        backup = Mock()
+        failed = self.collect({"MSFT": payload(change="-9.99"), "SPY": payload("WRONG")}, backup_client=backup)
+        backup.fetch.assert_not_called()
+        self.assertEqual(failed["failures"]["MSFT"], "intraday_previous_close_conflict")
+        both_failed = self.collect({"MSFT": b"html", "SPY": b"html"}, backup_client=self.backup(realTime="false"))
+        self.assertEqual(set(both_failed["failures"].values()), {"intraday_delay_unverified"})
+        with self.assertRaisesRegex(feed.IntradayPriceError, "latest_attempt_changed"):
+            self.validate(prior)
+
+    def test_partial_outage_replays_both_sources_and_requires_primary_lineage(self):
+        result = self.collect({"MSFT": payload(), "SPY": b"html"}, backup_client=self.backup())
+        self.assertEqual(self.validate(result), result)
+        self.assertEqual(len(result["attempts"]), 3)
+        self.assertEqual(result["rows"]["MSFT"]["source_label"], feed.SOURCE_LABEL)
+        self.assertEqual(result["expires_at"], "2026-10-22T11:05:00-04:00")
+        result.pop("snapshot_path")
+        result.pop("snapshot_sha256")
+        result["attempts"].pop(1)
+        with self.assertRaisesRegex(feed.IntradayPriceError, "attempt_scope_invalid"):
+            self.validate(feed._publish(self.root, result))
 
     def test_complete_scope_binds_raw_receipts_and_canonical_previous_close(self):
         before = (self.root / feed.BASELINE).read_bytes()

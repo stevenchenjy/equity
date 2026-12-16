@@ -25,16 +25,25 @@ stock. ETF identity is separate from approved core membership: only the configur
 SPY/QQQM core counts toward that floor. This does not expand candidate or capital
 authority, and a metadata change requires a newly validated assessment.
 
-The initial public source is Nasdaq Last Sale through the credential-free
-Nasdaq quote endpoint. It is an alternative last-sale observation, not the
-consolidated NBBO, an executable bid/offer, a fill or guaranteed liquidation
-value. Source context: [Nasdaq Last Sale](https://www.nasdaq.com/products/data/equities/nasdaq-last-sale).
+The primary source is [Nasdaq Last Sale](https://www.nasdaq.com/products/data/equities/nasdaq-last-sale)
+through the public Nasdaq quote endpoint using the system HTTPS client.
+The December 16 repair adds [CNBC quotes](https://www.cnbc.com/quotes/)
+for held positions when Nasdaq is unavailable, delayed, stale or missing a
+usable trade time. The CNBC route can carry Nasdaq trades itself. It supplies
+an alternative delivery path, without proving independent price discovery.
+Neither route establishes an executable bid or offer, a fill or liquidation value.
+Symbol, asset class, session, currency, future-time and price conflicts stop
+admission. No second source can overrule those conflicts.
 
 The feed admits a row only when the original response passes all of these
 checks:
 
 - Exact requested symbol and stock/ETF asset class, successful provider and
-  HTTP status, `marketStatus=Open`, and `primaryData.isRealTime=true`.
+  HTTP status. Nasdaq must report `marketStatus` as `Open` or
+  `U.S. Trading Session` with `primaryData.isRealTime=true`.
+  CNBC requires a single U.S. common stock or ETF with `REG_MKT`, explicit
+  real-time status, USD, a recognized last-sale source, an Eastern offset and
+  matching time zone, and an explicit prior close. Ignore extended-hours fields.
 - An explicit same-session Eastern trade timestamp within the actual regular
   exchange session, no future trade/observation clock, and trade age no greater
   than 300 seconds at final validation. A newly fetched date-only close does
@@ -54,9 +63,10 @@ collection does not repair an absent canonical baseline, change adjustment
 basis, substitute an older session or overwrite the canonical close. The
 normal full-universe market gate and its source/history checks remain effective.
 
-Collection uses one sequential request per held symbol, at least one second
-apart, an eight-second request timeout, no redirect or retry, bounded response
-size and a 90-second collection budget. The short worker gives its collector
+Collection requests each held symbol once per applicable provider, sequentially
+with at least one second between requests to the same provider. Both paths
+share the original 90-second budget and use an eight-second request timeout,
+bounded response size and no redirects or retries. The short worker gives its collector
 child a finite 105-second timeout within the original ten-minute claim. Final
 validation uses the actual post-network clock; a slow batch cannot retain an
 already expired earliest price.
@@ -79,6 +89,12 @@ The private source namespace is
 - `snapshots/*.json`: immutable normalized batch, scope, failures, prior-close
   binding, account version, claim and expiry.
 - `current.json`: atomic pointer to the exact latest attempt, including failure.
+
+The collector retains both attempts when CNBC supplies a mark. Offline
+validation replays the primary failure and the backup response before
+accepting a complete snapshot. Individual rows identify their own provider.
+Swing research retains its Nasdaq-only admission and does not reuse batches
+containing a CNBC fallback.
 
 The derived receipt is
 `04_research/company_research/intraday_portfolio_risk.local.json`, with immutable

@@ -111,6 +111,10 @@ def _held_rows(root: Path, current: datetime) -> tuple[dict, dict | None]:
     try:
         from account_access import capture_version
         snap = feed.load_current(root, current=current, account_version=capture_version(root))
+        # A mixed portfolio snapshot also requires failed primary attempts
+        # for historical replay. This separate study admits Nasdaq alone.
+        if snap["source_label"] != feed.SOURCE_LABEL:
+            return {}, None
         return snap["rows"], {"path": snap["snapshot_path"], "sha256": snap["snapshot_sha256"]}
     except (OSError, KeyError, ValueError, TypeError):
         return {}, None

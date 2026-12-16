@@ -63,6 +63,18 @@ class CandidateQuotesTests(unittest.TestCase):
         self.assertEqual(value["held_marks_reused"], 0)
         self.assertEqual(value["request_count"], 1)
 
+    def test_held_backup_does_not_expand_swing_quote_authority(self):
+        from account_access import capture_version
+        held = feed.collect(self.root, self.fixture.scope, current=self.current,
+                            account_version=capture_version(self.root), claim_id="held-fixture",
+                            client=self.fixture.client({"MSFT": b"error", "SPY": b"error"}),
+                            backup_client=self.fixture.backup())
+        self.assertTrue(held["complete"])
+        value = self.collect()
+        self.assertEqual(value["held_marks_reused"], 0)
+        self.assertEqual(value["request_count"], 1)
+        self.assertEqual(value["tickers"]["MSFT"]["source_label"], feed.SOURCE_LABEL)
+
     def test_no_candidates_premarket_afterhours_and_earlyclose_make_zero_requests(self):
         for stamp, scope, status in (
             ("2026-10-22T11:01:00-04:00", {}, "no_candidates"),

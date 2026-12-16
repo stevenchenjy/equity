@@ -1,7 +1,7 @@
 """Source-bound regular-session last-sale observations, isolated from EOD inputs.
 
-This credential-free Nasdaq public quote is an alternative last sale, not a
-consolidated NBBO, executable quote, spread, or promise of real-time coverage.
+Nasdaq and the CNBC backup provide alternative last sales. Neither supplies
+an executable quote, spread or promise of real-time coverage.
 Only an explicitly real-time, timestamped regular-session observation is usable.
 A failed latest attempt fences a previous successful snapshot. Nothing here
 updates an order, canonical close, company valuation, or email eligibility.
@@ -17,6 +17,7 @@ import json
 import math
 from pathlib import Path
 import re
+import subprocess
 import time as clock_time
 from urllib.error import HTTPError
 from urllib.parse import quote
@@ -40,6 +41,13 @@ COLLECTION_BUDGET_SECONDS = 90
 SOURCE_LABEL = "Nasdaq public last sale (alternative market data; not consolidated NBBO)"
 SOURCE_DOCS = ["https://www.nasdaq.com/products/data/equities/nasdaq-last-sale",
                "https://www.nasdaq.com/market-activity/stocks/msft"]
+BACKUP_LABEL = "CNBC real-time last sale"
+BACKUP_DOC = "https://www.cnbc.com/quotes/"
+BACKUP_REASONS = frozenset((
+    "intraday_http_failed", "intraday_request_failed", "intraday_json_invalid",
+    "intraday_provider_response_invalid", "intraday_delay_unverified",
+    "intraday_trade_time_missing", "intraday_price_stale",
+))
 
 
 class IntradayPriceError(ValueError):
@@ -241,13 +249,59 @@ def normalize(payload, ticker: str, asset_class: str, previous_close: float,
     data = payload["data"]
     primary = data.get("primaryData")
     if (data.get("symbol") != ticker or data.get("assetClass") != asset_class.upper()
-            or data.get("marketStatus") != "Open" or not isinstance(primary, dict)):
+            or data.get("marketStatus") not in ("Open", "U.S. Trading Session") or not isinstance(primary, dict)):
         raise IntradayPriceError("intraday_symbol_asset_or_session_conflict")
     if primary.get("isRealTime") is not True:
         raise IntradayPriceError("intraday_delay_unverified")
     if primary.get("currency") not in (None, "USD"):
         raise IntradayPriceError("intraday_currency_invalid")
     trade = _trade_stamp(primary.get("lastTradeTimestamp"))
+    precision = "second" if re.search(r"\d{1,2}:\d{2}:\d{2}", primary["lastTradeTimestamp"]) else "minute"
+    return _last_sale(ticker, asset_class, previous_close, observed_at, current, trade, precision,
+                      primary.get("lastSalePrice"), primary.get("netChange"), primary.get("percentageChange"),
+                      SOURCE_LABEL)
+
+
+def normalize_cnbc(payload, ticker, asset_class, previous_close, observed_at, current=None):
+    current, observed_at = _now(current or observed_at), _now(observed_at)
+    if not market_open(current) or not market_open(observed_at):
+        raise IntradayPriceError("intraday_market_closed")
+    envelope = payload.get("FormattedQuoteResult") if isinstance(payload, dict) else None
+    rows = envelope.get("FormattedQuote") if isinstance(envelope, dict) else None
+    if not isinstance(rows, list) or len(rows) != 1 or not isinstance(rows[0], dict):
+        raise IntradayPriceError("intraday_provider_response_invalid")
+    # The nested ExtendedMktQuote has a different clock and is never read.
+    row = rows[0]
+    source = row.get("source")
+    if (type(row.get("code")) is not int or row["code"] != 0 or row.get("provider") != "CNBC QUOTE CACHE"
+            or not isinstance(source, str) or not re.fullmatch(r"Last (NASDAQ LS|NYSE Arca|NYSE), VOL From CTA", source)):
+        raise IntradayPriceError("intraday_provider_response_invalid")
+    subtype = {"stocks": "Common Stock", "etf": "Exchange Traded Fund"}
+    if (row.get("symbol") != ticker or row.get("type") != "STOCK" or asset_class not in subtype
+            or row.get("subType") != subtype[asset_class] or row.get("countryCode") != "US"
+            or row.get("curmktstatus") != "REG_MKT"):
+        raise IntradayPriceError("intraday_symbol_asset_or_session_conflict")
+    if row.get("realTime") != "true":
+        raise IntradayPriceError("intraday_delay_unverified")
+    if row.get("currencyCode") != "USD":
+        raise IntradayPriceError("intraday_currency_invalid")
+    try:
+        timestamp = datetime.strptime(str(row.get("last_time")), "%Y-%m-%dT%H:%M:%S.%f%z")
+    except ValueError:
+        raise IntradayPriceError("intraday_trade_time_missing") from None
+    trade = timestamp.astimezone(ET)
+    if trade.utcoffset() != timestamp.utcoffset() or row.get("timeZone") != trade.tzname():
+        raise IntradayPriceError("intraday_trade_session_invalid")
+    base = Decimal(str(previous_close))
+    if not base.is_finite() or base <= 0 or abs(_number(row.get("previous_day_closing")) - base) > Decimal("0.005"):
+        raise IntradayPriceError("intraday_previous_close_conflict")
+    return _last_sale(ticker, asset_class, previous_close, observed_at, current, trade, "millisecond",
+                      row.get("last"), row.get("change"), row.get("change_pct"),
+                      f"{BACKUP_LABEL} ({source})")
+
+
+def _last_sale(ticker, asset_class, previous_close, observed_at, current, trade, precision,
+               last, net_change, percentage, label):
     start, end = _session(current)
     if trade.date() != current.date() or not start <= trade < end:
         raise IntradayPriceError("intraday_trade_session_invalid")
@@ -255,9 +309,9 @@ def normalize(payload, ticker: str, asset_class: str, previous_close: float,
         raise IntradayPriceError("intraday_future_timestamp")
     if (current - trade).total_seconds() > MAX_AGE_SECONDS:
         raise IntradayPriceError("intraday_price_stale")
-    price = _number(primary.get("lastSalePrice"))
-    change = _number(primary.get("netChange"), signed=True)
-    pct = _number(primary.get("percentageChange"), signed=True, percent=True)
+    price = _number(last)
+    change = _number(net_change, signed=True)
+    pct = _number(percentage, signed=True, percent=True)
     base = Decimal(str(previous_close))
     if not base.is_finite() or base <= 0 or abs(price - change - base) > Decimal("0.005"):
         raise IntradayPriceError("intraday_previous_close_conflict")
@@ -269,12 +323,38 @@ def normalize(payload, ticker: str, asset_class: str, previous_close: float,
             "trade_at": trade.isoformat(), "observed_at": observed_at.isoformat(),
             "previous_close": float(base), "net_change": float(change),
             "change_pct": float(pct), "delay_status": "provider_realtime",
-            "source_label": SOURCE_LABEL, "timestamp_precision":
-                "second" if re.search(r"\d{1,2}:\d{2}:\d{2}", primary["lastTradeTimestamp"]) else "minute"}
+            "source_label": label, "timestamp_precision": precision}
+
+
+def _nasdaq_url(ticker, asset_class):
+    return f"https://api.nasdaq.com/api/quote/{quote(ticker, safe='.-')}/info?assetclass={asset_class}"
+
+
+def _cnbc_url(ticker, asset_class):
+    return ("https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?"
+            f"symbols={quote(ticker, safe='.-')}&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json")
+
+
+def _nasdaq_request(url):
+    # macOS system HTTPS client supports the endpoint's HTTP/2 transport.
+    # No user curlrc, shell, redirect following, credentials or retries.
+    result = subprocess.run([
+        "/usr/bin/curl", "-q", "--silent", "--proto", "=https", "--max-time", "8",
+        "--max-filesize", "2000001", "--user-agent", "EquityResearch/1.0",
+        "--header", "Accept: application/json", "--write-out", "%{stderr}%{http_code}\\n%{header_json}", url,
+    ], capture_output=True, timeout=9, check=False)
+    if result.returncode:
+        error = "intraday_response_size_invalid" if result.returncode == 63 else "intraday_request_failed"
+        return result.stdout, None, {}, error
+    status, headers = result.stderr.split(b"\n", 1)
+    return result.stdout, int(status), json.loads(headers), None
 
 
 class NasdaqIntradayClient:
     """One bounded unauthenticated request per symbol; no redirects or retry."""
+    url = staticmethod(_nasdaq_url)
+    request = staticmethod(_nasdaq_request)
+
     def __init__(self, root: Path, *, get=None, sleep=clock_time.sleep,
                  monotonic=clock_time.monotonic, now=now_et):
         self.root, self.get, self.sleep, self.clock, self.now = root, get, sleep, monotonic, now
@@ -282,7 +362,7 @@ class NasdaqIntradayClient:
 
     def fetch(self, ticker: str, asset_class: str) -> tuple[object, dict]:
         _scope({ticker: asset_class})
-        url = f"https://api.nasdaq.com/api/quote/{quote(ticker, safe='.-')}/info?assetclass={asset_class}"
+        url = self.url(ticker, asset_class)
         if self.last is not None:
             self.sleep(max(0, 1.0 - (self.clock() - self.last)))
         self.last = self.clock()
@@ -293,19 +373,24 @@ class NasdaqIntradayClient:
                 raw = self.get(url)
                 status = 200
             else:
-                req = Request(url, headers={"Accept": "application/json", "User-Agent":
-                    "Mozilla/5.0 (compatible; personal equity research)"})
-                with build_opener(_NoRedirectHandler()).open(req, timeout=8) as response:
-                    status, headers = response.status, dict(response.headers)
-                    raw = response.read(2_000_001)
+                raw, status, headers, error = self.request(url)
+                if error:
+                    raise IntradayPriceError(error)
             if not isinstance(raw, bytes) or len(raw) > 2_000_000:
                 raise IntradayPriceError("intraday_response_size_invalid")
             if status != 200:
                 raise IntradayPriceError("intraday_http_failed")
         except HTTPError as exc:
             status, headers = exc.code, dict(exc.headers)
-            raw = exc.read(2_000_001)
             error = "intraday_http_failed"
+            try:
+                raw = exc.read(2_000_001)
+            except OSError:
+                error = "intraday_request_failed"
+            finally:
+                exc.close()
+            if len(raw) > 2_000_000:
+                error = "intraday_response_size_invalid"
         except Exception as exc:
             error = str(exc) if isinstance(exc, IntradayPriceError) else "intraday_request_failed"
         observed = _now(self.now()).isoformat()
@@ -314,7 +399,7 @@ class NasdaqIntradayClient:
             "asset_class": asset_class, "source_url": url, "requested_at": started,
             "observed_at": observed, "http_status": status, "response_headers": headers,
             "response": source, "response_bytes_read": len(raw) if isinstance(raw, bytes) else 0,
-            "response_truncated": isinstance(raw, bytes) and len(raw) > 2_000_000, "error": error}
+            "response_truncated": error == "intraday_response_size_invalid", "error": error}
         binding = _retain(self.root, "http_receipts", _bytes(receipt))
         binding.update(source_url=url, observed_at=observed, response=source)
         if error:
@@ -323,6 +408,17 @@ class NasdaqIntradayClient:
             return json.loads(raw), binding
         except (ValueError, UnicodeError):
             return None, {**binding, "error": "intraday_json_invalid"}
+
+
+class CnbcIntradayClient(NasdaqIntradayClient):
+    """Independent HTTP route for the held portfolio only."""
+    url = staticmethod(_cnbc_url)
+
+    @staticmethod
+    def request(url):
+        req = Request(url, headers={"Accept": "application/json", "User-Agent": "EquityResearch/1.0"})
+        with build_opener(_NoRedirectHandler()).open(req, timeout=8) as response:
+            return response.read(2_000_001), response.status, dict(response.headers), None
 
 
 def _publish(root: Path, snapshot: dict) -> dict:
@@ -366,7 +462,7 @@ def record_unavailable(root: Path, symbols: dict, *, account_version: str, claim
 
 
 def collect(root: Path, symbols: dict, *, account_version: str, claim_id: str,
-            current=None, client=None) -> dict:
+            current=None, client=None, backup_client=None) -> dict:
     root = Path(root)
     current = _now(current)
     scope = _scope(symbols)
@@ -382,24 +478,44 @@ def collect(root: Path, symbols: dict, *, account_version: str, claim_id: str,
         return _publish(root, snapshot)
     supplied_client = client is not None
     client = client or NasdaqIntradayClient(root)
+    if not supplied_client and backup_client is None:
+        backup_client = CnbcIntradayClient(root)
     started = clock_time.monotonic()
     for ticker, asset_class in scope.items():
-        if clock_time.monotonic() - started > COLLECTION_BUDGET_SECONDS:
-            snapshot["failures"][ticker] = "intraday_collection_budget_exhausted"
-            continue
-        try:
-            payload, receipt = client.fetch(ticker, asset_class)
-            snapshot["attempts"].append({"ticker": ticker, **receipt})
-            if receipt.get("error"):
-                raise IntradayPriceError(receipt["error"])
-            observed = _stamp(receipt["observed_at"])
-            effective = current if supplied_client else _now()
-            row = normalize(payload, ticker, asset_class, closes[ticker], observed, effective)
-            row.update(source=receipt, source_url=receipt["source_url"],
-                       previous_close_session=snapshot["baseline"]["market_session"])
-            snapshot["rows"][ticker] = row
-        except (IntradayPriceError, KeyError, ValueError) as exc:
-            snapshot["failures"][ticker] = str(exc)
+        for provider, parse in ((client, normalize), (backup_client, normalize_cnbc)):
+            if provider is None:
+                break
+            if clock_time.monotonic() - started >= COLLECTION_BUDGET_SECONDS:
+                snapshot["failures"][ticker] = "intraday_collection_budget_exhausted"
+                break
+            if not supplied_client and not market_open():
+                snapshot["failures"][ticker] = "intraday_market_closed"
+                break
+            attempt = None
+            try:
+                payload, receipt = provider.fetch(ticker, asset_class)
+                attempt = {"ticker": ticker, **receipt}
+                snapshot["attempts"].append(attempt)
+                if receipt.get("error"):
+                    raise IntradayPriceError(receipt["error"])
+                observed = _stamp(receipt["observed_at"])
+                # Eligibility to use the other provider must replay at the
+                # receipt clock. Final freshness is separately checked below.
+                effective = current if supplied_client else observed
+                row = parse(payload, ticker, asset_class, closes[ticker], observed, effective)
+                row.update(source=receipt, source_url=receipt["source_url"],
+                           previous_close_session=snapshot["baseline"]["market_session"])
+                snapshot["rows"][ticker] = row
+                snapshot["failures"].pop(ticker, None)
+                break
+            except (KeyError, ValueError) as exc:
+                snapshot["failures"][ticker] = str(exc)
+                if (attempt is None or parse is not normalize or str(exc) not in BACKUP_REASONS
+                        or backup_client is None):
+                    break
+                attempt["fallback_reason"] = str(exc)
+                snapshot["source_documentation"] = SOURCE_DOCS + [BACKUP_DOC]
+                snapshot["source_label"] = SOURCE_LABEL + " with CNBC backup"
     # Do not publish a complete mark if a slow batch has made its earliest trade old.
     final = current if supplied_client else _now()
     for ticker, row in list(snapshot["rows"].items()):
@@ -417,6 +533,39 @@ def collect(root: Path, symbols: dict, *, account_version: str, claim_id: str,
         snapshot["expires_at"] = min([_stamp(row["trade_at"]) + timedelta(seconds=MAX_AGE_SECONDS)
             for row in snapshot["rows"].values()] + [regular_close(snapshot["session_date"])]).isoformat()
     return _publish(root, snapshot)
+
+
+def _check_primary_failure(root, attempt, ticker, asset_class, close, earliest, latest):
+    """Require the original failed Nasdaq attempt before admitting a backup."""
+    receipt = json.loads(_source_bytes(root, attempt, "http_receipts"))
+    raw = _source_bytes(root, receipt.get("response", {}), "responses")
+    url = _nasdaq_url(ticker, asset_class)
+    observed = _stamp(receipt.get("observed_at"))
+    if (receipt.get("schema_version") != "equity_intraday_http_receipt_v1"
+            or receipt.get("ticker") != ticker or receipt.get("asset_class") != asset_class
+            or receipt.get("source_url") != url or attempt.get("source_url") != url
+            or receipt.get("response") != attempt.get("response")
+            or receipt.get("response_bytes_read") != len(raw) or len(raw) > 2_000_000
+            or receipt.get("response_truncated") is not False
+            or receipt.get("observed_at") != attempt.get("observed_at")
+            or not earliest <= _stamp(receipt.get("requested_at")) <= observed <= latest):
+        raise IntradayPriceError("intraday_primary_attempt_invalid")
+    error = receipt.get("error")
+    if receipt.get("http_status") == 200 and not error:
+        try:
+            payload = json.loads(raw)
+        except (ValueError, UnicodeError):
+            error = "intraday_json_invalid"
+        else:
+            try:
+                normalize(payload, ticker, asset_class, close, observed, observed)
+            except IntradayPriceError as exc:
+                error = str(exc)
+    elif (receipt.get("http_status") == 200
+          or error not in ("intraday_http_failed", "intraday_request_failed")):
+        raise IntradayPriceError("intraday_primary_attempt_invalid")
+    if error not in BACKUP_REASONS or attempt.get("fallback_reason") != error:
+        raise IntradayPriceError("intraday_primary_attempt_invalid")
 
 
 def load_latest(root: Path) -> dict:
@@ -459,10 +608,13 @@ def validate_snapshot(root: Path, snapshot: dict, *, current=None, account_versi
     if require_latest and digest != load_latest(root).get("snapshot_sha256"):
         raise IntradayPriceError("intraday_latest_attempt_changed")
     scope = _scope(snapshot.get("asset_classes"))
+    fallback = any(row.get("source_url") == _cnbc_url(t, scope[t])
+                   for t, row in snapshot.get("rows", {}).items() if t in scope)
     if (snapshot.get("symbols") != list(scope) or set(snapshot.get("rows", {})) != set(scope)
             or snapshot.get("failures") or snapshot.get("execution_quote") is not False
             or snapshot.get("canonical_eod_modified") is not False
-            or snapshot.get("source_label") != SOURCE_LABEL):
+            or snapshot.get("source_label") != SOURCE_LABEL + (" with CNBC backup" if fallback else "")
+            or snapshot.get("source_documentation") != SOURCE_DOCS + ([BACKUP_DOC] if fallback else [])):
         raise IntradayPriceError("intraday_snapshot_scope_invalid")
     if _trade_span(snapshot["rows"]) > MAX_BATCH_TRADE_SPAN_SECONDS:
         raise IntradayPriceError("intraday_batch_timestamp_skew")
@@ -487,11 +639,15 @@ def validate_snapshot(root: Path, snapshot: dict, *, current=None, account_versi
     baseline_observed = _stamp(supplied_baseline.get("observed_at"))
     if baseline_observed > generated or baseline_observed.date() != current.date():
         raise IntradayPriceError("intraday_previous_close_clock_invalid")
+    attempts = snapshot.get("attempts")
+    if not isinstance(attempts, list) or any(not isinstance(a, dict) or a.get("ticker") not in scope for a in attempts):
+        raise IntradayPriceError("intraday_attempt_scope_invalid")
     for ticker, row in snapshot["rows"].items():
         source = row.get("source", {})
         receipt = json.loads(_source_bytes(root, source, "http_receipts"))
         raw = _source_bytes(root, receipt.get("response", {}), "responses")
-        expected_url = f"https://api.nasdaq.com/api/quote/{quote(ticker, safe='.-')}/info?assetclass={scope[ticker]}"
+        backup = row.get("source_url") == _cnbc_url(ticker, scope[ticker])
+        expected_url = (_cnbc_url if backup else _nasdaq_url)(ticker, scope[ticker])
         if (receipt.get("schema_version") != "equity_intraday_http_receipt_v1"
                 or receipt.get("ticker") != ticker or receipt.get("asset_class") != scope[ticker]
                 or receipt.get("source_url") != expected_url or source.get("source_url") != expected_url
@@ -505,7 +661,14 @@ def validate_snapshot(root: Path, snapshot: dict, *, current=None, account_versi
         requested_at = _stamp(receipt.get("requested_at"))
         if requested_at < baseline_observed or requested_at > observed or observed > generated:
             raise IntradayPriceError("intraday_http_clock_invalid")
-        normalized = normalize(json.loads(raw), ticker, scope[ticker], closes[ticker], observed, current)
+        lineage = [a for a in attempts if a["ticker"] == ticker]
+        if len(lineage) != (2 if backup else 1) or lineage[-1] != {"ticker": ticker, **source}:
+            raise IntradayPriceError("intraday_attempt_scope_invalid")
+        if backup:
+            _check_primary_failure(root, lineage[0], ticker, scope[ticker], closes[ticker],
+                                   baseline_observed, requested_at)
+        parse = normalize_cnbc if backup else normalize
+        normalized = parse(json.loads(raw), ticker, scope[ticker], closes[ticker], observed, current)
         expected_row = {**normalized, "source": source, "source_url": expected_url,
                         "previous_close_session": baseline["market_session"]}
         if row != expected_row:
