@@ -1,0 +1,34 @@
+{
+  "admitted_at": "2026-12-17T08:20:35.000-05:00",
+  "artifact_sha256": "d33b87f27991d5beb43da80524cd9b1e13580a57257821fd9ebea15eef462e00",
+  "boundaries": {
+    "broker_used": false,
+    "email_used": false,
+    "model_used": false,
+    "order_code_created": false,
+    "public_sec_only": true,
+    "smtp_used": false
+  },
+  "extension_version": "v152",
+  "prior_extension_set_sha256": "361d69c9caa061fa53019e5b4123383ee0ff4aa39dd407d379eb98f1c111cd5d",
+  "prior_immutable_index_sha256": "bd4dd00ecf0f9d3d2b697cf2860821ad4dd8ef99cbdcd55088130b94c76f33f6",
+  "records": [
+    {
+      "accepted_at": "2026-12-16T21:55:54.000+00:00",
+      "accession_number": "0001730168-26-000094",
+      "admission_decision": "admitted",
+      "admitted_at": "2026-12-17T08:20:35.000-05:00",
+      "cik": "1730168",
+      "entity_name": "Broadcom Inc.",
+      "extension_record_sha256": "004690884b35175ab77e58eb61ffea61d5c6310fcec93b2c31e85b779d28c336",
+      "extension_version": "v152",
+      "filing_date": "2026-12-16",
+      "form": "10-K",
+      "prior_immutable_index_sha256": "bd4dd00ecf0f9d3d2b697cf2860821ad4dd8ef99cbdcd55088130b94c76f33f6",
+      "record_sha256": "a1cdbb2087453d51addae4c04a016bf08540b35aecc977231e370399359c605b",
+      "source_url": "https://data.sec.gov/submissions/CIK0001730168.json",
+      "ticker": "AVGO"
+    }
+  ],
+  "schema_version": "phase5r_sec_acceptance_extension_artifact_v1"
+}
