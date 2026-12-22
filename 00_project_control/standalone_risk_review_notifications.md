@@ -50,6 +50,27 @@ and inspects outcomes. It must not invoke SMTP, the sender, owner-review or
 correction modes to deliver this alert. Separate owner-approved extended-hours
 and long-term-watch workflows retain their own existing authority.
 
+## Presentation in both email types
+
+The regular brief and standalone notices share one card layout. The first
+card states what the owner needs to do. Keep account checks and conditional
+drafts visible in the brief. Group routine deadlines separately from the
+owner’s responsibilities. The date for analyst follow-up belongs to the
+analyst.
+
+- **Risk alert** calls for prompt review of an observed, approved threshold.
+  Include the comparison, price source, observation time and any expiry.
+  A stop reference applies only to its recorded quantity.
+- **Verification needed** identifies a gap, such as an expired plan, a missing
+  price or conflicting order records. State who can resolve it.
+- **Routine review** identifies a scheduled plan review with usable evidence
+  and no further unresolved dependency. Report changes to shares or orders.
+  The analyst handles the review.
+
+For mixed notices show confirmed crossings first. Use only the episodes
+selected for this message. Use the saved schema to reproduce earlier text
+and HTML exactly when checking prior delivery.
+
 ## Required message and duplicate protection
 
 Each alert identifies the ticker, applicable plan/version or its absence,

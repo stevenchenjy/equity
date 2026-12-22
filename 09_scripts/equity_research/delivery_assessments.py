@@ -694,10 +694,14 @@ def validate_risk_review_envelope(artifact: dict) -> dict:
 def render_risk_review_alert(artifact: dict) -> tuple[str, str, str]:
     validate_risk_review_envelope(artifact)
     from equity_naming import subject_prefix
-    from risk_review_alerts import LEGACY_SCHEMA, UNAVAILABLE
+    from risk_review_alerts import LEGACY_SCHEMA, SCHEMA, UNAVAILABLE
     observation = artifact['risk_review_alert']
     legacy = observation['schema_version'] == LEGACY_SCHEMA
     selected = set(artifact['risk_delivery']['selected_episode_keys'])
+    if observation['schema_version'] == SCHEMA:
+        from holding_review_email import render_notice
+        return render_notice(observation, selected)
+    # Old receipts bind both alternatives byte for byte, including the original timestamps.
     conditions = [row for row in observation['conditions'] if row['episode_key'] in selected]
     lines = [observation['headline'], ('Observed: ' if legacy else 'Risk review checked at ') + observation['generated_at'],
         'Risk review requested. No new order, replacement instruction or renewed plan is created.']

@@ -868,6 +868,7 @@ def _render_cards(subject: str, sections: list[dict[str, Any]], *, title: str,
         lines.extend(['', section['title']])
         kind = section.get('kind', '')
         palette = {'buy': ('#effaf3', '#166534'), 'sell': ('#fff1f2', '#9f1239'),
+                   'risk': ('#fff1f2', '#9f1239'), 'verify': ('#fff8e7', '#854d0e'),
                    'inactive': ('#f3f5f7', '#526170')}
         background, accent = palette.get(kind, ('#eef5f8' if index == 0 else '#ffffff', '#172b3a'))
         border = f'border-left:6px solid {accent};' if kind in palette else ''
@@ -888,6 +889,9 @@ def _render_cards(subject: str, sections: list[dict[str, Any]], *, title: str,
             else:
                 rendered = esc(text)
             content.append(f'<p style="font-size:15px;line-height:1.65;margin:9px 0">{rendered}</p>')
+        if section.get('detail'):
+            lines.append(section['detail'])
+            content.append(f'<p style="font-size:12px;line-height:1.55;color:#526170;margin:14px 0 0">{esc(section["detail"])}</p>')
         if section['sources']:
             links = []
             for i, url in enumerate(section['sources'], 1):

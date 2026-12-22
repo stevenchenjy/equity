@@ -36,7 +36,9 @@ class DecisionSummaryTests(unittest.TestCase):
         self.assertIn("Cancellation review", title)
         for body in (plain, visible_html_text(document)):
             for i, state in enumerate(states):
-                self.assertIn(f"T{i} — {state.replace('_', ' ')}", body)
+                label = {"REVIEW_REQUIRED": "Analyst review", "RISK_ALERT": "REVIEW REQUIRED"}.get(state, state.replace("_", " "))
+                self.assertIn(f"T{i} — {label}", body)
+            self.assertNotIn("Risk alert", body)
             self.assertIn("New capital opportunities", body)
             self.assertIn("15%", body)
             self.assertIn("ticket01", body)
@@ -48,7 +50,7 @@ class DecisionSummaryTests(unittest.TestCase):
         old = self.compose()
         self.d["held_position_risk"]["holdings"] = [dict(ticker="ABC", state="RISK_ALERT", recorded_shares=3)]
         current = self.compose()
-        self.assertIn("ABC risk changed", render_summary(current, material_changes(old, current))[0])
+        self.assertIn("ABC holding update", render_summary(current, material_changes(old, current))[0])
         order = dict(order_id="first", ticker="ABC", side="sell", status="open", remaining_quantity=3)
         self.d["tactical_review"] = {"open_orders": {"orders": [order]}}
         pending = self.compose()

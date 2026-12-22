@@ -13,7 +13,7 @@ import tempfile
 import unittest
 from unittest.mock import MagicMock, patch
 
-from _support import SCRIPT_DIR  # noqa: F401
+from _support import visible_html_text, SCRIPT_DIR  # noqa: F401
 from daily_common import canonical_sha256
 import delivery_assessments as delivery
 import held_position_risk as held
@@ -151,14 +151,30 @@ class RiskReviewDeliveryTests(unittest.TestCase):
         observation = risk.build(self.root, self.now)
         evaluation = self.eligible([], observation)
         wrapper = delivery.risk_review_envelope(observation, evaluation)
-        _, plain, html = delivery.render_risk_review_alert(wrapper)
-        for body in (plain, html):
-            self.assertIn('Risk review checked at 2026-11-06T15:30:00-05:00', body)
-            self.assertIn('Recorded holding: 1 share.', body)
-            self.assertIn('Close $90.00 on 2026-11-05; not live.', body)
+        subject, plain, html = delivery.render_risk_review_alert(wrapper)
+        self.assertIn('Verification needed', subject)
+        self.assertNotIn('Risk alert', subject)
+        self.assertIn('data-action-kind="verify"', html)
+        for body in (plain, visible_html_text(html)):
+            self.assertIn('Checked Nov 06, 2026 at 15:30 EST', body)
+            self.assertIn('1 recorded share', body)
+            self.assertIn('$90.00 close on 2026-11-05', body)
             self.assertIn('The recorded plan expired. Reassess the holding', body)
             self.assertNotIn('lacks a current verified risk review or usable risk evidence', body)
             self.assertNotIn('held plan expired pending verification', body)
+
+        observation['schema_version'] = risk.PARAGRAPH_SCHEMA
+        observation.pop('content_sha256')
+        observation['content_sha256'] = canonical_sha256(observation)
+        previous = delivery.risk_review_envelope(observation, evaluation)
+        _, text, document = delivery.render_risk_review_alert(previous)
+        self.assertEqual(hashlib.sha256(text.encode()).hexdigest(),
+                         '2f445913f5896327e846b6ecb1be40aaea35f5bc55186d77661704968e0d3ec1')
+        self.assertEqual(hashlib.sha256(document.encode()).hexdigest(),
+                         'aa5ce64c98a4d0a72428e557df356f8fcec1b22d0d6ce8dfceac00bdef695857')
+        earlier = self.archive(previous)
+        self.assertEqual(delivery._risk_receipt_state(earlier, root=self.root)['active'],
+                         evaluation['selected_episode_keys'])
 
         observation['schema_version'] = risk.LEGACY_SCHEMA
         observation.pop('content_sha256')
@@ -184,9 +200,15 @@ class RiskReviewDeliveryTests(unittest.TestCase):
         observation = risk.build(self.root, self.now)
         self.assertEqual(observation['risk_rows'][0]['plan_state'], 'review_due')
         wrapper = delivery.risk_review_envelope(observation, self.eligible([], observation))
-        _, plain, html = delivery.render_risk_review_alert(wrapper)
-        for body in (plain, html):
-            self.assertIn('The recorded plan has reached its review deadline.', body)
+        subject, plain, html = delivery.render_risk_review_alert(wrapper)
+        self.assertIn('Routine review · 1 holding', subject)
+        self.assertIn('data-action-kind="inactive"', html)
+        for body in (plain, visible_html_text(html)):
+            self.assertIn('No immediate action is needed.', body)
+            self.assertIn('Analyst review due Nov 09, 2026 at 10:30 EST', body)
+            self.assertIn('scheduled plan review is due', body)
+            self.assertNotIn('Risk alert', body)
+            self.assertNotIn('T15:30:', body)
             self.assertNotIn('plan expired', body)
 
     def test_legacy_risk_receipt_covers_same_episode_after_render_upgrade(self):
@@ -212,8 +234,11 @@ class RiskReviewDeliveryTests(unittest.TestCase):
             self.assertEqual(message['To'], 'existing-recipient@example.com')
             body = message.get_body(preferencelist=('plain',)).get_content()
             self.assertIn('AAA', body); self.assertIn('version 1', body)
-            self.assertIn('company invalidation $95.00', body)
-            self.assertIn('Observation time:', body)
+            self.assertIn('Risk alert · AAA', str(message['Subject']))
+            self.assertIn('Invalidation threshold met. $90.00 was at or below $95.00', body)
+            self.assertIn('Regular close recorded Nov 05, 2026 at 16:00:00 EST', body)
+            self.assertIn('Review AAA now', body)
+            self.assertIn('data-action-kind="risk"', message.get_body(preferencelist=('html',)).get_content())
             self.assertNotIn('BUY LIMIT', body); self.assertNotIn('SELL STOP', body)
         self.smtp.return_value.__enter__.return_value.send_message.side_effect = at_send
         self.assertEqual(self.send(), 0)
@@ -222,6 +247,90 @@ class RiskReviewDeliveryTests(unittest.TestCase):
         sent = self.rows()[-1]
         self.assertIn('publication_status=risk_review', sent['reason'])
         self.assertEqual(delivery._archived_receipt_baseline(sent, root=self.root)['status'], 'risk_only')
+
+    def test_mixed_notice_uses_selected_episodes_and_the_same_card_layout_as_the_brief(self):
+        from decision_summary import build_summary
+        write_csv(self.root, held.POSITIONS, [
+            {'ticker': 'AAA', 'shares_optional': '1', 'entry_price': '100'},
+            {'ticker': 'BBB', 'shares_optional': '2', 'entry_price': '50'}])
+        observation = risk.build(self.root, self.now)
+        evaluation = self.eligible([], observation)
+        selected = evaluation['selected_episode_keys']
+        self.assertEqual(len(selected), 2)
+        subject, text, document = delivery.render_risk_review_alert(
+            delivery.risk_review_envelope(observation, evaluation))
+        self.assertIn('Risk alert · AAA', subject)
+        for body in (text, visible_html_text(document)):
+            self.assertIn('Review AAA now', body)
+            self.assertIn('Verification needed · BBB', body)
+            self.assertNotIn('No immediate action', body)
+        self.assertLess(text.index('Risk alert'), text.index('Verification needed'))
+        decision = self.ordinary()
+        decision['capital_decision'] = {'decisions': []}
+        decision['decision_summary'] = build_summary(decision)
+        brief_subject, plain, html = render_email(decision)
+        self.assertIn('Risk alert · AAA', brief_subject)
+        for body in (plain, visible_html_text(html)):
+            self.assertIn('Invalidation threshold met', body)
+            self.assertIn('Verification needed · BBB', body)
+            self.assertNotIn('No immediate action', body)
+        for body in (html, document):
+            self.assertIn('max-width:600px', body)
+            self.assertIn('data-action-kind="risk"', body)
+            self.assertIn('data-action-kind="verify"', body)
+        # An already covered crossing must not appear in a later notice about another ticker.
+        selected = [c['episode_key'] for c in observation['conditions'] if c['ticker'] == 'BBB' and c['active']]
+        evaluation.update(selected_episode_keys=selected, meaning_key=delivery.RISK_MEANING_MARKER + canonical_sha256(selected))
+        scoped = delivery.risk_review_envelope(observation, evaluation)
+        for body in delivery.render_risk_review_alert(scoped):
+            self.assertNotIn('AAA', body)
+            self.assertNotIn('Risk alert', body)
+
+    def test_intraday_recovery_does_not_relabel_an_older_close_as_an_active_breach(self):
+        from decision_summary import build_summary
+        self.intraday_price(100)
+        decision = self.ordinary()
+        decision['capital_decision'] = {'decisions': []}
+        decision['decision_summary'] = build_summary(decision)
+        self.assertFalse(risk.coverage_from_decision(decision))
+        for body in render_email(decision):
+            self.assertNotIn('Risk alert', body)
+            self.assertNotIn('RISK ALERT', body)
+            self.assertNotIn('crossed at the observation', body)
+
+    def test_intraday_notice_identifies_time_and_expiry_and_keeps_a_close_separate(self):
+        self.change_price(100)
+        self.intraday_price(90)
+        observation = risk.build(self.root, self.now)
+        result = delivery.risk_review_envelope(observation, self.eligible([], observation))
+        subject, plain, document = delivery.render_risk_review_alert(result)
+        self.assertIn('Risk alert · AAA', subject)
+        for body in (plain, visible_html_text(document)):
+            self.assertIn('Intraday last sale recorded', body)
+            self.assertIn('Observation expires', body)
+            self.assertIn('$100.00 close', body)
+            self.assertIn('$90.00 was at or below $95.00', body)
+
+    def test_due_review_with_a_missing_quote_requires_verification(self):
+        from holding_review_email import group_reviews
+        row = dict(ticker='AAA', plan_state='review_due', quote=None, plan_id='plan',
+                   plan_version=1, plan_record_hash='f' * 64, dependencies=['current_ticker_close_unavailable'])
+        item = dict(ticker='AAA', active=True, trigger=risk.UNAVAILABLE)
+        groups = group_reviews([row], [item])
+        self.assertTrue(groups['verify'])
+        self.assertFalse(groups['routine'] or groups['risk'])
+
+    def test_earlier_paragraph_delivery_still_covers_an_unchanged_crossing(self):
+        observation = risk.build(self.root, self.now)
+        evaluation = self.eligible([], observation)
+        observation['schema_version'] = risk.PARAGRAPH_SCHEMA
+        observation.pop('content_sha256')
+        observation['content_sha256'] = canonical_sha256(observation)
+        earlier = delivery.risk_review_envelope(observation, evaluation)
+        row = self.archive(earlier, reason='delivery_mode=risk_review_alert;delivery_purpose_v1=' + evaluation['purpose_key'])
+        self.assertEqual(delivery._archived_receipt_baseline(row, root=self.root)['status'], 'risk_only')
+        self.now = self.now.replace(hour=12, minute=30)
+        self.assertFalse(self.eligible([row])['eligible'])
 
     def test_same_check_one_notice_even_if_a_new_position_quantity_changes(self):
         self.assertEqual(self.send(), 0)
@@ -239,8 +348,8 @@ class RiskReviewDeliveryTests(unittest.TestCase):
         self.assertEqual(self.send(), 0)
         message = self.smtp.return_value.__enter__.return_value.send_message.call_args.args[0]
         body = message.get_body(preferencelist=('plain',)).get_content()
-        self.assertIn('AAA — risk review requested', body)
-        self.assertIn('BBB — risk review requested', body)
+        self.assertIn('AAA — No current plan is recorded.', body)
+        self.assertIn('BBB — No current plan is recorded.', body)
         self.assertEqual(self.smtp.return_value.__enter__.return_value.send_message.call_count, 1)
         self.assertEqual(len(self.rows()), 2)
 
@@ -268,7 +377,7 @@ class RiskReviewDeliveryTests(unittest.TestCase):
         message = self.smtp.return_value.__enter__.return_value.send_message.call_args.args[0]
         for kind in ('plain', 'html'):
             text = message.get_body(preferencelist=(kind,)).get_content()
-            self.assertIn('stop reference for 1 of 4 recorded shares', text)
+            self.assertIn('stop reference covers 1 of 4 recorded shares', text)
             self.assertNotIn('SELL STOP', text)
 
     def test_same_crossing_price_and_collection_churn_stay_quiet_in_next_check(self):

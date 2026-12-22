@@ -23,7 +23,8 @@ from investment_plans import regular_close, stamp
 from plan_source_resolutions import read_regular, safe_path
 
 LEGACY_SCHEMA = "equity_risk_review_alert_v1"
-SCHEMA = "equity_risk_review_alert_v2"
+PARAGRAPH_SCHEMA = "equity_risk_review_alert_v2"
+SCHEMA = "equity_risk_review_alert_v3"
 HEADLINE = "Held-position risk review — no new order"
 CROSSED = "approved_risk_condition_crossed"
 UNAVAILABLE = "held_review_or_protection_unavailable"
@@ -316,7 +317,7 @@ def validate_archive(artifact: dict) -> dict:
     binding before using this result as evidence of prior recipient coverage.
     """
     try:
-        if (not isinstance(artifact, dict) or set(artifact) != FIELDS or artifact.get("schema_version") not in {LEGACY_SCHEMA, SCHEMA}
+        if (not isinstance(artifact, dict) or set(artifact) != FIELDS or artifact.get("schema_version") not in {LEGACY_SCHEMA, PARAGRAPH_SCHEMA, SCHEMA}
                 or artifact.get("headline") != HEADLINE or artifact.get("inventory_available") is not True
                 or any(artifact.get(k) is not False for k in ("automatic_action_allowed", "trading_eligibility_granted", "email_authorized"))
                 or artifact.get("content_sha256") != canonical_sha256({k: v for k, v in artifact.items() if k != "content_sha256"})

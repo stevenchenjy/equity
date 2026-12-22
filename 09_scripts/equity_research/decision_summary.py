@@ -21,6 +21,7 @@ _JOINED = re.compile(
     r"(?:cash|funding|economics|terms|limits?|review|assumptions?|issuance|growth|ownership|orders?)\b"
     r"|\b(?:the|an|a)\d+\b", re.I)
 _MARKDOWN = re.compile(r"(?:^|\n)\s*(?:#{1,6}\s|[-*+]\s|>\s)|\*\*|__|[*`]|\[[^\]]+\]\(")
+SCHEMA = "equity_decision_summary_v2"
 _OPEN = {"open", "pending", "partial_fill", "partially_filled"}
 _TASKS = {"review_cancellation", "verify_order_status"}
 
@@ -216,7 +217,7 @@ def build_summary(decision, prior_decision=None, *, root=None):
         for field in ("reason", "next_step", "valuation_input", "falsifier"):
             if field in row and (fault := presentation_issue(row[field])):
                 explanation_issues.setdefault(row["ticker"], {})[field] = fault
-    summary = dict(schema_version="equity_decision_summary_v1",
+    summary = dict(schema_version=SCHEMA,
         investment_judgment={ticker: case["judgment"] for ticker, case in comparison.get("investment_cases", {}).items()},
         capital_outcomes={r["ticker"]: r.get("decision") for r in contract.get("decisions", [])},
         holding_states={r["ticker"]: r["state"] for r in _holdings(decision)},
@@ -270,6 +271,13 @@ def _selected_tasks(decision, changes):
 def summary_subject(decision, changes=None):
     from attention_email import direct_action
     titles = []
+    modern = decision["decision_summary"].get("schema_version") == SCHEMA
+    if modern:
+        from holding_review_email import summary_reviews, names as tickers
+        groups = summary_reviews(decision, changes)
+        for category, label in (("risk", "Risk alert"), ("verify", "Verification needed"), ("routine", "Routine review")):
+            if groups[category]:
+                titles.append(label + " · " + tickers(groups[category]))
     tasks = _selected_tasks(decision, changes)
     if tasks:
         cancel = any(t["kind"] == "review_cancellation" for t in tasks)
@@ -278,8 +286,13 @@ def summary_subject(decision, changes=None):
     if changes is not None:
         for field, label in (("changed_risk_tickers", "risk changed"), ("changed_priority_tickers", "research priority"),
                              ("removed_action_tickers", "earlier draft withdrawn")):
-            if changes[field]:
-                titles.append(", ".join(changes[field]) + " " + label)
+            changed = changes[field]
+            if modern and field == "changed_risk_tickers":
+                shown = {r["ticker"] for group in groups.values() for r, _ in group}
+                changed = [ticker for ticker in changed if ticker not in shown]
+                label = "holding update"
+            if changed:
+                titles.append(", ".join(changed) + " " + label)
         if changes["portfolio_changed"]:
             titles.append("Portfolio review · " + decision["decision_summary"]["portfolio_preference"].replace("_", " "))
     for row in decision.get("capital_decision", {}).get("decisions", []):
@@ -287,10 +300,12 @@ def summary_subject(decision, changes=None):
             titles.append(direct_action(decision, row)[0])
     if titles:
         return " | ".join(titles)
+    if modern and decision["decision_summary"]["portfolio_preference"] == "incomplete":
+        return "No new trade · Research incomplete"
     return "No new trade · " + decision["decision_summary"]["portfolio_preference"].replace("_", " ")
 
 
-def _holding_lines(row):
+def _holding_lines(row, *, modern=False):
     qty = row.get("recorded_shares")
     position = (f"{qty:g} recorded " + ("share" if qty == 1 else "shares")) if qty is not None else "quantity unverified"
     quote = row.get("quote")
@@ -306,12 +321,19 @@ def _holding_lines(row):
     }[row["state"]]
     if row["state"] == "REVIEWED_HOLD" and not presentation_issue(row.get("rationale")):
         reason = row["rationale"]
+    label = row["state"].replace("_", " ")
+    if modern and row["state"] == "RISK_ALERT":
+        # Only the separate condition cards identify verified crossings.
+        label = "REVIEW REQUIRED"
+        reason = "Recheck the current plan and latest observation before acting."
+    elif modern and row["state"] == "REVIEW_REQUIRED":
+        label, reason = "Analyst review", ""
     if row.get("plan_state") == "unrecorded":
         reason = "A current plan is missing."
     if "fundamental_weakening_requires_review" in row.get("capital_blockers", []):
-        reason += " Recheck weakening fundamentals."
-    lines = [f"{row['ticker']} — {row['state'].replace('_', ' ')} · {position} · {mark}. {reason}"]
-    for item in row.get("conditions", []):
+        reason = (reason + " Recheck weakening fundamentals.").strip()
+    lines = [f"{row['ticker']} — {label} · {position} · {mark}. {reason}".rstrip()]
+    for item in ([] if modern else row.get("conditions", [])):
         if item.get("crossed_at_observation"):
             lines.append(f"{item['kind'].replace('_', ' ')} crossed at the observation. Reference ${item['reference']:,.2f}.")
     for item in row.get("intraday_conditions", []):
@@ -406,6 +428,13 @@ def render_summary(decision, changes=None):
     capital = decision.get("capital_decision") or {}
     sections = []
     title = summary_subject(decision, changes)
+    # Keep v1 rendering byte-identical for historical delivery and duplicate checks.
+    modern = summary.get("schema_version") == SCHEMA
+    reviewed = set()
+    if modern:
+        from holding_review_email import summary_reviews, review_cards, names
+        groups = summary_reviews(decision, changes)
+        reviewed = {row["ticker"] for group in groups.values() for row, _ in group}
     tasks = _selected_tasks(decision, changes)
     task_card = None
     if tasks:
@@ -428,16 +457,30 @@ def render_summary(decision, changes=None):
             if task_card:
                 task_card["body"] = outcome[0] + "\n" + task_card["body"]
             else:
+                if modern:
+                    if groups["risk"]:
+                        outcome.append("Review the flagged threshold now for " + names(groups["risk"]) + ".")
+                    elif groups["verify"] or decision.get("held_position_risk", {}).get("inventory_available") is False:
+                        outcome.append("Check the unresolved holding records below before making a decision.")
+                    elif any(row.get("state") in {"RISK_ALERT", "EXIT_REVIEW", "REDUCE_REVIEW", "UNVERIFIED", "PLAN_EXPIRED"}
+                             for row in _holdings(decision)):
+                        outcome.append("Review the flagged holdings and check current orders before acting.")
+                    else:
+                        outcome.append("No trade is requested. Report any changes to shares or open orders. "
+                                       "The analyst handles the remaining research.")
                 sections.append(section("No new trade", outcome, group="action", kind="inactive"))
     if task_card:
         sections.append(task_card)
+    if modern:
+        sections.extend(review_cards(groups))
     risk_lines = []
     if decision.get("held_position_risk", {}).get("inventory_available") is False:
         if changes is None or "Inventory" in changes["changed_risk_tickers"]:
-            risk_lines.append("UNVERIFIED inventory. Current holding quantities and risk could not be confirmed.")
+            risk_lines.append("Verify the share count and open orders with your broker. Inventory is unconfirmed."
+                              if modern else "UNVERIFIED inventory. Current holding quantities and risk could not be confirmed.")
     for row in _holdings(decision):
-        if changes is None or row["ticker"] in changes["changed_risk_tickers"]:
-            risk_lines.extend(_holding_lines(row))
+        if row["ticker"] not in reviewed and (changes is None or row["ticker"] in changes["changed_risk_tickers"]):
+            risk_lines.extend(_holding_lines(row, modern=modern))
     if risk_lines:
         risk = decision.get("intraday_portfolio_risk", {})
         if risk.get("status") == "current" and risk.get("expires_at"):
@@ -495,6 +538,8 @@ def render_summary(decision, changes=None):
     footer = "Manual review only. No fill or cancellation is assumed. Local detail in 04_research/company_research/daily_decision.md."
     if changes and re.fullmatch(r"[a-f0-9]{64}", changes.get("prior_text_sha256", "")):
         footer += " Earlier review in 07_automation/email_delivery/sent_decisions.local/" + changes["prior_text_sha256"] + ".txt"
+    if modern and reviewed:
+        footer = "Review notices create no order. Verify broker protection separately. " + footer
     subject, plain, document = _render_cards(subject_prefix() + " " + title, sections, title=title, stamp=stamp, footer=footer)
     if changes is not None and unchanged:
         document = document.replace(">Unchanged priorities</h2>", ' id="prior-review">Unchanged priorities</h2>')
