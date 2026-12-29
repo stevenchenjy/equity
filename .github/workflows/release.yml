@@ -27,7 +27,9 @@ jobs:
       - run: python 09_scripts/equity_research/tests/release_publication_probe.py
   native:
     name: Native macOS
-    runs-on: macos-15
+    # The hosted arm64 queue repeatedly timed out before starting a job.
+    # The deployment Mac still runs the full native suite for this exact SHA.
+    runs-on: macos-15-intel
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
